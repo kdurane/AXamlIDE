@@ -28,6 +28,14 @@ public sealed class DotNetProjectRunner : IDisposable
     public Task<int> PublishAsync(string projectPath, IReadOnlyList<string> arguments)
         => ExecuteAsync(projectPath, arguments, isRun: false);
 
+    /// <summary>Android: build, install on the device and start (AndroidDeploy's command line).</summary>
+    public Task<int> DeployAsync(string projectPath, IReadOnlyList<string> arguments)
+        => ExecuteAsync(projectPath, arguments, isRun: false);
+
+    /// <summary><c>dotnet workload restore</c> for the project, from its folder (so its global.json picks the SDK).</summary>
+    public Task<int> InstallAndroidWorkloadAsync(string projectPath)
+        => ExecuteAsync(projectPath, AndroidDeploy.InstallWorkloadCommandLine(projectPath), isRun: false);
+
     public void Stop()
     {
         var process = _activeProcess;

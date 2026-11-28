@@ -40,6 +40,10 @@ public partial class RunViewModel
     /// <summary>The play button's tooltip: what clicking it will do.</summary>
     public string StartOrStopToolTip => IsRunning
      ? "Stop (Shift+F5)"
+     : IsAndroidStartup && StartupProject is { } androidProject
+         ? AndroidDevice is { } device
+             ? $"Deploy {androidProject.Name} ({Configuration}) to {device.DisplayName} (F5)"
+             : $"Deploy {androidProject.Name} ({Configuration}): connect an Android device first (F5)"
      : StartupProject is { } project
          ? $"Start Debugging {project.Name} ({Configuration}) (F5)"
          : $"Start Debugging ({Configuration}) (F5)";
@@ -50,6 +54,7 @@ public partial class RunViewModel
     {
         OnPropertyChanged(nameof(StartupProjectPath));
         OnPropertyChanged(nameof(StartOrStopToolTip));
+        CheckAndroidStartup(value);
     }
 
     /// <summary>
@@ -85,7 +90,7 @@ public partial class RunViewModel
         if (StartupProjects.FirstOrDefault(item => SamePath(item.Path, path)) is { } item)
             StartupProject = item;
         else
-            ShowBuildMessage($"{Path.GetFileNameWithoutExtension(path)} can't be a startup project: it doesn't build an executable (OutputType Exe or WinExe).");
+            ShowBuildMessage($"{Path.GetFileNameWithoutExtension(path)} can't be a startup project: it doesn't build an executable (OutputType Exe or WinExe) or an Android app.");
     }
 
     /// <summary>A workspace was opened: remember its startup project and configuration (WorkspaceSession).</summary>
@@ -183,7 +188,7 @@ public partial class RunViewModel
     {
         try
         {
-            return StartupProjectFinder.IsRunnable(_workspace.Host.GetProjectFacts(projectPath).OutputType);
+            return StartupProjectFinder.IsRunnable(_workspace.Host.GetProjectFacts(projectPath));
         }
         catch (InvalidOperationException)
         {

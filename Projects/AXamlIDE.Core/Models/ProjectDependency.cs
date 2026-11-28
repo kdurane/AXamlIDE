@@ -26,10 +26,12 @@ public sealed record ProjectContents(
 /// <param name="AssetsFile">NuGet's project.assets.json (the path is set even before the first restore).</param>
 /// <param name="References">The projects it references (ProjectReference), as full paths.</param>
 /// <param name="TargetFrameworks">net10.0..., one or several; empty if it declares none.</param>
+/// <param name="ApplicationId">Android and iOS apps: the package name (com.example.app), when the project sets one.</param>
 public sealed record ProjectFacts(
     string AssemblyName,
     string? OutputType,
     string? OutputPath,
     string? AssetsFile,
     IReadOnlyList<string> References,
-    IReadOnlyList<string> TargetFrameworks);
+    IReadOnlyList<string> TargetFrameworks,
+    string? ApplicationId = null);

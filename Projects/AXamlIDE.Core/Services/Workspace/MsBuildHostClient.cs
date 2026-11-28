@@ -154,7 +154,8 @@ public sealed class MsBuildHostClient : IDisposable
             data.OutputPath?.Replace('\\', Path.DirectorySeparatorChar),
             data.ProjectAssetsFile,
             data.ProjectReferences,
-            data.TargetFrameworks ?? []);
+            data.TargetFrameworks ?? [],
+            data.ApplicationId);
     }
 
     /// <summary>

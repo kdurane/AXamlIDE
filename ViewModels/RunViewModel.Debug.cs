@@ -51,6 +51,8 @@ public partial class RunViewModel
         if (IsBusy || IsRunning || await ChooseStartupProjectAsync(selection) is not { } projectPath)
             return;
 
+        if (await TryDeployToAndroidAsync(projectPath, fromDebug: true))
+            return;
         await DebugProjectAsync(projectPath);
     }
 

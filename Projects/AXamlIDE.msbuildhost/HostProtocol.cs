@@ -52,7 +52,8 @@ internal sealed record HostResponse(
     string[]? Folders = null,
     string[]? TargetFrameworks = null,
     bool ProjectChanged = false,
-    string[]? Imports = null);
+    string[]? Imports = null,
+    string? ApplicationId = null);
 
 /// <summary>One entry under a project's Dependencies node, as the project file (evaluated) declares it.
 /// Transitive packages and package analyzers aren't here: they only exist after restore, in project.assets.json.</summary>

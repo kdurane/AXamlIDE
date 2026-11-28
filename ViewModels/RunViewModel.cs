@@ -192,6 +192,9 @@ public partial class RunViewModel : ObservableObject, IDisposable
         if (IsBusy || IsRunning || await ChooseStartupProjectAsync(selection) is not { } projectPath)
             return;
 
+        if (await TryDeployToAndroidAsync(projectPath, fromDebug: false))
+            return;
+
         if (!await _saver.SaveAllAsync())   // like other IDEs: save everything before building
             return;
 
@@ -374,6 +377,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        _devicePolling?.Cancel();
         _debugSession?.Dispose();
         _debugSession = null;
         _projectRunner.Dispose();

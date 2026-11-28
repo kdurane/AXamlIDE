@@ -420,6 +420,34 @@
                             SelectedItem="{Binding Run.Configuration}"
                             ToolTip.Tip="Build configuration" />
                         <!--
+                            Android startup project: the device Run and Debug deploy to (Rider's device selector, VS's device list).
+                            It follows adb, so a phone plugged in appears within a few seconds.
+                        -->
+                        <ComboBox
+                            MinHeight="0"
+                            MaxWidth="260"
+                            Margin="4,3,0,3"
+                            Padding="8,2"
+                            VerticalAlignment="Stretch"
+                            VerticalContentAlignment="Center"
+                            AutomationProperties.Name="Android device"
+                            FontSize="11"
+                            IsEnabled="{Binding !Run.IsRunning}"
+                            IsVisible="{Binding Run.IsAndroidStartup}"
+                            ItemsSource="{Binding Run.AndroidDevices}"
+                            PlaceholderText="{Binding Run.AndroidDevicesPlaceholder}"
+                            SelectedItem="{Binding Run.AndroidDevice}"
+                            ToolTip.Tip="Android device to deploy to">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:AndroidDevice">
+                                    <TextBlock
+                                        Text="{Binding DisplayName}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{Binding Details}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <!--
                             Visual Studio's start button: play and the startup project's name start debugging it (a stop square
                             while it runs); the arrow lists the startup projects to pick from.
                         -->

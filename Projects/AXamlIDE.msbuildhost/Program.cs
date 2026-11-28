@@ -100,7 +100,8 @@ static string HandleRequest(string projectPath, string? configuration)
         return JsonSerializer.Serialize(new HostResponse(
             true, files, projectReferences, null, assemblyName, outputType, outputPath, projectAssetsFile,
             Dependencies: Dependencies(project).ToArray(), Folders: folders, TargetFrameworks: targetFrameworks,
-            Imports: LocalImports(project, pathComparer).ToArray()));
+            Imports: LocalImports(project, pathComparer).ToArray(),
+            ApplicationId: project.GetPropertyValue("ApplicationId") is { Length: > 0 } applicationId ? applicationId : null));
     }
     catch (Exception ex)
     {
