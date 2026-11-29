@@ -378,6 +378,9 @@ public partial class RunViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _devicePolling?.Cancel();
+        _adbShutdown?.Cancel();
+        _ownedAdbServer?.KillServer();   // the adb server the device list started (Android Studio stops its own too)
+        _ownedAdbServer = null;
         _debugSession?.Dispose();
         _debugSession = null;
         _projectRunner.Dispose();

@@ -85,7 +85,12 @@ public partial class MainWindow : Window
             _searchEverywhere ??= new SearchEverywhereWindow(this, viewModel.SearchEverywhere);
             _searchEverywhere.ShowOver();
         };
-        Activated += (_, _) => fileWatcher.CheckAll();
+        Activated += (_, _) =>
+        {
+            fileWatcher.CheckAll();
+            viewModel.Run.SetWindowActive(true);
+        };
+        Deactivated += (_, _) => viewModel.Run.SetWindowActive(false);
     }
 
     private void UpdateBoundsForDocking(DockLayoutViewModel docking)

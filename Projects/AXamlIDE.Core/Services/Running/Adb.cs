@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using AXamlIDE.Models;
@@ -31,6 +33,49 @@ public sealed class Adb(string adbPath)
     /// <summary>Stop the app on the device, as the Stop button does (<c>am force-stop</c>).</summary>
     public Task ForceStopAsync(string serial, string applicationId)
         => RunAsync(["-s", serial, "shell", "am", "force-stop", applicationId], CancellationToken.None);
+
+    /// <summary>
+    /// Whether adb's background server is up (something listens on its port). Asked before the first adb command, so
+    /// the IDE knows whether that command started the server, and so whether it's the IDE's to stop.
+    /// </summary>
+    public static bool IsServerRunning()
+    {
+        var port = int.TryParse(Environment.GetEnvironmentVariable("ANDROID_ADB_SERVER_PORT"), out var p) ? p : 5037;
+        try
+        {
+            using var client = new TcpClient();
+            return client.ConnectAsync(IPAddress.Loopback, port).Wait(TimeSpan.FromMilliseconds(500)) && client.Connected;
+        }
+        catch (Exception ex) when (ex is SocketException or AggregateException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Stop adb's background server (<c>adb kill-server</c>), which otherwise runs until logout.</summary>
+    public Task KillServerAsync() => RunAsync(["kill-server"], CancellationToken.None);
+
+    /// <summary>
+    /// <see cref="KillServerAsync"/> for when the IDE is closing and can't await: waits up to a couple of seconds.
+    /// </summary>
+    public void KillServer()
+    {
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(Path, "kill-server")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            });
+            process?.WaitForExit(TimeSpan.FromSeconds(2));
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Debug.WriteLine($"adb kill-server failed: {ex.Message}");
+        }
+    }
 
     /// <summary>
     /// The devices in <c>adb devices -l</c> output:

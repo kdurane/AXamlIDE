@@ -20,13 +20,23 @@ namespace AXamlIDE.ViewModels;
 /// The build installs and starts the app; the Run panel then shows its log (adb logcat for its process) until it
 /// closes, and Stop closes it on the device. There's no debugger for Android apps (they run on Mono, which SharpDbg
 /// doesn't debug), so Debug deploys the same way.
-/// The device list follows adb while an Android project is the startup project, so a phone plugged in shows up.
+/// The device list follows adb while an Android project is the startup project and the IDE is the active window, so a
+/// phone plugged in shows up. Listing devices starts adb's background server; if that's the IDE's doing (it wasn't
+/// already running) the IDE stops it again, as Android Studio does: at once when the startup project stops being an
+/// Android app, after a few idle minutes in the background, and on exit. A server started elsewhere is left alone.
 /// </summary>
 public partial class RunViewModel
 {
     private static readonly TimeSpan DevicePollInterval = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan AdbIdleShutdownDelay = TimeSpan.FromMinutes(5);
     private CancellationTokenSource? _devicePolling;
+    private CancellationTokenSource? _adbShutdown;
     private int _androidCheckGeneration;
+    private bool _isWindowActive = true;
+    private int _androidSessions;
+
+    /// <summary>adb whose background server the IDE started (so stops when done); null if none, or not ours.</summary>
+    private Adb? _ownedAdbServer;
 
     /// <summary>The phones and emulators adb sees (only kept up to date while <see cref="IsAndroidStartup"/>).</summary>
     public ObservableCollection<AndroidDevice> AndroidDevices { get; } = [];
@@ -45,12 +55,79 @@ public partial class RunViewModel
     partial void OnIsAndroidStartupChanged(bool value)
     {
         OnPropertyChanged(nameof(StartOrStopToolTip));
+        UpdateDevicePolling();
+    }
+
+    /// <summary>
+    /// The main window was activated or went to the background: the device list is only kept up to date while it's
+    /// active (a look at once on coming back, so a phone plugged in meanwhile shows up).
+    /// </summary>
+    public void SetWindowActive(bool isActive)
+    {
+        _isWindowActive = isActive;
+        UpdateDevicePolling();
+    }
+
+    /// <summary>Start or stop following adb's devices, and stop adb's server once nothing here needs it.</summary>
+    private void UpdateDevicePolling()
+    {
+        var poll = IsAndroidStartup && _isWindowActive && !Design.IsDesignMode;
+        if (poll)
+        {
+            CancelAdbShutdown();
+            if (_devicePolling is null)
+            {
+                _devicePolling = new CancellationTokenSource();
+                _ = PollAndroidDevicesAsync(_devicePolling.Token);
+            }
+            return;
+        }
+
         _devicePolling?.Cancel();
         _devicePolling = null;
-        if (!value || Design.IsDesignMode)
+        ScheduleAdbShutdown();
+    }
+
+    /// <summary>
+    /// Stops adb's server if the IDE started it and nothing uses it: no device list, no deploy or app log. At once if
+    /// the startup project isn't an Android app any more; after a few minutes if the IDE is only in the background.
+    /// </summary>
+    private void ScheduleAdbShutdown()
+    {
+        CancelAdbShutdown();
+        if (_ownedAdbServer is null || _devicePolling is not null || _androidSessions > 0)
             return;
-        _devicePolling = new CancellationTokenSource();
-        _ = PollAndroidDevicesAsync(_devicePolling.Token);
+        _adbShutdown = new CancellationTokenSource();
+        _ = ShutDownAdbAsync(IsAndroidStartup ? AdbIdleShutdownDelay : TimeSpan.Zero, _adbShutdown.Token);
+    }
+
+    private void CancelAdbShutdown()
+    {
+        _adbShutdown?.Cancel();
+        _adbShutdown = null;
+    }
+
+    private async Task ShutDownAdbAsync(TimeSpan delay, CancellationToken cancellation)
+    {
+        try
+        {
+            await Task.Delay(delay, cancellation);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        if (_ownedAdbServer is not { } adb || _devicePolling is not null || _androidSessions > 0)
+            return;
+        _ownedAdbServer = null;
+        await adb.KillServerAsync();
+    }
+
+    /// <summary>Before an adb command: if its server isn't up, the command starts it, and the IDE stops it later.</summary>
+    private async Task NoteAdbServerOwnerAsync(Adb adb)
+    {
+        if (_ownedAdbServer is null && !await Task.Run(Adb.IsServerRunning))
+            _ownedAdbServer = adb;
     }
 
     /// <summary>The startup project changed: is it an Android app? (Evaluating it is off the UI thread.)</summary>
@@ -79,6 +156,9 @@ public partial class RunViewModel
 
         AndroidDevicesPlaceholder = "No devices";
         var adb = new Adb(sdk.AdbPath);
+        await NoteAdbServerOwnerAsync(adb);
+        if (cancellation.IsCancellationRequested)
+            return;
         using var timer = new PeriodicTimer(DevicePollInterval);
         try
         {
@@ -124,7 +204,17 @@ public partial class RunViewModel
             || AndroidDeploy.AndroidTargetFramework(facts.TargetFrameworks) is not { } framework)
             return false;
 
-        await DeployToAndroidAsync(projectPath, framework, facts.ApplicationId, fromDebug);
+        _androidSessions++;   // adb's server stays up meanwhile
+        try
+        {
+            await DeployToAndroidAsync(projectPath, framework, facts.ApplicationId, fromDebug);
+        }
+        finally
+        {
+            _androidSessions--;
+            if (_devicePolling is null)
+                ScheduleAdbShutdown();
+        }
         return true;
     }
 
@@ -139,6 +229,7 @@ public partial class RunViewModel
         }
 
         var adb = new Adb(sdk.AdbPath);
+        await NoteAdbServerOwnerAsync(adb);
         if (AndroidDevice is not { IsReady: true })
             ShowDevices(await adb.ListDevicesAsync());   // maybe plugged in since the last look
         if (AndroidDevice is not { } device)
