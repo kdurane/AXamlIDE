@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Rendering;
 using AvaloniaEdit.Rendering;
+using AXamlIDE.Editor.CodeLens;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Views;
 
@@ -39,7 +40,7 @@ internal sealed class InlayHintControl : Control, ICustomHitTest
         _text = new FormattedText(string.Join(" ", hints.Select(hint => hint.Label)), CultureInfo.CurrentUICulture,
             FlowDirection.LeftToRight, new Typeface(font), Math.Max(9, fontSize * 0.9), null);
         TextBlock.SetBaselineOffset(this, _baseline);
-        ClipToBounds = false;   // drawn lower than its bounds on a line with a code lens (see LineBaseline)
+        ClipToBounds = false;   // drawn lower than its bounds on a line with a code lens (see CodeLensSpace.CodeBaseline)
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -50,26 +51,11 @@ internal sealed class InlayHintControl : Control, ICustomHitTest
     public override void Render(DrawingContext context)
     {
         // Lined up with the code's baseline, wherever that is in the line.
-        var top = LineBaseline() - _baseline;
+        var top = CodeLensSpace.CodeBaseline(_textView, this) - _baseline;
         var background = new Rect(_left, top + 1, Padding + _text.Width + Padding, Math.Max(0, _lineHeight - 2));
         context.DrawRectangle(ThemeBrushes.Get("InlayHintBackgroundBrush"), null, background, 3, 3);
 
         _text.SetForegroundBrush(ThemeBrushes.Get("InlayHintForegroundBrush") ?? Brushes.Gray);
         context.DrawText(_text, new Point(_left + Padding, top + _baseline - _text.Baseline));
-    }
-
-    /// <summary>
-    /// Where the code's baseline is, from this control's top. AvaloniaEdit puts inline objects at the top of their
-    /// line, ignoring the baseline (TextView.ArrangeOverride), and a line with a code lens is taller with the code at
-    /// the bottom: there the hint has to be drawn further down than its own bounds.
-    /// </summary>
-    private double LineBaseline()
-    {
-        var top = Bounds.Top + _textView.ScrollOffset.Y;   // in document coordinates, as visual lines count
-        if (_textView.GetVisualLineFromVisualTop(top + 1) is { } visualLine)
-            foreach (var textLine in visualLine.TextLines)
-                if (Math.Abs(visualLine.GetTextLineVisualYPosition(textLine, VisualYPosition.LineTop) - top) < 1)
-                    return textLine.Baseline;
-        return _baseline;
     }
 }

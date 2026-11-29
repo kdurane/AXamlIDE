@@ -34,8 +34,8 @@ public sealed class ColorSwatchController
         _picker = picker;
 
         var textView = ctx.Editor.TextArea.TextView;
-        _generator = new ColorSwatchGenerator((line, color) => new ColorSwatch(line, color, ctx.Editor.FontSize,
-            textView.DefaultLineHeight, textView.DefaultBaseline, OpenPicker));
+        _generator = new ColorSwatchGenerator((line, color) => new ColorSwatch(line, color, textView,
+            ctx.Editor.FontSize, OpenPicker));
         textView.ElementGenerators.Add(_generator);
 
         ctx.Detaching += _ => ClosePicker();   // before the editor's document (and its undo stack) changes
@@ -78,7 +78,7 @@ public sealed class ColorSwatchController
         _settingPicker = false;
 
         var textView = _ctx.Editor.TextArea.TextView;
-        var at = swatch.TranslatePoint(new Point(0, swatch.Bounds.Height), textView) ?? default;
+        var at = swatch.TranslatePoint(new Point(0, swatch.CodeBottom), textView) ?? default;
         _popup.PlacementRect = new Rect(at.X, at.Y, 1, 1);
         _popup.IsOpen = true;
     }

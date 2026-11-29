@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Avalonia;
+using Avalonia.Controls;
 using AvaloniaEdit.Rendering;
 
 namespace AXamlIDE.Editor.CodeLens;
@@ -30,5 +31,19 @@ internal static class CodeLensSpace
                               return rect;   // no lens, or a wrapped second row (the lens is only on the first)
                     return new Rect(rect.X, rect.Y + lens, rect.Width, Math.Max(0, rect.Height - lens));
           }
-}
 
+          /// <summary>
+          /// Where the code's baseline is, from the top of an inline object in the text view. AvaloniaEdit puts inline
+          /// objects at the top of their line, ignoring their baseline (TextView.ArrangeOverride), and a line with a code
+          /// lens is taller with the code at the bottom: there an inline object has to draw further down than its bounds.
+          /// </summary>
+          public static double CodeBaseline(TextView textView, Control inlineObject)
+          {
+                    var top = inlineObject.Bounds.Top + textView.ScrollOffset.Y;   // in document coordinates, as visual lines count
+                    if (textView.GetVisualLineFromVisualTop(top + 1) is { } visualLine)
+                              foreach (var textLine in visualLine.TextLines)
+                                        if (Math.Abs(visualLine.GetTextLineVisualYPosition(textLine, VisualYPosition.LineTop) - top) < 1)
+                                                  return textLine.Baseline;
+                    return textView.DefaultBaseline;
+          }
+}

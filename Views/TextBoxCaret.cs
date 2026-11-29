@@ -108,11 +108,12 @@ public sealed class TextBoxCaret : Control
 
         // One device pixel wide. At the end of a line, the first whole pixel at or after the caret's position: in the gap
         // after the last letter rather than over it. Between letters, the nearest pixel, so it touches neither side.
-        // Kept inside the presenter, so a caret at the right edge isn't clipped away.
+        // Kept inside this layer (the panel the text scrolls in), so a caret at the right edge isn't clipped away. Not the
+        // presenter's own edge: a left-aligned empty box has a presenter 0 wide, which put the caret at -1, out of sight.
         var pixel = 1 / (TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
         var column = (origin.X + caret.X) / pixel;
         var x = (atLineEnd ? Math.Ceiling(column) : Math.Round(column)) * pixel;
-        x = Math.Min(x, _presenter.Bounds.Right - pixel);
+        x = Math.Max(0, Math.Min(x, Bounds.Width - pixel));
         var y = Math.Floor((origin.Y + caret.Y) / pixel) * pixel;
         var bottom = Math.Ceiling((origin.Y + caret.Bottom) / pixel) * pixel;
         context.FillRectangle(brush, new Rect(x, y, pixel, bottom - y));
