@@ -22,8 +22,11 @@ public sealed record PublishTarget(
     string Icon,
     string LocationPrompt);
 
-/// <summary>What the Publish wizard ended with: a new profile's target and location, or a .pubxml to import.</summary>
-public sealed record PublishWizardResult(PublishTarget? Target, string? Location, string? ImportPath);
+/// <summary>
+/// What the Publish wizard ended with: a new profile's target and location, or a .pubxml to import; either way the
+/// name the profile gets.
+/// </summary>
+public sealed record PublishWizardResult(PublishTarget? Target, string? Location, string? ImportPath, string Name);
 
 /// <summary>
 /// The publish targets AXamlIDE can publish to, and the runtimes and deployment modes a profile can choose.

@@ -24,7 +24,7 @@ TestResults/
 artifacts/
 
 # Local refactor tracking notes
-REFACTOR_PLAN.md
+CLAUDE_NOTES.md
 
 # AXamlIDE per-workspace state (open files, layout)
 .axamlide/

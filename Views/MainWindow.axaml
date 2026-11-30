@@ -561,6 +561,13 @@
                     <Setter Property="Width" Value="15" />
                     <Setter Property="Height" Value="15" />
                 </Style>
+                <Style Selector="Button.toolbar views|TwoToneIcon">
+                    <Setter Property="Width" Value="15" />
+                    <Setter Property="Height" Value="15" />
+                </Style>
+                <Style Selector="Button.toolbar:disabled views|TwoToneIcon">
+                    <Setter Property="Opacity" Value="0.4" />
+                </Style>
                 <Style Selector="Button.toolbar:disabled PathIcon">
                     <Setter Property="Opacity" Value="0.4" />
                 </Style>
@@ -590,7 +597,7 @@
                         AutomationProperties.Name="Show or hide the side bar"
                         Classes="toolbar"
                         Command="{Binding ToggleExplorerCommand}">
-                        <PathIcon Data="{DynamicResource Icon.FolderMultipleOutline}" />
+                        <views:TwoToneIcon IconKey="Icon.FolderMultipleOutline" />
                     </Button>
                     <Button
                         AutomationProperties.Name="Move the side bar to the other side"
@@ -605,7 +612,7 @@
                         AutomationProperties.Name="Search in files"
                         Classes="toolbar"
                         Command="{Binding ShowFindInFilesCommand}">
-                        <PathIcon Data="{DynamicResource Icon.Search}" />
+                        <views:TwoToneIcon IconKey="Icon.Search" />
                     </Button>
                     <Button
                         shell:KeyMap.ShortcutTip="Test Explorer"
@@ -613,21 +620,21 @@
                         Classes="toolbar"
                         Command="{Binding ShowToolCommand}"
                         CommandParameter="{x:Static msg:ToolTab.Tests}">
-                        <PathIcon Data="{DynamicResource Icon.FlaskEmptyOutline}" />
+                        <views:TwoToneIcon IconKey="Icon.FlaskEmptyOutline" />
                     </Button>
                     <Button
                         shell:KeyMap.ShortcutTip="Terminal"
                         AutomationProperties.Name="Terminal"
                         Classes="toolbar"
                         Command="{Binding ShowTerminalCommand}">
-                        <PathIcon Data="{DynamicResource Icon.Console}" />
+                        <views:TwoToneIcon IconKey="Icon.Console" />
                     </Button>
                     <Button
                         shell:KeyMap.ShortcutTip="Claude"
                         AutomationProperties.Name="Claude"
                         Classes="toolbar"
                         Command="{Binding ShowClaudeCommand}">
-                        <PathIcon Data="{DynamicResource Icon.Sparkle}" />
+                        <views:TwoToneIcon IconKey="Icon.Sparkle" />
                     </Button>
                     <Button
                         shell:KeyMap.ShortcutTip="Show/Hide Panel"
@@ -674,14 +681,14 @@
                         AutomationProperties.Name="Save"
                         Classes="toolbar"
                         Command="{Binding DocumentCommands.SaveDocumentCommand}">
-                        <PathIcon Data="{DynamicResource Icon.ContentSaveOutline}" />
+                        <views:TwoToneIcon IconKey="Icon.ContentSaveOutline" />
                     </Button>
                     <Button
                         shell:KeyMap.ShortcutTip="Save All"
                         AutomationProperties.Name="Save All"
                         Classes="toolbar"
                         Command="{Binding DocumentCommands.SaveAllCommand}">
-                        <PathIcon Data="{DynamicResource Icon.ContentSaveAllOutline}" />
+                        <views:TwoToneIcon IconKey="Icon.ContentSaveAllOutline" />
                     </Button>
                     <Border Classes="toolbarSeparator" />
                     <Button
@@ -712,14 +719,20 @@
                         AutomationProperties.Name="Comment Selection"
                         Classes="toolbar"
                         Command="{Binding EditorCommands.CommentSelection}">
-                        <PathIcon Data="{DynamicResource Icon.CommentOutline}" />
+                        <views:TwoToneIcon
+                            Accent="{DynamicResource IconAccentGreenBrush}"
+                            AccentData="{DynamicResource Icon.CommentSlashes}"
+                            Data="{DynamicResource Icon.CommentLines}" />
                     </Button>
                     <Button
                         shell:KeyMap.ShortcutTip="Uncomment Selection"
                         AutomationProperties.Name="Uncomment Selection"
                         Classes="toolbar"
                         Command="{Binding EditorCommands.UncommentSelection}">
-                        <PathIcon Data="{DynamicResource Icon.CommentRemoveOutline}" />
+                        <views:TwoToneIcon
+                            Accent="{DynamicResource IconAccentRedBrush}"
+                            AccentData="{DynamicResource Icon.CommentStrike}"
+                            Data="{DynamicResource Icon.CommentLinesAndSlashes}" />
                     </Button>
                     <Border Classes="toolbarSeparator" />
                     <Button

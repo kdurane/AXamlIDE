@@ -18,7 +18,10 @@ public sealed record PublishTargetChoice(PublishTarget? Target, string Name, str
 /// Visual Studio's Publish wizard (Views/PublishWizardWindow), the one "Add a publish profile" opens:
 ///
 ///   Target      Where are you publishing today?   [Folder] [Import Profile] (and any later PublishTargets)
-///   Location    Folder location: [bin/Release/net10.0/publish/] [Browse...]
+///   Location    Profile name: [FolderProfile]   Folder location: [bin/Release/net10.0/publish/] [Browse...]
+///
+/// The name box is ours: VS names a new profile FolderProfile, FolderProfile1... and only lets you rename it after.
+/// It starts as that default (an import's own file name) and follows the target / file until the user types a name.
 ///
 /// Back / Next / Finish / Cancel along the bottom. ClickOnce isn't offered (VS's Windows-only installer).
 /// Finish is allowed once <see cref="Validate"/> is happy; <see cref="Result"/> is then what to create.
@@ -36,7 +39,7 @@ public sealed partial class PublishWizardViewModel : ObservableObject
             .. PublishTargets.All.Select(target => new PublishTargetChoice(target, target.Name, target.Description, target.Icon)),
             new PublishTargetChoice(null, "Import Profile", "Import your publish settings from a .pubxml file.", "Icon.OpenInApp")
         ];
-        SelectedTarget = Targets[0];
+        SelectedTarget = Targets[0];   // fills in the default ProfileName too
         Location = PublishProfileStore.DefaultLocation("Release", targetFramework, null);
     }
 
@@ -53,6 +56,12 @@ public sealed partial class PublishWizardViewModel : ObservableObject
 
     /// <summary>Import Profile: the .pubxml to copy in.</summary>
     [ObservableProperty] public partial string ImportPath { get; set; } = "";
+
+    /// <summary>What the new (or imported) profile is called: its .pubxml file's name.</summary>
+    [ObservableProperty] public partial string ProfileName { get; set; } = "";
+
+    /// <summary>The name last filled in for the user; <see cref="ProfileName"/> follows it until edited.</summary>
+    private string _defaultName = "";
 
     /// <summary>Why Finish isn't allowed yet ("" when it is, or on the first page).</summary>
     [ObservableProperty] public partial string Error { get; set; } = "";
@@ -84,6 +93,7 @@ public sealed partial class PublishWizardViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowsImport));
         OnPropertyChanged(nameof(Heading));
         NextCommand.NotifyCanExecuteChanged();
+        UpdateDefaultName();
     }
 
     partial void OnIsSecondStepChanged(bool value)
@@ -99,7 +109,25 @@ public sealed partial class PublishWizardViewModel : ObservableObject
     }
 
     partial void OnLocationChanged(string value) => Validate();
-    partial void OnImportPathChanged(string value) => Validate();
+    partial void OnImportPathChanged(string value)
+    {
+        UpdateDefaultName();
+        Validate();
+    }
+
+    partial void OnProfileNameChanged(string value) => Validate();
+
+    /// <summary>The name the profile would get by default; replaces <see cref="ProfileName"/> unless the user changed it.</summary>
+    private void UpdateDefaultName()
+    {
+        var importName = Path.GetFileNameWithoutExtension(ImportPath.Trim());
+        var next = IsImport
+            ? importName.Length == 0 ? "" : PublishProfileStore.UniqueName(_projectPath, importName)
+            : SelectedTarget?.Target is { } target ? PublishProfileStore.DefaultName(_projectPath, target) : "";
+        if (ProfileName == _defaultName)
+            ProfileName = next;
+        _defaultName = next;
+    }
     partial void OnErrorChanged(string value) => OnPropertyChanged(nameof(CanFinish));
 
     [RelayCommand(CanExecute = nameof(IsSecondStep))]
@@ -120,8 +148,8 @@ public sealed partial class PublishWizardViewModel : ObservableObject
         if (!CanFinish)
             return false;
         Result = IsImport
-            ? new PublishWizardResult(null, null, ImportPath.Trim())
-            : new PublishWizardResult(SelectedTarget!.Target, Location.Trim(), null);
+            ? new PublishWizardResult(null, null, ImportPath.Trim(), ProfileName.Trim())
+            : new PublishWizardResult(SelectedTarget!.Target, Location.Trim(), null, ProfileName.Trim());
         return true;
     }
 
@@ -144,5 +172,8 @@ public sealed partial class PublishWizardViewModel : ObservableObject
                 var path when path.IndexOfAny(Path.GetInvalidPathChars()) >= 0 => "That isn't a valid folder path.",
                 _ => ""
             };
+
+        if (Error.Length == 0 && IsSecondStep)
+            Error = PublishProfileStore.ValidateName(_projectPath, ProfileName.Trim()) ?? "";
     }
 }

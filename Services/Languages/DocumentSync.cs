@@ -24,6 +24,9 @@ public sealed class DocumentSync : IDisposable
     public int Version { get; private set; } = 1;
     public bool HasPendingChanges => _pending.Count > 0;
 
+    /// <summary>The edits since each version sent, to move a late result onto the current text.</summary>
+    public TextChangeHistory History { get; } = new();
+
     /// <summary>Raised after a batch of edits has been sent to the server.</summary>
     public event Action? Flushed;
 
@@ -47,10 +50,12 @@ public sealed class DocumentSync : IDisposable
         var start = _doc.GetLocation(e.Offset);
         var end = _doc.GetLocation(e.Offset + e.RemovalLength);
 
-        _pending.Add(new ContentChange(
+        var change = new ContentChange(
             start.Line - 1, start.Column - 1,
             end.Line - 1, end.Column - 1,
-            e.InsertedText.Text));
+            e.InsertedText.Text);
+        _pending.Add(change);
+        History.Add(change);
 
         _timer.Stop();
         _timer.Start();   // restart debounce
@@ -69,6 +74,7 @@ public sealed class DocumentSync : IDisposable
             _sender.DidChangeFull(_uri, Version, _doc.Text);
 
         _pending.Clear();
+        History.Sent(Version);
         Flushed?.Invoke();
     }
 

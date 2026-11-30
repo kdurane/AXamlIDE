@@ -123,44 +123,47 @@ left (the current one marked), the step's question on the right, Back / Next / F
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <!--  Step 2: the folder  -->
+                <!--  Step 2: the profile's name, then the folder or the file to import  -->
                 <StackPanel
                     Grid.Row="1"
-                    IsVisible="{Binding ShowsLocation}"
-                    Spacing="6">
-                    <TextBlock Text="{Binding LocationPrompt}" />
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBox Name="LocationBox" Text="{Binding Location}" />
-                        <Button
-                            Click="OnBrowseFolderClick"
-                            Content="Browse..."
-                            Grid.Column="1"
-                            Margin="8,0,0,0" />
-                    </Grid>
-                    <TextBlock
-                        Opacity="0.7"
-                        Text="A relative path is under the project folder."
-                        TextWrapping="Wrap" />
-                </StackPanel>
+                    IsVisible="{Binding IsSecondStep}"
+                    Spacing="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Profile name" />
+                        <TextBox AutomationProperties.Name="Profile name" Text="{Binding ProfileName}" />
+                    </StackPanel>
 
-                <!--  Step 2: a profile to import  -->
-                <StackPanel
-                    Grid.Row="1"
-                    IsVisible="{Binding ShowsImport}"
-                    Spacing="6">
-                    <TextBlock Text="Publish profile (.pubxml)" />
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBox Text="{Binding ImportPath}" />
-                        <Button
-                            Click="OnBrowseProfileClick"
-                            Content="Browse..."
-                            Grid.Column="1"
-                            Margin="8,0,0,0" />
-                    </Grid>
-                    <TextBlock
-                        Opacity="0.7"
-                        Text="The file is copied into the project's Properties/PublishProfiles folder."
-                        TextWrapping="Wrap" />
+                    <StackPanel IsVisible="{Binding ShowsLocation}" Spacing="6">
+                        <TextBlock Text="{Binding LocationPrompt}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Name="LocationBox" Text="{Binding Location}" />
+                            <Button
+                                Click="OnBrowseFolderClick"
+                                Content="Browse..."
+                                Grid.Column="1"
+                                Margin="8,0,0,0" />
+                        </Grid>
+                        <TextBlock
+                            Opacity="0.7"
+                            Text="A relative path is under the project folder."
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding ShowsImport}" Spacing="6">
+                        <TextBlock Text="Publish profile (.pubxml)" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Text="{Binding ImportPath}" />
+                            <Button
+                                Click="OnBrowseProfileClick"
+                                Content="Browse..."
+                                Grid.Column="1"
+                                Margin="8,0,0,0" />
+                        </Grid>
+                        <TextBlock
+                            Opacity="0.7"
+                            Text="The file is copied into the project's Properties/PublishProfiles folder."
+                            TextWrapping="Wrap" />
+                    </StackPanel>
                 </StackPanel>
             </Grid>
 

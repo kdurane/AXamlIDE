@@ -10,12 +10,11 @@ anything not set here.
 restyle), each coloured from a theme key with {DynamicResource}, so they follow the theme.
 
 To colour another part of the UI: add a brush below (from an existing key, or add the key to every
-file in Styles/Themes/), then use it in the view as {DynamicResource ...}.
--->
+file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
 <ResourceDictionary
     xmlns="https://github.com/avaloniaui"
-    xmlns:views="using:AXamlIDE.Views"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:AXamlIDE.Views">
     <ResourceDictionary.ThemeDictionaries>
         <!--  The base looks: what a theme falls back to.  -->
         <!--  Dark+ / Light+ come first (so Dock's preset still wins where both set a key): plain Dark and Light, which the  -->
@@ -33,7 +32,8 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.
             <Color x:Key="scmGraph.foreground5">#B66DFF</Color>
             <Color x:Key="scmGraph.historyItemRefColor">#3794FF</Color>
             <Color x:Key="scmGraph.historyItemRemoteRefColor">#B180D7</Color>
-            <Color x:Key="app.scmGraph.tagColor">#D18616</Color>   <!-- ours: VS Code's chart orange -->
+            <Color x:Key="app.scmGraph.tagColor">#D18616</Color>   
+            <!--  ours: VS Code's chart orange  -->
             <Color x:Key="app.scmGraph.labelForeground">#FFFFFF</Color>
             <Color x:Key="testing.iconPassed">#73C991</Color>
             <Color x:Key="testing.iconFailed">#F14C4C</Color>
@@ -41,6 +41,12 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.
             <!--  The Debug tab's Diagnostics graphs (VS Code's chart colours)  -->
             <Color x:Key="charts.yellow">#CCA700</Color>
             <Color x:Key="charts.blue">#3794FF</Color>
+            <Color x:Key="charts.green">#89D185</Color>
+            <Color x:Key="charts.red">#F14C4C</Color>
+            <Color x:Key="charts.purple">#B180D7</Color>
+            <Color x:Key="charts.orange">#D18616</Color>
+            <Color x:Key="app.icon.folder">#DCB67A</Color>   
+            <!--  ours: Visual Studio's folder tan  -->
             <!--  The Claude panel (VS Code's chat keys, with its defaults; app.chat.* are ours)  -->
             <Color x:Key="textPreformat.foreground">#D7BA7D</Color>
             <Color x:Key="textPreformat.background">#1AFFFFFF</Color>
@@ -51,7 +57,8 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.
             <Color x:Key="app.chat.inputBorder">#2EFFFFFF</Color>
             <Color x:Key="app.chat.timeline">#33FFFFFF</Color>
             <Color x:Key="app.chat.timelineDot">#80CCCCCC</Color>
-            <Color x:Key="app.chat.sendBackground">#D97757</Color>   <!-- Claude's coral -->
+            <Color x:Key="app.chat.sendBackground">#D97757</Color>   
+            <!--  Claude's coral  -->
             <Color x:Key="app.chat.sendForeground">#FFFFFF</Color>
             <!--  The Terminal panel's 16 ANSI colours (VS Code's defaults for a dark theme)  -->
             <Color x:Key="terminal.ansiBlack">#000000</Color>
@@ -90,6 +97,11 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.
             <Color x:Key="testing.iconSkipped">#848484</Color>
             <Color x:Key="charts.yellow">#BF8803</Color>
             <Color x:Key="charts.blue">#1A85FF</Color>
+            <Color x:Key="charts.green">#388A34</Color>
+            <Color x:Key="charts.red">#E51400</Color>
+            <Color x:Key="charts.purple">#652D90</Color>
+            <Color x:Key="charts.orange">#D18616</Color>
+            <Color x:Key="app.icon.folder">#B8862B</Color>
             <Color x:Key="textPreformat.foreground">#A31515</Color>
             <Color x:Key="textPreformat.background">#1A000000</Color>
             <Color x:Key="textCodeBlock.background">#66DCDCDC</Color>
@@ -121,286 +133,322 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.
         </ResourceDictionary>
 
         <!--  The themes in Settings.  -->
-        <ResourceInclude Source="/Styles/Themes/Abbys.axaml" x:Key="{x:Static views:ThemeVariants.Abbys}" />
-        <ResourceInclude Source="/Styles/Themes/Dark.axaml" x:Key="{x:Static views:ThemeVariants.Dark}" />
-        <ResourceInclude Source="/Styles/Themes/DarkPlus.axaml" x:Key="{x:Static views:ThemeVariants.DarkPlus}" />
-        <ResourceInclude Source="/Styles/Themes/DimmedMonokai.axaml" x:Key="{x:Static views:ThemeVariants.DimmedMonokai}" />
-        <ResourceInclude Source="/Styles/Themes/KimbieDark.axaml" x:Key="{x:Static views:ThemeVariants.KimbieDark}" />
-        <ResourceInclude Source="/Styles/Themes/Light.axaml" x:Key="{x:Static views:ThemeVariants.Light}" />
-        <ResourceInclude Source="/Styles/Themes/LightPlus.axaml" x:Key="{x:Static views:ThemeVariants.LightPlus}" />
-        <ResourceInclude Source="/Styles/Themes/OneDark.axaml" x:Key="{x:Static views:ThemeVariants.OneDark}" />
-        <ResourceInclude Source="/Styles/Themes/Monokai.axaml" x:Key="{x:Static views:ThemeVariants.Monokai}" />
-        <ResourceInclude Source="/Styles/Themes/QuietLight.axaml" x:Key="{x:Static views:ThemeVariants.QuietLight}" />
-        <ResourceInclude Source="/Styles/Themes/Red.axaml" x:Key="{x:Static views:ThemeVariants.Red}" />
-        <ResourceInclude Source="/Styles/Themes/SolarizedDark.axaml" x:Key="{x:Static views:ThemeVariants.SolarizedDark}" />
-        <ResourceInclude Source="/Styles/Themes/SolarizedLight.axaml" x:Key="{x:Static views:ThemeVariants.SolarizedLight}" />
-        <ResourceInclude Source="/Styles/Themes/TomorrowNightBlue.axaml" x:Key="{x:Static views:ThemeVariants.TomorrowNightBlue}" />
-        <ResourceInclude Source="/Styles/Themes/HighContrastLight.axaml" x:Key="{x:Static views:ThemeVariants.HighContrastLight}" />
-        <ResourceInclude Source="/Styles/Themes/HighContrastDark.axaml" x:Key="{x:Static views:ThemeVariants.HighContrastDark}" />
-        <ResourceInclude Source="/Styles/Themes/Dracula.axaml" x:Key="{x:Static views:ThemeVariants.Dracula}" />
-        <ResourceInclude Source="/Styles/Themes/AtomOneLight.axaml" x:Key="{x:Static views:ThemeVariants.AtomOneLight}" />
-        <ResourceInclude Source="/Styles/Themes/AtomOneDark.axaml" x:Key="{x:Static views:ThemeVariants.AtomOneDark}" />
-        <ResourceInclude Source="/Styles/Themes/VisualStudioLight.axaml" x:Key="{x:Static views:ThemeVariants.VisualStudioLight}" />
-        <ResourceInclude Source="/Styles/Themes/VisualStudioDark.axaml" x:Key="{x:Static views:ThemeVariants.VisualStudioDark}" />
-        <ResourceInclude Source="/Styles/Themes/AxamlDark.axaml" x:Key="{x:Static views:ThemeVariants.AxamlDark}" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.Abbys}" Source="/Styles/Themes/Abbys.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.Dark}" Source="/Styles/Themes/Dark.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.DarkPlus}" Source="/Styles/Themes/DarkPlus.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.DimmedMonokai}" Source="/Styles/Themes/DimmedMonokai.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.KimbieDark}" Source="/Styles/Themes/KimbieDark.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.Light}" Source="/Styles/Themes/Light.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.LightPlus}" Source="/Styles/Themes/LightPlus.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.OneDark}" Source="/Styles/Themes/OneDark.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.Monokai}" Source="/Styles/Themes/Monokai.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.QuietLight}" Source="/Styles/Themes/QuietLight.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.Red}" Source="/Styles/Themes/Red.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.SolarizedDark}" Source="/Styles/Themes/SolarizedDark.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.SolarizedLight}" Source="/Styles/Themes/SolarizedLight.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.TomorrowNightBlue}" Source="/Styles/Themes/TomorrowNightBlue.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.HighContrastLight}" Source="/Styles/Themes/HighContrastLight.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.HighContrastDark}" Source="/Styles/Themes/HighContrastDark.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.Dracula}" Source="/Styles/Themes/Dracula.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.AtomOneLight}" Source="/Styles/Themes/AtomOneLight.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.AtomOneDark}" Source="/Styles/Themes/AtomOneDark.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.VisualStudioLight}" Source="/Styles/Themes/VisualStudioLight.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.VisualStudioDark}" Source="/Styles/Themes/VisualStudioDark.axaml" />
+        <ResourceInclude x:Key="{x:Static views:ThemeVariants.AxamlDark}" Source="/Styles/Themes/AxamlDark.axaml" />
     </ResourceDictionary.ThemeDictionaries>
 
     <!--  Window and editor area  -->
-    <SolidColorBrush Color="{DynamicResource editor.background}" x:Key="AppWindowBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.background}" x:Key="DockSurfaceEditorBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.background}" x:Key="DockSurfaceWorkbenchBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.foreground}" x:Key="AppForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.foreground}" x:Key="ThemeForegroundBrush" />
+    <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="{DynamicResource editor.background}" />
+    <SolidColorBrush x:Key="DockSurfaceEditorBrush" Color="{DynamicResource editor.background}" />
+    <SolidColorBrush x:Key="DockSurfaceWorkbenchBrush" Color="{DynamicResource editor.background}" />
+    <SolidColorBrush x:Key="AppForegroundBrush" Color="{DynamicResource editor.foreground}" />
+    <SolidColorBrush x:Key="ThemeForegroundBrush" Color="{DynamicResource editor.foreground}" />
 
     <!--  Side bar, tool panels, trees and lists  -->
-    <SolidColorBrush Color="{DynamicResource sideBar.background}" x:Key="ThemeBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource sideBar.background}" x:Key="AppDocumentBarBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource sideBar.background}" x:Key="DockSurfaceSidebarBrush" />
-    <SolidColorBrush Color="{DynamicResource sideBar.background}" x:Key="DockSurfacePanelBrush" />
-    <SolidColorBrush Color="{DynamicResource sideBar.background}" x:Key="TreeViewItemBackground" />
-    <SolidColorBrush Color="{DynamicResource sideBar.background}" x:Key="ListBoxItemBackground" />
-    <SolidColorBrush Color="{DynamicResource sideBar.foreground}" x:Key="TreeViewItemForeground" />
-    <SolidColorBrush Color="{DynamicResource sideBar.foreground}" x:Key="ListBoxItemForeground" />
-    <SolidColorBrush Color="{DynamicResource sideBarSectionHeader.background}" x:Key="DockSurfaceHeaderBrush" />
-    <SolidColorBrush Color="{DynamicResource app.panelHeader.activeBackground}" x:Key="DockSurfaceHeaderActiveBrush" />
-    <SolidColorBrush Color="{DynamicResource sideBarSectionHeader.foreground}" x:Key="DockWindowChromeForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource sideBarSectionHeader.foreground}" x:Key="DockChromeButtonForegroundBrush" />
+    <SolidColorBrush x:Key="ThemeBackgroundBrush" Color="{DynamicResource sideBar.background}" />
+    <SolidColorBrush x:Key="AppDocumentBarBackgroundBrush" Color="{DynamicResource sideBar.background}" />
+    <SolidColorBrush x:Key="DockSurfaceSidebarBrush" Color="{DynamicResource sideBar.background}" />
+    <SolidColorBrush x:Key="DockSurfacePanelBrush" Color="{DynamicResource sideBar.background}" />
+    <SolidColorBrush x:Key="TreeViewItemBackground" Color="{DynamicResource sideBar.background}" />
+    <SolidColorBrush x:Key="ListBoxItemBackground" Color="{DynamicResource sideBar.background}" />
+    <SolidColorBrush x:Key="TreeViewItemForeground" Color="{DynamicResource sideBar.foreground}" />
+    <SolidColorBrush x:Key="ListBoxItemForeground" Color="{DynamicResource sideBar.foreground}" />
+    <SolidColorBrush x:Key="DockSurfaceHeaderBrush" Color="{DynamicResource sideBarSectionHeader.background}" />
+    <SolidColorBrush x:Key="DockSurfaceHeaderActiveBrush" Color="{DynamicResource app.panelHeader.activeBackground}" />
+    <SolidColorBrush x:Key="DockWindowChromeForegroundBrush" Color="{DynamicResource sideBarSectionHeader.foreground}" />
+    <SolidColorBrush x:Key="DockChromeButtonForegroundBrush" Color="{DynamicResource sideBarSectionHeader.foreground}" />
 
     <!--  Tabs  -->
-    <SolidColorBrush Color="{DynamicResource tab.inactiveBackground}" x:Key="DockTabBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource tab.inactiveForeground}" x:Key="DockTabForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource app.tab.selectedBackground}" x:Key="DockTabActiveBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource tab.activeForeground}" x:Key="DockTabActiveForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource tab.activeForeground}" x:Key="DockTabSelectedForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource tab.activeForeground}" x:Key="DockDocumentTabSelectedForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource tab.activeForeground}" x:Key="DockDocumentTabPointerOverForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource tab.border}" x:Key="DockBorderSubtleBrush" />
-    <SolidColorBrush Color="{DynamicResource tab.border}" x:Key="DockSeparatorBrush" />
-    <SolidColorBrush Color="{DynamicResource tab.border}" x:Key="DockTabActiveIndicatorBrush" />
+    <SolidColorBrush x:Key="DockTabBackgroundBrush" Color="{DynamicResource tab.inactiveBackground}" />
+    <SolidColorBrush x:Key="DockTabForegroundBrush" Color="{DynamicResource tab.inactiveForeground}" />
+    <SolidColorBrush x:Key="DockTabActiveBackgroundBrush" Color="{DynamicResource app.tab.selectedBackground}" />
+    <SolidColorBrush x:Key="DockTabActiveForegroundBrush" Color="{DynamicResource tab.activeForeground}" />
+    <SolidColorBrush x:Key="DockTabSelectedForegroundBrush" Color="{DynamicResource tab.activeForeground}" />
+    <SolidColorBrush x:Key="DockDocumentTabSelectedForegroundBrush" Color="{DynamicResource tab.activeForeground}" />
+    <SolidColorBrush x:Key="DockDocumentTabPointerOverForegroundBrush" Color="{DynamicResource tab.activeForeground}" />
+    <SolidColorBrush x:Key="DockBorderSubtleBrush" Color="{DynamicResource tab.border}" />
+    <SolidColorBrush x:Key="DockSeparatorBrush" Color="{DynamicResource tab.border}" />
+    <SolidColorBrush x:Key="DockTabActiveIndicatorBrush" Color="{DynamicResource tab.border}" />
 
     <!--  Hover and selection  -->
-    <SolidColorBrush Color="{DynamicResource app.tab.hoverBackground}" x:Key="DockTabHoverBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource list.hoverBackground}" x:Key="TreeViewItemBackgroundPointerOver" />
-    <SolidColorBrush Color="{DynamicResource list.hoverBackground}" x:Key="ListBoxItemBackgroundPointerOver" />
-    <SolidColorBrush Color="{DynamicResource list.hoverBackground}" x:Key="ComboBoxItemBackgroundPointerOver" />
-    <SolidColorBrush Color="{DynamicResource list.hoverBackground}" x:Key="MenuFlyoutItemBackgroundPointerOver" />
-    <SolidColorBrush Color="{DynamicResource list.inactiveSelectionBackground}" x:Key="TreeViewItemBackgroundSelected" />
-    <SolidColorBrush Color="{DynamicResource list.inactiveSelectionBackground}" x:Key="ListBoxItemBackgroundSelected" />
-    <SolidColorBrush Color="{DynamicResource list.inactiveSelectionBackground}" x:Key="ComboBoxItemBackgroundSelected" />
-    <SolidColorBrush Color="{DynamicResource list.activeSelectionBackground}" x:Key="TreeViewItemBackgroundSelectedPointerOver" />
-    <SolidColorBrush Color="{DynamicResource list.activeSelectionBackground}" x:Key="ListBoxItemBackgroundSelectedPointerOver" />
-    <SolidColorBrush Color="{DynamicResource list.activeSelectionBackground}" x:Key="ComboBoxItemBackgroundSelectedPointerOver" />
-    <SolidColorBrush Color="{DynamicResource list.activeSelectionForeground}" x:Key="TreeViewItemForegroundSelected" />
-    <SolidColorBrush Color="{DynamicResource list.activeSelectionForeground}" x:Key="ListBoxItemForegroundSelected" />
-    <SolidColorBrush Color="{DynamicResource list.activeSelectionForeground}" x:Key="ComboBoxItemForegroundSelected" />
+    <SolidColorBrush x:Key="DockTabHoverBackgroundBrush" Color="{DynamicResource app.tab.hoverBackground}" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundPointerOver" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundSelected" Color="{DynamicResource list.inactiveSelectionBackground}" />
+    <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="{DynamicResource list.inactiveSelectionBackground}" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="{DynamicResource list.inactiveSelectionBackground}" />
+    <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="{DynamicResource list.activeSelectionBackground}" />
+    <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="{DynamicResource list.activeSelectionBackground}" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="{DynamicResource list.activeSelectionBackground}" />
+    <SolidColorBrush x:Key="TreeViewItemForegroundSelected" Color="{DynamicResource list.activeSelectionForeground}" />
+    <SolidColorBrush x:Key="ListBoxItemForegroundSelected" Color="{DynamicResource list.activeSelectionForeground}" />
+    <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="{DynamicResource list.activeSelectionForeground}" />
     <!--  The Terminal panel's selection (its other colours: Views/TerminalPalette)  -->
-    <SolidColorBrush Color="{DynamicResource list.activeSelectionBackground}" Opacity="0.8" x:Key="TerminalSelectionBrush" />
+    <SolidColorBrush
+        x:Key="TerminalSelectionBrush"
+        Opacity="0.8"
+        Color="{DynamicResource list.activeSelectionBackground}" />
 
     <!--  Title bar, activity bar, status bar  -->
-    <SolidColorBrush Color="{DynamicResource titleBar.activeBackground}" x:Key="AppTitleBarBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource titleBar.activeBackground}" x:Key="DockWindowChromeTitleBarBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource titleBar.activeForeground}" x:Key="AppTitleBarForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource activityBar.background}" x:Key="AppActivityBarBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource activityBar.foreground}" x:Key="AppActivityBarForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource statusBar.background}" x:Key="AppStatusBarBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource statusBar.foreground}" x:Key="AppStatusBarForegroundBrush" />
+    <SolidColorBrush x:Key="AppTitleBarBackgroundBrush" Color="{DynamicResource titleBar.activeBackground}" />
+    <SolidColorBrush x:Key="DockWindowChromeTitleBarBackgroundBrush" Color="{DynamicResource titleBar.activeBackground}" />
+    <SolidColorBrush x:Key="AppTitleBarForegroundBrush" Color="{DynamicResource titleBar.activeForeground}" />
+    <SolidColorBrush x:Key="AppActivityBarBackgroundBrush" Color="{DynamicResource activityBar.background}" />
+    <SolidColorBrush x:Key="AppActivityBarForegroundBrush" Color="{DynamicResource activityBar.foreground}" />
+    <SolidColorBrush x:Key="AppStatusBarBackgroundBrush" Color="{DynamicResource statusBar.background}" />
+    <SolidColorBrush x:Key="AppStatusBarForegroundBrush" Color="{DynamicResource statusBar.foreground}" />
 
     <!--  Drop-downs and menus  -->
-    <SolidColorBrush Color="{DynamicResource dropdown.background}" x:Key="ComboBoxBackground" />
-    <SolidColorBrush Color="{DynamicResource dropdown.background}" x:Key="ComboBoxBackgroundPointerOver" />
-    <SolidColorBrush Color="{DynamicResource dropdown.background}" x:Key="ComboBoxDropDownBackground" />
-    <SolidColorBrush Color="{DynamicResource dropdown.background}" x:Key="ComboBoxItemBackground" />
-    <SolidColorBrush Color="{DynamicResource dropdown.background}" x:Key="MenuFlyoutPresenterBackground" />
-    <SolidColorBrush Color="{DynamicResource dropdown.foreground}" x:Key="ComboBoxForeground" />
-    <SolidColorBrush Color="{DynamicResource dropdown.foreground}" x:Key="ComboBoxItemForeground" />
-    <SolidColorBrush Color="{DynamicResource dropdown.foreground}" x:Key="MenuFlyoutItemForeground" />
-    <SolidColorBrush Color="{DynamicResource dropdown.border}" x:Key="ComboBoxBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource dropdown.border}" x:Key="ComboBoxDropDownBorderBrush" />
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="{DynamicResource dropdown.background}" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{DynamicResource dropdown.background}" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="{DynamicResource dropdown.background}" />
+    <SolidColorBrush x:Key="ComboBoxItemBackground" Color="{DynamicResource dropdown.background}" />
+    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="{DynamicResource dropdown.background}" />
+    <SolidColorBrush x:Key="ComboBoxForeground" Color="{DynamicResource dropdown.foreground}" />
+    <SolidColorBrush x:Key="ComboBoxItemForeground" Color="{DynamicResource dropdown.foreground}" />
+    <SolidColorBrush x:Key="MenuFlyoutItemForeground" Color="{DynamicResource dropdown.foreground}" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="{DynamicResource dropdown.border}" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="{DynamicResource dropdown.border}" />
 
     <!--  Split buttons (the toolbar's start button) look like the drop-downs beside them  -->
-    <SolidColorBrush Color="{DynamicResource dropdown.background}" x:Key="SplitButtonBackground" />
-    <SolidColorBrush Color="{DynamicResource list.hoverBackground}" x:Key="SplitButtonBackgroundPointerOver" />
-    <SolidColorBrush Color="{DynamicResource list.hoverBackground}" x:Key="SplitButtonBackgroundPressed" />
-    <SolidColorBrush Color="{DynamicResource list.hoverBackground}" x:Key="SplitButtonBackgroundChecked" />
-    <SolidColorBrush Color="{DynamicResource list.hoverBackground}" x:Key="SplitButtonBackgroundCheckedPointerOver" />
-    <SolidColorBrush Color="{DynamicResource list.hoverBackground}" x:Key="SplitButtonBackgroundCheckedPressed" />
-    <SolidColorBrush Color="{DynamicResource dropdown.foreground}" x:Key="SplitButtonForeground" />
-    <SolidColorBrush Color="{DynamicResource dropdown.foreground}" x:Key="SplitButtonForegroundPointerOver" />
-    <SolidColorBrush Color="{DynamicResource dropdown.foreground}" x:Key="SplitButtonForegroundPressed" />
-    <SolidColorBrush Color="{DynamicResource dropdown.foreground}" x:Key="SplitButtonForegroundChecked" />
-    <SolidColorBrush Color="{DynamicResource dropdown.foreground}" x:Key="SplitButtonForegroundCheckedPointerOver" />
-    <SolidColorBrush Color="{DynamicResource dropdown.foreground}" x:Key="SplitButtonForegroundCheckedPressed" />
-    <SolidColorBrush Color="{DynamicResource dropdown.border}" x:Key="SplitButtonBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource dropdown.border}" x:Key="SplitButtonBorderBrushPointerOver" />
-    <SolidColorBrush Color="{DynamicResource dropdown.border}" x:Key="SplitButtonBorderBrushPressed" />
-    <SolidColorBrush Color="{DynamicResource dropdown.border}" x:Key="SplitButtonBorderBrushChecked" />
-    <SolidColorBrush Color="{DynamicResource dropdown.border}" x:Key="SplitButtonBorderBrushCheckedPointerOver" />
-    <SolidColorBrush Color="{DynamicResource dropdown.border}" x:Key="SplitButtonBorderBrushCheckedPressed" />
+    <SolidColorBrush x:Key="SplitButtonBackground" Color="{DynamicResource dropdown.background}" />
+    <SolidColorBrush x:Key="SplitButtonBackgroundPointerOver" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="SplitButtonBackgroundPressed" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="SplitButtonBackgroundChecked" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="SplitButtonBackgroundCheckedPointerOver" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="SplitButtonBackgroundCheckedPressed" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="SplitButtonForeground" Color="{DynamicResource dropdown.foreground}" />
+    <SolidColorBrush x:Key="SplitButtonForegroundPointerOver" Color="{DynamicResource dropdown.foreground}" />
+    <SolidColorBrush x:Key="SplitButtonForegroundPressed" Color="{DynamicResource dropdown.foreground}" />
+    <SolidColorBrush x:Key="SplitButtonForegroundChecked" Color="{DynamicResource dropdown.foreground}" />
+    <SolidColorBrush x:Key="SplitButtonForegroundCheckedPointerOver" Color="{DynamicResource dropdown.foreground}" />
+    <SolidColorBrush x:Key="SplitButtonForegroundCheckedPressed" Color="{DynamicResource dropdown.foreground}" />
+    <SolidColorBrush x:Key="SplitButtonBorderBrush" Color="{DynamicResource dropdown.border}" />
+    <SolidColorBrush x:Key="SplitButtonBorderBrushPointerOver" Color="{DynamicResource dropdown.border}" />
+    <SolidColorBrush x:Key="SplitButtonBorderBrushPressed" Color="{DynamicResource dropdown.border}" />
+    <SolidColorBrush x:Key="SplitButtonBorderBrushChecked" Color="{DynamicResource dropdown.border}" />
+    <SolidColorBrush x:Key="SplitButtonBorderBrushCheckedPointerOver" Color="{DynamicResource dropdown.border}" />
+    <SolidColorBrush x:Key="SplitButtonBorderBrushCheckedPressed" Color="{DynamicResource dropdown.border}" />
 
     <!--  Git (Views/GitStateConverters picks one per file state)  -->
-    <SolidColorBrush Color="{DynamicResource gitDecoration.modifiedResourceForeground}" x:Key="GitModifiedBrush" />
-    <SolidColorBrush Color="{DynamicResource gitDecoration.addedResourceForeground}" x:Key="GitAddedBrush" />
-    <SolidColorBrush Color="{DynamicResource gitDecoration.untrackedResourceForeground}" x:Key="GitUntrackedBrush" />
-    <SolidColorBrush Color="{DynamicResource gitDecoration.deletedResourceForeground}" x:Key="GitDeletedBrush" />
-    <SolidColorBrush Color="{DynamicResource gitDecoration.renamedResourceForeground}" x:Key="GitRenamedBrush" />
-    <SolidColorBrush Color="{DynamicResource gitDecoration.conflictingResourceForeground}" x:Key="GitConflictedBrush" />
-    <SolidColorBrush Color="{DynamicResource gitDecoration.ignoredResourceForeground}" x:Key="GitIgnoredBrush" />
+    <SolidColorBrush x:Key="GitModifiedBrush" Color="{DynamicResource gitDecoration.modifiedResourceForeground}" />
+    <SolidColorBrush x:Key="GitAddedBrush" Color="{DynamicResource gitDecoration.addedResourceForeground}" />
+    <SolidColorBrush x:Key="GitUntrackedBrush" Color="{DynamicResource gitDecoration.untrackedResourceForeground}" />
+    <SolidColorBrush x:Key="GitDeletedBrush" Color="{DynamicResource gitDecoration.deletedResourceForeground}" />
+    <SolidColorBrush x:Key="GitRenamedBrush" Color="{DynamicResource gitDecoration.renamedResourceForeground}" />
+    <SolidColorBrush x:Key="GitConflictedBrush" Color="{DynamicResource gitDecoration.conflictingResourceForeground}" />
+    <SolidColorBrush x:Key="GitIgnoredBrush" Color="{DynamicResource gitDecoration.ignoredResourceForeground}" />
     <!--  Git graph: the lane colours in turn (Views/GitGraphCell), and the branch / tag labels  -->
-    <SolidColorBrush Color="{DynamicResource scmGraph.foreground1}" x:Key="GitGraphLane1Brush" />
-    <SolidColorBrush Color="{DynamicResource scmGraph.foreground2}" x:Key="GitGraphLane2Brush" />
-    <SolidColorBrush Color="{DynamicResource scmGraph.foreground3}" x:Key="GitGraphLane3Brush" />
-    <SolidColorBrush Color="{DynamicResource scmGraph.foreground4}" x:Key="GitGraphLane4Brush" />
-    <SolidColorBrush Color="{DynamicResource scmGraph.foreground5}" x:Key="GitGraphLane5Brush" />
-    <SolidColorBrush Color="{DynamicResource scmGraph.historyItemRefColor}" x:Key="GitGraphBranchBrush" />
-    <SolidColorBrush Color="{DynamicResource scmGraph.historyItemRemoteRefColor}" x:Key="GitGraphRemoteBranchBrush" />
-    <SolidColorBrush Color="{DynamicResource app.scmGraph.tagColor}" x:Key="GitGraphTagBrush" />
-    <SolidColorBrush Color="{DynamicResource app.scmGraph.labelForeground}" x:Key="GitGraphLabelForegroundBrush" />
+    <SolidColorBrush x:Key="GitGraphLane1Brush" Color="{DynamicResource scmGraph.foreground1}" />
+    <SolidColorBrush x:Key="GitGraphLane2Brush" Color="{DynamicResource scmGraph.foreground2}" />
+    <SolidColorBrush x:Key="GitGraphLane3Brush" Color="{DynamicResource scmGraph.foreground3}" />
+    <SolidColorBrush x:Key="GitGraphLane4Brush" Color="{DynamicResource scmGraph.foreground4}" />
+    <SolidColorBrush x:Key="GitGraphLane5Brush" Color="{DynamicResource scmGraph.foreground5}" />
+    <SolidColorBrush x:Key="GitGraphBranchBrush" Color="{DynamicResource scmGraph.historyItemRefColor}" />
+    <SolidColorBrush x:Key="GitGraphRemoteBranchBrush" Color="{DynamicResource scmGraph.historyItemRemoteRefColor}" />
+    <SolidColorBrush x:Key="GitGraphTagBrush" Color="{DynamicResource app.scmGraph.tagColor}" />
+    <SolidColorBrush x:Key="GitGraphLabelForegroundBrush" Color="{DynamicResource app.scmGraph.labelForeground}" />
 
     <!--  Test Explorer: a test's result  -->
-    <SolidColorBrush Color="{DynamicResource testing.iconPassed}" x:Key="TestPassedBrush" />
-    <SolidColorBrush Color="{DynamicResource testing.iconFailed}" x:Key="TestFailedBrush" />
-    <SolidColorBrush Color="{DynamicResource testing.iconSkipped}" x:Key="TestSkippedBrush" />
+    <SolidColorBrush x:Key="TestPassedBrush" Color="{DynamicResource testing.iconPassed}" />
+    <SolidColorBrush x:Key="TestFailedBrush" Color="{DynamicResource testing.iconFailed}" />
+    <SolidColorBrush x:Key="TestSkippedBrush" Color="{DynamicResource testing.iconSkipped}" />
 
     <!--  Diff view (Editor/Diff/DiffLineRenderer, DiffOverviewRuler)  -->
-    <SolidColorBrush Color="{DynamicResource diffEditor.insertedLineBackground}" x:Key="DiffInsertedLineBrush" />
-    <SolidColorBrush Color="{DynamicResource diffEditor.removedLineBackground}" x:Key="DiffRemovedLineBrush" />
-    <SolidColorBrush Color="{DynamicResource diffEditor.diagonalFill}" x:Key="DiffFillerLineBrush" />
-    <SolidColorBrush Color="{DynamicResource diffEditor.insertedTextBackground}" x:Key="DiffInsertedTextBrush" />
-    <SolidColorBrush Color="{DynamicResource diffEditor.removedTextBackground}" x:Key="DiffRemovedTextBrush" />
-    <SolidColorBrush Color="{DynamicResource diffEditorOverview.insertedForeground}" x:Key="DiffOverviewInsertedBrush" />
-    <SolidColorBrush Color="{DynamicResource diffEditorOverview.removedForeground}" x:Key="DiffOverviewRemovedBrush" />
+    <SolidColorBrush x:Key="DiffInsertedLineBrush" Color="{DynamicResource diffEditor.insertedLineBackground}" />
+    <SolidColorBrush x:Key="DiffRemovedLineBrush" Color="{DynamicResource diffEditor.removedLineBackground}" />
+    <SolidColorBrush x:Key="DiffFillerLineBrush" Color="{DynamicResource diffEditor.diagonalFill}" />
+    <SolidColorBrush x:Key="DiffInsertedTextBrush" Color="{DynamicResource diffEditor.insertedTextBackground}" />
+    <SolidColorBrush x:Key="DiffRemovedTextBrush" Color="{DynamicResource diffEditor.removedTextBackground}" />
+    <SolidColorBrush x:Key="DiffOverviewInsertedBrush" Color="{DynamicResource diffEditorOverview.insertedForeground}" />
+    <SolidColorBrush x:Key="DiffOverviewRemovedBrush" Color="{DynamicResource diffEditorOverview.removedForeground}" />
 
     <!--  The Claude panel (Views/AgentChatView)  -->
-    <SolidColorBrush Color="{DynamicResource textPreformat.foreground}" x:Key="ChatInlineCodeForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource textPreformat.background}" x:Key="ChatInlineCodeBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource textCodeBlock.background}" x:Key="ChatCodeBlockBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource chat.requestBackground}" x:Key="ChatRequestBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource chat.requestBorder}" x:Key="ChatRequestBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource editorWidget.background}" x:Key="ChatInputBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource app.chat.inputBorder}" x:Key="ChatInputBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource focusBorder}" x:Key="ChatInputFocusBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource app.chat.timeline}" x:Key="ChatTimelineBrush" />
-    <SolidColorBrush Color="{DynamicResource app.chat.timelineDot}" x:Key="ChatTimelineDotBrush" />
-    <SolidColorBrush Color="{DynamicResource app.chat.sendBackground}" x:Key="ChatSendBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource app.chat.sendForeground}" x:Key="ChatSendForegroundBrush" />
+    <SolidColorBrush x:Key="ChatInlineCodeForegroundBrush" Color="{DynamicResource textPreformat.foreground}" />
+    <SolidColorBrush x:Key="ChatInlineCodeBackgroundBrush" Color="{DynamicResource textPreformat.background}" />
+    <SolidColorBrush x:Key="ChatCodeBlockBackgroundBrush" Color="{DynamicResource textCodeBlock.background}" />
+    <SolidColorBrush x:Key="ChatRequestBackgroundBrush" Color="{DynamicResource chat.requestBackground}" />
+    <SolidColorBrush x:Key="ChatRequestBorderBrush" Color="{DynamicResource chat.requestBorder}" />
+    <SolidColorBrush x:Key="ChatInputBackgroundBrush" Color="{DynamicResource editorWidget.background}" />
+    <SolidColorBrush x:Key="ChatInputBorderBrush" Color="{DynamicResource app.chat.inputBorder}" />
+    <SolidColorBrush x:Key="ChatInputFocusBorderBrush" Color="{DynamicResource focusBorder}" />
+    <SolidColorBrush x:Key="ChatTimelineBrush" Color="{DynamicResource app.chat.timeline}" />
+    <SolidColorBrush x:Key="ChatTimelineDotBrush" Color="{DynamicResource app.chat.timelineDot}" />
+    <SolidColorBrush x:Key="ChatSendBackgroundBrush" Color="{DynamicResource app.chat.sendBackground}" />
+    <SolidColorBrush x:Key="ChatSendForegroundBrush" Color="{DynamicResource app.chat.sendForeground}" />
 
     <!--  Hover card and diagnostics (Editor/Hover/HoverCard)  -->
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.background}" x:Key="HoverBackgroundBrush" />
+    <SolidColorBrush x:Key="HoverBackgroundBrush" Color="{DynamicResource editorHoverWidget.background}" />
     <!--  Tooltips (Fluent's keys) look like VS Code's hovers: the Git graph's commit card, and every other tooltip  -->
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.background}" x:Key="ToolTipBackground" />
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.foreground}" x:Key="ToolTipForeground" />
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.border}" x:Key="ToolTipBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.foreground}" x:Key="HoverForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.border}" x:Key="HoverBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource editorError.foreground}" x:Key="DiagnosticErrorBrush" />
-    <SolidColorBrush Color="{DynamicResource editorWarning.foreground}" x:Key="DiagnosticWarningBrush" />
-    <SolidColorBrush Color="{DynamicResource editorInfo.foreground}" x:Key="DiagnosticInfoBrush" />
-    <SolidColorBrush Color="{DynamicResource textLink.foreground}" x:Key="LinkBrush" />
+    <SolidColorBrush x:Key="ToolTipBackground" Color="{DynamicResource editorHoverWidget.background}" />
+    <SolidColorBrush x:Key="ToolTipForeground" Color="{DynamicResource editorHoverWidget.foreground}" />
+    <SolidColorBrush x:Key="ToolTipBorderBrush" Color="{DynamicResource editorHoverWidget.border}" />
+    <SolidColorBrush x:Key="HoverForegroundBrush" Color="{DynamicResource editorHoverWidget.foreground}" />
+    <SolidColorBrush x:Key="HoverBorderBrush" Color="{DynamicResource editorHoverWidget.border}" />
+    <SolidColorBrush x:Key="DiagnosticErrorBrush" Color="{DynamicResource editorError.foreground}" />
+    <SolidColorBrush x:Key="DiagnosticWarningBrush" Color="{DynamicResource editorWarning.foreground}" />
+    <SolidColorBrush x:Key="DiagnosticInfoBrush" Color="{DynamicResource editorInfo.foreground}" />
+    <SolidColorBrush x:Key="LinkBrush" Color="{DynamicResource textLink.foreground}" />
     <!--  Editor margins and highlights (Editor/Folding, Editor/CodeActions, Editor/Highlighting, Editor/Debugging)  -->
-    <SolidColorBrush Color="{DynamicResource editorLineNumber.foreground}" x:Key="FoldingMarkerForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorGutter.foldingControlForeground}" x:Key="FoldingMarkerHoverForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorLightBulb.foreground}" x:Key="LightBulbBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.inlineValuesForeground}" x:Key="InlineValueForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.wordHighlightBackground}" x:Key="WordHighlightBrush" />
-    <SolidColorBrush Color="{DynamicResource editorGroup.border}" x:Key="EditorSplitterBrush" />
-    <SolidColorBrush Color="{DynamicResource editorLink.activeForeground}" x:Key="EditorLinkBrush" />
-    <SolidColorBrush Color="{DynamicResource editorCodeLens.foreground}" x:Key="CodeLensForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorCodeLens.foreground}" x:Key="CompletionDetailForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorInlayHint.foreground}" x:Key="InlayHintForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorInlayHint.background}" x:Key="InlayHintBackgroundBrush" />
+    <SolidColorBrush x:Key="FoldingMarkerForegroundBrush" Color="{DynamicResource editorLineNumber.foreground}" />
+    <SolidColorBrush x:Key="FoldingMarkerHoverForegroundBrush" Color="{DynamicResource editorGutter.foldingControlForeground}" />
+    <SolidColorBrush x:Key="LightBulbBrush" Color="{DynamicResource editorLightBulb.foreground}" />
+    <SolidColorBrush x:Key="InlineValueForegroundBrush" Color="{DynamicResource editor.inlineValuesForeground}" />
+    <SolidColorBrush x:Key="WordHighlightBrush" Color="{DynamicResource editor.wordHighlightBackground}" />
+    <SolidColorBrush x:Key="EditorSplitterBrush" Color="{DynamicResource editorGroup.border}" />
+    <SolidColorBrush x:Key="EditorLinkBrush" Color="{DynamicResource editorLink.activeForeground}" />
+    <SolidColorBrush x:Key="CodeLensForegroundBrush" Color="{DynamicResource editorCodeLens.foreground}" />
+    <SolidColorBrush x:Key="CompletionDetailForegroundBrush" Color="{DynamicResource editorCodeLens.foreground}" />
+    <SolidColorBrush x:Key="InlayHintForegroundBrush" Color="{DynamicResource editorInlayHint.foreground}" />
+    <SolidColorBrush x:Key="InlayHintBackgroundBrush" Color="{DynamicResource editorInlayHint.background}" />
     <!--  Avalonia's DataGrid (the debugger's table visualizer): its own keys, mapped to the theme.  -->
-    <SolidColorBrush Color="{DynamicResource sideBarSectionHeader.background}" x:Key="DataGridColumnHeaderBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource sideBarSectionHeader.foreground}" x:Key="DataGridColumnHeaderForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource list.hoverBackground}" x:Key="DataGridColumnHeaderHoveredBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource list.inactiveSelectionBackground}" x:Key="DataGridColumnHeaderPressedBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorGroup.border}" x:Key="DataGridGridLinesBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.background}" x:Key="DataGridRowBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.background}" x:Key="DataGridCellBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource list.activeSelectionBackground}" x:Key="DataGridRowSelectedBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource list.inactiveSelectionBackground}" x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource list.activeSelectionBackground}" x:Key="DataGridRowSelectedHoveredBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource list.inactiveSelectionBackground}" x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" />
+    <SolidColorBrush x:Key="DataGridColumnHeaderBackgroundBrush" Color="{DynamicResource sideBarSectionHeader.background}" />
+    <SolidColorBrush x:Key="DataGridColumnHeaderForegroundBrush" Color="{DynamicResource sideBarSectionHeader.foreground}" />
+    <SolidColorBrush x:Key="DataGridColumnHeaderHoveredBackgroundBrush" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="DataGridColumnHeaderPressedBackgroundBrush" Color="{DynamicResource list.inactiveSelectionBackground}" />
+    <SolidColorBrush x:Key="DataGridGridLinesBrush" Color="{DynamicResource editorGroup.border}" />
+    <SolidColorBrush x:Key="DataGridRowBackgroundBrush" Color="{DynamicResource editor.background}" />
+    <SolidColorBrush x:Key="DataGridCellBackgroundBrush" Color="{DynamicResource editor.background}" />
+    <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="{DynamicResource list.activeSelectionBackground}" />
+    <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="{DynamicResource list.inactiveSelectionBackground}" />
+    <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="{DynamicResource list.activeSelectionBackground}" />
+    <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="{DynamicResource list.inactiveSelectionBackground}" />
 
     <!--  Debugger: DataTips / Locals / Watch values by kind, changed values, the current statement and its arrow.  -->
-    <SolidColorBrush Color="{DynamicResource debugTokenExpression.name}" x:Key="DebugNameBrush" />
-    <SolidColorBrush Color="{DynamicResource debugTokenExpression.value}" x:Key="DebugValueBrush" />
-    <SolidColorBrush Color="{DynamicResource debugTokenExpression.string}" x:Key="DebugStringBrush" />
-    <SolidColorBrush Color="{DynamicResource debugTokenExpression.boolean}" x:Key="DebugBooleanBrush" />
-    <SolidColorBrush Color="{DynamicResource debugTokenExpression.number}" x:Key="DebugNumberBrush" />
-    <SolidColorBrush Color="{DynamicResource debugTokenExpression.error}" x:Key="DebugErrorBrush" />
-    <SolidColorBrush Color="{DynamicResource app.debug.changedValueForeground}" x:Key="DebugChangedValueBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.stackFrameHighlightBackground}" x:Key="StackFrameHighlightBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.focusedStackFrameHighlightBackground}" x:Key="FocusedStackFrameHighlightBrush" />
-    <SolidColorBrush Color="{DynamicResource debugIcon.breakpointCurrentStackframeForeground}" x:Key="CurrentStatementArrowBrush" />
+    <SolidColorBrush x:Key="DebugNameBrush" Color="{DynamicResource debugTokenExpression.name}" />
+    <SolidColorBrush x:Key="DebugValueBrush" Color="{DynamicResource debugTokenExpression.value}" />
+    <SolidColorBrush x:Key="DebugStringBrush" Color="{DynamicResource debugTokenExpression.string}" />
+    <SolidColorBrush x:Key="DebugBooleanBrush" Color="{DynamicResource debugTokenExpression.boolean}" />
+    <SolidColorBrush x:Key="DebugNumberBrush" Color="{DynamicResource debugTokenExpression.number}" />
+    <SolidColorBrush x:Key="DebugErrorBrush" Color="{DynamicResource debugTokenExpression.error}" />
+    <SolidColorBrush x:Key="DebugChangedValueBrush" Color="{DynamicResource app.debug.changedValueForeground}" />
+    <SolidColorBrush x:Key="StackFrameHighlightBrush" Color="{DynamicResource editor.stackFrameHighlightBackground}" />
+    <SolidColorBrush x:Key="FocusedStackFrameHighlightBrush" Color="{DynamicResource editor.focusedStackFrameHighlightBackground}" />
+    <SolidColorBrush x:Key="CurrentStatementArrowBrush" Color="{DynamicResource debugIcon.breakpointCurrentStackframeForeground}" />
     <!--  Bookmarks in the gutter: the theme's link colour (VS Code has no bookmark colour of its own).  -->
-    <SolidColorBrush Color="{DynamicResource textLink.foreground}" x:Key="BookmarkBrush" />
-    <SolidColorBrush Color="{DynamicResource debugIcon.breakpointStackframeForeground}" x:Key="StackFrameArrowBrush" />
-    <SolidColorBrush Color="{DynamicResource widget.shadow}" x:Key="WidgetShadowBrush" />
+    <SolidColorBrush x:Key="BookmarkBrush" Color="{DynamicResource textLink.foreground}" />
+    <SolidColorBrush x:Key="StackFrameArrowBrush" Color="{DynamicResource debugIcon.breakpointStackframeForeground}" />
+    <SolidColorBrush x:Key="WidgetShadowBrush" Color="{DynamicResource widget.shadow}" />
 
     <!--  Overview ruler beside the editor's scrollbar (Editor/Highlighting/OverviewRuler)  -->
-    <SolidColorBrush Color="{DynamicResource editorOverviewRuler.errorForeground}" x:Key="OverviewRulerErrorBrush" />
-    <SolidColorBrush Color="{DynamicResource editorOverviewRuler.warningForeground}" x:Key="OverviewRulerWarningBrush" />
-    <SolidColorBrush Color="{DynamicResource editorOverviewRuler.infoForeground}" x:Key="OverviewRulerInfoBrush" />
-    <SolidColorBrush Color="{DynamicResource editorOverviewRuler.selectionHighlightForeground}" x:Key="OverviewRulerOccurrenceBrush" />
-    <SolidColorBrush Color="{DynamicResource editorOverviewRuler.border}" x:Key="OverviewRulerBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource editorOverviewRuler.findMatchForeground}" x:Key="OverviewRulerFindMatchBrush" />
-    <SolidColorBrush Color="{DynamicResource editorOverviewRuler.addedForeground}" x:Key="OverviewRulerAddedBrush" />
-    <SolidColorBrush Color="{DynamicResource editorOverviewRuler.modifiedForeground}" x:Key="OverviewRulerModifiedBrush" />
-    <SolidColorBrush Color="{DynamicResource editorOverviewRuler.deletedForeground}" x:Key="OverviewRulerDeletedBrush" />
+    <SolidColorBrush x:Key="OverviewRulerErrorBrush" Color="{DynamicResource editorOverviewRuler.errorForeground}" />
+    <SolidColorBrush x:Key="OverviewRulerWarningBrush" Color="{DynamicResource editorOverviewRuler.warningForeground}" />
+    <SolidColorBrush x:Key="OverviewRulerInfoBrush" Color="{DynamicResource editorOverviewRuler.infoForeground}" />
+    <SolidColorBrush x:Key="OverviewRulerOccurrenceBrush" Color="{DynamicResource editorOverviewRuler.selectionHighlightForeground}" />
+    <SolidColorBrush x:Key="OverviewRulerBorderBrush" Color="{DynamicResource editorOverviewRuler.border}" />
+    <SolidColorBrush x:Key="OverviewRulerFindMatchBrush" Color="{DynamicResource editorOverviewRuler.findMatchForeground}" />
+    <SolidColorBrush x:Key="OverviewRulerAddedBrush" Color="{DynamicResource editorOverviewRuler.addedForeground}" />
+    <SolidColorBrush x:Key="OverviewRulerModifiedBrush" Color="{DynamicResource editorOverviewRuler.modifiedForeground}" />
+    <SolidColorBrush x:Key="OverviewRulerDeletedBrush" Color="{DynamicResource editorOverviewRuler.deletedForeground}" />
 
     <!--  Git change bars beside the line numbers (Editor/GitChanges/GitChangeMargin)  -->
-    <SolidColorBrush Color="{DynamicResource editorGutter.addedBackground}" x:Key="GitGutterAddedBrush" />
-    <SolidColorBrush Color="{DynamicResource editorGutter.modifiedBackground}" x:Key="GitGutterModifiedBrush" />
-    <SolidColorBrush Color="{DynamicResource editorGutter.deletedBackground}" x:Key="GitGutterDeletedBrush" />
-    <SolidColorBrush Color="{DynamicResource editorCursor.foreground}" x:Key="OverviewRulerCaretBrush" />
-    <SolidColorBrush Color="{DynamicResource scrollbarSlider.background}" x:Key="OverviewRulerViewportBrush" />
-    <SolidColorBrush Color="{DynamicResource scrollbarSlider.hoverBackground}" x:Key="OverviewRulerViewportHoverBrush" />
-    <SolidColorBrush Color="{DynamicResource scrollbarSlider.activeBackground}" x:Key="OverviewRulerViewportActiveBrush" />
+    <SolidColorBrush x:Key="GitGutterAddedBrush" Color="{DynamicResource editorGutter.addedBackground}" />
+    <SolidColorBrush x:Key="GitGutterModifiedBrush" Color="{DynamicResource editorGutter.modifiedBackground}" />
+    <SolidColorBrush x:Key="GitGutterDeletedBrush" Color="{DynamicResource editorGutter.deletedBackground}" />
+    <SolidColorBrush x:Key="OverviewRulerCaretBrush" Color="{DynamicResource editorCursor.foreground}" />
+    <SolidColorBrush x:Key="OverviewRulerViewportBrush" Color="{DynamicResource scrollbarSlider.background}" />
+    <SolidColorBrush x:Key="OverviewRulerViewportHoverBrush" Color="{DynamicResource scrollbarSlider.hoverBackground}" />
+    <SolidColorBrush x:Key="OverviewRulerViewportActiveBrush" Color="{DynamicResource scrollbarSlider.activeBackground}" />
 
     <!--  Run and debug buttons (the toolbar's play/stop, the debug toolbar)  -->
-    <SolidColorBrush Color="{DynamicResource debugIcon.startForeground}" x:Key="DebugStartBrush" />
+    <SolidColorBrush x:Key="DebugStartBrush" Color="{DynamicResource debugIcon.startForeground}" />
     <!--  The Debug tab's Diagnostics graphs (Visual Studio's Diagnostic Tools: memory in yellow, CPU in blue)  -->
-    <SolidColorBrush Color="{DynamicResource charts.yellow}" x:Key="DiagnosticsMemoryBrush" />
-    <SolidColorBrush Color="{DynamicResource charts.blue}" x:Key="DiagnosticsCpuBrush" />
-    <SolidColorBrush Color="{DynamicResource debugIcon.stopForeground}" x:Key="DebugStopBrush" />
-    <SolidColorBrush Color="{DynamicResource debugIcon.restartForeground}" x:Key="DebugRestartBrush" />
-    <SolidColorBrush Color="{DynamicResource debugIcon.continueForeground}" x:Key="DebugContinueBrush" />
+    <SolidColorBrush x:Key="DiagnosticsMemoryBrush" Color="{DynamicResource charts.yellow}" />
+    <SolidColorBrush x:Key="DiagnosticsCpuBrush" Color="{DynamicResource charts.blue}" />
+    <!--  Two-colour icons' accents (Views/TwoToneIcon): VS Code's chart colours, so a theme can set them  -->
+    <SolidColorBrush x:Key="IconAccentGreenBrush" Color="{DynamicResource charts.green}" />
+    <SolidColorBrush x:Key="IconAccentRedBrush" Color="{DynamicResource charts.red}" />
+    <!--  Icons by name (TwoToneIcon.IconKey): Icon.X.Brush colours the shape, Icon.X.AccentBrush its second shape  -->
+    <SolidColorBrush x:Key="Icon.Folder.Brush" Color="{DynamicResource app.icon.folder}" />
+    <SolidColorBrush x:Key="Icon.SolutionTiles.AccentBrush" Color="{DynamicResource charts.purple}" />
+    <SolidColorBrush x:Key="Icon.CSharpProject.AccentBrush" Color="{DynamicResource charts.green}" />
+    <SolidColorBrush x:Key="Icon.CSharp.Brush" Color="{DynamicResource charts.green}" />
+    <SolidColorBrush x:Key="Icon.AxamlFile.AccentBrush" Color="{DynamicResource terminal.ansiBlue}" />
+    <SolidColorBrush x:Key="Icon.NewItem.AccentBrush" Color="{DynamicResource charts.green}" />
+    <SolidColorBrush x:Key="Icon.NewFolder.Brush" Color="{DynamicResource app.icon.folder}" />
+    <SolidColorBrush x:Key="Icon.NewFolder.AccentBrush" Color="{DynamicResource charts.green}" />
+    <!--  The side toolbar (panels): Explorer, Find in Files, Test Explorer, Terminal, Claude  -->
+    <SolidColorBrush x:Key="Icon.FolderMultipleOutline.Brush" Color="{DynamicResource app.icon.folder}" />
+    <SolidColorBrush x:Key="Icon.Search.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.FlaskEmptyOutline.Brush" Color="{DynamicResource charts.yellow}" />
+    <SolidColorBrush x:Key="Icon.Console.Brush" Color="{DynamicResource charts.green}" />
+    <SolidColorBrush x:Key="Icon.Sparkle.Brush" Color="{DynamicResource charts.orange}" />
+    <SolidColorBrush x:Key="Icon.CodeJson.Brush" Color="{DynamicResource charts.yellow}" />
+    <SolidColorBrush x:Key="Icon.CodeXml.Brush" Color="{DynamicResource charts.orange}" />
+    <SolidColorBrush x:Key="Icon.ContentSaveOutline.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.ContentSaveAllOutline.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="DebugStopBrush" Color="{DynamicResource debugIcon.stopForeground}" />
+    <SolidColorBrush x:Key="DebugRestartBrush" Color="{DynamicResource debugIcon.restartForeground}" />
+    <SolidColorBrush x:Key="DebugContinueBrush" Color="{DynamicResource debugIcon.continueForeground}" />
 
     <!--  AvaloniaEdit's pop-ups: completion list, its description tip, the overload viewer, the find panel  -->
-    <SolidColorBrush Color="{DynamicResource editorSuggestWidget.background}" x:Key="CompletionListBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorSuggestWidget.foreground}" x:Key="CompletionListForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorSuggestWidget.border}" x:Key="CompletionListBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource editorSuggestWidget.selectedBackground}" x:Key="CompletionListSelectedBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorSuggestWidget.selectedForeground}" x:Key="CompletionListSelectedForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.background}" x:Key="CompletionToolTipBackground" />
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.foreground}" x:Key="CompletionToolTipForeground" />
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.border}" x:Key="CompletionToolTipBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.background}" x:Key="OverloadViewerBackground" />
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.foreground}" x:Key="OverloadViewerForeground" />
-    <SolidColorBrush Color="{DynamicResource editorHoverWidget.border}" x:Key="OverloadViewerBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource editorWidget.background}" x:Key="SearchPanelBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorWidget.border}" x:Key="SearchPanelBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource editorWidget.foreground}" x:Key="SearchPanelForegroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorWidget.foreground}" Opacity="0.75" x:Key="SearchPanelMessageBrush" />
-    <!--  The find panel's buttons and options (Styles/SearchPanelTheme.axaml): a translucent grey hover that shows on
-          light and dark themes alike, and the accent colour for an option that's on (no theme sets VS Code's
-          inputOption.* keys).  -->
-    <SolidColorBrush Color="#33808080" x:Key="SearchPanelButtonHoverBrush" />
-    <SolidColorBrush Color="#55808080" x:Key="SearchPanelButtonPressedBrush" />
-    <SolidColorBrush Color="{DynamicResource SystemAccentColor}" Opacity="0.3" x:Key="SearchPanelOptionCheckedBrush" />
-    <SolidColorBrush Color="{DynamicResource SystemAccentColor}" x:Key="SearchPanelOptionCheckedBorderBrush" />
+    <SolidColorBrush x:Key="CompletionListBackgroundBrush" Color="{DynamicResource editorSuggestWidget.background}" />
+    <SolidColorBrush x:Key="CompletionListForegroundBrush" Color="{DynamicResource editorSuggestWidget.foreground}" />
+    <SolidColorBrush x:Key="CompletionListBorderBrush" Color="{DynamicResource editorSuggestWidget.border}" />
+    <SolidColorBrush x:Key="CompletionListSelectedBackgroundBrush" Color="{DynamicResource editorSuggestWidget.selectedBackground}" />
+    <SolidColorBrush x:Key="CompletionListSelectedForegroundBrush" Color="{DynamicResource editorSuggestWidget.selectedForeground}" />
+    <SolidColorBrush x:Key="CompletionToolTipBackground" Color="{DynamicResource editorHoverWidget.background}" />
+    <SolidColorBrush x:Key="CompletionToolTipForeground" Color="{DynamicResource editorHoverWidget.foreground}" />
+    <SolidColorBrush x:Key="CompletionToolTipBorderBrush" Color="{DynamicResource editorHoverWidget.border}" />
+    <SolidColorBrush x:Key="OverloadViewerBackground" Color="{DynamicResource editorHoverWidget.background}" />
+    <SolidColorBrush x:Key="OverloadViewerForeground" Color="{DynamicResource editorHoverWidget.foreground}" />
+    <SolidColorBrush x:Key="OverloadViewerBorderBrush" Color="{DynamicResource editorHoverWidget.border}" />
+    <SolidColorBrush x:Key="SearchPanelBackgroundBrush" Color="{DynamicResource editorWidget.background}" />
+    <SolidColorBrush x:Key="SearchPanelBorderBrush" Color="{DynamicResource editorWidget.border}" />
+    <SolidColorBrush x:Key="SearchPanelForegroundBrush" Color="{DynamicResource editorWidget.foreground}" />
+    <SolidColorBrush
+        x:Key="SearchPanelMessageBrush"
+        Opacity="0.75"
+        Color="{DynamicResource editorWidget.foreground}" />
+    <!--
+        The find panel's buttons and options (Styles/SearchPanelTheme.axaml): a translucent grey hover that shows on
+        light and dark themes alike, and the accent colour for an option that's on (no theme sets VS Code's
+        inputOption.* keys).
+    -->
+    <SolidColorBrush x:Key="SearchPanelButtonHoverBrush" Color="#33808080" />
+    <SolidColorBrush x:Key="SearchPanelButtonPressedBrush" Color="#55808080" />
+    <SolidColorBrush
+        x:Key="SearchPanelOptionCheckedBrush"
+        Opacity="0.3"
+        Color="{DynamicResource SystemAccentColor}" />
+    <SolidColorBrush x:Key="SearchPanelOptionCheckedBorderBrush" Color="{DynamicResource SystemAccentColor}" />
 
     <!--  Preview design grid (Views/PreviewGridLines)  -->
-    <SolidColorBrush Color="{DynamicResource app.preview.gridLine}" x:Key="PreviewGridLineBrush" />
-    <SolidColorBrush Color="{DynamicResource app.preview.gridLineMajor}" x:Key="PreviewGridLineMajorBrush" />
+    <SolidColorBrush x:Key="PreviewGridLineBrush" Color="{DynamicResource app.preview.gridLine}" />
+    <SolidColorBrush x:Key="PreviewGridLineMajorBrush" Color="{DynamicResource app.preview.gridLineMajor}" />
 
     <!--  Dragging a tab: the drop guides (Styles/DockStyles.axaml) and where it would land (Dock's, shown half see-through).  -->
-    <SolidColorBrush Color="{DynamicResource editorWidget.background}" x:Key="DockGuideBackgroundBrush" />
-    <SolidColorBrush Color="{DynamicResource editorWidget.border}" x:Key="DockGuideBorderBrush" />
-    <SolidColorBrush Color="{DynamicResource editor.foreground}" x:Key="DockGuideGlyphBrush" />
-    <SolidColorBrush Color="{DynamicResource focusBorder}" x:Key="DockGuideAccentBrush" />
-    <SolidColorBrush Color="{DynamicResource focusBorder}" x:Key="DockTargetIndicatorBrush" />
-    <DrawingBrush x:Key="CheckerboardBrush" DestinationRect="0,0,16,16" TileMode="Tile">
+    <SolidColorBrush x:Key="DockGuideBackgroundBrush" Color="{DynamicResource editorWidget.background}" />
+    <SolidColorBrush x:Key="DockGuideBorderBrush" Color="{DynamicResource editorWidget.border}" />
+    <SolidColorBrush x:Key="DockGuideGlyphBrush" Color="{DynamicResource editor.foreground}" />
+    <SolidColorBrush x:Key="DockGuideAccentBrush" Color="{DynamicResource focusBorder}" />
+    <SolidColorBrush x:Key="DockTargetIndicatorBrush" Color="{DynamicResource focusBorder}" />
+    <DrawingBrush
+        x:Key="CheckerboardBrush"
+        DestinationRect="0,0,16,16"
+        TileMode="Tile">
         <DrawingBrush.Drawing>
             <DrawingGroup>
                 <GeometryDrawing Brush="#FFFFFF" Geometry="M0,0 H16 V16 H0 Z" />

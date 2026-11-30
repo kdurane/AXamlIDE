@@ -118,10 +118,13 @@ public static class PublishProfileStore
         File.Delete(profile.FilePath + ".user");   // no error if it isn't there
     }
 
-    /// <summary>VS's Import Profile: copy a .pubxml into the project (renamed if the name's taken) and read it.</summary>
-    public static PublishProfile Import(string projectPath, string sourcePath)
+    /// <summary>
+    /// VS's Import Profile: copy a .pubxml into the project and read it. It's called <paramref name="name"/> when
+    /// given, else keeps its file name (with a number added if that's taken).
+    /// </summary>
+    public static PublishProfile Import(string projectPath, string sourcePath, string? name = null)
     {
-        var name = Path.GetFileNameWithoutExtension(sourcePath);
+        name ??= Path.GetFileNameWithoutExtension(sourcePath);
         var target = PathFor(projectPath, name);
         if (string.Equals(Path.GetFullPath(sourcePath), Path.GetFullPath(target), StringComparison.Ordinal))
             return Read(target);   // it's already one of the project's
@@ -133,10 +136,14 @@ public static class PublishProfileStore
         return Read(target);
     }
 
-    /// <summary>A new profile for <paramref name="target"/>, named as VS does (FolderProfile, FolderProfile1...).</summary>
-    public static PublishProfile NewProfile(string projectPath, PublishTarget target, string location, string? targetFramework)
+    /// <summary>
+    /// A new profile for <paramref name="target"/>, called <paramref name="name"/>, else named as VS does
+    /// (<see cref="DefaultName"/>).
+    /// </summary>
+    public static PublishProfile NewProfile(string projectPath, PublishTarget target, string location, string? targetFramework,
+        string? name = null)
     {
-        var name = UniqueName(projectPath, target.Id + "Profile");
+        name ??= DefaultName(projectPath, target);
         return new PublishProfile(name, PathFor(projectPath, name), target.Id, location, TargetFramework: targetFramework);
     }
 
@@ -148,17 +155,38 @@ public static class PublishProfileStore
         => string.Join('/', new[] { "bin", configuration, targetFramework, runtimeIdentifier, "publish" }.Where(part => !string.IsNullOrEmpty(part))) + "/";
 
     /// <summary>
-    /// The location after a change of configuration, framework or runtime: if it was the default for the old
-    /// settings it becomes the default for the new ones (as VS's dialog does); a folder the user chose stays.
+    /// The location after a change of configuration, framework or runtime, as VS's dialog does: a folder still in the
+    /// default shape for the old settings follows the new ones; a folder the user chose stays. The default shape is
+    /// bin/{configuration}/{framework}/publish/ with the runtime, if any, before publish/ (dotnet's layout) or after it
+    /// (VS's: publish/win-x64/), and any runtime or none, so a folder that missed an earlier change still follows.
+    /// The runtime stays on the side of publish/ it was on.
     /// </summary>
     public static string FollowDefaultLocation(string location,
         (string Configuration, string? TargetFramework, string? Runtime) before,
         (string Configuration, string? TargetFramework, string? Runtime) after)
     {
-        static string Normal(string path) => path.Trim().Replace('\\', '/').TrimEnd('/');
-        var wasDefault = string.Equals(Normal(location),
-            Normal(DefaultLocation(before.Configuration, before.TargetFramework, before.Runtime)), StringComparison.OrdinalIgnoreCase);
-        return wasDefault ? DefaultLocation(after.Configuration, after.TargetFramework, after.Runtime) : location;
+        var parts = location.Trim().Replace('\\', '/').TrimEnd('/').Split('/');
+        var head = new[] { "bin", before.Configuration, before.TargetFramework }.Where(part => !string.IsNullOrEmpty(part)).ToArray();
+        if (parts.Length < head.Length + 1 || !parts.Take(head.Length).SequenceEqual(head, StringComparer.OrdinalIgnoreCase))
+            return location;
+
+        bool IsRuntime(string part) => PublishTargets.Runtimes.Contains(part, StringComparer.OrdinalIgnoreCase)
+                                       || string.Equals(part, before.Runtime, StringComparison.OrdinalIgnoreCase);
+        bool IsPublish(string part) => string.Equals(part, "publish", StringComparison.OrdinalIgnoreCase);
+        var rest = parts[head.Length..];
+        var runtimeAfterPublish = rest switch
+        {
+            [var p] when IsPublish(p) => false,
+            [var r, var p] when IsRuntime(r) && IsPublish(p) => false,
+            [var p, var r] when IsPublish(p) && IsRuntime(r) => true,
+            _ => (bool?)null
+        };
+        if (runtimeAfterPublish is not { } vsLayout)
+            return location;
+
+        if (!vsLayout || string.IsNullOrEmpty(after.Runtime))
+            return DefaultLocation(after.Configuration, after.TargetFramework, after.Runtime);
+        return DefaultLocation(after.Configuration, after.TargetFramework, null) + after.Runtime + "/";
     }
 
     /// <summary>A folder picked with Browse, as a profile keeps it: relative inside the project (bin/...), else full.</summary>
@@ -169,6 +197,9 @@ public static class PublishProfileStore
             ? folder
             : relative.Replace('\\', '/') + "/";
     }
+
+    /// <summary>The name VS gives a new profile: FolderProfile, then FolderProfile1, FolderProfile2...</summary>
+    public static string DefaultName(string projectPath, PublishTarget target) => UniqueName(projectPath, target.Id + "Profile");
 
     /// <summary><paramref name="baseName"/>, or with the first number after it that no profile has.</summary>
     public static string UniqueName(string projectPath, string baseName)

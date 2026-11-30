@@ -4,30 +4,30 @@
     they come from the data.
 -->
 <UserControl
-d:DesignHeight="400"
     x:Class="AXamlIDE.Views.VisualizerView"
-    x:DataType="vm:VisualizerDockable"
-Design.DataContext="{x:Static design:DesignData.Visualizer}"
-d:DesignWidth="800"
-mc:Ignorable="d"
     xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:avaloniaEdit="https://github.com/avaloniaui/avaloniaedit"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-xmlns:design="using:AXamlIDE.SampleData"
-xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:AXamlIDE.ViewModels"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    
+    d:DesignHeight="400"
+    d:DesignWidth="800"
+    x:DataType="vm:VisualizerDockable"
+    Design.DataContext="{x:Static design:DesignData.Visualizer}"
+    mc:Ignorable="d">
+
     <DockPanel Background="{DynamicResource DockSurfaceEditorBrush}">
         <!--  Toolbar: what it is, how many, and the actions for the kind shown.  -->
         <Grid
+            Margin="8,6"
             ColumnDefinitions="Auto,*,Auto"
-            DockPanel.Dock="Top"
-            Margin="8,6">
+            DockPanel.Dock="Top">
             <StackPanel
+                VerticalAlignment="Center"
                 Orientation="Horizontal"
-                Spacing="12"
-                VerticalAlignment="Center">
+                Spacing="12">
                 <TextBlock FontWeight="SemiBold" Text="{Binding Expression}" />
                 <TextBlock Opacity="0.75" Text="{Binding Status}" />
                 <TextBlock
@@ -45,51 +45,52 @@ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                 Orientation="Horizontal"
                 Spacing="6">
                 <ComboBox
+                    MinHeight="25"
+                    Padding="8,3"
                     IsVisible="{Binding IsString}"
                     ItemsSource="{Binding Formats}"
-                    MinHeight="0"
-                    Padding="8,3"
                     SelectedItem="{Binding Format}"
                     ToolTip.Tip="Show the string as it is, formatted, or (a JSON array) as a table" />
                 <TextBox
+                    Width="200"
+                    MinHeight="0"
                     Classes="SearchBox"
                     IsVisible="{Binding IsTable}"
-                    MinHeight="0"
                     PlaceholderText="Filter"
-                    Text="{Binding Filter}"
-                    Width="200" />
+                    Text="{Binding Filter}" />
                 <Button
+                    Padding="8,3"
                     Command="{Binding OpenInExcelCommand}"
                     IsVisible="{Binding IsTable}"
-                    Padding="8,3"
                     ToolTip.Tip="Open the rows shown in a new workbook (.xlsx) in your spreadsheet app">
                     Open in Excel
                 </Button>
                 <Button
+                    Padding="8,3"
                     Command="{Binding OpenAsCsvCommand}"
                     IsVisible="{Binding IsTable}"
-                    Padding="8,3"
                     ToolTip.Tip="Open the rows shown as a .csv file in your spreadsheet app">
                     Open as CSV
                 </Button>
                 <Button
+                    Padding="8,3"
                     Command="{Binding CopyTextCommand}"
-                    IsVisible="{Binding IsText}"
-                    Padding="8,3">
+                    IsVisible="{Binding IsText}">
                     Copy
                 </Button>
             </StackPanel>
         </Grid>
 
         <ProgressBar
-            DockPanel.Dock="Top"
             Height="2"
+            MinHeight="0"
+            DockPanel.Dock="Top"
             IsIndeterminate="True"
-            IsVisible="{Binding IsLoading}"
-            MinHeight="0" />
+            IsVisible="{Binding IsLoading}" />
 
         <Panel>
             <DataGrid
+                Name="Table"
                 CanUserReorderColumns="True"
                 CanUserResizeColumns="True"
                 CanUserSortColumns="True"
@@ -98,12 +99,12 @@ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                 IsReadOnly="True"
                 IsVisible="{Binding IsTable}"
                 ItemsSource="{Binding Rows}"
-                Name="Table" />
+                RowHeight="20" />
             <avaloniaEdit:TextEditor
+                Name="TextView"
                 FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
                 IsReadOnly="True"
                 IsVisible="{Binding IsText}"
-                Name="TextView"
                 ShowLineNumbers="True"
                 WordWrap="True" />
         </Panel>

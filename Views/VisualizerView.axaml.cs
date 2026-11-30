@@ -20,7 +20,7 @@ public partial class VisualizerView : UserControl
         InitializeComponent();
     }
 
-    protected override void OnDataContextChanged(System.EventArgs e)
+    protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
         if (DataContext is not VisualizerDockable page)
@@ -63,8 +63,8 @@ public partial class VisualizerView : UserControl
     {
         public int Compare(object? x, object? y)
         {
-            var a = (x as object?[]) is { } left && column < left.Length ? left[column] : null;
-            var b = (y as object?[]) is { } right && column < right.Length ? right[column] : null;
+            var a = x as object?[] is { } left && column < left.Length ? left[column] : null;
+            var b = y as object?[] is { } right && column < right.Length ? right[column] : null;
             if (a is null || b is null)
                 return a is null ? b is null ? 0 : -1 : 1;
             if (a.GetType() == b.GetType() && a is IComparable comparable)

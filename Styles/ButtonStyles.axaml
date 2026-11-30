@@ -1,7 +1,7 @@
 ﻿<!--
 App-wide button looks, picked with a class (Classes="icon"). Colours come from Styles/ThemeResources.axaml.
 -->
-<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Styles xmlns="https://github.com/avaloniaui" xmlns:views="using:AXamlIDE.Views" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Design.PreviewWith>
         <StackPanel Margin="20" Spacing="8">
             <Button Classes="icon">
@@ -36,6 +36,11 @@ App-wide button looks, picked with a class (Classes="icon"). Colours come from S
     <Style Selector="Button.icon PathIcon">
         <Setter Property="Width" Value="10" />
         <Setter Property="Height" Value="10" />
+    </Style>
+    <!--  A TwoToneIcon draws on a 24 x 24 grid with a margin, so it needs a little more room to look the same size  -->
+    <Style Selector="Button.icon views|TwoToneIcon">
+        <Setter Property="Width" Value="13" />
+        <Setter Property="Height" Value="13" />
     </Style>
 
     <!--

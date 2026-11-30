@@ -1,11 +1,7 @@
 <UserControl
     x:Class="AXamlIDE.Views.ExplorerView"
-    x:DataType="vm:ExplorerViewModel"
-    Design.DataContext="{x:Static design:DesignData.Explorer}"
-    d:DesignWidth="320"
-    d:DesignHeight="520"
-    mc:Ignorable="d"
     xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:design="using:AXamlIDE.SampleData"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -14,19 +10,37 @@
     xmlns:stylefolder="using:AXamlIDE.Styles"
     xmlns:views="using:AXamlIDE.Views"
     xmlns:vm="using:AXamlIDE.ViewModels"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    d:DesignHeight="520"
+    d:DesignWidth="320"
+    x:DataType="vm:ExplorerViewModel"
+    Design.DataContext="{x:Static design:DesignData.Explorer}"
+    mc:Ignorable="d">
 
     <UserControl.Resources>
-        <stylefolder:IconKeyConverter x:Key="IconConverter"/>
+        <stylefolder:IconKeyConverter x:Key="IconConverter" />
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ThemeBackgroundBrush}" RowDefinitions="Auto,*">
         <!--  Visual Studio's Solution Explorer toolbar: sync with the active document, refresh, collapse all, new item / folder.  -->
         <StackPanel
+            Margin="6,3"
             HorizontalAlignment="Right"
-            Margin="6,2"
             Orientation="Horizontal"
-            Spacing="2">
+            Spacing="6">
+            <!--  Bigger than the app's small icon buttons: the explorer's toolbar is used a lot (the user asked)  -->
+            <StackPanel.Styles>
+                <Style Selector="Button.icon">
+                    <Setter Property="Padding" Value="4" />
+                </Style>
+                <Style Selector="Button.icon PathIcon">
+                    <Setter Property="Width" Value="12" />
+                    <Setter Property="Height" Value="12" />
+                </Style>
+                <Style Selector="Button.icon views|TwoToneIcon">
+                    <Setter Property="Width" Value="14" />
+                    <Setter Property="Height" Value="14" />
+                </Style>
+            </StackPanel.Styles>
             <Button
                 Classes="icon"
                 Command="{Binding SyncWithActiveDocumentCommand}"
@@ -47,23 +61,29 @@
                 <PathIcon Data="{DynamicResource Icon.CollapseAll}" />
             </Button>
             <Button
+                shell:KeyMap.ShortcutTip="New Item..."
                 Classes="icon"
-                Command="{Binding NewItemCommand}"
-                shell:KeyMap.ShortcutTip="New Item...">
-                <PathIcon Data="{DynamicResource Icon.FilePlus}" />
+                Command="{Binding NewItemCommand}">
+                <views:TwoToneIcon
+                    Width="16"
+                    Height="16"
+                    IconKey="Icon.NewItem" />
             </Button>
             <Button
+                shell:KeyMap.ShortcutTip="New Folder..."
                 Classes="icon"
-                Command="{Binding NewFolderCommand}"
-                shell:KeyMap.ShortcutTip="New Folder...">
-                <PathIcon Data="{DynamicResource Icon.FolderPlus}" />
+                Command="{Binding NewFolderCommand}">
+                <views:TwoToneIcon
+                    Width="18"
+                    Height="18"
+                    IconKey="Icon.NewFolder" />
             </Button>
         </StackPanel>
         <TreeView
-            Foreground="{DynamicResource ThemeForegroundBrush}"
-            Grid.Row="1"
-            ItemsSource="{Binding Workspace.Roots}"
             Name="FileTree"
+            Grid.Row="1"
+            Foreground="{DynamicResource ThemeForegroundBrush}"
+            ItemsSource="{Binding Workspace.Roots}"
             SelectedItem="{Binding Workspace.SelectedNode, Mode=TwoWay}">
             <TreeView.Styles>
                 <Style Selector="TreeViewItem">
@@ -83,10 +103,10 @@
             <TreeView.ItemTemplate>
                 <TreeDataTemplate DataType="{x:Type models:ProjectTreeNode}" ItemsSource="{Binding Children}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                        <PathIcon
-                            Data="{Binding Icon,Converter={StaticResource IconConverter}}"
-                            Height="12"
-                            Width="12" />
+                        <views:TwoToneIcon
+                            Width="14"
+                            Height="14"
+                            IconKey="{Binding Icon}" />
                         <TextBlock
                             FontSize="12"
                             Foreground="{Binding GitState, Converter={x:Static views:GitStateConverters.Brush}}"
@@ -100,39 +120,42 @@
                         </TextBlock>
                         <!--  Git state letter (M, U, A...); empty for unchanged files, folders show only the colour  -->
                         <TextBlock
+                            Margin="4,0,0,0"
+                            VerticalAlignment="Center"
                             FontSize="11"
                             Foreground="{Binding GitState, Converter={x:Static views:GitStateConverters.Brush}}"
                             IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static models:NodeKind.File}}"
-                            Margin="4,0,0,0"
-                            Text="{Binding GitState, Converter={x:Static views:GitStateConverters.Letter}}"
-                            VerticalAlignment="Center" />
+                            Text="{Binding GitState, Converter={x:Static views:GitStateConverters.Letter}}" />
                     </StackPanel>
                 </TreeDataTemplate>
             </TreeView.ItemTemplate>
             <!--
-            Right-click menu (the standard ContextMenu template lays it out and lines up the shortcuts).
-            Its DataContext is an ExplorerNodeMenu for the clicked node, set when it opens (ExplorerView.axaml.cs).
+                Right-click menu (the standard ContextMenu template lays it out and lines up the shortcuts).
+                Its DataContext is an ExplorerNodeMenu for the clicked node, set when it opens (ExplorerView.axaml.cs).
             -->
             <TreeView.ContextMenu>
-                <ContextMenu Opening="OnMenuOpening" x:DataType="vm:ExplorerNodeMenu" MinWidth="260">
+                <ContextMenu
+                    MinWidth="260"
+                    x:DataType="vm:ExplorerNodeMenu"
+                    Opening="OnMenuOpening">
                     <!--  Visual Studio's Add submenu.  -->
                     <MenuItem Header="Add" IsVisible="{Binding CanAdd}">
                         <MenuItem
+                            shell:KeyMap.CommandId="File.NewItem"
                             Command="{Binding Explorer.NewItemCommand}"
                             CommandParameter="{Binding Node}"
-                            Header="New Item..."
-                            shell:KeyMap.CommandId="File.NewItem" />
+                            Header="New Item..." />
                         <MenuItem
+                            shell:KeyMap.CommandId="File.NewFolder"
                             Command="{Binding Explorer.NewFolderCommand}"
                             CommandParameter="{Binding Node}"
-                            Header="New Folder..."
-                            shell:KeyMap.CommandId="File.NewFolder" />
+                            Header="New Folder..." />
                         <Separator />
                         <MenuItem
+                            shell:KeyMap.CommandId="File.NewClass"
                             Command="{Binding Explorer.NewClassCommand}"
                             CommandParameter="{Binding Node}"
-                            Header="Class..."
-                            shell:KeyMap.CommandId="File.NewClass" />
+                            Header="Class..." />
                     </MenuItem>
                     <Separator IsVisible="{Binding CanAdd}" />
                     <MenuItem
@@ -141,13 +164,13 @@
                         Header="Open"
                         IsVisible="{Binding IsFile}" />
                     <Separator IsVisible="{Binding IsFile}" />
-                    
+
                     <MenuItem
-                    Command="{Binding Explorer.OpenProjectFileCommand}"
-    CommandParameter="{Binding Node}"
-    Header="Open Project File"
-    IsVisible="{Binding IsProjectNode}" />
-<Separator IsVisible="{Binding IsProjectNode}" />
+                        Command="{Binding Explorer.OpenProjectFileCommand}"
+                        CommandParameter="{Binding Node}"
+                        Header="Open Project File"
+                        IsVisible="{Binding IsProjectNode}" />
+                    <Separator IsVisible="{Binding IsProjectNode}" />
 
 
                     <MenuItem
@@ -213,11 +236,11 @@
                         Header="Manage NuGet Packages..."
                         IsVisible="{Binding IsProject}" />
                     <MenuItem
+                        shell:KeyMap.CommandId="Build.Publish"
                         Command="{Binding Explorer.Publish.PublishProjectCommand}"
                         CommandParameter="{Binding Node}"
                         Header="Publish..."
-                        IsVisible="{Binding IsProject}"
-                        shell:KeyMap.CommandId="Build.Publish" />
+                        IsVisible="{Binding IsProject}" />
                     <MenuItem
                         Command="{Binding Explorer.Run.BuildProjectCommand}"
                         CommandParameter="{Binding Node}"
@@ -234,17 +257,17 @@
                         Header="Clean"
                         IsVisible="{Binding CanBuild}" />
                     <MenuItem
+                        shell:KeyMap.CommandId="Debug.StartWithoutDebugging"
                         Command="{Binding Explorer.Run.RunProjectCommand}"
                         CommandParameter="{Binding Node}"
                         Header="Run"
-                        IsVisible="{Binding CanBuild}"
-                        shell:KeyMap.CommandId="Debug.StartWithoutDebugging" />
+                        IsVisible="{Binding CanBuild}" />
                     <MenuItem
+                        shell:KeyMap.CommandId="Debug.StartOrContinue"
                         Command="{Binding Explorer.Run.StartDebuggingCommand}"
                         CommandParameter="{Binding Node}"
                         Header="Start Debugging"
-                        IsVisible="{Binding CanBuild}"
-                        shell:KeyMap.CommandId="Debug.StartOrContinue" />
+                        IsVisible="{Binding CanBuild}" />
 
                     <Separator IsVisible="{Binding ShowGit}" />
                     <MenuItem Header="Git" IsVisible="{Binding ShowGit}">
@@ -283,9 +306,9 @@
 
                     <Separator />
                     <MenuItem
+                        shell:KeyMap.CommandId="View.Properties"
                         Command="{Binding Explorer.Properties.ShowCommand}"
-                        Header="Properties"
-                        shell:KeyMap.CommandId="View.Properties" />
+                        Header="Properties" />
                 </ContextMenu>
             </TreeView.ContextMenu>
             <TreeView.Resources>

@@ -204,10 +204,11 @@ public sealed partial class PublishDockable : PageDockable
         {
             PublishProfile profile;
             if (result.ImportPath is { } importPath)
-                profile = PublishProfileStore.Import(ProjectPath, importPath);
+                profile = PublishProfileStore.Import(ProjectPath, importPath, result.Name);
             else
             {
-                profile = PublishProfileStore.NewProfile(ProjectPath, result.Target!, result.Location!, _targetFrameworks.FirstOrDefault());
+                profile = PublishProfileStore.NewProfile(ProjectPath, result.Target!, result.Location!, _targetFrameworks.FirstOrDefault(),
+                    result.Name);
                 PublishProfileStore.Save(profile);
             }
             Reload(profile.Name);

@@ -79,6 +79,20 @@ public sealed class PublishProfileTests : IDisposable
     }
 
     [Fact]
+    public void A_name_chosen_in_the_wizard_is_used_for_new_and_imported_profiles()
+    {
+        var named = PublishProfileStore.NewProfile(_project, PublishTargets.Folder, "out/", null, "Linux x64");
+        PublishProfileStore.Save(named);
+        Assert.Equal("Linux x64", named.Name);
+        Assert.EndsWith("Linux x64.pubxml", named.FilePath);
+        Assert.Equal("FolderProfile", PublishProfileStore.DefaultName(_project, PublishTargets.Folder));
+
+        var outside = _workspace.Write("elsewhere/Old.pubxml", File.ReadAllText(named.FilePath));
+        Assert.Equal("Windows", PublishProfileStore.Import(_project, outside, "Windows").Name);
+        Assert.Equal(["Linux x64", "Windows"], PublishProfileStore.Load(_project).Select(p => p.Name));
+    }
+
+    [Fact]
     public void Saving_keeps_unknown_properties_and_drops_settings_that_no_longer_apply()
     {
         var path = WriteProfile("FolderProfile", """
@@ -155,6 +169,21 @@ public sealed class PublishProfileTests : IDisposable
             @"bin\Release\net10.0\publish\", ("Release", "net10.0", null), ("Release", "net10.0", "linux-x64")));
         Assert.Equal("bin/Debug/net10.0/publish/", PublishProfileStore.FollowDefaultLocation(
             "bin/Release/net10.0/linux-x64/publish/", ("Release", "net10.0", "linux-x64"), ("Debug", "net10.0", null)));
+        // Visual Studio's layout (runtime after publish/) keeps its layout.
+        Assert.Equal("bin/Release/net10.0/publish/linux-x64/", PublishProfileStore.FollowDefaultLocation(
+            @"bin\Release\net10.0\publish\win-x64\", ("Release", "net10.0", "win-x64"), ("Release", "net10.0", "linux-x64")));
+        Assert.Equal("bin/Release/net10.0/publish/", PublishProfileStore.FollowDefaultLocation(
+            "bin/Release/net10.0/publish/win-x64/", ("Release", "net10.0", "win-x64"), ("Release", "net10.0", null)));
+        // A default folder that missed the runtime (or has another one) still follows.
+        Assert.Equal("bin/Release/net10.0/win-x64/publish/", PublishProfileStore.FollowDefaultLocation(
+            "bin/Release/net10.0/publish/", ("Release", "net10.0", "linux-x64"), ("Release", "net10.0", "win-x64")));
+        Assert.Equal("bin/Release/net10.0/osx-arm64/publish/", PublishProfileStore.FollowDefaultLocation(
+            "bin/Release/net10.0/linux-x64/publish/", ("Release", "net10.0", "win-x64"), ("Release", "net10.0", "osx-arm64")));
+        // Not the default shape: stays.
+        Assert.Equal("bin/Release/net10.0/publish/mine/", PublishProfileStore.FollowDefaultLocation(
+            "bin/Release/net10.0/publish/mine/", ("Release", "net10.0", null), ("Release", "net10.0", "linux-x64")));
+        Assert.Equal("out/publish/", PublishProfileStore.FollowDefaultLocation(
+            "out/publish/", ("Release", "net10.0", null), ("Release", "net10.0", "linux-x64")));
         // A folder the user chose stays.
         Assert.Equal("/srv/app/", PublishProfileStore.FollowDefaultLocation(
             "/srv/app/", ("Release", "net10.0", null), ("Release", "net10.0", "linux-x64")));

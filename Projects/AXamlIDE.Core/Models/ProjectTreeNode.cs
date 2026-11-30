@@ -61,10 +61,10 @@ public class ProjectTreeNode : INotifyPropertyChanged
 
     public string Icon => Kind switch
     {
-        NodeKind.Directory => "Icon.FolderOutline",
-        NodeKind.Solution => "Icon.Solution",
-        NodeKind.Project => "Icon.FolderMultipleOutline",
-        NodeKind.Folder => "Icon.FolderOutline",
+        NodeKind.Directory => "Icon.Folder",
+        NodeKind.Solution => "Icon.SolutionTiles",
+        NodeKind.Project => "Icon.CSharpProject",
+        NodeKind.Folder => "Icon.Folder",
         NodeKind.Placeholder => "Icon.DotsHorizontal",
         NodeKind.File => FileIcon(FullPath),
         NodeKind.Dependency => _dependencyIcon ?? "",
@@ -74,7 +74,7 @@ public class ProjectTreeNode : INotifyPropertyChanged
     /// <summary>The icon (path data) for a file by its extension; also used by Add New Item's template list.</summary>
     public static string FileIcon(string path) => path switch
     {
-        _ when path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) => "Icon.FileCodeOutline",
+        _ when path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) => "Icon.AxamlFile",
         _ when path.EndsWith(".json", StringComparison.OrdinalIgnoreCase) => "Icon.CodeJson",
         _ when path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) => "Icon.CSharp",
         _ when path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) => "Icon.FileDocumentOutline",

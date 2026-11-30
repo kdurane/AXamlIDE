@@ -227,14 +227,31 @@ public sealed class LanguageSessionService
 
     private void ApplyDiagnostics(OpenDocument document, IReadOnlyList<LspDiagnostic> diagnostics, int? version)
     {
-        // Stale: the user has typed since the server analysed, so its offsets would be wrong.
-        // The server will publish again after it has seen the newer text.
-        if (ConnectionFor(document)?.Sync is { } sync
-            && (sync.HasPendingChanges || version is { } v && v != sync.Version))
-            return;
+        // Late (the user has typed since the server analysed): move each one through the edits made since, as
+        // Visual Studio's tracking spans do, so squiggles keep up while typing; ones an edit touched are dropped
+        // until the server's next answer. Without a version (or one too old) the text it was about is unknown:
+        // wait for the server to publish again after it has seen the newer text.
+        if (ConnectionFor(document)?.Sync is { } sync && (sync.HasPendingChanges || version is { } sent && sent != sync.Version))
+        {
+            if (version is not { } v || sync.History.ChangesSince(v) is not { } changes)
+                return;
+            diagnostics = MoveThrough(diagnostics, changes);
+        }
 
         document.ApplyDiagnostics(diagnostics);
         _messenger.Send(new DiagnosticsChangedMessage(document));
+    }
+
+    private static List<LspDiagnostic> MoveThrough(IReadOnlyList<LspDiagnostic> diagnostics, IReadOnlyList<ContentChange> changes)
+    {
+        var moved = new List<LspDiagnostic>(diagnostics.Count);
+        foreach (var d in diagnostics)
+            if (TextChangeHistory.Map((d.StartLine, d.StartChar, d.EndLine, d.EndChar), changes) is { } range)
+                moved.Add(d with
+                {
+                    StartLine = range.StartLine, StartChar = range.StartChar, EndLine = range.EndLine, EndChar = range.EndChar
+                });
+        return moved;
     }
 
     // ---------------------------------------------------------------- formatting
