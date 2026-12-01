@@ -219,6 +219,15 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="AppActivityBarForegroundBrush" Color="{DynamicResource activityBar.foreground}" />
     <SolidColorBrush x:Key="AppStatusBarBackgroundBrush" Color="{DynamicResource statusBar.background}" />
     <SolidColorBrush x:Key="AppStatusBarForegroundBrush" Color="{DynamicResource statusBar.foreground}" />
+    <!--  A status bar item under the mouse / pressed: the bar's text colour, faint, so it shows on any bar (VS Code's).  -->
+    <SolidColorBrush
+        x:Key="AppStatusBarItemHoverBrush"
+        Opacity="0.22"
+        Color="{DynamicResource statusBar.foreground}" />
+    <SolidColorBrush
+        x:Key="AppStatusBarItemPressedBrush"
+        Opacity="0.35"
+        Color="{DynamicResource statusBar.foreground}" />
 
     <!--  Drop-downs and menus  -->
     <SolidColorBrush x:Key="ComboBoxBackground" Color="{DynamicResource dropdown.background}" />

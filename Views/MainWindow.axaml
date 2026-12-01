@@ -777,13 +777,15 @@
         <Border
             x:Name="StatusBar"
             Grid.Row="3"
-            Padding="8,2"
+            MinHeight="22"
+            Padding="8,0"
             Background="{DynamicResource AppStatusBarBackgroundBrush}"
             TextElement.Foreground="{DynamicResource AppStatusBarForegroundBrush}">
             <!--
                 The status bar (StatusBarViewModel), laid out like Rider's: the message on the left; on the right
                 solution-wide analysis, the active document's errors, Ln/Col, line endings, encoding and indentation,
-                the language server, and the Git branch.
+                the language server, and the Git branch. No vertical padding: the clickable items stretch to the bar's full
+                height, so a mouse pushed against the bottom of the screen still lands on them.
             -->
             <Grid ColumnDefinitions="*,Auto">
                 <DockPanel DataContext="{Binding StatusBar}" LastChildFill="True">
