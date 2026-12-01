@@ -136,7 +136,7 @@ public sealed partial class StatusBarViewModel : ObservableObject,
         CaretText = $"Ln {caret.Line}, Col {caret.Column}";
         DocumentProblemsText = $"{Count(document.ErrorCount, "error")}, {Count(document.WarningCount, "warning")}";
         LineEndingText = LineEnding(document);
-        EncodingText = EncodingName(document.Encoding);
+        EncodingText = FileEncodings.Name(document.Encoding);
         IndentText = _activeUsesTabs ? "Tabs" : $"{IndentationSize} spaces";
     }
 
@@ -153,14 +153,6 @@ public sealed partial class StatusBarViewModel : ObservableObject,
             _ => Environment.NewLine == "\r\n" ? "CRLF" : "LF"
         };
     }
-
-    /// <summary>"UTF-8", "UTF-8 with BOM", "UTF-16 LE"... as VS Code names them.</summary>
-    private static string EncodingName(Encoding encoding) => encoding switch
-    {
-        UTF8Encoding => encoding.GetPreamble().Length > 0 ? "UTF-8 with BOM" : "UTF-8",
-        UnicodeEncoding => encoding.CodePage == 1201 ? "UTF-16 BE" : "UTF-16 LE",
-        _ => encoding.WebName.ToUpperInvariant()
-    };
 
     // ---------------------------------------------------------------- solution-wide analysis
 

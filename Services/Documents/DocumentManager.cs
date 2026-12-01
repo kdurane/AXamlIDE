@@ -58,19 +58,15 @@ public sealed class DocumentManager
         }
     }
 
-    private static readonly Encoding Utf8WithoutBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-
     public OpenDocument Open(string path)
     {
         if (_byPath.TryGetValue(path, out var existing))
             return existing;                       // already open: just activate it
 
-        // StreamReader detects BOMs so we can write back in the same encoding. With none, it's UTF-8 without a BOM
-        // (Encoding.UTF8 here would add a BOM to the file on its next save).
-        using var reader = new StreamReader(path, Utf8WithoutBom, detectEncodingFromByteOrderMarks: true);
-        var text = reader.ReadToEnd();
+        // In the encoding it's in (a BOM, else UTF-8, else Windows-1252: FileEncodings), so saving writes it back the same.
+        var (text, encoding) = FileEncodings.Read(File.ReadAllBytes(path));
         // Code the debugger decompiled can't be changed (DecompiledSources).
-        var doc = new OpenDocument(path, text, reader.CurrentEncoding, LanguageFor(path),
+        var doc = new OpenDocument(path, text, encoding, LanguageFor(path),
             isReadOnly: Services.Debugging.DecompiledSources.IsInside(path));
 
         _byPath[path] = doc;

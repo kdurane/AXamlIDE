@@ -42,6 +42,7 @@ public static class CommandCatalog
         new("File.StartWindow", "Start Window", "Show the start window: recent solutions and folders, clone, open or create."),
         new("File.Save", "Save", "Save the current document."),
         new("File.SaveAs", "Save As", "Save the current document under another name."),
+        new("File.ChangeEncoding", "Change File Encoding", "Reopen the current document as another encoding (when it shows \"\uFFFD\"), or save it in one."),
         new("File.SaveAll", "Save All", "Save every document with unsaved changes."),
         new("File.Close", "Close Tab", "Close the current document."),
         new("File.CloseAll", "Close All Documents", "Close every document tab, asking about unsaved changes."),

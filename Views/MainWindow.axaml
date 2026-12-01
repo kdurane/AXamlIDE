@@ -69,6 +69,7 @@
                             <MenuItem Command="{Binding DocumentCommands.SaveDocumentCommand}" Header="_Save" />
                             <MenuItem Command="{Binding DocumentCommands.SaveDocumentAsCommand}" Header="Save _As..." />
                             <MenuItem Command="{Binding DocumentCommands.SaveAllCommand}" Header="Save A_ll" />
+                            <MenuItem Command="{Binding DocumentCommands.ChangeEncodingCommand}" Header="Change File _Encoding..." />
                             <Separator />
                             <MenuItem Command="{Binding DocumentCommands.CloseDocumentCommand}" Header="Close _Tab" />
                             <MenuItem Command="{Binding DocumentCommands.CloseAllCommand}" Header="Close All Documents" />
@@ -827,10 +828,15 @@
                         IsVisible="{Binding HasDocument}"
                         Text="{Binding IndentText}"
                         ToolTip.Tip="Indentation" />
-                    <TextBlock
-                        IsVisible="{Binding HasDocument}"
-                        Text="{Binding EncodingText}"
-                        ToolTip.Tip="File encoding" />
+                    <!--  Click to reopen as, or save in, another encoding (VS Code's and Rider's).  -->
+                    <Button
+                        VerticalAlignment="Stretch"
+                        shell:KeyMap.ShortcutTip="File encoding: click to reopen as, or save in, another encoding"
+                        AutomationProperties.Name="File encoding"
+                        Classes="statusBarItem"
+                        Command="{Binding #StatusBar.((vm:MainWindowViewModel)DataContext).DocumentCommands.ChangeEncodingCommand}"
+                        Content="{Binding EncodingText}"
+                        IsVisible="{Binding HasDocument}" />
                     <TextBlock
                         IsVisible="{Binding HasDocument}"
                         Text="{Binding LineEndingText}"

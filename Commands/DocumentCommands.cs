@@ -76,6 +76,67 @@ public sealed partial class DocumentCommands(
         messenger.Send(new StatusMessage($"Saved as {Path.GetFileName(path)}."));
     }
 
+    private const string ReopenWithEncoding = "Reopen with Encoding";
+    private const string SaveWithEncoding = "Save with Encoding";
+
+    /// <summary>
+    /// File > Change File Encoding, and a click on the encoding in the status bar (VS Code's; Rider's Reload / Convert;
+    /// Visual Studio's Save with Encoding): reopen the file as another encoding when it reads wrong ("�" where a "—"
+    /// should be), or save it in another one.
+    /// </summary>
+    [RelayCommand]
+    private async Task ChangeEncodingAsync(OpenDocument? document)
+    {
+        if ((document ?? documents.Active) is not { } target)
+            return;
+
+        var current = FileEncodings.Name(target.Encoding);
+        string[] actions = target.IsReadOnly ? [ReopenWithEncoding] : [ReopenWithEncoding, SaveWithEncoding];
+        if (await dialogs.PickAsync("File Encoding", $"'{target.Title}' is {current}. Reopen it as another encoding, or save it in one?", actions)
+            is not { } action)
+            return;
+
+        var reopen = action == ReopenWithEncoding;
+        var names = FileEncodings.Choices.Select(choice => choice.Name == current ? $"{choice.Name}  (current)" : choice.Name).ToArray();
+        var prompt = reopen
+            ? "Read the file as this encoding (when it shows \"�\" or odd letters, it's in another one)."
+            : "Write the file in this encoding (it's written straight away).";
+        if (await dialogs.PickAsync(action, prompt, names) is not { } picked)
+            return;
+        var encoding = FileEncodings.Choices[Array.IndexOf(names, picked)].Encoding;
+
+        if (reopen)
+        {
+            if (target.IsDirty && !await dialogs.ConfirmAsync(ReopenWithEncoding,
+                    $"'{target.Title}' has unsaved changes. Reopening reads the file again and drops them (Undo brings them back).", "Reopen"))
+                return;
+            if (!target.ReopenWithEncoding(encoding))
+            {
+                messenger.Send(new StatusMessage($"Couldn't read '{target.Title}' just now."));
+                return;
+            }
+            messenger.Send(new StatusMessage($"Reopened {target.Title} as {FileEncodings.Name(encoding)}."));
+        }
+        else
+        {
+            var missing = FileEncodings.Unrepresentable(target.Document.Text, encoding);
+            if (missing.Count > 0 && await dialogs.WarnAsync(SaveWithEncoding,
+                    $"{FileEncodings.Name(encoding)} can't hold every character in '{target.Title}': these would be saved as \"?\".",
+                    ["Save Anyway"], [.. missing.Take(20).Select(c => $"{c}  (U+{char.ConvertToUtf32(c, 0):X4})")]) is null)
+                return;
+
+            var previous = target.Encoding;
+            target.SetEncoding(encoding);
+            if (!await saver.SaveAsync(target))
+            {
+                target.SetEncoding(previous);   // not written: still in the old one
+                return;
+            }
+            messenger.Send(new StatusMessage($"Saved {target.Title} as {FileEncodings.Name(encoding)}."));
+        }
+        messenger.Send(new EditorStateChangedMessage());   // the status bar shows the new encoding
+    }
+
     /// <summary>
     /// Close a tab, asking about unsaved changes first. The tab to its right (or the new last tab)
     /// becomes active if the closed tab was the active one.

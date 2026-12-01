@@ -32,7 +32,7 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
     public string Title => System.IO.Path.GetFileName(Path);
     public string DisplayTitle => IsDirty ? Title + " \u2022" : Title;
     public string LanguageId { get; }                                // a LanguageIds value
-    public Encoding Encoding { get; }                                // preserved on save
+    public Encoding Encoding { get; private set; }                   // preserved on save
     public bool IsReadOnly { get; }
 
     public TextDocument Document { get; }
@@ -243,6 +243,34 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
         DeletedOnDisk = false;
     }
 
+    /// <summary>Save with Encoding: the next save writes the text in <paramref name="encoding"/>.</summary>
+    public void SetEncoding(Encoding encoding)
+    {
+        Encoding = encoding;
+        Raise(nameof(Encoding));
+    }
+
+    /// <summary>
+    /// Reopen with Encoding: read the file again as <paramref name="encoding"/> (Undo goes back to how it read before).
+    /// False when it can't be read just now.
+    /// </summary>
+    public bool ReopenWithEncoding(Encoding encoding)
+    {
+        string text;
+        try
+        {
+            text = Services.Documents.FileEncodings.Decode(File.ReadAllBytes(Path), encoding);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+
+        SetEncoding(encoding);
+        ReloadFrom(text);
+        return true;
+    }
+
     public void ToggleBreakpoint(int lineNumber)
     {
         if (lineNumber < 1 || lineNumber > Document.LineCount)
@@ -412,7 +440,7 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
         string text;
         try
         {
-            text = File.ReadAllText(Path, Encoding);
+            text = Services.Documents.FileEncodings.Decode(File.ReadAllBytes(Path), Encoding);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

@@ -109,6 +109,7 @@ public sealed class KeyMap
             ["File.Save"] = (documents.SaveDocumentCommand, null),     // null parameter = the selected tab
             ["File.SaveAs"] = (documents.SaveDocumentAsCommand, null),
             ["File.SaveAll"] = (documents.SaveAllCommand, null),
+            ["File.ChangeEncoding"] = (documents.ChangeEncodingCommand, null),
             ["File.Close"] = (documents.CloseDocumentCommand, null),
             ["File.CloseAll"] = (documents.CloseAllCommand, null),
             ["File.CloseAllButPinned"] = (documents.CloseAllButPinnedCommand, null),
