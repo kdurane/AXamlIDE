@@ -425,6 +425,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
             new("Track active item in Solution Explorer", "Environment", () => s.TrackActiveItem, v => s.TrackActiveItem = v),
             new("Show Solution Explorer on the right", "Environment", () => s.SolutionExplorerOnRight, v => s.SolutionExplorerOnRight = v),
             new("Let Claude use the IDE's tools", "Claude", () => s.ClaudeIdeTools, v => s.ClaudeIdeTools = v),
+            new("Check for project template updates", "Startup", () => s.CheckTemplateUpdates, v => s.CheckTemplateUpdates = v),
         ];
     }
 

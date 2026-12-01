@@ -156,6 +156,19 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { TrackActiveItem = value });
     }
 
+    public bool CheckTemplateUpdates
+    {
+        get => Features.CheckTemplateUpdates;
+        set => SetFeatures(Features with { CheckTemplateUpdates = value });
+    }
+
+    /// <summary>Don't offer these template package versions again ("Avalonia.Templates@12.2.1").</summary>
+    public IReadOnlyList<string> SkippedTemplateUpdates
+    {
+        get => _editorSettings.SkippedTemplateUpdates.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        set => UpdateEditorSettings(_editorSettings with { SkippedTemplateUpdates = string.Join(' ', value) });
+    }
+
     public bool ClaudeIdeTools
     {
         get => Features.ClaudeIdeTools;

@@ -221,6 +221,10 @@
                             <TextBlock Classes="SettingHint" Text="The Claude panel can render previews, read the Problems list and see what's open in the editor. Also the IDE button under the panel's message box. Applies at once." />
                         </StackPanel>
                         <TextBlock Classes="SettingsHeading" Text="Startup" />
+                        <StackPanel Spacing="4">
+                            <CheckBox Content="Check for project template updates" IsChecked="{Binding CheckTemplateUpdates, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="At startup, asks NuGet whether the dotnet new templates (Avalonia's...) have a newer version and offers to update them. Tools &gt; Check for Template Updates does it any time." />
+                        </StackPanel>
                         <StackPanel Spacing="6">
                             <TextBlock Text="On startup, open" />
                             <ComboBox

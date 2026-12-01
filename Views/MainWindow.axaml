@@ -348,6 +348,7 @@
                             <MenuItem Command="{Binding NuGet.ManagePackagesForCurrentProjectCommand}" Header="Manage _NuGet Packages..." />
                             <MenuItem Command="{Binding RestartLanguageServicesCommand}" Header="_Restart Language Servers" />
                             <MenuItem Command="{Binding EditSnippetsCommand}" Header="Edit S_nippets..." />
+                            <MenuItem Command="{Binding Start.TemplateUpdates.CheckForUpdatesCommand}" Header="Check for _Template Updates" />
                             <Separator />
                             <MenuItem Command="{Binding OpenSettingsCommand}" Header="_Settings..." />
                         </MenuItem>
@@ -773,6 +774,9 @@
             Name="DockArea"
             Grid.Row="2"
             Layout="{Binding Docking.Root}" />
+
+        <!--  "Template updates are available" (Rider's balloon), over the bottom-right of the tabs and panels.  -->
+        <views:TemplateUpdateNotice Grid.Row="2" DataContext="{Binding Start.TemplateUpdates}" />
 
         <Border
             x:Name="StatusBar"

@@ -1,0 +1,60 @@
+<!--
+    Rider's "updates available" balloon for the dotnet new templates (ViewModels/TemplateUpdatesViewModel): sits in the
+    bottom-right corner of the start window and the main window, over what's there, without taking the focus. Its look
+    is Border.Notice in Styles/BorderStyles.axaml.
+-->
+<UserControl
+    x:Class="AXamlIDE.Views.TemplateUpdateNotice"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    Margin="0,0,16,16"
+    HorizontalAlignment="Right"
+    VerticalAlignment="Bottom"
+    d:DesignWidth="420"
+    x:DataType="vm:TemplateUpdatesViewModel"
+    Design.DataContext="{x:Static design:DesignData.TemplateUpdates}"
+    IsVisible="{Binding IsNoticeOpen}"
+    mc:Ignorable="d">
+    <Border Classes="Notice">
+        <DockPanel>
+            <PathIcon DockPanel.Dock="Left" Data="{StaticResource Icon.Download}" />
+            <Button
+                Classes="icon"
+                DockPanel.Dock="Right"
+                VerticalAlignment="Top"
+                AutomationProperties.Name="Close"
+                Command="{Binding DismissCommand}"
+                ToolTip.Tip="Close">
+                <PathIcon
+                    Width="10"
+                    Height="10"
+                    Data="{StaticResource Icon.Close}" />
+            </Button>
+            <StackPanel Spacing="6">
+                <TextBlock Classes="NoticeTitle" Text="{Binding Title}" />
+                <TextBlock Text="{Binding Details}" />
+                <TextBlock
+                    Classes="NoticeStatus"
+                    Classes.error="{Binding StatusIsError}"
+                    IsVisible="{Binding HasStatus}"
+                    Text="{Binding Status}" />
+                <StackPanel
+                    Margin="0,4,0,0"
+                    IsVisible="{Binding ShowActions}"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <Button
+                        Classes="accent"
+                        Command="{Binding UpdateCommand}"
+                        Content="Update"
+                        ToolTip.Tip="{Binding UpdateTip}" />
+                    <Button Command="{Binding SkipCommand}" Content="Skip This Version" />
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -34,8 +34,9 @@ public sealed partial class StartViewModel : ObservableObject
     private IReadOnlyList<RecentWorkspace> _recent;
 
     public StartViewModel(WorkspaceViewModel workspace, RecentWorkspaces store, WorkspaceTrust trust, IDialogService dialogs,
-        IMessenger messenger)
+        IMessenger messenger, TemplateUpdatesViewModel templateUpdates)
     {
+        TemplateUpdates = templateUpdates;
         _store = store;
         _trust = trust;
         _dialogs = dialogs;
@@ -48,6 +49,9 @@ public sealed partial class StartViewModel : ObservableObject
         };
         Rebuild();
     }
+
+    /// <summary>The "template updates available" notice (in the corner of this window and the main one) and Tools > Check for Template Updates.</summary>
+    public TemplateUpdatesViewModel TemplateUpdates { get; }
 
     /// <summary>The recent list as shown: groups ("Pinned", "Today"...) of the entries matching <see cref="Search"/>.</summary>
     public ObservableCollection<RecentGroupViewModel> Groups { get; } = [];

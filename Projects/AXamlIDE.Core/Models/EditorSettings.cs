@@ -55,6 +55,12 @@ public sealed record EditorSettings
     /// <summary>What shows when the IDE starts: the start window (the default, as in Visual Studio), the last workspace, or nothing.</summary>
     public StartupAction Startup { get; init; } = StartupAction.StartWindow;
 
+    /// <summary>
+    /// Template package updates the user chose to skip, not offered at startup again: "Avalonia.Templates@12.2.1", space
+    /// separated (a string, so settings still compare by value).
+    /// </summary>
+    public string SkippedTemplateUpdates { get; init; } = "";
+
     /// <summary>The keyboard mapping scheme (Services/Keymaps/&lt;id&gt;.json).</summary>
     public string KeymapId { get; init; } = KeymapLibrary.DefaultId;
 }

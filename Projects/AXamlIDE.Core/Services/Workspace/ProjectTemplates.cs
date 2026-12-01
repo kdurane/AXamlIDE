@@ -19,6 +19,13 @@ public sealed record ProjectTemplate(string Name, string ShortName, IReadOnlyLis
     public string Summary => string.Join("  ·  ", new[] { string.Join(", ", Languages), string.Join(", ", Tags) }.Where(part => part.Length > 0));
 }
 
+/// <summary>A template package with a newer version on NuGet (Avalonia.Templates 12.1.4, 12.2.1 out).</summary>
+public sealed record TemplateUpdate(string Package, string Current, string Latest)
+{
+    /// <summary>"Avalonia.Templates@12.2.1": what <c>dotnet new install</c> takes, and what Skip This Version remembers.</summary>
+    public string Key => $"{Package}@{Latest}";
+}
+
 /// <summary>What the New Project wizard asks for, as in Visual Studio's "Configure your new project".</summary>
 public sealed record NewProjectRequest(
     ProjectTemplate Template,
@@ -69,43 +76,90 @@ public static class ProjectTemplates
             return ParseList(lines);
     }
 
-    /// <summary>
-    /// Reads <c>dotnet new list</c>'s table. Its line of dashes under the headings gives each column's start and
-    /// width, so names with spaces in them ("Console App") are read whole. Lines before the headings are skipped.
-    /// </summary>
+    /// <summary>Reads <c>dotnet new list</c>'s table (see <see cref="Rows"/>).</summary>
     public static IReadOnlyList<ProjectTemplate> ParseList(IReadOnlyList<string> lines)
+    {
+        var templates = new List<ProjectTemplate>();
+        foreach (var row in Rows(lines))
+        {
+            var name = row[0];
+            var shortName = row[1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+            if (name.Length == 0 || shortName is null)
+                continue;
+            var languages = row[2].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(language => language.Trim('[', ']')).ToList();
+            var tags = row[3].Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            templates.Add(new ProjectTemplate(name, shortName, languages, tags));
+        }
+
+        return templates;
+    }
+
+    /// <summary>
+    /// The template packages with a newer version on NuGet (<c>dotnet new update --check-only</c>): empty when they're
+    /// all up to date, null when dotnet couldn't check (offline, no SDK).
+    /// </summary>
+    public static async Task<IReadOnlyList<TemplateUpdate>?> CheckUpdatesAsync(CancellationToken ct)
+    {
+        var lines = new List<string>();
+        try
+        {
+            var exitCode = await LineProcess.RunAsync("dotnet", System.Environment.CurrentDirectory,
+                ["new", "update", "--check-only"], line => { lock (lines) lines.Add(line); }, ct, Environment);
+            if (exitCode != 0)
+                return null;
+        }
+        catch (Win32Exception)
+        {
+            return null;
+        }
+
+        lock (lines)
+            return ParseUpdates(lines);
+    }
+
+    /// <summary>Reads <c>dotnet new update --check-only</c>'s table: Package, Current, Latest.</summary>
+    public static IReadOnlyList<TemplateUpdate> ParseUpdates(IReadOnlyList<string> lines)
+        => [.. Rows(lines)
+            .Where(row => row[0].Length > 0 && row[1].Length > 0 && row[2].Length > 0 && !row[0].Contains(' '))
+            .Select(row => new TemplateUpdate(row[0], row[1], row[2]))];
+
+    /// <summary>Install each package's newer version (<c>dotnet new install Package@Latest</c>), one after another.</summary>
+    public static async Task UpdateAsync(IEnumerable<TemplateUpdate> updates, Action<string> onLine, CancellationToken ct)
+    {
+        foreach (var update in updates)
+            await RunAsync(System.Environment.CurrentDirectory, ["new", "install", update.Key], onLine, ct);
+    }
+
+    /// <summary>
+    /// The rows of a table dotnet prints, each cell trimmed (missing cells are ""). Its line of dashes under the
+    /// headings gives each column's start and width, so cells with spaces in them ("Console App") are read whole.
+    /// Lines before the headings are skipped; the table ends at the first blank line.
+    /// </summary>
+    private static IEnumerable<string[]> Rows(IReadOnlyList<string> lines)
     {
         var dashes = -1;
         for (var i = 0; i < lines.Count && dashes < 0; i++)
             if (lines[i].TrimStart().StartsWith("---", StringComparison.Ordinal))
                 dashes = i;
         if (dashes < 0)
-            return [];
+            yield break;
 
         var columns = Columns(lines[dashes]);
         if (columns.Count < 2)
-            return [];
+            yield break;
 
-        var templates = new List<ProjectTemplate>();
         foreach (var line in lines.Skip(dashes + 1))
         {
             if (string.IsNullOrWhiteSpace(line))
-                continue;
-            string Cell(int index) => index >= columns.Count || columns[index].Start >= line.Length
-                ? ""
-                : line.Substring(columns[index].Start, Math.Min(columns[index].Width, line.Length - columns[index].Start)).Trim();
-
-            var name = Cell(0);
-            var shortName = Cell(1).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
-            if (name.Length == 0 || shortName is null)
-                continue;
-            var languages = Cell(2).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(language => language.Trim('[', ']')).ToList();
-            var tags = Cell(3).Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            templates.Add(new ProjectTemplate(name, shortName, languages, tags));
+                yield break;
+            var row = new string[Math.Max(columns.Count, 4)];
+            for (var index = 0; index < row.Length; index++)
+                row[index] = index >= columns.Count || columns[index].Start >= line.Length
+                    ? ""
+                    : line.Substring(columns[index].Start, Math.Min(columns[index].Width, line.Length - columns[index].Start)).Trim();
+            yield return row;
         }
-
-        return templates;
     }
 
     /// <summary>Each run of dashes: where the column starts and how wide it is (up to the next column, or the line's end).</summary>

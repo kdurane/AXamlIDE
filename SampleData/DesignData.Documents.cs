@@ -185,6 +185,16 @@ public static partial class DesignData
 
     public static StartViewModel Start => Get<StartViewModel>();
 
+    /// <summary>The "template update available" notice, open.</summary>
+    public static TemplateUpdatesViewModel TemplateUpdates => LazyTemplateUpdates.Value;
+
+    private static readonly Lazy<TemplateUpdatesViewModel> LazyTemplateUpdates = new(() =>
+    {
+        var updates = Get<TemplateUpdatesViewModel>();
+        updates.ShowForDesign([new AXamlIDE.Services.Workspace.TemplateUpdate("Avalonia.Templates", "12.1.4", "12.2.1")]);
+        return updates;
+    });
+
     public static SettingsViewModel Settings => Get<SettingsViewModel>();
 
     public static WelcomeViewModel Welcome => new(Get<WorkspaceViewModel>());

@@ -109,7 +109,8 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
             Features = persisted.Features ?? defaults.Features,
             Panel = persisted.Panel is { } panel ? panel with { OpenTools = panel.OpenTools ?? [] } : defaults.Panel,
             Startup = Enum.TryParse<StartupAction>(persisted.Startup, out var startup) && Enum.IsDefined(startup) ? startup : defaults.Startup,
-            KeymapId = keymapId
+            KeymapId = keymapId,
+            SkippedTemplateUpdates = persisted.SkippedTemplateUpdates ?? defaults.SkippedTemplateUpdates
         }, warnings);
     }
 
@@ -141,7 +142,8 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
             Features = settings.Features,
             Panel = settings.Panel,
             Startup = settings.Startup.ToString(),
-            Keymap = settings.KeymapId
+            Keymap = settings.KeymapId,
+            SkippedTemplateUpdates = settings.SkippedTemplateUpdates
         };
         var tempPath = SettingsPath + ".tmp";
         File.WriteAllText(tempPath, JsonSerializer.Serialize(persisted, JsonOptions));
@@ -170,5 +172,6 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
         public PanelSettings? Panel { get; init; }
         public string? Startup { get; init; }
         public string? Keymap { get; init; }
+        public string? SkippedTemplateUpdates { get; init; }
     }
 }

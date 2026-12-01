@@ -154,6 +154,7 @@ public static class CommandCatalog
 
         // ---- Tools
         new("Tools.SolutionWideAnalysis", "Solution-Wide Analysis", "Turn checking every file in the solution (not just the open ones) for compiler errors as you type on or off."),
+        new("Tools.CheckTemplateUpdates", "Check for Template Updates", "Ask NuGet whether the installed dotnet new templates (Avalonia's...) have a newer version, and offer to update them."),
         new("Tools.Settings", "Settings", "Open the settings window."),
     ];
 

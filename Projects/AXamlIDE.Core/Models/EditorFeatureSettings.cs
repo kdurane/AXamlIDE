@@ -123,6 +123,14 @@ public sealed record EditorFeatureSettings
     /// <summary>Which debugger to use: Automatic (SharpDbg when a .NET 11 runtime is installed, otherwise netcoredbg), or always one of them.</summary>
     public Services.Debugging.DebuggerChoice Debugger { get; init; } = Services.Debugging.DebuggerChoice.Automatic;
 
+    // ---- Environment
+
+    /// <summary>
+    /// At startup, ask NuGet (dotnet new update --check-only) whether the installed project templates (Avalonia's...)
+    /// have a newer version, and offer to update them, as Rider does.
+    /// </summary>
+    public bool CheckTemplateUpdates { get; init; } = true;
+
     // ---- Claude
 
     /// <summary>

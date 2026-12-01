@@ -138,6 +138,29 @@ public sealed class StartWindowTests : IDisposable
     }
 
     [Fact]
+    public void Template_updates_are_read_from_the_check_only_table()
+    {
+        string[] output =
+        [
+            "An update for template packages is available:",
+            "Package             Current  Latest",
+            "------------------  -------  ------",
+            "Avalonia.Templates  12.1.4   12.2.1",
+            "",
+            "",
+            "To update the package use:",
+            "   dotnet new install <package>@<version>",
+            "   dotnet new install Avalonia.Templates@12.2.1"
+        ];
+
+        var update = Assert.Single(ProjectTemplates.ParseUpdates(output));
+
+        Assert.Equal(new TemplateUpdate("Avalonia.Templates", "12.1.4", "12.2.1"), update);
+        Assert.Equal("Avalonia.Templates@12.2.1", update.Key);
+        Assert.Empty(ProjectTemplates.ParseUpdates(["All template packages are up-to-date."]));
+    }
+
+    [Fact]
     public void The_solution_goes_beside_or_around_the_project()
     {
         var template = new ProjectTemplate("Console App", "console", ["C#"], []);

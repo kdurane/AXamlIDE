@@ -118,6 +118,7 @@ public static class AppServices
             trust.StartWith(new RecentWorkspaces().Load().Select(item => item.Path));   // first run: what was already opened
             return trust;
         });
+        services.AddSingleton<TemplateUpdatesViewModel>(); // "template updates available" (Avalonia.Templates...), as Rider
         services.AddSingleton<StartViewModel>();          // the start window, File > Recent / New Project / Clone
         services.AddSingleton<LocalsViewModel>();          // the debugger's views (Locals, Watch, Call Stack, visualizers)
         services.AddSingleton<WatchViewModel>();

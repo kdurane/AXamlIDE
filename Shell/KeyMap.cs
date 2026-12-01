@@ -209,6 +209,7 @@ public sealed class KeyMap
             ["Analyze.RunCodeAnalysisOnSolution"] = (shell.StatusBar.RunCodeAnalysisCommand, null),
 
             ["Tools.SolutionWideAnalysis"] = (shell.StatusBar.ToggleSolutionAnalysisCommand, null),
+            ["Tools.CheckTemplateUpdates"] = (shell.Start.TemplateUpdates.CheckForUpdatesCommand, null),
             ["Tools.Settings"] = (shell.OpenSettingsCommand, null),
         };
     }

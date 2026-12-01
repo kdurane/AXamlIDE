@@ -84,6 +84,7 @@ public partial class App : Application
         main.Opened += (_, _) => PerfTimeline.Mark(PerfTimeline.Startup, "window-shown", "main window");
         var start = services.GetRequiredService<StartViewModel>();
         var startup = services.GetRequiredService<SettingsViewModel>().Startup;
+        start.TemplateUpdates.CheckAtStartup();   // in the background; the notice shows in whichever window is up
 
         if (startup == StartupAction.LastWorkspace && start.MostRecentPath is { } last)
         {
