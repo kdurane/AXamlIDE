@@ -10,8 +10,9 @@ namespace AXamlIDE.Views;
 /// <summary>
 /// An icon in two colours, as Visual Studio's are: <see cref="Data"/> in the text colour (like a PathIcon) and
 /// <see cref="AccentData"/> on top in <see cref="Accent"/> (a theme brush, e.g. the green "//" of Comment Selection).
-/// Both geometries are drawn on the same 24 x 24 grid as the Material icons in Styles/IconResources.axaml, scaled
-/// to the control's size, so they line up whatever their own bounds (two PathIcons would each be stretched apart).
+/// Both geometries are drawn on the same 24 x 24 grid as the Material icons in Styles/IconResources.axaml, and
+/// their combined bounds are scaled to the control's size, so they line up (two PathIcons would each be stretched
+/// apart) and every icon fills its box alike, however much padding its shapes leave on the grid.
 ///
 /// Or by name, with <see cref="IconKey"/> (the explorer's icons): "Icon.X" is the shape, and these optional
 /// resources beside it colour it, so a list only has to say which icon: "Icon.X.Brush" (the shape's colour instead
@@ -123,12 +124,18 @@ public sealed class TwoToneIcon : Control
 
     public override void Render(DrawingContext context)
     {
-        // Two shapes share the 24 x 24 grid so they line up; one alone fills the control as a PathIcon does, so a
-        // one-colour icon is the same size as the PathIcons beside it.
+        // Every icon fills the control as a PathIcon does (one-colour or two, so a list of them is evenly sized and
+        // matches the PathIcons beside it): the two shapes' combined bounds are fitted, so they still line up.
         var data = _keyData ?? Data;
-        var box = (_keyAccentData ?? AccentData) is null && data is { Bounds: { Width: > 0, Height: > 0 } bounds }
-            ? bounds
-            : new Rect(0, 0, Grid, Grid);
+        var accentData = _keyAccentData ?? AccentData;
+        var union = (data?.Bounds, accentData?.Bounds) switch
+        {
+            ({ } a, { } b) => a.Union(b),
+            ({ } a, null) => a,
+            (null, { } b) => b,
+            _ => default,
+        };
+        var box = union is { Width: > 0, Height: > 0 } ? union : new Rect(0, 0, Grid, Grid);
         var scale = Math.Min(Bounds.Width / box.Width, Bounds.Height / box.Height);
         var offset = new Point((Bounds.Width - box.Width * scale) / 2 - box.X * scale,
                                (Bounds.Height - box.Height * scale) / 2 - box.Y * scale);
@@ -136,8 +143,8 @@ public sealed class TwoToneIcon : Control
         {
             if (data is not null)
                 context.DrawGeometry(_keyBrush ?? Foreground, null, data);
-            if ((_keyAccentData ?? AccentData) is { } accent)
-                context.DrawGeometry(_keyAccent ?? Accent ?? Foreground, null, accent);
+            if (accentData is not null)
+                context.DrawGeometry(_keyAccent ?? Accent ?? Foreground, null, accentData);
         }
     }
 }

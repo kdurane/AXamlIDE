@@ -30,7 +30,7 @@
             <!--  Bigger than the app's small icon buttons: the explorer's toolbar is used a lot (the user asked)  -->
             <StackPanel.Styles>
                 <Style Selector="Button.icon">
-                    <Setter Property="Padding" Value="4" />
+                    <Setter Property="Padding" Value="2" />
                 </Style>
                 <Style Selector="Button.icon PathIcon">
                     <Setter Property="Width" Value="12" />
@@ -312,7 +312,7 @@
                 </ContextMenu>
             </TreeView.ContextMenu>
             <TreeView.Resources>
-                <x:Double x:Key="TreeViewItemIndent">10</x:Double>
+                <x:Double x:Key="TreeViewItemIndent">6</x:Double>
             </TreeView.Resources>
         </TreeView>
     </Grid>
