@@ -101,7 +101,7 @@ public sealed class CompletionController
                     }
 
                     AddSnippets(engineWindow, doc, engineStart);
-                    ShowCompletionWindow(engineWindow, doc.Document, engineStart, caret);
+                    ShowCompletionWindow(engineWindow, doc, engineStart, caret);
                     // "{" in an attribute value: Binding is by far the most common, so Tab takes it
                     if (triggerChar == "{"
                         && engineWindow.CompletionList.CompletionData.FirstOrDefault(d => d.Text == "Binding") is { } binding)
@@ -177,7 +177,7 @@ public sealed class CompletionController
         // The selected item is resolved (its documentation, the using it adds) while the user looks at it.
         window.CompletionList.SelectionChanged += (_, _) => (window.CompletionList.SelectedItem as LspCompletionData)?.Resolve();
 
-        ShowCompletionWindow(window, doc.Document, start, caret);
+        ShowCompletionWindow(window, doc, start, caret);
         _incompleteWindow = list.IsIncomplete ? window : null;
     }
 
@@ -227,11 +227,12 @@ public sealed class CompletionController
         }
         _ctx.Editor.TextArea.TextEntered += OnTyped;
         window.Closed += (_, _) => _ctx.Editor.TextArea.TextEntered -= OnTyped;
-        ShowCompletionWindow(window, doc.Document, start, caret);
+        ShowCompletionWindow(window, doc, start, caret);
     }
 
-    private void ShowCompletionWindow(CompletionWindow window, TextDocument document, int start, int caret)
+    private void ShowCompletionWindow(CompletionWindow window, OpenDocument doc, int start, int caret)
     {
+        var document = doc.Document;
         _completionWindow?.Close();
         _hover.Hide(resetOffset: true);
 
@@ -243,7 +244,7 @@ public sealed class CompletionController
 
         // VS's kind filters under the list, and the typed letters highlighted in each row (CompletionItemLabel).
         var list = window.CompletionList;
-        var filters = new CompletionKindFilters(list);
+        var filters = new CompletionKindFilters(list, doc.LanguageId);
         list.DataContext = filters;
         void TrackTyped()
         {

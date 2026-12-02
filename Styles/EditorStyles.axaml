@@ -18,7 +18,8 @@
         The completion list (AvaloniaEdit finds the list box by its name, PART_ListBox), laid out like Visual Studio's:
         each row is the kind icon (Editor/CodeCompletion/SymbolIconImages; a blank of the same width when there's
         none, so names line up) and the name with the typed letters highlighted (CompletionItemLabel); under the
-        rows, a toggle per kind in the list to show only those (DataContext: CompletionKindFilters). The toggles
+        rows, a toggle per kind the language has to show only those, dimmed when the list has none of that kind
+        (DataContext: CompletionKindFilters). The toggles
         can't take focus: the list closes when the editor loses it.
         -->
         <ControlTheme x:Key="{x:Type cc:CompletionList}" TargetType="cc:CompletionList">
@@ -49,6 +50,8 @@
                                                 Classes="completionFilter"
                                                 Focusable="False"
                                                 IsChecked="{Binding IsOn}"
+                                                IsEnabled="{Binding IsPresent}"
+                                                ToolTip.ShowOnDisabled="True"
                                                 ToolTip.Tip="{Binding ToolTip}">
                                                 <views:TwoToneIcon Height="14" IconKey="{Binding IconKey}" Width="14" />
                                             </ToggleButton>
@@ -135,6 +138,13 @@
     <Style Selector="ToggleButton.completionFilter:checked /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelected}" />
         <Setter Property="BorderBrush" Value="{DynamicResource CompletionListHighlightBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.completionFilter:disabled">
+        <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="ToggleButton.completionFilter:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="cc|CompletionListBox ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />

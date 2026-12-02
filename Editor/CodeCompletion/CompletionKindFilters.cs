@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using AvaloniaEdit.CodeCompletion;
+using AXamlIDE.Services.Lsp;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AXamlIDE.Editor.CodeCompletion;
 
 /// <summary>
 /// Visual Studio's filters under the completion list (the DataContext of its template, Styles/EditorStyles.axaml):
-/// a toggle per kind of item in the list (classes, methods, properties...). With some on, only those kinds show;
-/// with none on, everything does. It owns the full item list and gives the CompletionList the filtered one, which
+/// a toggle per kind the language has (classes, methods, properties...), all shown as in VS, those with nothing in
+/// the list dimmed. With some on, only those kinds show; with none on, everything does. It owns the full item list and gives the CompletionList the filtered one, which
 /// AvaloniaEdit then filters again by what's typed.
 /// </summary>
 public sealed partial class CompletionKindFilters : ObservableObject
@@ -28,12 +29,25 @@ public sealed partial class CompletionKindFilters : ObservableObject
         ("Operator", "Operators", '\0'), ("Keyword", "Keywords", 'K'), ("Snippet", "Snippets", 'T')
     ];
 
+    /// <summary>What the AXAML engine's items can be (SymbolIcons.ForXamlKind), plus snippets.</summary>
+    private static readonly HashSet<string> AxamlKinds = ["Namespace", "Class", "Property", "Event", "EnumMember", "Snippet"];
+
     private readonly CompletionList _list;
     private List<ICompletionData> _all = [];
+    private bool _applying;
 
-    public CompletionKindFilters(CompletionList list) => _list = list;
+    public CompletionKindFilters(CompletionList list, string languageId)
+    {
+        _list = list;
+        foreach (var (kind, name, key) in Order.Where(entry => languageId != LanguageIds.Axaml || AxamlKinds.Contains(entry.Kind)))
+        {
+            var filter = new CompletionKindFilter(kind, name, key);
+            filter.Changed += Apply;
+            Kinds.Add(filter);
+        }
+    }
 
-    /// <summary>One toggle per kind present in the list.</summary>
+    /// <summary>One toggle per kind the language has; <see cref="CompletionKindFilter.IsPresent"/> says which are in the list.</summary>
     public ObservableCollection<CompletionKindFilter> Kinds { get; } = [];
 
     /// <summary>The bar shows only when there's a choice (two kinds or more).</summary>
@@ -44,39 +58,44 @@ public sealed partial class CompletionKindFilters : ObservableObject
     public string Query { get; set; } = "";
 
     /// <summary>
-    /// The list's items (when it opens, or refilled with the server's new answer): the toggles follow the kinds now
-    /// present, keeping those already on, and the list shows the ones that pass.
+    /// The list's items (when it opens, or refilled with the server's new answer): the toggles of kinds now absent
+    /// dim and go off (an absent kind left on would empty the list), the rest keep their state, and the list shows
+    /// the items that pass.
     /// </summary>
     public void SetItems(IReadOnlyList<ICompletionData> items)
     {
         _all = [.. items];
         var present = _all.Select(KindOf).Where(kind => kind is not null).ToHashSet();
-        var on = Kinds.Where(filter => filter.IsOn).Select(filter => filter.Kind).ToHashSet();
+        _applying = true;   // one Apply below, not one per toggle turned off
         foreach (var filter in Kinds)
-            filter.Changed -= Apply;
-        Kinds.Clear();
-        foreach (var (kind, name, key) in Order.Where(entry => present.Contains(entry.Kind)))
         {
-            var filter = new CompletionKindFilter(kind, name, key) { IsOn = on.Contains(kind) };
-            filter.Changed += Apply;
-            Kinds.Add(filter);
+            filter.IsPresent = present.Contains(filter.Kind);
+            if (!filter.IsPresent)
+                filter.IsOn = false;
         }
-        HasChoice = Kinds.Count > 1;
+        _applying = false;
+        HasChoice = Kinds.Count(filter => filter.IsPresent) > 1;
         Apply();
     }
 
-    /// <summary>Alt+letter while the list is open: toggle that kind's filter. False when no filter in the list has that letter.</summary>
+    /// <summary>
+    /// Alt+letter while the list is open: toggle that kind's filter (nothing for a dimmed one, but the key is still
+    /// taken). False when the language has no filter with that letter.
+    /// </summary>
     public bool Toggle(char key)
     {
         if (Kinds.FirstOrDefault(filter => filter.Key == char.ToUpperInvariant(key)) is not { } filter)
             return false;
-        filter.IsOn = !filter.IsOn;
+        if (filter.IsPresent)
+            filter.IsOn = !filter.IsOn;
         return true;
     }
 
     /// <summary>Give the list the items that pass, then filter by what's typed again (keeping the best match selected).</summary>
     private void Apply()
     {
+        if (_applying)
+            return;
         var on = Kinds.Where(filter => filter.IsOn).Select(filter => filter.Kind).ToHashSet();
         var data = _list.CompletionData;
         data.Clear();
@@ -106,6 +125,10 @@ public sealed partial class CompletionKindFilter(string kind, string name, char 
 
     [ObservableProperty]
     public partial bool IsOn { get; set; }
+
+    /// <summary>The list has items of this kind; when not, the toggle is dimmed and does nothing.</summary>
+    [ObservableProperty]
+    public partial bool IsPresent { get; set; }
 
     public event Action? Changed;
 

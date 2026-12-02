@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Indentation;
@@ -38,7 +39,8 @@ public sealed class XamlIndentationStrategy(TextArea textArea) : IIndentationStr
 
 /// <summary>
 /// Enter in C#: AvaloniaEdit's brace-aware <see cref="CSharpIndentationStrategy"/>, plus Enter between "{" and "}"
-/// moving the "}" down a line, leaving the caret indented between.
+/// moving the "}" down a line, leaving the caret indented between, and Enter in a "///" comment continuing it on the
+/// new line, as in Visual Studio.
 /// </summary>
 public sealed class CSharpSmartIndentationStrategy(TextArea textArea) : IIndentationStrategy
 {
@@ -52,6 +54,8 @@ public sealed class CSharpSmartIndentationStrategy(TextArea textArea) : IIndenta
 
     public void IndentLine(TextDocument document, DocumentLine line)
     {
+        if (ContinueDocComment(document, line))
+            return;
         _braces.IndentLine(document, line);
 
         if (line.PreviousLine is { } previous
@@ -65,6 +69,39 @@ public sealed class CSharpSmartIndentationStrategy(TextArea textArea) : IIndenta
 
     public void IndentLines(TextDocument document, int beginLine, int endLine)
         => _braces.IndentLines(document, beginLine, endLine);
+
+    /// <summary>
+    /// Enter just split or ended a "///" line (the caret is at the new line's start, which tells Enter apart from
+    /// re-indenting a typed "}"): the new line gets the same indentation and "/// ", followed by whatever the
+    /// split carried down. False when that's not the case.
+    /// The "/// " goes in just after Enter's own change rather than inside it (Enter is one undo group), so Ctrl+Z
+    /// takes back only the "/// " and keeps the new line, as in Visual Studio.
+    /// </summary>
+    private bool ContinueDocComment(TextDocument document, DocumentLine line)
+    {
+        if (line.PreviousLine is not { } previous)
+            return false;
+        var previousIndent = TextUtilities.GetLeadingWhitespace(document, previous);
+        var previousText = document.GetText(previousIndent.EndOffset, previous.EndOffset - previousIndent.EndOffset);
+        if (!previousText.StartsWith("///") || previousText.StartsWith("////"))
+            return false;
+        var indent = TextUtilities.GetLeadingWhitespace(document, line);
+        if (textArea.Caret.Offset > indent.EndOffset)
+            return false;
+        var indentText = document.GetText(previousIndent);
+        document.Replace(indent, indentText);
+        var at = line.Offset + indentText.Length;
+        var length = document.TextLength;
+        Dispatcher.UIThread.Post(() =>
+        {
+            // Only if nothing moved on in between (another key already handled, the tab switched).
+            if (!ReferenceEquals(textArea.Document, document) || document.TextLength != length || textArea.Caret.Offset != at)
+                return;
+            document.Insert(at, "/// ");
+            textArea.Caret.Offset = at + 4;
+        }, DispatcherPriority.Send);
+        return true;
+    }
 }
 
 internal static class SmartIndent
