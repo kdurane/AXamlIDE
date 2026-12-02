@@ -27,7 +27,7 @@ namespace AXamlIDE.Services.Languages;
 /// <see cref="StatusMessage"/> (formatting results). The servers' own state is shown by the status bar, which reads
 /// <see cref="LspManager.Summary"/>.
 /// </summary>
-public sealed class LanguageSessionService
+public sealed partial class LanguageSessionService
 {
     private readonly DocumentManager _documents;
     private readonly LspManager _servers;
@@ -67,6 +67,8 @@ public sealed class LanguageSessionService
         _servers.DiagnosticsPublished += OnDiagnosticsPublished;
         _servers.DiagnosticsRefreshNeeded += OnDiagnosticsRefreshNeeded;
         _servers.WorkspaceEditHandler = edit => WorkspaceEditRequested?.Invoke(edit) ?? Task.FromResult(false);
+
+        _xamlChanged.Tick += OnXamlChangedTick;
 
         _generatorRefresh.Tick += (_, _) =>
         {
@@ -122,6 +124,7 @@ public sealed class LanguageSessionService
         foreach (var connection in _connections.Values)
             connection.Dispose();
         _connections.Clear();
+        DetachXamlInputs();
 
         foreach (var document in _documents.Documents)
         {
@@ -132,6 +135,9 @@ public sealed class LanguageSessionService
             _messenger.Send(new DiagnosticsChangedMessage(document));
             _ = AttachAsync(document);
         }
+        foreach (var document in _documents.Documents)
+            if (IsXamlInput(document))
+                _ = AttachXamlInputAsync(document);
     }
 
     // ---------------------------------------------------------- document lifecycle
@@ -140,6 +146,8 @@ public sealed class LanguageSessionService
     {
         if (!document.IsReadOnly && _servers.Handles(document.LanguageId))
             _ = AttachAsync(document);
+        if (IsXamlInput(document))
+            _ = AttachXamlInputAsync(document);
     }
 
     private async Task AttachAsync(OpenDocument document)
@@ -172,6 +180,7 @@ public sealed class LanguageSessionService
 
     private void OnDocumentClosing(OpenDocument document)
     {
+        DetachXamlInput(document);
         if (!_connections.Remove(document, out var connection))
             return;
         connection.Client.DidClose(document.Uri);

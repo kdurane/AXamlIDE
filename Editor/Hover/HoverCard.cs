@@ -18,7 +18,7 @@ namespace AXamlIDE.Editor.Hover;
 ///     Quick Fix...  Ctrl+.              (when the language server has quick fixes)
 ///   ─────────────
 ///   signature                           (the editor's font, coloured as in the editor)
-///   documentation                       (normal text)
+///   documentation                       (normal text, inline code in the editor's font and colours)
 ///   Go to Definition                    (when there's a symbol)
 ///
 /// Colours are the Hover*/Diagnostic*/LinkBrush resources (Styles/ThemeResources.axaml), so it follows the theme.
@@ -56,7 +56,25 @@ public static class HoverCard
         }
 
         if (content.Documentation is { } documentation)
-            panel.Children.Add(new SelectableTextBlock { Text = documentation, TextWrapping = TextWrapping.Wrap, Opacity = 0.9 });
+        {
+            var block = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, Opacity = 0.9 };
+            foreach (var run in documentation)
+            {
+                if (!run.IsCode)
+                {
+                    block.Inlines!.Add(new Run(run.Text));
+                    continue;
+                }
+                // Inline code as VS shows <c> and <paramref>: the editor's font, coloured as the signature is.
+                var code = new Span { FontFamily = codeFont };
+                if (Colored(highlighter, content.SignatureLanguage, run.Text) is { } inlines)
+                    code.Inlines.AddRange(inlines);
+                else
+                    code.Inlines.Add(new Run(run.Text));
+                block.Inlines!.Add(code);
+            }
+            panel.Children.Add(block);
+        }
 
         // No shortcut beside it: F12 or Ctrl+B, depending on the keymap.
         if (onGoToDefinition is not null && content.Signature is not null)

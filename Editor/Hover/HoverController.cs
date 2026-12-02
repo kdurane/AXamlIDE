@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -260,7 +261,7 @@ public sealed class HoverController
     }
 
     /// <summary>The symbol's hover from the XAML engine (AXAML) or the language server, read into one shape.</summary>
-    private async System.Threading.Tasks.Task<(string? Signature, string? Documentation, string? Language, (int, int)? Range)> GetSymbolHoverAsync(
+    private async System.Threading.Tasks.Task<(string? Signature, IReadOnlyList<DocRun>? Documentation, string? Language, (int, int)? Range)> GetSymbolHoverAsync(
         OpenDocument document, int offset, CancellationToken cancellationToken)
     {
         try
@@ -308,7 +309,7 @@ public sealed class HoverController
         }
     }
 
-    private static (string? Signature, string? Documentation, string? Language) Read(bool isMarkdown, string text)
+    private static (string? Signature, IReadOnlyList<DocRun>? Documentation, string? Language) Read(bool isMarkdown, string text)
     {
         if (isMarkdown)
             return HoverContent.FromMarkdown(text);
