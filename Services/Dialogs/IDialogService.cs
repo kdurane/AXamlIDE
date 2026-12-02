@@ -27,6 +27,8 @@ public interface IDialogService
 
     /// <summary>A yes/no question; true if the user chose <paramref name="confirmText"/>.</summary>
     Task<bool> ConfirmAsync(string title, string message, string confirmText);
+    /// <summary>A question with a button per choice, then Cancel: the choice clicked, or null.</summary>
+    Task<string?> ChooseAsync(string title, string message, IReadOnlyList<string> choices);
     /// <summary>
     /// A warning before something that can't be undone, with a warning sign, the <paramref name="files"/> it touches
     /// listed, a button per choice and Cancel (the default): the choice clicked, or null for Cancel.
@@ -39,7 +41,11 @@ public interface IDialogService
     /// </summary>
     Task<MoveChoice> ConfirmMoveAsync(string message, IReadOnlyList<string> namespaceChanges);
 
-    Task<bool> ConfirmRenameAsync(IReadOnlyDictionary<string, List<(LspRange Range, string NewText)>> changes);
+    /// <summary>
+    /// "Apply the rename in N files?"; with <paramref name="fileRename"/> (the type's file, "Foo.cs to Bar.cs"), a
+    /// ticked check box to rename the file too, as Visual Studio's rename has.
+    /// </summary>
+    Task<RenameChoice> ConfirmRenameAsync(IReadOnlyDictionary<string, List<(LspRange Range, string NewText)>> changes, string? fileRename = null);
     Task<bool> ConfirmWorkspaceReplaceAsync(WorkspaceReplacePlan plan);
 
     // Pickers

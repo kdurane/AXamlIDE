@@ -23,3 +23,9 @@ public sealed record DebugSnapshotChangedMessage(StopSnapshot? Snapshot);
 
 /// <summary>Caret moved or diagnostics changed; whoever owns the status bar refreshes it.</summary>
 public sealed record EditorStateChangedMessage;
+
+/// <summary>
+/// Rename a file on disk the way the explorer does (open tabs follow it, unsaved changes too; an .axaml takes its
+/// code-behind): the editor's Rename renamed the type the file is named after.
+/// </summary>
+public sealed record RenameFileMessage(string Path, string NewName);

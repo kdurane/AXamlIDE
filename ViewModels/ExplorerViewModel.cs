@@ -5,6 +5,8 @@ using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Dialogs;
 using AXamlIDE.Services.Documents;
+using AXamlIDE.Services.Editor;
+using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Settings;
 using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.Input;
@@ -27,6 +29,8 @@ public sealed partial class ExplorerViewModel
     private readonly IDialogService _dialogs;
     private readonly IMessenger _messenger;
     private readonly ImageViewerManager _images;
+    private readonly LanguageSessionService _languages;
+    private readonly WorkspaceEditService _edits;
 
     public ExplorerViewModel(
         WorkspaceViewModel workspace,
@@ -42,7 +46,9 @@ public sealed partial class ExplorerViewModel
         IDialogService dialogs,
         IMessenger messenger,
         ImageViewerManager images,
-        IEditorSettings settings)
+        IEditorSettings settings,
+        LanguageSessionService languages,
+        WorkspaceEditService edits)
     {
         Workspace = workspace;
         _model = model;
@@ -57,6 +63,11 @@ public sealed partial class ExplorerViewModel
         _dialogs = dialogs;
         _messenger = messenger;
         _images = images;
+        _languages = languages;
+        _edits = edits;
+
+        // The editor's Rename renamed a type, and the file named after it follows.
+        messenger.Register<ExplorerViewModel, RenameFileMessage>(this, (explorer, message) => _ = explorer.RenameFileAsync(message.Path, message.NewName));
 
         openDocuments.ActiveChanged += document =>
         {

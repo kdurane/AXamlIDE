@@ -110,6 +110,9 @@ public sealed class DocumentManager
         Saved?.Invoke(doc);
     }
 
+    /// <summary>The document open at <paramref name="path"/>, or null.</summary>
+    public OpenDocument? Find(string path) => _byPath.GetValueOrDefault(path);
+
     /// <summary>The open document a server URI names, however the server spelled it (see FileUris).</summary>
     public OpenDocument? ByUri(string uri)
         => Documents.FirstOrDefault(d => d.Uri == uri) ?? (FileUris.ToPath(uri) is { } path ? _byPath.GetValueOrDefault(path) : null);

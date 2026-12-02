@@ -18,6 +18,8 @@ public sealed class DocumentHost(DocumentManager documents, WorkspaceModel works
 
     public OpenDocument Open(string path) => documents.Open(path);
 
+    public OpenDocument? Find(string path) => documents.Find(path);
+
     public OpenDocument OpenReadOnly(string path, string text, string languageId)
         => documents.OpenReadOnly(path, text, languageId);
 

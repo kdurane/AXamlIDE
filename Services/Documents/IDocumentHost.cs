@@ -14,6 +14,8 @@ public interface IDocumentHost
     OpenDocument? Active { get; }
 
     OpenDocument Open(string path);
+    /// <summary>The document open at <paramref name="path"/>, or null when it isn't open (nothing is opened).</summary>
+    OpenDocument? Find(string path);
     OpenDocument OpenReadOnly(string path, string text, string languageId);
     void Activate(OpenDocument document);
     Task<IReadOnlyList<string>> GetWorkspaceFilesAsync();

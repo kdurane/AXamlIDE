@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
+using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Search;
 using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.Input;
@@ -14,8 +15,8 @@ namespace AXamlIDE.ViewModels;
 /// <summary>
 /// The explorer's file operations (right-click menu, and F2 / Delete / Ctrl+X/C/V in the tree): add a new item or
 /// folder, cut, copy, paste, rename, delete to the trash. The work on disk is <see cref="FileOperations"/>; this keeps open documents and
-/// the tree in step. A renamed or moved file that's open is closed and reopened at its new path (refused while it
-/// has unsaved changes); a deleted one is closed.
+/// the tree in step. A renamed or moved file that's open is closed and reopened at its new path (with its unsaved
+/// changes); a deleted one is closed.
 /// </summary>
 public sealed partial class ExplorerViewModel
 {
@@ -160,8 +161,7 @@ public sealed partial class ExplorerViewModel
     /// <summary>Move a file or folder into a folder, keeping its open tabs open. Returns the new path, or null.</summary>
     private async Task<string?> MoveAsync(string source, ProjectTreeNode targetNode, string folder)
     {
-        if (!ReleaseOpenDocuments(source, out var reopen))
-            return null;
+        var reopen = ReleaseOpenDocuments(source);
 
         string moved;
         try
@@ -306,39 +306,132 @@ public sealed partial class ExplorerViewModel
             _renaming = null;
     }
 
-    /// <summary>The in-place rename was confirmed: rename the file or folder (open tabs follow it, the project too).</summary>
+    /// <summary>
+    /// The in-place rename was confirmed: rename the file or folder (open tabs follow it, the project too). Renaming
+    /// the file a type is named after (Foo.cs, or Foo.axaml with its code-behind) first asks whether to rename the
+    /// type too, as Visual Studio and Rider do.
+    /// </summary>
     public async Task CommitRenameAsync(ProjectTreeNode node, string name)
     {
         if (!node.IsRenaming)
             return;   // already done (Enter, then the text box losing focus as it hides)
         CancelRename(node);
-        if (name.Trim().Length == 0 || name.Trim() == node.Name)
+        name = name.Trim();
+        if (name.Length == 0 || name == node.Name)
             return;
-        if (FileOperations.InvalidNameReason(name.Trim()) is { } reason)
+        if (FileOperations.InvalidNameReason(name) is { } reason)
         {
             Status(reason);
             return;
         }
-        if (!ReleaseOpenDocuments(node.FullPath, out var reopen))
-            return;
 
+        if (await TypeNamedAfterAsync(node.FullPath, name) is var (client, codeFile, type, newType))
+        {
+            var oldType = TypeFileRename.TypeNameOf(node.FullPath)!;
+            var kind = TypeFileRename.KindName(type.Kind);
+            var choice = await _dialogs.ChooseAsync("Rename File",
+                $"Also rename the {kind} '{oldType}' to '{newType}', and every reference to it?", [$"Rename {Capitalised(kind)} Too", "File Only"]);
+            if (choice is null)
+                return;
+            if (choice != "File Only" && !await RenameTypeAsync(client, codeFile, type, oldType, newType))
+                return;
+        }
+        await RenameFileAsync(node.FullPath, name);
+
+        static string Capitalised(string word) => char.ToUpperInvariant(word[0]) + word[1..];
+    }
+
+    /// <summary>
+    /// Rename a file or folder on disk: its open tabs are closed and reopened at the new path (unsaved changes go
+    /// with them), the project follows, and the tree shows it selected. Also asked for by the editor's Rename
+    /// (<see cref="RenameFileMessage"/>) once it has renamed the type the file is named after.
+    /// </summary>
+    public async Task RenameFileAsync(string path, string name)
+    {
+        var reopen = ReleaseOpenDocuments(path);
+        var node = FindNode(path);
         string renamed;
         try
         {
-            renamed = FileOperations.Rename(node.FullPath, name);
+            renamed = FileOperations.Rename(path, name);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Reopen(reopen, node.FullPath, node.FullPath);
-            Status($"Couldn't rename '{node.Name}': {ex.Message}");
+            Reopen(reopen, path, path);
+            Status($"Couldn't rename '{Path.GetFileName(path)}': {ex.Message}");
             return;
         }
 
-        Reopen(reopen, node.FullPath, renamed);
-        await UpdateProjectPathsAsync(node.FullPath, renamed);
-        if (File.Exists(renamed + ".cs") && !File.Exists(node.FullPath + ".cs") && renamed.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
-            await UpdateProjectPathsAsync(node.FullPath + ".cs", renamed + ".cs");   // the code-behind went with it
-        await ReloadAsync(node, select: renamed);
+        Reopen(reopen, path, renamed);
+        await UpdateProjectPathsAsync(path, renamed);
+        if (File.Exists(renamed + ".cs") && !File.Exists(path + ".cs") && renamed.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+            await UpdateProjectPathsAsync(path + ".cs", renamed + ".cs");   // the code-behind went with it
+        if (node is not null)
+            await ReloadAsync(node, select: renamed);
+    }
+
+    /// <summary>
+    /// When renaming <paramref name="path"/> to <paramref name="name"/> renames the type it's named after (Foo.cs to
+    /// Bar.cs, and Foo.cs declares type Foo): the C# server, the file declaring it, the type and its new name.
+    /// Null otherwise, or when the server can't tell (not started yet): then it's just a file rename.
+    /// </summary>
+    private async Task<(LspClient Client, string CodeFile, LspDocumentSymbol Type, string NewType)?> TypeNamedAfterAsync(string path, string name)
+    {
+        if (TypeFileRename.TypeNameOf(path) is not { } oldType
+            || TypeFileRename.TypeNameOf(name) is not { } newType
+            || newType == oldType
+            || !TypeFileRename.IsIdentifier(newType)
+            || TypeFileRename.RenamedFileName(path, newType) != name   // Foo.cs to Bar.txt isn't renaming the type
+            || TypeFileRename.CodeFileOf(path) is not { } codeFile)
+            return null;
+        try
+        {
+            if (await _languages.ClientForLanguageAsync(LanguageIds.CSharp) is not { SupportsRename: true } client)
+                return null;
+            _languages.ConnectionFor(_openDocuments.Find(codeFile))?.Sync.Flush();
+            var symbols = await client.DocumentSymbolsAsync(FileUris.FromPath(codeFile));
+            return TypeFileRename.FindType(symbols, oldType) is { } type ? (client, codeFile, type, newType) : null;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return null;   // no question: the file is renamed on its own
+        }
+    }
+
+    /// <summary>
+    /// Rename the type through Roslyn (C# files) and the view's x:Class, leaving the changed files open and unsaved,
+    /// as the editor's Rename does. False (and a message) if it failed: then the file isn't renamed either.
+    /// </summary>
+    private async Task<bool> RenameTypeAsync(LspClient client, string codeFile, LspDocumentSymbol type, string oldType, string newType)
+    {
+        try
+        {
+            var start = type.SelectionRange;
+            var replacements = LspHelpers.ParseWorkspaceEdit(
+                await client.RenameAsync(FileUris.FromPath(codeFile), start.StartLine, start.StartChar, newType));
+            foreach (var path in replacements.Keys.Where(path => !path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).ToList())
+                replacements.Remove(path);   // C# files only, as the editor's Rename
+            var view = TypeFileRename.FileToRename(codeFile);
+            if (view != codeFile)
+            {
+                var text = _openDocuments.Find(view)?.Document.Text ?? await File.ReadAllTextAsync(view);
+                if (TypeFileRename.XClassLspEdit(text, oldType, newType) is { } xClass)
+                    replacements[view] = [xClass];
+            }
+            if (replacements.Count == 0)
+            {
+                Status($"The language server returned no changes for renaming '{oldType}'.");
+                return false;
+            }
+            _edits.Apply(replacements);
+            Status($"Renamed '{oldType}' to '{newType}' in {replacements.Count} file(s). Review and save the modified documents.");
+            return true;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Status($"Couldn't rename '{oldType}': {ex.Message}");
+            return false;
+        }
     }
 
     /// <summary>Whether files dragged in from outside (the file manager) can be dropped on the node.</summary>
@@ -454,34 +547,46 @@ public sealed partial class ExplorerViewModel
         => [.. _openDocuments.Documents.Where(document => FileOperations.IsSameOrInside(document.Path, path))];
 
     /// <summary>
-    /// Close the open documents at or under <paramref name="path"/> before it moves; false (and a message) when one
-    /// has unsaved changes. <paramref name="reopen"/> gets the closed ones' paths and which one was in front.
+    /// The open documents closed while their files move, as they were: each one's caret and scroll position, which
+    /// was in front, and unsaved text by path.
     /// </summary>
-    private bool ReleaseOpenDocuments(string path, out (List<string> Paths, string? Active) reopen)
+    private sealed record ClosedDocuments(
+        List<(string Path, int Caret, double VerticalOffset, double HorizontalOffset)> Documents,
+        string? Active,
+        Dictionary<string, string> Unsaved);
+
+    /// <summary>
+    /// Close the open documents at or under <paramref name="path"/> before it moves, remembering their unsaved
+    /// changes, so <see cref="Reopen"/> can open them at the new place with those changes (VS Code keeps them too).
+    /// </summary>
+    private ClosedDocuments ReleaseOpenDocuments(string path)
     {
         var open = DocumentsUnder(path);
         if (FileOperations.CodeBehindOf(path) is { } codeBehind)
             open.AddRange(DocumentsUnder(codeBehind));   // it moves with the .axaml (Reopen maps it to the new place)
-        reopen = (open.Select(document => document.Path).ToList(), open.Contains(_openDocuments.Active!) ? _openDocuments.Active!.Path : null);
-        if (open.FirstOrDefault(document => document.IsDirty) is { } unsaved)
-        {
-            Status($"Save or close '{unsaved.Title}' first: it has unsaved changes.");
-            return false;
-        }
+        var closed = new ClosedDocuments(
+            [.. open.Select(document => (document.Path, document.CaretOffset, document.VerticalOffset, document.HorizontalOffset))],
+            open.Contains(_openDocuments.Active!) ? _openDocuments.Active!.Path : null,
+            open.Where(document => document.IsDirty).ToDictionary(document => document.Path, document => document.Document.Text));
         foreach (var document in open)
             _openDocuments.Close(document, force: true);
-        return true;
+        return closed;
     }
 
-    /// <summary>Open the documents closed by <see cref="ReleaseOpenDocuments"/> again, at their new paths.</summary>
-    private void Reopen((List<string> Paths, string? Active) closed, string oldPath, string newPath)
+    /// <summary>Open the documents closed by <see cref="ReleaseOpenDocuments"/> again at their new paths, as they were.</summary>
+    private void Reopen(ClosedDocuments closed, string oldPath, string newPath)
     {
-        foreach (var path in closed.Paths)
+        foreach (var (path, caret, verticalOffset, horizontalOffset) in closed.Documents)
         {
             var moved = newPath + path[oldPath.Length..];
             try
             {
                 var document = _openDocuments.Open(moved);
+                if (closed.Unsaved.TryGetValue(path, out var text))
+                    document.Document.Replace(0, document.Document.TextLength, text);
+                document.CaretOffset = Math.Min(caret, document.Document.TextLength);
+                document.VerticalOffset = verticalOffset;
+                document.HorizontalOffset = horizontalOffset;
                 if (path == closed.Active)
                     _openDocuments.Active = document;
             }

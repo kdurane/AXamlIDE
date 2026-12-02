@@ -194,10 +194,11 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
 
     // ---------------------------------------------------------------- rename
 
-    public async Task<bool> ConfirmRenameAsync(
-        IReadOnlyDictionary<string, List<(LspRange Range, string NewText)>> changes)
+    public async Task<RenameChoice> ConfirmRenameAsync(
+        IReadOnlyDictionary<string, List<(LspRange Range, string NewText)>> changes, string? fileRename = null)
     {
-        var confirmed = false;
+        var choice = RenameChoice.Cancel;
+        var renameFile = new CheckBox { Content = $"Rename the file too: {fileRename}", IsChecked = true, IsVisible = fileRename is not null };
         var dialog = new Window
         {
             Title = "Confirm Rename",
@@ -217,6 +218,7 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
                     Text = $"Apply language-server rename edits in {changes.Count} file(s)? Changed files will be opened and left unsaved for review.",
                     TextWrapping = TextWrapping.Wrap
                 },
+                renameFile,
                 new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
@@ -231,14 +233,16 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
             }
         };
         await ShowWithTitleBar(dialog);
-        return confirmed;
+        return choice;
 
         Button Make(string text, bool accept)
         {
             var button = new Button { Content = text, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
             button.Click += (_, _) =>
             {
-                confirmed = accept;
+                choice = !accept ? RenameChoice.Cancel
+                    : renameFile.IsVisible && renameFile.IsChecked == true ? RenameChoice.RenameWithFile
+                    : RenameChoice.Rename;
                 dialog.Close();
             };
             return button;
@@ -411,9 +415,16 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
         => new WarningWindow { Title = title, DataContext = new WarningViewModel(message, files ?? [], choices) }.ShowDialog<string?>(Owner);
 
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText)
+        => await ChooseAsync(title, message, [confirmText]) is not null;
+
+    public async Task<string?> ChooseAsync(string title, string message, IReadOnlyList<string> choices)
     {
-        var confirmed = false;
+        string? chosen = null;
         Window? dialog = null;
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+        foreach (var choice in choices)
+            buttons.Children.Add(MakeButton(choice, choice));
+        buttons.Children.Add(MakeButton("Cancel", null));
         dialog = new Window
         {
             Title = title,
@@ -425,29 +436,19 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
             {
                 Margin = new Thickness(16),
                 Spacing = 16,
-                Children =
-                {
-                    new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-                    new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Spacing = 8,
-                        HorizontalAlignment = HorizontalAlignment.Right,
-                        Children = { MakeButton(confirmText, accept: true), MakeButton("Cancel", accept: false) }
-                    }
-                }
+                Children = { new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap }, buttons }
             }
         };
 
         await ShowWithTitleBar(dialog);
-        return confirmed;
+        return chosen;
 
-        Button MakeButton(string text, bool accept)
+        Button MakeButton(string text, string? choice)
         {
             var button = new Button { Content = text, MinWidth = 90 };
             button.Click += (_, _) =>
             {
-                confirmed = accept;
+                chosen = choice;
                 dialog?.Close();
             };
             return button;

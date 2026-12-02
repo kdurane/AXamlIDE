@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Dialogs;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Workspace;
 using AXamlIDE.Services.Xaml;
+using CommunityToolkit.Mvvm.Messaging;
 using ICSharpCode.Decompiler;
 using static AXamlIDE.Services.Lsp.LspHelpers;
 
@@ -245,7 +248,9 @@ public sealed class NavigationCommands(EditorContext ctx, IDialogService dialogs
     /// <summary>
     /// Rename the C# symbol at the caret and every reference to it (through Roslyn), after showing the changes.
     /// C# only, as in other IDEs: XAML isn't touched (renaming there causes more trouble than it saves); the
-    /// next build reports any XAML that still uses the old name.
+    /// next build reports any XAML that still uses the old name. Two exceptions, as in Visual Studio: renaming the
+    /// type a file is named after offers to rename the file (Foo.cs, or Foo.axaml with its code-behind), and a
+    /// view's x:Class follows its code-behind class, or the view's generated partial class keeps the old name.
     /// </summary>
     public async Task RenameSymbolAsync()
     {
@@ -267,6 +272,7 @@ public sealed class NavigationCommands(EditorContext ctx, IDialogService dialogs
             current.Length > 0 ? $"Rename '{current}'" : "Rename Symbol", "Enter the new symbol name...", "Rename", current);
         if (string.IsNullOrWhiteSpace(newName) || newName == current)
             return;
+        newName = newName.Trim();
 
         try
         {
@@ -281,16 +287,38 @@ public sealed class NavigationCommands(EditorContext ctx, IDialogService dialogs
                 return;
             }
 
-            if (!await dialogs.ConfirmRenameAsync(replacements))
+            // The type this file is named after (the caret may be on any use of it in the file).
+            var namesFile = TypeFileRename.TypeNameOf(document.Path) == current
+                            && TypeFileRename.FindType(await client.DocumentSymbolsAsync(document.Uri), current) is not null;
+            var fileToRename = namesFile ? TypeFileRename.FileToRename(document.Path) : null;
+            var view = fileToRename != document.Path ? fileToRename : null;   // Foo.axaml, for a class in Foo.axaml.cs
+            if (view is not null && XClassEdit(view, current, newName) is { } xClass)
+                replacements[view] = [xClass];
+
+            var fileRename = fileToRename is null ? null
+                : $"{Path.GetFileName(fileToRename)} to {TypeFileRename.RenamedFileName(fileToRename, newName)}";
+            var choice = await dialogs.ConfirmRenameAsync(replacements, fileRename);
+            if (choice == RenameChoice.Cancel)
                 return;
 
+            if (view is not null && XClassEdit(view, current, newName) is { } latest)
+                replacements[view] = [latest];   // again: the view may have been edited while the dialog was up
             edits.Apply(replacements);
             ctx.Status($"Applied rename changes in {replacements.Count} file(s). Review and save the modified documents.");
+            if (choice == RenameChoice.RenameWithFile && fileToRename is not null)
+                ctx.Messenger.Send(new RenameFileMessage(fileToRename, TypeFileRename.RenamedFileName(fileToRename, newName)));
         }
         catch (Exception ex)
         {
             ctx.Status($"Rename failed: {ex.Message}");
         }
+    }
+
+    /// <summary>The x:Class change in <paramref name="view"/> (its text as open, or on disk), as an LSP edit.</summary>
+    private (LspRange Range, string NewText)? XClassEdit(string view, string oldName, string newName)
+    {
+        var text = ctx.Documents.Find(view)?.Document is { } open ? open.Text : File.Exists(view) ? File.ReadAllText(view) : null;
+        return text is null ? null : TypeFileRename.XClassLspEdit(text, oldName, newName);
     }
 
     // --------------------------------------------------------------- helpers
