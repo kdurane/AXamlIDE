@@ -5,12 +5,13 @@ using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AXamlIDE.CompletionEngine.Completion;
+using AXamlIDE.Services.Lsp;
 
 namespace AXamlIDE.Editor.CodeCompletion;
 
 public sealed class XamlEngineCompletionData(Completion completion, Action? triggerCompletion = null) : ICompletionData
 {
-    public IImage? Image => null;
+    public IImage? Image => SymbolIconImages.For(SymbolIcons.ForXamlKind(completion.Kind));
     public string Text => completion.DisplayText;
     public object Content => completion.DisplayText;
     public object Description => completion.Description;

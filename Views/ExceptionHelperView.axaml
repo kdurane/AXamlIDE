@@ -1,0 +1,98 @@
+<!--
+    Visual Studio's Exception Helper (ExceptionHelperViewModel), drawn over the editor under the line the debugger
+    stopped on for an exception (Editor/Debugging/ExceptionHelperController). Red for unhandled, yellow for thrown.
+    It never takes focus: the links and the close button aren't focusable.
+-->
+<UserControl
+    x:Class="AXamlIDE.Views.ExceptionHelperView"
+    x:DataType="vm:ExceptionHelperViewModel"
+    Design.DataContext="{x:Static design:DesignData.ExceptionHelper}"
+    d:DesignWidth="520"
+    mc:Ignorable="d"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border
+        Classes="editorCard exceptionHelper"
+        Classes.unhandled="{Binding IsUnhandled}"
+        MaxWidth="640"
+        MinWidth="360"
+        Padding="0">
+        <DockPanel>
+            <!--  The accent down the left: the error colour when unhandled, the warning colour when thrown.  -->
+            <Border Classes="accent" DockPanel.Dock="Left" Width="4" CornerRadius="3,0,0,3" />
+            <StackPanel Margin="10,8,8,10" Spacing="6">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <PathIcon
+                        Classes="kind"
+                        Height="16"
+                        Margin="0,0,8,0"
+                        Width="16" />
+                    <TextBlock
+                        FontWeight="SemiBold"
+                        Grid.Column="1"
+                        Text="{Binding Title}"
+                        VerticalAlignment="Center" />
+                    <Button
+                        Classes="icon"
+                        Command="{Binding CloseCommand}"
+                        Focusable="False"
+                        Grid.Column="2"
+                        ToolTip.Tip="Close">
+                        <PathIcon
+                            Data="{StaticResource Icon.Close}"
+                            Foreground="{DynamicResource HoverForegroundBrush}"
+                            Height="10"
+                            Width="10" />
+                    </Button>
+                </Grid>
+
+                <SelectableTextBlock TextWrapping="Wrap">
+                    <!--  On one line: whitespace between runs would show as a space before the colon.  -->
+                    <Run FontWeight="SemiBold" Text="{Binding TypeName, Mode=OneWay}" /><Run Text="{Binding MessageAfterType, Mode=OneWay}" />
+                </SelectableTextBlock>
+
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Classes="link" Command="{Binding ShowCallStackCommand}" Content="Show Call Stack" Focusable="False" />
+                    <TextBlock Opacity="0.5" Text="|" />
+                    <Button Classes="link" Command="{Binding ViewDetailsCommand}" Content="View Details" Focusable="False" ToolTip.Tip="Add the exception to the Watch window" />
+                    <TextBlock Opacity="0.5" Text="|" />
+                    <Button Classes="link" Command="{Binding CopyDetailsCommand}" Content="Copy Details" Focusable="False" ToolTip.Tip="Copy the type, message, stack trace and inner exceptions" />
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding HasInnerExceptions}" Spacing="4">
+                    <ToggleButton
+                        Classes="row expander"
+                        Focusable="False"
+                        HorizontalAlignment="Left"
+                        IsChecked="{Binding IsInnerExpanded}"
+                        Padding="0,2">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Classes="chevron triangle" Height="8" Width="8" />
+                            <TextBlock FontWeight="SemiBold" Text="{Binding InnerHeader}" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ItemsControl IsVisible="{Binding IsInnerExpanded}" ItemsSource="{Binding InnerExceptions}" Margin="14,0,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ExceptionHelperInner">
+                                <SelectableTextBlock Margin="0,1" TextWrapping="Wrap">
+                                    <Run FontWeight="SemiBold" Text="{Binding TypeName, Mode=OneWay}" /><Run Text="{Binding MessageAfterType, Mode=OneWay}" />
+                                </SelectableTextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <Button
+                    Classes="link"
+                    Command="{Binding OpenExceptionSettingsCommand}"
+                    Content="Exception Settings..."
+                    Focusable="False"
+                    ToolTip.Tip="When the debugger breaks on exceptions (Settings > Debugging)" />
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

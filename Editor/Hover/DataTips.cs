@@ -99,7 +99,7 @@ public sealed class DataTips(DebugSnapshotTracker debug, IMessenger messenger, I
         tree.Rows.CollectionChanged += (_, _) => Fit();
         Fit();
 
-        var view = new Border { Classes = { "dataTip" }, Child = treeView };
+        var view = new Border { Classes = { "editorCard" }, Padding = new Avalonia.Thickness(2), Child = treeView };
         return new DataTip(view, range, word, tree);
     }
 }

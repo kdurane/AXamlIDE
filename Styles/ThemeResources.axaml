@@ -419,6 +419,18 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="DebugRestartBrush" Color="{DynamicResource debugIcon.restartForeground}" />
     <SolidColorBrush x:Key="DebugContinueBrush" Color="{DynamicResource debugIcon.continueForeground}" />
 
+    <!--  Code symbols (Icon.Symbol.X), coloured as VS Code's symbolIcon.* defaults: types orange, members blue, methods purple  -->
+    <SolidColorBrush x:Key="Icon.Symbol.Class.Brush" Color="{DynamicResource charts.orange}" />
+    <SolidColorBrush x:Key="Icon.Symbol.Enum.Brush" Color="{DynamicResource charts.orange}" />
+    <SolidColorBrush x:Key="Icon.Symbol.Event.Brush" Color="{DynamicResource charts.orange}" />
+    <SolidColorBrush x:Key="Icon.Symbol.Method.Brush" Color="{DynamicResource charts.purple}" />
+    <SolidColorBrush x:Key="Icon.Symbol.Interface.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.Symbol.Struct.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.Symbol.Field.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.Symbol.EnumMember.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.Symbol.Variable.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.Symbol.Parameter.Brush" Color="{DynamicResource charts.blue}" />
+
     <!--  AvaloniaEdit's pop-ups: completion list, its description tip, the overload viewer, the find panel  -->
     <SolidColorBrush x:Key="CompletionListBackgroundBrush" Color="{DynamicResource editorSuggestWidget.background}" />
     <SolidColorBrush x:Key="CompletionListForegroundBrush" Color="{DynamicResource editorSuggestWidget.foreground}" />

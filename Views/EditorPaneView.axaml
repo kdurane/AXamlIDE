@@ -100,6 +100,12 @@
         </editor:IdeTextEditor>
 
         <!--
+        Cards drawn over the text that scroll with it: the debugger's Exception Helper
+        (Editor/Debugging/ExceptionHelperController). No background, so clicks reach the editor except on a card.
+        -->
+        <Canvas ClipToBounds="True" Name="EditorOverlay" />
+
+        <!--
         The vertical scrollbar, with the whole file mapped on it: diagnostics, occurrences, caret
         (Editor/Highlighting/OverviewRuler). The editor's own one is Hidden (not Disabled: that stops scrolling).
         -->

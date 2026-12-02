@@ -146,18 +146,15 @@ public sealed partial class DebugSession : IDebugEvaluator
         }
     }
 
-    public async Task<string?> GetExceptionTextAsync(int threadId, CancellationToken ct = default)
+    /// <summary>The exception the thread stopped on (DAP's exceptionInfo), or null when the debugger can't say.</summary>
+    public async Task<DebugExceptionInfo?> GetExceptionInfoAsync(int threadId, CancellationToken ct = default)
     {
         try
         {
             using var r = await RequestAsync("exceptionInfo", new { threadId }, ct);
-            var b = r.RootElement.GetProperty("body");
-            var id = b.TryGetProperty("exceptionId", out var i) ? i.GetString() : null;
-            var desc = b.TryGetProperty("description", out var d) ? d.GetString() : null;
-            string? stack = null;
-            if (b.TryGetProperty("details", out var det) && det.TryGetProperty("stackTrace", out var st))
-                stack = st.GetString();
-            return $"{id}: {desc}{(stack is null ? "" : Environment.NewLine + stack)}";
+            return r.RootElement.TryGetProperty("body", out var body) && body.ValueKind == JsonValueKind.Object
+                ? DebugExceptionInfo.Parse(body)
+                : null;
         }
         catch (DebugAdapterException)
         {

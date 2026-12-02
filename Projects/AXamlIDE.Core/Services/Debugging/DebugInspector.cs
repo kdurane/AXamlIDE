@@ -16,13 +16,16 @@ public sealed record StopSnapshot(
     int ThreadId,
     IReadOnlyList<DebugFrame> Frames,
     IReadOnlyDictionary<string, string> Values,
-    string? ExceptionText,
+    DebugExceptionInfo? Exception,
     IDebugEvaluator Debugger,
     DebuggerAttributeIndex Attributes,
     Func<DebugFrame, CancellationToken, Task<DebugFrame?>>? ResolveFrame = null)
 {
     /// <summary>First frame that has source (Just My Code hides the framework's frames; without it, a decompiled frame has source too).</summary>
     public DebugFrame? Top => Frames.FirstOrDefault(f => f.Path is not null);
+
+    /// <summary>The exception stopped on, as text (type: message, stack, inner exceptions); null for another stop.</summary>
+    public string? ExceptionText => Exception?.ToText();
 }
 
 /// <summary>
@@ -94,13 +97,13 @@ public sealed class DebugInspector
                 }
             }
 
-            var exception = reason == "exception" ? await _session.GetExceptionTextAsync(threadId, ct) : null;
+            var exception = reason == "exception" ? await _session.GetExceptionInfoAsync(threadId, ct) : null;
 
             var snapshot = new StopSnapshot(reason, threadId, frames, values, exception, _session, _attributes,
                 _session.CanResolveFrames ? _session.ResolveFrameAsync : null);
             Current = snapshot;
             if (exception is not null)
-                Output?.Invoke($"[debug] Exception thrown: {exception.Split('\n', 2)[0].TrimEnd()}");
+                Output?.Invoke($"[debug] {exception.Title}: {exception.Exception.TypeName}: {exception.Exception.Message}");
             Stopped?.Invoke(snapshot);
         }
         catch (Exception ex)

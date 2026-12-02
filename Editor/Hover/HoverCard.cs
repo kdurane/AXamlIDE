@@ -64,12 +64,8 @@ public static class HoverCard
 
         return new Border
         {
-            Background = Brush("HoverBackgroundBrush"),
-            BorderBrush = Brush("HoverBorderBrush"),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            Classes = { "editorCard" },   // the frame all the editor's cards share (Styles/EditorStyles.axaml)
             Padding = new Thickness(10, 8),
-            BoxShadow = new BoxShadows(new BoxShadow { OffsetY = 2, Blur = 8, Color = (Brush("WidgetShadowBrush") as ISolidColorBrush)?.Color ?? Colors.Transparent }),
             Child = new ScrollViewer
             {
                 MaxHeight = 400,
@@ -77,7 +73,6 @@ public static class HoverCard
                 VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
                 Content = panel
             },
-            [TextElement.ForegroundProperty] = Brush("HoverForegroundBrush"),
             [TextElement.FontSizeProperty] = 12.0
         };
     }

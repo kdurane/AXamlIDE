@@ -49,6 +49,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource OverloadViewerBorderBrush}" />
         <Setter Property="Background" Value="{DynamicResource OverloadViewerBackground}" />
         <Setter Property="Foreground" Value="{DynamicResource OverloadViewerForeground}" />
+        <!--  Corners and shadow as the editor's other cards (Border.editorCard in Styles/EditorStyles.axaml)  -->
         <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Padding" Value="6,4,8,6" />
         <Setter Property="MaxWidth" Value="640" />
@@ -59,6 +60,7 @@
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
+                    BoxShadow="0 2 8 0 #40000000"
                     CornerRadius="{TemplateBinding CornerRadius}">
                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
                         <StackPanel

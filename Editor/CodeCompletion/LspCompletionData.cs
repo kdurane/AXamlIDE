@@ -34,7 +34,7 @@ public sealed class LspCompletionData(LspCompletionItem item, int editStartOffse
     private Task<LspCompletionItem>? _resolved;
     private TextBlock? _description;
 
-    public IImage? Image => null;
+    public IImage? Image => SymbolIconImages.For(SymbolIcons.ForCompletionKind(item.Kind));
 
     /// <summary>What the typed prefix is matched against.</summary>
     public string Text => item.FilterText ?? item.Label;

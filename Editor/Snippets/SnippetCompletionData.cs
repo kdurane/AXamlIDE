@@ -6,20 +6,14 @@ using AvaloniaEdit.Editing;
 using AXamlIDE.Services.Snippets;
 using AXamlIDE.Views;
 
+using AXamlIDE.Editor.CodeCompletion;
+
 namespace AXamlIDE.Editor.Snippets;
 
 /// <summary>A snippet in the completion list: its prefix, with a snippet icon; picking it inserts the snippet.</summary>
 public sealed class SnippetCompletionData(SnippetDefinition snippet, string? filePath) : ICompletionData
 {
-    // https://pictogrammers.com/library/mdi/icon/code-braces-box/ (VS shows snippets with a similar icon)
-    private static readonly Geometry IconGeometry = StreamGeometry.Parse(
-        "M6 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3zm1 4h2v2H8v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1h1v2H7a2 2 0 0 1-2-2v-1H4v-2h1V9a2 2 0 0 1 2-2m8 0h2a2 2 0 0 1 2 2v1h1v2h-1v1a2 2 0 0 1-2 2h-2v-2h1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1V9h-1z");
-
-    public IImage? Image => new DrawingImage(new GeometryDrawing
-    {
-        Geometry = IconGeometry,
-        Brush = ThemeBrushes.Get("ThemeForegroundBrush") ?? Brushes.Gray
-    });
+    public IImage? Image => SymbolIconImages.For("Icon.Symbol.Snippet");
 
     public string Text => snippet.Prefix;
 

@@ -9,20 +9,72 @@
     xmlns:cc="using:AvaloniaEdit.CodeCompletion"
     xmlns:rendering="using:AvaloniaEdit.Rendering"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!--  The debugger's DataTip (Editor/Hover/DataTips): the hover card's look around a value view.  -->
-    <Style Selector="Border.dataTip">
+    <Styles.Resources>
+        <CornerRadius x:Key="EditorCardCornerRadius">4</CornerRadius>
+        <BoxShadows x:Key="EditorCardShadow">0 2 8 0 #40000000</BoxShadows>
+        <!--
+        The completion list's rows (AvaloniaEdit's own template with room around the kind icon, as VS has): the icon, on a chip when selected
+        (Editor/CodeCompletion/SymbolIconImages; a blank of the same width when there's none, so names line up),
+        then the item. AvaloniaEdit finds the list box by its name, PART_ListBox.
+        -->
+        <ControlTheme x:Key="{x:Type cc:CompletionList}" TargetType="cc:CompletionList">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <cc:CompletionListBox Name="PART_ListBox">
+                        <cc:CompletionListBox.ItemTemplate>
+                            <DataTemplate x:DataType="cc:ICompletionData">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Border Classes="symbolIcon" CornerRadius="3" Padding="1" VerticalAlignment="Center">
+                                        <Image Height="16" Source="{Binding Image}" Width="16" />
+                                    </Border>
+                                    <ContentControl Content="{Binding Content}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </cc:CompletionListBox.ItemTemplate>
+                    </cc:CompletionListBox>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+    <!--
+    The editor's cards, all in one frame (the editor theme's hover widget colours, rounded, a soft shadow): the hover
+    card (Editor/Hover/HoverCard), the debugger's DataTips and Exception Helper, and below, AvaloniaEdit's completion
+    list, its description tip and parameter info (Styles/OverloadViewerTheme.axaml). Padding is each card's own.
+    -->
+    <Style Selector="Border.editorCard">
         <Setter Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource HoverBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
-        <Setter Property="Padding" Value="2" />
+        <Setter Property="CornerRadius" Value="{StaticResource EditorCardCornerRadius}" />
+        <Setter Property="BoxShadow" Value="{StaticResource EditorCardShadow}" />
         <Setter Property="TextElement.Foreground" Value="{DynamicResource HoverForegroundBrush}" />
+    </Style>
+    <Style Selector="cc|CompletionTipContentControl">
+        <Setter Property="CornerRadius" Value="{StaticResource EditorCardCornerRadius}" />
+        <Setter Property="Padding" Value="10,8" />
+    </Style>
+
+    <!--  The debugger's Exception Helper (Views/ExceptionHelperView): a DataTip with an accent, red when unhandled.  -->
+    <Style Selector="Border.exceptionHelper Border.accent">
+        <Setter Property="Background" Value="{DynamicResource DiagnosticWarningBrush}" />
+    </Style>
+    <Style Selector="Border.exceptionHelper.unhandled Border.accent">
+        <Setter Property="Background" Value="{DynamicResource DiagnosticErrorBrush}" />
+    </Style>
+    <Style Selector="Border.exceptionHelper PathIcon.kind">
+        <Setter Property="Data" Value="{DynamicResource Icon.AlertOutline}" />
+        <Setter Property="Foreground" Value="{DynamicResource DiagnosticWarningBrush}" />
+    </Style>
+    <Style Selector="Border.exceptionHelper.unhandled PathIcon.kind">
+        <Setter Property="Data" Value="{DynamicResource Icon.CloseCircle}" />
+        <Setter Property="Foreground" Value="{DynamicResource DiagnosticErrorBrush}" />
     </Style>
 
     <Style Selector="rendering|TextView">
         <Setter Property="LinkTextForegroundBrush" Value="{DynamicResource EditorLinkBrush}" />
     </Style>
     <Style Selector="cc|CompletionListBox">
+        <Setter Property="CornerRadius" Value="{StaticResource EditorCardCornerRadius}" />
         <Setter Property="Background" Value="{DynamicResource CompletionListBackgroundBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource CompletionListForegroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource CompletionListBorderBrush}" />
@@ -34,6 +86,10 @@
     </Style>
     <Style Selector="cc|CompletionListBox ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
+    </Style>
+    <!--  On the selected row the icon sits on a chip of the list's own colour, so a purple or blue icon stays clear on the selection.  -->
+    <Style Selector="cc|CompletionListBox ListBoxItem:selected Border.symbolIcon">
+        <Setter Property="Background" Value="{DynamicResource CompletionListBackgroundBrush}" />
     </Style>
     <Style Selector="cc|CompletionListBox ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource CompletionListSelectedBackgroundBrush}" />

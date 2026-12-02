@@ -125,6 +125,13 @@ public static partial class DesignData
     /// <summary>The value tree on its own (Locals and Watch are made of one).</summary>
     public static DebugValueTree DebugValues => Locals.Tree;
 
+    /// <summary>The Exception Helper for an unhandled exception with an inner one.</summary>
+    public static ExceptionHelperViewModel ExceptionHelper => new(
+        new DebugExceptionInfo("userUnhandled", new DebugExceptionDetails(
+            "System.InvalidOperationException", "Couldn't load the orders.", "$exception", null,
+            [new DebugExceptionDetails("System.IO.FileNotFoundException", "Could not find file '/data/orders.json'.", null, null, [])])),
+        Get<IMessenger>(), Get<IClipboardService>(), Get<IDialogService>(), () => { });
+
     public static CollectionDataTip CollectionDataTip => LazyDataTip.Value;
 
     private static readonly Lazy<CollectionDataTip> LazyDataTip = new(() =>
