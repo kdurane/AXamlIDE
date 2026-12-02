@@ -280,7 +280,8 @@ public sealed class XamlCompletionService
 
             // Parse to the end of the element's start tag, so an x:DataType written after the binding is seen too.
             var parser = XmlParser.Parse(text.AsMemory(0, StartTagEnd(text, binding.SegmentStart)));
-            if (_engine.ResolveBindingPathSegment(parser, binding.Path, binding.SegmentIndex) is not var (owner, property))
+            var (path, segmentIndex) = binding.Resolvable;
+            if (_engine.ResolveBindingPathSegment(parser, path, segmentIndex) is not var (owner, property))
                 return null;
 
             var ownerFullName = owner.FullName.Length > 0 ? owner.FullName : owner.Name;

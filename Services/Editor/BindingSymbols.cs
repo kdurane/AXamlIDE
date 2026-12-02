@@ -36,6 +36,19 @@ public static partial class BindingSymbols
         return (client, written.Count > 0 ? written : properties);
     }
 
+    /// <summary>
+    /// Every declaration of the property itself (generated ones included, for [ObservableProperty]): where to ask
+    /// the C# server for its references. Null when there's no C# server or no match.
+    /// </summary>
+    public static async Task<(LspClient Client, IReadOnlyList<LspLocation> Declarations)?> PropertyDeclarationsAsync(
+        LanguageSessionService languages, XamlCompletionService.BindingTarget target)
+    {
+        if (await SymbolsAsync(languages, target) is not var (client, symbols))
+            return null;
+        var properties = symbols.Where(symbol => symbol.Name == target.Property).ToList();
+        return properties.Count > 0 ? (client, properties) : null;
+    }
+
     /// <summary>The C# hover of the bound property (signature and documentation, as in a .cs file), or null.</summary>
     public static async Task<LspHover?> HoverAsync(
         LanguageSessionService languages, XamlCompletionService.BindingTarget target, CancellationToken cancellationToken)

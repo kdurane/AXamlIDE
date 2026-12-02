@@ -22,7 +22,7 @@ namespace AXamlIDE.Editor.Navigation;
 /// Go to Symbol and Quick Open. Reaches the rest of the app only through
 /// ctx.Documents (IDocumentHost), ctx.Status (a message) and the dialog service.
 /// </summary>
-public sealed class NavigationCommands(EditorContext ctx, IDialogService dialogs, WorkspaceEditService edits,
+public sealed partial class NavigationCommands(EditorContext ctx, IDialogService dialogs, WorkspaceEditService edits,
     NavigationService navigator)
 {
     // ------------------------------------------------------------ quick open
@@ -194,6 +194,11 @@ public sealed class NavigationCommands(EditorContext ctx, IDialogService dialogs
 
     public async Task FindReferencesAsync()
     {
+        if (ctx.Active is { LanguageId: LanguageIds.Axaml } xaml)
+        {
+            await FindXamlReferencesAsync(xaml);
+            return;
+        }
         if (!TryGetActiveLanguageClient(out var document, out var client))
             return;
         if (!client.SupportsReferences)

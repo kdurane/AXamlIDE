@@ -1,3 +1,5 @@
+using System.Linq;
+using AXamlIDE.CompletionEngine.Completion;
 using AXamlIDE.Services.Xaml;
 
 namespace AXamlIDE.Tests;
@@ -41,5 +43,84 @@ public sealed class BindingPathLocatorTests
 
         Assert.NotNull(found);
         Assert.Equal("StartupProjects", text.Substring(found.SegmentStart, found.SegmentLength));
+    }
+}
+
+public sealed class BindingPathSyntaxTests
+{
+    [Theory]
+    [InlineData("Run.Items", new[] { "Run", "Items" })]
+    [InlineData("Items[0].Name", new[] { "Items", "Name" })]
+    [InlineData("((vm:Item)Content).Name", new[] { "Content", "Name" })]
+    [InlineData("(vm:Item)Content.Name", new[] { "Content", "Name" })]
+    [InlineData("(Grid.Row)", new[] { "Row" })]
+    [InlineData("!IsBusy", new[] { "IsBusy" })]
+    [InlineData("$parent[ListBox;1].DataContext", new[] { "$parent[ListBox;1]", "DataContext" })]
+    [InlineData("#Search.Text", new[] { "#Search", "Text" })]
+    [InlineData("Task^.Result", new[] { "Task", "Result" })]
+    [InlineData("Map[a.b].Count", new[] { "Map", "Count" })]
+    public void Splits_into_names(string path, string[] names)
+        => Assert.Equal(names, BindingPathSyntax.Split(path).Select(segment => segment.Name));
+
+    [Fact]
+    public void Reads_casts_indexers_and_attached_owners()
+    {
+        var segments = BindingPathSyntax.Split("((vm:Item)Content).Rows[1][2].(Grid.Row)");
+
+        Assert.Equal("vm:Item", segments[0].CastType);
+        Assert.Equal(2, segments[1].Indexers);
+        Assert.Equal("Grid", segments[2].AttachedOwner);
+        Assert.Equal("Row", segments[2].Name);
+    }
+
+    [Fact]
+    public void Name_start_is_where_the_name_is()
+    {
+        const string path = "((vm:Item)Content).Name";
+        var segment = BindingPathSyntax.Split(path)[0];
+
+        Assert.Equal("Content", path.Substring(segment.NameStart, segment.Name.Length));
+    }
+
+    [Theory]
+    [InlineData("System.Collections.Generic.List`1<App.Item>", "App.Item")]
+    [InlineData("App.Item[]", "App.Item")]
+    [InlineData("System.Collections.Generic.Dictionary`2<System.String,App.Item>", "App.Item")]
+    [InlineData("System.Collections.Generic.List`1<System.Collections.Generic.List`1<App.Item>>", "System.Collections.Generic.List`1<App.Item>")]
+    [InlineData("App.Item", null)]
+    public void Item_type_of_a_collection(string type, string? item) => Assert.Equal(item, BindingPathSyntax.ItemTypeName(type));
+}
+
+public sealed class BindingPathLocatorSyntaxTests
+{
+    private static BindingPathAtCaret? At(string textWithCaret)
+    {
+        var offset = textWithCaret.IndexOf('|');
+        return BindingPathLocator.Find(textWithCaret.Remove(offset, 1), offset);
+    }
+
+    [Theory]
+    [InlineData("""Text="{Binding Items[0].Na|me}" """, 1, "Name")]
+    [InlineData("""Text="{Binding ((vm:Item)Con|tent).Name}" """, 0, "Content")]
+    [InlineData("""Text="{Binding ((vm:Item)Content).Na|me}" """, 1, "Name")]
+    [InlineData("""Text="{Binding (Grid.R|ow)}" """, 0, "Row")]
+    public void Finds_the_part_under_the_caret(string text, int segment, string name)
+    {
+        var found = At(text);
+        var plain = text.Replace("|", "");
+
+        Assert.NotNull(found);
+        Assert.Equal(segment, found.SegmentIndex);
+        Assert.Equal(name, plain.Substring(found.SegmentStart, found.SegmentLength));
+    }
+
+    [Fact]
+    public void Element_name_starts_the_path_at_the_element()
+    {
+        var found = At("""Text="{Binding Te|xt, ElementName=Search}" """);
+
+        Assert.NotNull(found);
+        Assert.Equal("Search", found.ElementName);
+        Assert.Equal(("#Search.Text", 1), found.Resolvable);
     }
 }

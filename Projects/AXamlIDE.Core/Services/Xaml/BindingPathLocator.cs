@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AXamlIDE.CompletionEngine.Completion;
 
 namespace AXamlIDE.Services.Xaml;
 
@@ -11,7 +12,15 @@ namespace AXamlIDE.Services.Xaml;
 /// <param name="SegmentIndex">Which dot-separated part the caret is on.</param>
 /// <param name="SegmentStart">Where that part starts in the text.</param>
 /// <param name="SegmentLength">Its length.</param>
-public sealed record BindingPathAtCaret(string Path, int SegmentIndex, int SegmentStart, int SegmentLength);
+/// <param name="ElementName">The binding's ElementName=..., which the path starts from instead of the data context.</param>
+public sealed record BindingPathAtCaret(string Path, int SegmentIndex, int SegmentStart, int SegmentLength, string? ElementName = null)
+{
+    /// <summary>
+    /// The path as the engine walks it: with ElementName=box, "Text" is "#box.Text" (and the segment one further on).
+    /// </summary>
+    public (string Path, int SegmentIndex) Resolvable
+        => ElementName is { Length: > 0 } name ? ($"#{name}.{Path}", SegmentIndex + 1) : (Path, SegmentIndex);
+}
 
 /// <summary>Finds the binding path (if any) at an offset in AXAML text. Text only; types are resolved elsewhere.</summary>
 public static class BindingPathLocator
@@ -44,9 +53,11 @@ public static class BindingPathLocator
         if (!BindingExtensions.Contains(colon < 0 ? name : name[(colon + 1)..]))
             return null;
 
-        // Walk the arguments (top-level commas) until the one holding the offset.
+        // Walk the arguments (top-level commas): the one holding the offset, and any ElementName=.
         var argumentStart = nameEnd;
         var depth = 0;
+        BindingPathAtCaret? found = null;
+        string? elementName = null;
         for (var i = nameEnd; i <= text.Length; i++)
         {
             var c = i < text.Length ? text[i] : '}';
@@ -59,14 +70,26 @@ public static class BindingPathLocator
             else if ((c == ',' || c == '}' || c is '"' or '\'') && depth == 0)
             {
                 if (offset >= argumentStart && offset <= i)
-                    return PathIn(text, argumentStart, i, offset, isFirst: argumentStart == nameEnd);
+                {
+                    found = PathIn(text, argumentStart, i, offset, isFirst: argumentStart == nameEnd);
+                    if (found is null)
+                        return null;
+                }
+                elementName ??= NamedValue(text[argumentStart..i], "ElementName");
                 if (c != ',')
-                    return null;
+                    break;
                 argumentStart = i + 1;
             }
         }
 
-        return null;
+        return found is null ? null : found with { ElementName = elementName };
+    }
+
+    /// <summary>"Name=value" in one argument: the value, when the name is <paramref name="name"/>.</summary>
+    private static string? NamedValue(string argument, string name)
+    {
+        var equals = argument.IndexOf('=');
+        return equals > 0 && argument[..equals].Trim() == name ? argument[(equals + 1)..].Trim() : null;
     }
 
     /// <summary>The path in one argument ("Run.Items" or "Path=Run.Items"), if the offset is on it.</summary>
@@ -98,21 +121,14 @@ public static class BindingPathLocator
         if (offset < pathStart || offset > pathEnd || pathEnd == pathStart)
             return null;
 
+        // The part under the offset ("Items[0]", "((vm:Item)Content)"), and in it the property's name.
         var path = text[pathStart..pathEnd];
-        var relative = offset - pathStart;
-        var segmentIndex = 0;
-        var segmentStart = 0;
-        for (var i = 0; i < relative && i < path.Length; i++)
-            if (path[i] == '.')
-            {
-                segmentIndex++;
-                segmentStart = i + 1;
-            }
-        var segmentEnd = path.IndexOf('.', segmentStart);
-        if (segmentEnd < 0)
-            segmentEnd = path.Length;
-
-        return new BindingPathAtCaret(path, segmentIndex, pathStart + segmentStart, segmentEnd - segmentStart);
+        var segments = BindingPathSyntax.Split(path);
+        var segmentIndex = BindingPathSyntax.IndexAt(segments, offset - pathStart);
+        if (segmentIndex < 0)
+            return null;
+        var segment = segments[segmentIndex];
+        return new BindingPathAtCaret(path, segmentIndex, pathStart + segment.NameStart, segment.Name.Length);
     }
 
     /// <summary>The '{' of the innermost markup extension around the offset, within the same attribute value.</summary>

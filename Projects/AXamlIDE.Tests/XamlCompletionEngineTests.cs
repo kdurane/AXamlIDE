@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using AXamlIDE.CompletionEngine;
@@ -30,7 +31,7 @@ public sealed class AvaloniaMetadataFixture
 /// <summary>The XAML completion engine against real Avalonia metadata: it offers only what's valid where the caret is.</summary>
 public class XamlCompletionEngineTests(AvaloniaMetadataFixture fixture) : IClassFixture<AvaloniaMetadataFixture>
 {
-    private const string Root = "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">";
+    private const string Root = "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:local=\"using:AXamlIDE.Tests\">";
 
     private (List<string> Items, string Replaces) Complete(string body, XamlProjectInfo? project = null)
     {
@@ -159,6 +160,62 @@ public class XamlCompletionEngineTests(AvaloniaMetadataFixture fixture) : IClass
         => Assert.Contains("Text", Complete("<TextBox Name=\"Search\"/><TextBlock Text=\"{Binding #Search.Te").Items);
 
     [Fact]
+    public void Binding_path_follows_an_indexer_to_the_item_type()
+        => Assert.Contains("Width", Complete("<StackPanel Name=\"Panel\"/><TextBlock Text=\"{Binding #Panel.Children[0].Wi").Items);
+
+    [Fact]
+    public void Binding_path_follows_a_cast()
+        => Assert.Contains("Watermark", Complete("<TextBlock Text=\"{Binding $self.((TextBox)Tag).Water").Items);
+
+    [Fact]
+    public void Binding_path_follows_a_generic_collection_to_its_item_type()
+        => Assert.Contains("Title", Complete("<UserControl.DataContext><local:BindingPathTestViewModel/></UserControl.DataContext>"
+            + "<TextBlock x:DataType=\"local:BindingPathTestViewModel\" Text=\"{Binding Rows[0].Ti").Items);
+
+    [Fact]
+    public void Binding_path_offers_the_item_properties_straight_after_the_dot()
+        => Assert.Contains("Title", Complete("<TextBlock x:DataType=\"local:BindingPathTestViewModel\" Text=\"{Binding Rows[0].").Items);
+
+    [Theory]
+    [InlineData("Rows[0].", "")]
+    [InlineData("NullableRows.Cou", "Cou")]
+    [InlineData("Rows[0].Ti", "Ti")]
+    [InlineData("((local:BindingPathTestRow)Tag).Ti", "Ti")]
+    public void Binding_path_completion_replaces_only_the_last_name(string path, string replaces)
+        => Assert.Equal(replaces, Complete("<TextBlock x:DataType=\"local:BindingPathTestViewModel\" Text=\"{Binding " + path).Replaces);
+
+    [Fact]
+    public void Binding_path_follows_a_nullable_generic_collection()
+        => Assert.Contains("Title", Complete("<TextBlock x:DataType=\"local:BindingPathTestViewModel\" Text=\"{Binding NullableRows[0].").Items);
+
+    [Fact]
+    public void Binding_target_resolves_through_an_indexer()
+    {
+        var text = Root + "<StackPanel Name=\"Panel\"/><TextBlock Text=\"{Binding #Panel.Children[0].Width}\"/>";
+        var engine = new Engine();
+        var offset = text.IndexOf("Width", System.StringComparison.Ordinal) + 2;
+        engine.GetCompletions(fixture.Metadata, text, offset, "AXamlIDE.Tests");
+        var parser = AXamlIDE.CompletionEngine.Parsing.XmlParser.Parse(text.AsMemory(0, offset));
+
+        var resolved = engine.ResolveBindingPathSegment(parser, "#Panel.Children[0].Width", 2);
+
+        Assert.NotNull(resolved);
+        Assert.Equal("Width", resolved.Value.Property.Name);
+    }
+
+    [Fact]
     public void Class_directive_only_on_the_root()
         => Assert.DoesNotContain("x:Class", Complete("<Button x:C").Items);
+}
+
+/// <summary>A view model for binding path tests: a generic collection whose item type the path follows.</summary>
+public sealed class BindingPathTestViewModel
+{
+    public List<BindingPathTestRow> Rows { get; } = [];
+    public System.Collections.ObjectModel.ObservableCollection<BindingPathTestRow>? NullableRows { get; set; }
+}
+
+public sealed class BindingPathTestRow
+{
+    public string Title { get; set; } = "";
 }

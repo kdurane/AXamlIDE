@@ -917,16 +917,16 @@ public class CompletionEngine
         if (string.IsNullOrEmpty(entered))
             return forProperties(DataTypeName(state), entered);
 
-        var values = entered.Split('.');
+        var segments = BindingPathSyntax.Split(entered);
 
-        if (values.Length == 1)
+        if (segments.Count == 1)
         {
-            if (values[0].StartsWith("$parent["))
+            if (entered.StartsWith("$parent["))
             {
                 return Helper.FilterTypes(entered["$parent[".Length..])
                     .Select(v => new Completion(v.Key, $"$parent[{v.Key}].", v.Key, CompletionKind.Class));
             }
-            else if (values[0].StartsWith('#'))
+            else if (entered.StartsWith('#'))
             {
                 return [.. XamlTagScanner.NamedElements(fullText ?? _fullText).Select(e => new Completion(e.Name, $"#{e.Name}", e.Name, CompletionKind.Class))];
             }
@@ -934,9 +934,14 @@ public class CompletionEngine
             return forProperties(DataTypeName(state), entered);
         }
 
-        var mdType = WalkBindingPath(values, state, values.Length - 1, out var i);
-
-        return ForPropertiesFromType(mdType, values[i], p => $"{string.Join(".", [.. values.Take(i)])}.{p}");
+        var mdType = WalkBindingPath(segments, state, segments.Count - 1, out var i);
+        if (i != segments.Count - 1)
+            return [];
+        // Only the last part's name is replaced ("Na" in "((vm:Item)Content).Na"), so the list filters by what's
+        // typed of it; the rest of the path stays as written (see BuildCompletionsForMarkupExtension).
+        var last = segments[i];
+        _bindingNameLength = entered.Length - last.NameStart;
+        return ForPropertiesFromType(mdType, last.Name);
 
         IEnumerable<Completion> ForPropertiesFromType(MetadataType? filterType, string? filter, Func<string, string>? fmtInsertText = null)
         {
@@ -953,38 +958,45 @@ public class CompletionEngine
     /// <summary>
     /// The property one segment of a binding path names, e.g. in {Binding Run.StartupProjects} segment 1 is
     /// RunViewModel.StartupProjects. The path starts at the element's (or a parent's) x:DataType, or at
-    /// $self / $parent / $parent[Type]. Null when a type on the way isn't known (not built yet, or untyped).
+    /// $self / $parent / $parent[Type] / #name; indexers, casts and attached properties are followed
+    /// (<see cref="BindingPathSyntax"/>). For an attached property the owner is its owner type.
+    /// Null when a type on the way isn't known (not built yet, or untyped).
     /// Call <see cref="GetCompletions"/> for the same text first, so <see cref="Helper"/> knows the namespaces.
     /// </summary>
     public (MetadataType Owner, MetadataProperty Property)? ResolveBindingPathSegment(XmlParser state, string path, int segmentIndex)
     {
-        var values = path.Split('.');
-        if (segmentIndex < 0 || segmentIndex >= values.Length)
+        var segments = BindingPathSyntax.Split(path);
+        if (segmentIndex < 0 || segmentIndex >= segments.Count)
             return null;
+        var segment = segments[segmentIndex];
 
-        var owner = WalkBindingPath(values, state, segmentIndex, out var reached);
+        if (segment.AttachedOwner is { } attachedOwner)
+            return Helper.LookupType(attachedOwner) is { } ownerType && FindProperty(ownerType, segment.Name) is { } attached
+                ? (ownerType, attached)
+                : null;
+
+        var owner = WalkBindingPath(segments, state, segmentIndex, out var reached);
         if (owner is null || reached != segmentIndex)
             return null;
 
-        return owner.Properties.FirstOrDefault(p => p.Name == values[segmentIndex]) is { } property
-            ? (owner, property)
-            : null;
+        return FindProperty(owner, segment.Name) is { } property ? (owner, property) : null;
     }
 
     /// <summary>
     /// Follow a binding path's property types up to (not including) segment <paramref name="upTo"/>; returns the type
     /// that segment is a property of, and in <paramref name="index"/> the segment reached.
     /// </summary>
-    private MetadataType? WalkBindingPath(string[] values, XmlParser state, int upTo, out int index)
+    private MetadataType? WalkBindingPath(IReadOnlyList<BindingPathSegment> segments, XmlParser state, int upTo, out int index)
     {
         string? type;
         int i;
+        var first = segments[0].Name;
 
-        if (values[0].StartsWith('$'))
+        if (first.StartsWith('$'))
         {
             i = 1;
             type = "Control";
-            switch (values[0])
+            switch (first)
             {
                 //current control type
                 case "$self":
@@ -996,17 +1008,17 @@ public class CompletionEngine
                     break;
                 default:
                     {
-                        if (values[0].StartsWith("$parent[")) //extract parent type
-                            type = values[0].Substring("$parent[".Length, values[0].Length - "$parent[".Length - 1);
+                        if (first.StartsWith("$parent[") && first.EndsWith(']')) //extract parent type ($parent[Type] or $parent[Type;level])
+                            type = first["$parent[".Length..^1].Split(';')[0].Trim();
                         break;
                     }
             }
         }
-        else if (values[0].StartsWith('#'))
+        else if (first.StartsWith('#'))
         {
             // #name: the named element's own type
             i = 1;
-            var elementName = values[0][1..];
+            var elementName = first[1..];
             type = XamlTagScanner.NamedElements(_fullText).FirstOrDefault(e => e.Name == elementName).TagName ?? "Control";
         }
         else
@@ -1017,23 +1029,71 @@ public class CompletionEngine
 
         var mdType = Helper.LookupType(type ?? "");
 
-        while (mdType != null && i < upTo && !string.IsNullOrEmpty(values[i]))
+        while (mdType != null && i < upTo && !string.IsNullOrEmpty(segments[i].Name))
         {
-            if (i <= 1 && values[i] == "DataContext")
-            {
-                //assume parent.datacontext is x:datatype so we have some intellisense
-                type = DataTypeName(state);
-                mdType = type is not null ? Helper.LookupType(type) : null;
-            }
-            else
-            {
-                mdType = mdType.Properties.FirstOrDefault(p => p.Name == values[i])?.Type;
-            }
+            mdType = SegmentValueType(mdType, segments[i], i, state);
             i++;
         }
 
         index = i;
         return mdType;
+    }
+
+    /// <summary>
+    /// The type of one segment's value on <paramref name="owner"/>: the property's type, then the cast's type if
+    /// there's one, then the item type for each indexer. Null when it can't be worked out.
+    /// </summary>
+    private MetadataType? SegmentValueType(MetadataType owner, BindingPathSegment segment, int index, XmlParser state)
+    {
+        MetadataType? type;
+        string? typeFullName;
+        if (segment.AttachedOwner is { } attachedOwner)
+        {
+            var attached = Helper.LookupType(attachedOwner) is { } ownerType ? FindProperty(ownerType, segment.Name) : null;
+            (type, typeFullName) = (attached?.Type, attached?.TypeFullName ?? attached?.Type?.FullName);
+        }
+        else if (index <= 1 && segment.Name == "DataContext" && segment.CastType is null)
+        {
+            //assume parent.datacontext is x:datatype so we have some intellisense
+            type = DataTypeName(state) is { } dataType ? Helper.LookupType(dataType) : null;
+            typeFullName = type?.FullName;
+        }
+        else
+        {
+            var property = FindProperty(owner, segment.Name);
+            (type, typeFullName) = (property?.Type, property?.TypeFullName ?? property?.Type?.FullName);
+        }
+
+        if (segment.CastType is { } cast)
+        {
+            type = Helper.LookupType(cast);
+            typeFullName = type?.FullName;
+        }
+
+        for (var n = 0; n < segment.Indexers; n++)
+        {
+            var itemName = typeFullName is null ? null : BindingPathSyntax.ItemTypeName(typeFullName);
+            itemName ??= type?.ItemTypeNames is [var only] && only != "System.Object" ? only : null;   // a typed collection class
+            type = itemName is null ? null : TypeByFullName(itemName);
+            typeFullName = itemName;
+        }
+        return type;
+    }
+
+    /// <summary>A property by name, including inherited ones (as the metadata lists them).</summary>
+    private static MetadataProperty? FindProperty(MetadataType owner, string name)
+        => owner.Properties.FirstOrDefault(p => p.Name == name);
+
+    /// <summary>A type by its full name ("Probe.ItemViewModel"), from any XML namespace it's in.</summary>
+    private MetadataType? TypeByFullName(string fullName)
+    {
+        if (Helper.Metadata is not { } metadata || !metadata.InverseNamespace.TryGetValue(fullName, out var ns)
+            || !metadata.Namespaces.TryGetValue(ns, out var types))
+            return null;
+        var dot = fullName.LastIndexOf('.');
+        return types.TryGetValue(fullName[(dot + 1)..], out var type) && type.FullName == fullName
+            ? type
+            : types.Values.FirstOrDefault(candidate => candidate.FullName == fullName);
     }
 
     private List<Completion> GetHintCompletions(MetadataType type, string? entered, string? currentAssemblyName = null, string? fullText = null, XmlParser? state = null)
@@ -1050,7 +1110,20 @@ public class CompletionEngine
         return completions;
     }
 
+    /// <summary>
+    /// Set when the completions are a binding path's next names: how much of what's typed they replace (the last
+    /// name only), so the list starts there rather than at the path's start.
+    /// </summary>
+    private int? _bindingNameLength;
+
     private int BuildCompletionsForMarkupExtension(MetadataProperty? property, List<Completion> completions, string fullText, XmlParser state, string data, string? currentAssemblyName)
+    {
+        _bindingNameLength = null;
+        var start = BuildCompletionsForMarkupExtensionCore(property, completions, fullText, state, data, currentAssemblyName);
+        return _bindingNameLength is { } length && length <= data.Length ? data.Length - length : start;
+    }
+
+    private int BuildCompletionsForMarkupExtensionCore(MetadataProperty? property, List<Completion> completions, string fullText, XmlParser state, string data, string? currentAssemblyName)
     {
         int? forcedStart = null;
         var ext = MarkupExtensionParser.Parse(data);
