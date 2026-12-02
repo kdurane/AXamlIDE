@@ -116,7 +116,7 @@
                     <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
                 </Style>
                 <Style Selector="TreeViewItem.dropTarget /template/ Border#PART_LayoutRoot">
-                    <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
+                    <Setter Property="Background" Value="{DynamicResource ExplorerDropBackgroundBrush}" />
                 </Style>
 
             </TreeView.Styles>
@@ -342,5 +342,37 @@
                 <x:Double x:Key="TreeViewItemIndent">6</x:Double>
             </TreeView.Resources>
         </TreeView>
+
+        <!--
+            The drag image: the dragged node's icon and name, following the pointer while a node is dragged inside the
+            tree (ExplorerView.axaml.cs sets its DataContext to the node and moves it). Not hit-testable, so the row
+            under the pointer is still found.
+        -->
+        <Canvas
+            Name="DragLayer"
+            Grid.RowSpan="2"
+            IsHitTestVisible="False">
+            <Border
+                Name="DragGhost"
+                Padding="6,2"
+                x:DataType="models:ProjectTreeNode"
+                Background="{DynamicResource HoverBackgroundBrush}"
+                BorderBrush="{DynamicResource HoverBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="3"
+                IsVisible="False"
+                Opacity="0.9">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <views:TwoToneIcon
+                        Width="14"
+                        Height="14"
+                        IconKey="{Binding Icon}" />
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{DynamicResource HoverForegroundBrush}"
+                        Text="{Binding Name}" />
+                </StackPanel>
+            </Border>
+        </Canvas>
     </Grid>
 </UserControl>

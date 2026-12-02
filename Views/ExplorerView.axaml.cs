@@ -24,10 +24,17 @@ public partial class ExplorerView : UserControl
     private static readonly DataFormat<ProjectTreeNode> NodeFormat =
         DataFormat.CreateInProcessFormat<ProjectTreeNode>("AXamlIDE.ExplorerNode");
 
+    // Dragging a node. Inside the window the tree runs the drag itself (pointer captured, its own cursor and drop
+    // highlight); only when the pointer leaves the window does it become a system drag, carrying the file to another
+    // app. Not a system drag throughout: on Linux under Wayland the compositor draws the cursor of a system drag, and
+    // over our own (XWayland) window it showed "no drop" even where the drop worked.
     private PointerPressedEventArgs? _dragStart;   // a left press on a node, until it becomes a drag or is let go
+    private PointerPressedEventArgs? _pressed;     // that press, kept for the system drag (it needs the press event)
     private ProjectTreeNode? _dragNode;
+    private bool _treeDragging;                    // the tree's own drag is under way
     private bool _droppedHere;                     // the node being dragged was dropped in the tree (not in another app)
     private TreeViewItem? _dropTarget;             // the row highlighted as the drop target
+    private static readonly Cursor MoveCursor = new(StandardCursorType.DragMove);
 
     // A slow second click on the name of the selected node renames it (as file managers do): a single click on it
     // starts this timer, and a double click (open) or a drag stops it.
@@ -43,12 +50,18 @@ public partial class ExplorerView : UserControl
         FileTree.AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         FileTree.AddHandler(DoubleTappedEvent, OnDoubleTapped, RoutingStrategies.Bubble, handledEventsToo: true);
         FileTree.AddHandler(KeyDownEvent, OnTreeKeyDown, RoutingStrategies.Bubble);
-        FileTree.AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
-        FileTree.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
+        // handledEventsToo: in the main window the dock around the panel can mark pointer moves handled first, and
+        // then the drag never saw the pointer move (only the release).
+        FileTree.AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
+        FileTree.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
+        FileTree.AddHandler(PointerCaptureLostEvent, (_, _) => EndTreeDrag(), RoutingStrategies.Bubble);
         FileTree.AddHandler(KeyDownEvent, OnRenameKeyDown, RoutingStrategies.Tunnel);
         FileTree.AddHandler(LostFocusEvent, OnRenameLostFocus, RoutingStrategies.Bubble);
         _slowClickTimer.Tick += OnSlowClick;
         DragDrop.SetAllowDrop(FileTree, true);
+        // Enter too: Avalonia raises DragEnter (not DragOver) each time the pointer crosses onto another element, e.g.
+        // from a row's icon to its name, and an unanswered one lets anything drop, so the cursor kept changing.
+        FileTree.AddHandler(DragDrop.DragEnterEvent, OnDragOver);
         FileTree.AddHandler(DragDrop.DragOverEvent, OnDragOver);
         FileTree.AddHandler(DragDrop.DragLeaveEvent, (_, _) => ShowDropTarget(null));
         FileTree.AddHandler(DragDrop.DropEvent, OnDrop);
@@ -117,6 +130,7 @@ public partial class ExplorerView : UserControl
         if (e.GetCurrentPoint(FileTree).Properties.IsLeftButtonPressed)
         {
             _dragStart = e;
+            _pressed = e;
             _dragNode = ItemAt(e.Source)?.DataContext as ProjectTreeNode;
             StopSlowClick();
             // Already selected (before this press), on its name, the tree already had focus, and a single click.
@@ -141,9 +155,19 @@ public partial class ExplorerView : UserControl
     private static bool IsOnName(object? source)
         => (source as Visual)?.GetSelfAndVisualAncestors().OfType<TextBlock>().Any(text => text.Classes.Contains("nodeName")) == true;
 
-    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    private async void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         _dragStart = null;
+        if (_treeDragging)
+        {
+            e.Handled = true;
+            var (dragged, target) = (_dragNode, TreeDragTarget(e).Target);
+            EndTreeDrag();
+            e.Pointer.Capture(null);
+            if (dragged is not null && target is not null && ViewModel is { } vm && vm.CanDrop(dragged, target))
+                await vm.DropAsync(dragged, target);
+            return;
+        }
         if (_slowClickNode is null)
             return;
         // Wait out the double-click time: a second click in it is a double click (open), not a rename.
@@ -225,16 +249,125 @@ public partial class ExplorerView : UserControl
 
     private async void OnPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (_dragStart is not { } start || _dragNode is not { } node)
+        if (_treeDragging)
+        {
+            if (_dragNode is { } dragging && _pressed is { } pressed && IsOutsideWindow(e))
+            {
+                // Off the window: carry on as a system drag, so another app can take the file.
+                EndTreeDrag();
+                e.Pointer.Capture(null);
+                await SystemDragAsync(pressed, dragging);
+            }
+            else
+                ShowTreeDrag(e);
+            return;
+        }
+
+        if (_dragStart is not { } start || _dragNode is null)
             return;
         var moved = e.GetPosition(FileTree) - start.GetPosition(FileTree);
         if (Math.Abs(moved.X) < 4 && Math.Abs(moved.Y) < 4)
             return;   // still a click
         _dragStart = null;
         StopSlowClick();
+        _treeDragging = true;
+        e.Pointer.Capture(FileTree);
+        ShowTreeDrag(e);
+    }
 
-        // Inside the tree it moves the node; it also carries the file itself, so it can be dropped in another app
-        // (the file manager, a browser upload, a chat window).
+    /// <summary>
+    /// The row under the pointer (<paramref name="hovered"/>, any row), and the row and node the dragged node would
+    /// drop into, when it can be dropped there.
+    /// </summary>
+    private (TreeViewItem? Row, ProjectTreeNode? Target) TreeDragTarget(PointerEventArgs e) => TreeDragTarget(e, out _);
+
+    private (TreeViewItem? Row, ProjectTreeNode? Target) TreeDragTarget(PointerEventArgs e, out TreeViewItem? hovered)
+    {
+        hovered = null;
+        if (TopLevel.GetTopLevel(this) is not { } top || _dragNode is not { } dragged || ViewModel is not { } vm)
+            return default;
+        var hit = top.InputHitTest(e.GetPosition(top)) as Visual;
+        if (hit is null || !hit.GetSelfAndVisualAncestors().Contains(FileTree))
+            return default;   // not over the tree
+        var row = hovered = ItemAt(hit);
+        return row?.DataContext is ProjectTreeNode target && vm.CanDrop(dragged, target) ? (row, target) : default;
+    }
+
+    // A closed folder the drag rests on opens after a moment (VS Code), so a file can go deeper in one drag.
+    private static readonly TimeSpan OpenFolderDelay = TimeSpan.FromMilliseconds(500);
+    private Avalonia.Threading.DispatcherTimer? _openFolderTimer;
+    private TreeViewItem? _openFolderRow;
+
+    private void OpenFolderAfterAWhile(TreeViewItem? row)
+    {
+        if (ReferenceEquals(row, _openFolderRow))
+            return;   // still on the same row: its timer keeps running
+        _openFolderTimer?.Stop();
+        _openFolderRow = row is { IsExpanded: false, DataContext: ProjectTreeNode { Children.Count: > 0 } } ? row : null;
+        if (_openFolderRow is null)
+            return;
+        _openFolderTimer ??= new Avalonia.Threading.DispatcherTimer { Interval = OpenFolderDelay };
+        _openFolderTimer.Tick -= OnOpenFolderTimer;
+        _openFolderTimer.Tick += OnOpenFolderTimer;
+        _openFolderTimer.Start();
+    }
+
+    private void OnOpenFolderTimer(object? sender, EventArgs e)
+    {
+        _openFolderTimer?.Stop();
+        if (_treeDragging && _openFolderRow is { } row)
+            row.IsExpanded = true;   // loads its children (OnNodeExpanded) the first time
+    }
+
+    // The closed hand and the row highlighted where it can go; the usual arrow and no highlight where it can't.
+    private void ShowTreeDrag(PointerEventArgs e)
+    {
+        var (row, _) = TreeDragTarget(e, out var hovered);
+        OpenFolderAfterAWhile(hovered);
+        ShowDropTarget(row);
+        FileTree.Cursor = row is null ? null : MoveCursor;
+        // The drag image, just below and right of the pointer (VS Code's).
+        var at = e.GetPosition(DragLayer);
+        DragGhost.DataContext = _dragNode;
+        Canvas.SetLeft(DragGhost, at.X + 14);
+        Canvas.SetTop(DragGhost, at.Y + 10);
+        DragGhost.IsVisible = true;
+        ScrollNearEdge(e);
+    }
+
+    /// <summary>Scroll the tree while the drag is near its top or bottom edge, so a far folder can be reached.</summary>
+    private void ScrollNearEdge(PointerEventArgs e)
+    {
+        if (FileTree.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } scroller)
+            return;
+        var y = e.GetPosition(FileTree).Y;
+        const double edge = 24;
+        var step = y < edge ? -12 : y > FileTree.Bounds.Height - edge ? 12 : 0;
+        if (step != 0)
+            scroller.Offset = scroller.Offset.WithY(Math.Clamp(scroller.Offset.Y + step, 0, Math.Max(0, scroller.Extent.Height - scroller.Viewport.Height)));
+    }
+
+    private bool IsOutsideWindow(PointerEventArgs e)
+        => TopLevel.GetTopLevel(this) is { } top && !new Rect(top.Bounds.Size).Contains(e.GetPosition(top));
+
+    private void EndTreeDrag()
+    {
+        if (!_treeDragging)
+            return;
+        _treeDragging = false;
+        _openFolderTimer?.Stop();
+        _openFolderRow = null;
+        ShowDropTarget(null);
+        FileTree.Cursor = null;
+        DragGhost.IsVisible = false;
+    }
+
+    /// <summary>
+    /// The drag as a system one (the pointer left the window): it carries the file itself, so another app can take it
+    /// (the file manager, a browser upload, a chat window), and still the node, should it come back to the tree.
+    /// </summary>
+    private async Task SystemDragAsync(PointerPressedEventArgs start, ProjectTreeNode node)
+    {
         var item = new DataTransferItem();
         item.Set(NodeFormat, node);
         if (await StorageItemFor(node.FullPath) is { } file)
@@ -343,6 +476,12 @@ public partial class ExplorerView : UserControl
     // F2, Delete and Ctrl+X/C/V act on the selected node while the tree has focus.
     private void OnTreeKeyDown(object? sender, KeyEventArgs e)
     {
+        if (_treeDragging && e.Key == Key.Escape)
+        {
+            EndTreeDrag();
+            e.Handled = true;
+            return;
+        }
         if (ViewModel is not { } vm || FileTree.SelectedItem is not ProjectTreeNode node || e.Source is TextBox)
             return;   // typing in the rename box: Delete and Ctrl+C are for its text
 

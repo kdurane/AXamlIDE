@@ -54,6 +54,8 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
             <Color x:Key="chat.requestBackground">#0DFFFFFF</Color>
             <Color x:Key="chat.requestBorder">#1AFFFFFF</Color>
             <Color x:Key="focusBorder">#007FD4</Color>
+            <!--  The explorer row a dragged file would drop into (VS Code's default).  -->
+            <Color x:Key="list.dropBackground">#383B3D</Color>
             <Color x:Key="app.chat.inputBorder">#2EFFFFFF</Color>
             <Color x:Key="app.chat.timeline">#33FFFFFF</Color>
             <Color x:Key="app.chat.timelineDot">#80CCCCCC</Color>
@@ -108,6 +110,8 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
             <Color x:Key="chat.requestBackground">#0A000000</Color>
             <Color x:Key="chat.requestBorder">#1A000000</Color>
             <Color x:Key="focusBorder">#0090F1</Color>
+            <!--  The explorer row a dragged file would drop into (VS Code's default).  -->
+            <Color x:Key="list.dropBackground">#D6EBFF</Color>
             <Color x:Key="app.chat.inputBorder">#2E000000</Color>
             <Color x:Key="app.chat.timeline">#2E000000</Color>
             <Color x:Key="app.chat.timelineDot">#80555555</Color>
@@ -193,6 +197,7 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <!--  Hover and selection  -->
     <SolidColorBrush x:Key="DockTabHoverBackgroundBrush" Color="{DynamicResource app.tab.hoverBackground}" />
     <SolidColorBrush x:Key="TreeViewItemBackgroundPointerOver" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="ExplorerDropBackgroundBrush" Color="{DynamicResource list.dropBackground}" />
     <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="{DynamicResource list.hoverBackground}" />
     <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="{DynamicResource list.hoverBackground}" />
     <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="{DynamicResource list.hoverBackground}" />
