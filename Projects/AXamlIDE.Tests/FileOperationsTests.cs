@@ -25,6 +25,17 @@ public sealed class FileOperationsTests : IDisposable
         Assert.True(File.Exists(Path.Combine(folder, "new.txt")));
     }
 
+    [Fact]
+    public void Renaming_an_axaml_takes_its_code_behind()
+    {
+        var view = _workspace.Write("MainWindow.axaml", "<Window/>");
+        _workspace.Write("MainWindow.axaml.cs", "class A {}");
+
+        Assert.Equal(PathOf("Shell.axaml"), FileOperations.Rename(view, "Shell.axaml"));
+        Assert.True(File.Exists(PathOf("Shell.axaml.cs")));
+        Assert.False(File.Exists(PathOf("MainWindow.axaml.cs")));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("  ")]

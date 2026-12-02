@@ -277,13 +277,42 @@ public sealed partial class ExplorerViewModel
     }
 
 
+    /// <summary>Raised when a node starts being renamed in place: the view focuses its text box and selects the name.</summary>
+    public event Action<ProjectTreeNode>? RenameStarted;
+
+    private ProjectTreeNode? _renaming;
+
+    /// <summary>
+    /// Rename (F2, the menu, or a slow second click on a selected name): the name turns into a text box in the tree,
+    /// as in VS and VS Code. Enter or clicking away renames (<see cref="CommitRenameAsync"/>), Esc cancels.
+    /// </summary>
     [RelayCommand]
-    private async Task Rename(ProjectTreeNode? node)
+    private void Rename(ProjectTreeNode? node)
     {
         if (!CanChange(node))
             return;
-        if (await _dialogs.PromptForTextAsync($"Rename '{node!.Name}'", "New name", "Rename", node.Name) is not { } name
-            || name.Trim() == node.Name)
+        _renaming?.IsRenaming = false;
+        _renaming = node;
+        Workspace.SelectedNode = node;
+        node!.IsRenaming = true;
+        RenameStarted?.Invoke(node);
+    }
+
+    /// <summary>Leave the in-place rename without renaming.</summary>
+    public void CancelRename(ProjectTreeNode node)
+    {
+        node.IsRenaming = false;
+        if (ReferenceEquals(_renaming, node))
+            _renaming = null;
+    }
+
+    /// <summary>The in-place rename was confirmed: rename the file or folder (open tabs follow it, the project too).</summary>
+    public async Task CommitRenameAsync(ProjectTreeNode node, string name)
+    {
+        if (!node.IsRenaming)
+            return;   // already done (Enter, then the text box losing focus as it hides)
+        CancelRename(node);
+        if (name.Trim().Length == 0 || name.Trim() == node.Name)
             return;
         if (FileOperations.InvalidNameReason(name.Trim()) is { } reason)
         {
@@ -307,7 +336,54 @@ public sealed partial class ExplorerViewModel
 
         Reopen(reopen, node.FullPath, renamed);
         await UpdateProjectPathsAsync(node.FullPath, renamed);
+        if (File.Exists(renamed + ".cs") && !File.Exists(node.FullPath + ".cs") && renamed.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+            await UpdateProjectPathsAsync(node.FullPath + ".cs", renamed + ".cs");   // the code-behind went with it
         await ReloadAsync(node, select: renamed);
+    }
+
+    /// <summary>Whether files dragged in from outside (the file manager) can be dropped on the node.</summary>
+    public bool CanDropFiles(ProjectTreeNode target) => FolderFor(target) is not null;
+
+    /// <summary>
+    /// Files or folders dragged in from outside the IDE (the file manager): copied into the target's folder, as VS
+    /// Code does. A name that's taken gets "name - Copy" (as Paste); an .axaml brings its .axaml.cs, so a dropped
+    /// .axaml.cs whose .axaml was dropped too isn't copied twice.
+    /// </summary>
+    public async Task DropFilesAsync(IReadOnlyList<string> paths, ProjectTreeNode target)
+    {
+        if (FolderFor(target) is not { } folder)
+            return;
+        var dropped = paths.Select(Path.TrimEndingDirectorySeparator).ToHashSet(StringComparer.Ordinal);
+        var copied = new List<string>();
+        foreach (var source in dropped)
+        {
+            if (source.EndsWith(".axaml.cs", StringComparison.OrdinalIgnoreCase) && dropped.Contains(source[..^3]))
+                continue;
+            try
+            {
+                copied.Add(await Task.Run(() => FileOperations.Paste(source, folder, move: false)));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Status($"Couldn't copy '{Path.GetFileName(source)}': {ex.Message}");
+            }
+        }
+        if (copied.Count == 0)
+            return;
+        await ReloadAsync(target, select: copied[^1]);
+        Status(copied.Count == 1 ? $"Copied {Path.GetFileName(copied[0])} into {Path.GetFileName(folder)}." : $"Copied {copied.Count} items into {Path.GetFileName(folder)}.");
+    }
+
+    /// <summary>A node dragged out to another app was moved there (the file manager took it): drop it from the tree.</summary>
+    public async Task DraggedOutAsync(ProjectTreeNode node)
+    {
+        if (File.Exists(node.FullPath) || Directory.Exists(node.FullPath))
+            return;   // copied, not moved
+        foreach (var document in DocumentsUnder(node.FullPath).Where(document => !document.IsDirty))
+            _openDocuments.Close(document, force: true);
+        await UpdateProjectPathsAsync(node.FullPath, null);
+        await ReloadAsync(node);
+        Status($"'{node.Name}' was moved out of the workspace.");
     }
 
     /// <summary>Move to the trash after asking; if there's no trash here, offer to delete permanently.</summary>

@@ -21,7 +21,10 @@ public static class FileOperations
         return null;
     }
 
-    /// <summary>Rename a file or folder in place; returns its new path.</summary>
+    /// <summary>
+    /// Rename a file or folder in place; returns its new path. An .axaml renamed to another .axaml takes its
+    /// code-behind with it (MainWindow.axaml.cs becomes Shell.axaml.cs), as in Visual Studio.
+    /// </summary>
     public static string Rename(string path, string newName)
     {
         newName = newName.Trim();
@@ -33,11 +36,16 @@ public static class FileOperations
             return path;
         if (Exists(target))
             throw new IOException($"'{newName}' already exists here.");
+        var codeBehind = newName.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) ? CodeBehindOf(path) : null;
+        if (codeBehind is not null && Exists(target + ".cs"))
+            throw new IOException($"'{newName}.cs' already exists here.");
 
         if (Directory.Exists(path))
             Directory.Move(path, target);
         else
             File.Move(path, target);
+        if (codeBehind is not null)
+            File.Move(codeBehind, target + ".cs");
         return target;
     }
 

@@ -303,6 +303,8 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="ChatInputBackgroundBrush" Color="{DynamicResource editorWidget.background}" />
     <SolidColorBrush x:Key="ChatInputBorderBrush" Color="{DynamicResource app.chat.inputBorder}" />
     <SolidColorBrush x:Key="ChatInputFocusBorderBrush" Color="{DynamicResource focusBorder}" />
+    <!--  The explorer's inline rename box (ExplorerView.axaml): the panel's own background, the focus colour around it.  -->
+    <SolidColorBrush x:Key="RenameBoxBorderBrush" Color="{DynamicResource focusBorder}" />
     <SolidColorBrush x:Key="ChatTimelineBrush" Color="{DynamicResource app.chat.timeline}" />
     <SolidColorBrush x:Key="ChatTimelineDotBrush" Color="{DynamicResource app.chat.timelineDot}" />
     <SolidColorBrush x:Key="ChatSendBackgroundBrush" Color="{DynamicResource app.chat.sendBackground}" />

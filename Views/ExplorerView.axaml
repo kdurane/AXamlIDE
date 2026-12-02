@@ -95,6 +95,26 @@
                 <Style Selector="TextBlock.startup">
                     <Setter Property="FontWeight" Value="Bold" />
                 </Style>
+                <!--  As tight as the row: the name, editable, with a thin accent outline (VS Code).  -->
+                <Style Selector="TextBox.rename">
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="MinWidth" Value="160" />
+                    <Setter Property="Padding" Value="3,1" />
+                    <Setter Property="Margin" Value="-4,0,0,0" />
+                    <Setter Property="BorderThickness" Value="1" />
+                    <Setter Property="CornerRadius" Value="2" />
+                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+                </Style>
+                <!--  The panel's background, not the selected row's blue, so the selected part of the name shows.  -->
+                <Style Selector="TextBox.rename /template/ Border#PART_BorderElement, TextBox.rename:focus /template/ Border#PART_BorderElement, TextBox.rename:pointerover /template/ Border#PART_BorderElement">
+                    <Setter Property="Background" Value="{DynamicResource ThemeBackgroundBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource RenameBoxBorderBrush}" />
+                </Style>
+                <Style Selector="TextBox.rename:focus">
+                    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+                </Style>
                 <Style Selector="TreeViewItem.dropTarget /template/ Border#PART_LayoutRoot">
                     <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
                 </Style>
@@ -107,9 +127,12 @@
                             Width="14"
                             Height="14"
                             IconKey="{Binding Icon}" />
+                        <!--  The name; a slow second click on it (when selected) renames it in place (ExplorerView.axaml.cs).  -->
                         <TextBlock
+                            Classes="nodeName"
                             FontSize="12"
                             Foreground="{Binding GitState, Converter={x:Static views:GitStateConverters.Brush}}"
+                            IsVisible="{Binding !IsRenaming}"
                             Text="{Binding Name}">
                             <Classes.startup>
                                 <MultiBinding Converter="{x:Static views:PathConverters.Same}">
@@ -118,6 +141,10 @@
                                 </MultiBinding>
                             </Classes.startup>
                         </TextBlock>
+                        <!--  Inline rename: filled, focused and given the name without its extension by ExplorerView.axaml.cs.  -->
+                        <TextBox
+                            Classes="rename"
+                            IsVisible="{Binding IsRenaming}" />
                         <!--  Git state letter (M, U, A...); empty for unchanged files, folders show only the colour  -->
                         <TextBlock
                             Margin="4,0,0,0"

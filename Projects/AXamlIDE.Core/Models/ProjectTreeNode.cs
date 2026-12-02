@@ -57,6 +57,21 @@ public class ProjectTreeNode : INotifyPropertyChanged
 
     private GitFileState _gitState;
 
+    /// <summary>The explorer shows a text box in place of the name while this is set (inline rename).</summary>
+    public bool IsRenaming
+    {
+        get => _isRenaming;
+        set
+        {
+            if (_isRenaming == value)
+                return;
+            _isRenaming = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsRenaming)));
+        }
+    }
+
+    private bool _isRenaming;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public string Icon => Kind switch
