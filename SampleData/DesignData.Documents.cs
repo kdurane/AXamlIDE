@@ -205,6 +205,11 @@ public static partial class DesignData
     {
         _ = Solution;
         _ = Problems;
-        return Get<MainWindowViewModel>();
+        var main = Get<MainWindowViewModel>();
+        // A couple of tabs, so the document strip shows in the preview.
+        var documents = Get<DocumentManager>();
+        documents.OpenReadOnly(SamplePath("Contoso.App/App.axaml.cs"), "namespace Contoso.App;\n", LanguageIds.CSharp);
+        documents.OpenReadOnly(SamplePath("Contoso.App/Views/OrdersView.axaml"), SampleXaml, LanguageIds.Axaml);
+        return main;
     });
 }

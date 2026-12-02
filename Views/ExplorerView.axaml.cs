@@ -286,8 +286,7 @@ public partial class ExplorerView : UserControl
         hovered = null;
         if (TopLevel.GetTopLevel(this) is not { } top || _dragNode is not { } dragged || ViewModel is not { } vm)
             return default;
-        var hit = top.InputHitTest(e.GetPosition(top)) as Visual;
-        if (hit is null || !hit.GetSelfAndVisualAncestors().Contains(FileTree))
+        if (top.InputHitTest(e.GetPosition(top)) is not Visual hit || !hit.GetSelfAndVisualAncestors().Contains(FileTree))
             return default;   // not over the tree
         var row = hovered = ItemAt(hit);
         return row?.DataContext is ProjectTreeNode target && vm.CanDrop(dragged, target) ? (row, target) : default;
@@ -381,7 +380,7 @@ public partial class ExplorerView : UserControl
             await vm.DraggedOutAsync(node);   // another app moved it out
     }
 
-    private async Task<Avalonia.Platform.Storage.IStorageItem?> StorageItemFor(string path)
+    private async Task<IStorageItem?> StorageItemFor(string path)
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage || path.Length == 0)
             return null;

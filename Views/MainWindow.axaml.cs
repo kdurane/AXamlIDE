@@ -28,6 +28,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        PaneFocusTracker.AttachTo(this);
     }
 
     /// <summary>Created by the DI container (see AppServices).</summary>
@@ -35,6 +36,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _keyMap = keyMap;
+        PaneFocusTracker.AttachTo(this);
 
         // Tabs dragged out of the window get a window of ours, so the shortcuts work there too.
         var docking = viewModel.Docking;
@@ -107,6 +109,7 @@ public partial class MainWindow : Window
         window.Classes.Add("customChrome");
         window.Bind(BackgroundProperty, window.GetResourceObservable("AppWindowBackgroundBrush"));
         _keyMap.AttachTo(window);
+        PaneFocusTracker.AttachTo(window);
         return window;
     }
 }

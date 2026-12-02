@@ -142,9 +142,7 @@
                             </Classes.startup>
                         </TextBlock>
                         <!--  Inline rename: filled, focused and given the name without its extension by ExplorerView.axaml.cs.  -->
-                        <TextBox
-                            Classes="rename"
-                            IsVisible="{Binding IsRenaming}" />
+                        <TextBox Classes="rename" IsVisible="{Binding IsRenaming}" />
                         <!--  Git state letter (M, U, A...); empty for unchanged files, folders show only the colour  -->
                         <TextBlock
                             Margin="4,0,0,0"

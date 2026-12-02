@@ -91,6 +91,125 @@
     </Style>
 
     <!--
+        Panes framed as in Visual Studio: each pane's content has a rounded frame on the gap colour (the tab strip sits
+        outside it), and the selected tab is outlined in the same colour, open on the frame's side, so the two join.
+        The pane with keyboard focus is framed in blue (Views/PaneFocusTracker sets .paneFocus on its dock).
+        Joining: the frame reaches 1px under the tab strip (which Dock draws above it), and the selected tab's
+        background covers that line. Dock's own lines (the tab strip's fills, the separator under document tabs)
+        are switched off. Radius 4 with 1px padding keeps the content inside the curve; the corner the tabs start from is square, as in VS.
+        Every tab, selected or not, is on the gap colour: the outline is what marks the selected one.
+    -->
+
+    <!--  Documents: tabs on top, the frame round the editor.  -->
+    <Style Selector="DocumentControl /template/ Border#PART_Border">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0,4,4,4" />
+        <Setter Property="Padding" Value="1" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Margin" Value="0,-1,0,0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AppWindowBackgroundBrush}" />
+    </Style>
+    <Style Selector="DocumentControl /template/ DocumentTabStrip#PART_TabStrip">
+        <Setter Property="ZIndex" Value="1" />
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="DocumentTabStripItem:selected">
+        <Setter Property="BorderThickness" Value="1,1,1,0" />
+        <Setter Property="CornerRadius" Value="4,4,0,0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource PaneGapBackgroundBrush}" />
+    </Style>
+
+    <!--
+        Tool panes with a title (the side bar, floating tools): the title and the content framed together, tabs below.
+        The title's border is Dock's (ToolChromeControl's BorderBrush, top and sides).
+    -->
+    <Style Selector="ToolChromeControl">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}" />
+    </Style>
+    <Style Selector="ToolChromeControl /template/ Border#PART_Border">
+        <Setter Property="CornerRadius" Value="4,4,0,0" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="ToolControl /template/ Border#PART_Border">
+        <Setter Property="BorderThickness" Value="1,0,1,1" />
+        <Setter Property="CornerRadius" Value="0,0,4,0" />
+        <Setter Property="Padding" Value="1,0,1,1" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Margin" Value="0,0,0,-1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}" />
+    </Style>
+    <Style Selector="ToolChromeControl /template/ Border#PART_Border">
+        <Setter Property="CornerRadius" Value="4,4,0,0" />
+    </Style>
+    <Style Selector="ToolTabStrip">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ToolTabStrip /template/ Border#PART_BorderLeftFill, ToolTabStrip /template/ Border#PART_BorderRightFill">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ToolTabStripItem:selected">
+        <Setter Property="BorderThickness" Value="1,0,1,1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource PaneGapBackgroundBrush}" />
+    </Style>
+    <Style Selector="ToolTabStripItem:selected /template/ Border">
+        <Setter Property="CornerRadius" Value="0,0,4,4" />
+    </Style>
+
+    <!--
+        The other tabs' hover: a rounded patch inset top and bottom (the same inset both sides, so the text doesn't
+        move), clear of the frame line the strip overlaps. The inset comes out of their padding, so the strip keeps its height.
+    -->
+    <Style Selector="DocumentTabStripItem:not(:selected)">
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="10,0,6,0" />
+    </Style>
+    <Style Selector="DocumentTabStripItem:not(:selected) /template/ Border#PART_TabBody">
+        <Setter Property="Margin" Value="0,2,0,2" />
+    </Style>
+    <Style Selector="ToolTabStripItem:not(:selected)">
+        <Setter Property="Margin" Value="0,2,0,2" />
+        <Setter Property="Padding" Value="10,0,10,0" />
+    </Style>
+    <Style Selector="ToolTabStripItem:not(:selected) /template/ Border">
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+
+    <!--  The bottom panel: no title, tabs on top, the frame all round the content.  -->
+    <Style Selector="ToolDockControl[(AutomationProperties.AutomationId)=BottomTools] ToolControl /template/ Border#PART_Border">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0,4,4,4" />
+        <Setter Property="Padding" Value="1" />
+        <Setter Property="Margin" Value="0,-1,0,0" />
+    </Style>
+    <Style Selector="ToolDockControl[(AutomationProperties.AutomationId)=BottomTools] ToolTabStripItem:selected">
+        <Setter Property="BorderThickness" Value="1,1,1,0" />
+    </Style>
+    <Style Selector="ToolDockControl[(AutomationProperties.AutomationId)=BottomTools] ToolTabStripItem:selected /template/ Border">
+        <Setter Property="CornerRadius" Value="4,4,0,0" />
+    </Style>
+
+    <!--  The focused pane, in blue.  -->
+    <Style Selector="DocumentDockControl.paneFocus DocumentControl /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneFocusBorderBrush}" />
+    </Style>
+    <Style Selector="DocumentDockControl.paneFocus DocumentTabStripItem:selected">
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneFocusBorderBrush}" />
+    </Style>
+    <Style Selector="ToolDockControl.paneFocus ToolChromeControl">
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneFocusBorderBrush}" />
+    </Style>
+    <Style Selector="ToolDockControl.paneFocus ToolControl /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneFocusBorderBrush}" />
+    </Style>
+    <Style Selector="ToolDockControl.paneFocus ToolTabStripItem:selected">
+        <Setter Property="BorderBrush" Value="{DynamicResource PaneFocusBorderBrush}" />
+    </Style>
+
+    <!--
         The side bar's title bar (Explorer, Git, Debug; Properties under it) has no drop-down menu: those tabs can't be
         floated, docked elsewhere or closed from it, so it would be empty.
     -->
@@ -178,10 +297,10 @@
                         VerticalAlignment="Center"
                         Text="{Binding Title}" />
                     <Button
-                        AutomationProperties.Name="{ReflectionBinding PinTip,
-                                                                      FallbackValue=''}"
                         shell:KeyMap.ShortcutTip="{ReflectionBinding PinTip,
                                                                      FallbackValue=''}"
+                        AutomationProperties.Name="{ReflectionBinding PinTip,
+                                                                      FallbackValue=''}"
                         Classes="icon tabPin"
                         Classes.pinned="{ReflectionBinding IsPinned,
                                                            FallbackValue=False}"
@@ -251,7 +370,7 @@
                         <Pen Brush="{DynamicResource DockGuideGlyphBrush}" Thickness="1.5" />
                     </GeometryDrawing.Pen>
                 </GeometryDrawing>
-                    <GeometryDrawing Brush="{DynamicResource DockGuideAccentBrush}" Geometry="M8,16 L4,20 L8,24 Z" />
+                <GeometryDrawing Brush="{DynamicResource DockGuideAccentBrush}" Geometry="M8,16 L4,20 L8,24 Z" />
             </DrawingGroup>
         </DrawingImage>
         <DrawingImage x:Key="DockGuideRightImage">
@@ -269,7 +388,7 @@
                         <Pen Brush="{DynamicResource DockGuideGlyphBrush}" Thickness="1.5" />
                     </GeometryDrawing.Pen>
                 </GeometryDrawing>
-                    <GeometryDrawing Brush="{DynamicResource DockGuideAccentBrush}" Geometry="M32,16 L36,20 L32,24 Z" />
+                <GeometryDrawing Brush="{DynamicResource DockGuideAccentBrush}" Geometry="M32,16 L36,20 L32,24 Z" />
             </DrawingGroup>
         </DrawingImage>
         <DrawingImage x:Key="DockGuideTopImage">
@@ -287,7 +406,7 @@
                         <Pen Brush="{DynamicResource DockGuideGlyphBrush}" Thickness="1.5" />
                     </GeometryDrawing.Pen>
                 </GeometryDrawing>
-                    <GeometryDrawing Brush="{DynamicResource DockGuideAccentBrush}" Geometry="M16,8 L20,4 L24,8 Z" />
+                <GeometryDrawing Brush="{DynamicResource DockGuideAccentBrush}" Geometry="M16,8 L20,4 L24,8 Z" />
             </DrawingGroup>
         </DrawingImage>
         <DrawingImage x:Key="DockGuideBottomImage">
@@ -305,7 +424,7 @@
                         <Pen Brush="{DynamicResource DockGuideGlyphBrush}" Thickness="1.5" />
                     </GeometryDrawing.Pen>
                 </GeometryDrawing>
-                    <GeometryDrawing Brush="{DynamicResource DockGuideAccentBrush}" Geometry="M16,32 L20,36 L24,32 Z" />
+                <GeometryDrawing Brush="{DynamicResource DockGuideAccentBrush}" Geometry="M16,32 L20,36 L24,32 Z" />
             </DrawingGroup>
         </DrawingImage>
         <DrawingImage x:Key="DockGuideCenterImage">

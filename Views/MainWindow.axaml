@@ -21,7 +21,7 @@
     Foreground="{DynamicResource AppForegroundBrush}"
     mc:Ignorable="d">
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <Grid Background="{DynamicResource PaneGapBackgroundBrush}" RowDefinitions="Auto,Auto,*,Auto">
 
         <!--
             The window's own title bar (Views/WindowTitleBar.axaml): the menus, the toolbar, search and settings, then the
@@ -169,16 +169,43 @@
                         </MenuItem>
                         <!--  Visual Studio's Git menu: the same commands as the Git tab's "..." menu and its graph  -->
                         <MenuItem Header="_Git">
-                            <MenuItem Command="{Binding Git.CommitCommand}" Header="_Commit Staged" IsEnabled="{Binding Git.IsRepository}" />
-                            <MenuItem Command="{Binding Git.CommitAllCommand}" Header="Commit _All" IsEnabled="{Binding Git.IsRepository}" />
-                            <MenuItem Command="{Binding Git.AmendCommand}" Header="A_mend Last Commit..." IsEnabled="{Binding Git.IsRepository}" />
-                            <MenuItem Command="{Binding Git.UndoLastCommitCommand}" Header="_Undo Last Commit..." IsEnabled="{Binding Git.IsRepository}" />
+                            <MenuItem
+                                Command="{Binding Git.CommitCommand}"
+                                Header="_Commit Staged"
+                                IsEnabled="{Binding Git.IsRepository}" />
+                            <MenuItem
+                                Command="{Binding Git.CommitAllCommand}"
+                                Header="Commit _All"
+                                IsEnabled="{Binding Git.IsRepository}" />
+                            <MenuItem
+                                Command="{Binding Git.AmendCommand}"
+                                Header="A_mend Last Commit..."
+                                IsEnabled="{Binding Git.IsRepository}" />
+                            <MenuItem
+                                Command="{Binding Git.UndoLastCommitCommand}"
+                                Header="_Undo Last Commit..."
+                                IsEnabled="{Binding Git.IsRepository}" />
                             <Separator />
-                            <MenuItem Command="{Binding Git.FetchCommand}" Header="_Fetch" IsEnabled="{Binding Git.IsRepository}" />
-                            <MenuItem Command="{Binding Git.PullCommand}" Header="_Pull" IsEnabled="{Binding Git.IsRepository}" />
-                            <MenuItem Command="{Binding Git.PullRebaseCommand}" Header="Pull (_Rebase)" IsEnabled="{Binding Git.IsRepository}" />
-                            <MenuItem Command="{Binding Git.PushCommand}" Header="{Binding Git.PushHeader}" IsEnabled="{Binding Git.IsRepository}" />
-                            <MenuItem Command="{Binding Git.SyncCommand}" Header="_Sync (Pull, then Push)" IsEnabled="{Binding Git.IsRepository}" />
+                            <MenuItem
+                                Command="{Binding Git.FetchCommand}"
+                                Header="_Fetch"
+                                IsEnabled="{Binding Git.IsRepository}" />
+                            <MenuItem
+                                Command="{Binding Git.PullCommand}"
+                                Header="_Pull"
+                                IsEnabled="{Binding Git.IsRepository}" />
+                            <MenuItem
+                                Command="{Binding Git.PullRebaseCommand}"
+                                Header="Pull (_Rebase)"
+                                IsEnabled="{Binding Git.IsRepository}" />
+                            <MenuItem
+                                Command="{Binding Git.PushCommand}"
+                                Header="{Binding Git.PushHeader}"
+                                IsEnabled="{Binding Git.IsRepository}" />
+                            <MenuItem
+                                Command="{Binding Git.SyncCommand}"
+                                Header="_Sync (Pull, then Push)"
+                                IsEnabled="{Binding Git.IsRepository}" />
                             <Separator />
                             <MenuItem Header="_Branch" IsEnabled="{Binding Git.IsRepository}">
                                 <MenuItem Command="{Binding Git.NewBranchCommand}" Header="_New Branch..." />
@@ -203,7 +230,10 @@
                             <MenuItem Command="{Binding EditorCommands.PreviousChange}" Header="Pre_vious Change" />
                             <MenuItem Command="{Binding EditorCommands.RevertChange}" Header="Revert Chang_e" />
                             <Separator />
-                            <MenuItem Command="{Binding Git.DiscardAllCommand}" Header="_Discard All Changes..." IsEnabled="{Binding Git.IsRepository}" />
+                            <MenuItem
+                                Command="{Binding Git.DiscardAllCommand}"
+                                Header="_Discard All Changes..."
+                                IsEnabled="{Binding Git.IsRepository}" />
                             <Separator />
                             <MenuItem
                                 Command="{Binding ShowToolCommand}"
@@ -550,6 +580,7 @@
         -->
         <Border
             Grid.Row="1"
+            Margin="0,0,0,2"
             Padding="4,1"
             Background="{DynamicResource AppTitleBarBackgroundBrush}"
             BorderBrush="{DynamicResource AppActivityBarBackgroundBrush}"
@@ -771,11 +802,16 @@
             </DockPanel>
         </Border>
 
-        <!--  Document tabs and tool panels. Any tab can be dragged to another strip or out into its own window.  -->
-        <DockControl
-            Name="DockArea"
+        <!--
+            Document tabs and tool panels. Any tab can be dragged to another strip or out into its own window. Each pane
+            is framed on the gap colour (Styles/DockStyles.axaml), the focused one in blue (Views/PaneFocusTracker).
+        -->
+        <Border
             Grid.Row="2"
-            Layout="{Binding Docking.Root}" />
+            Padding="4"
+            Background="{DynamicResource PaneGapBackgroundBrush}">
+            <DockControl Name="DockArea" Layout="{Binding Docking.Root}" />
+        </Border>
 
         <!--  "Template updates are available" (Rider's balloon), over the bottom-right of the tabs and panels.  -->
         <views:TemplateUpdateNotice Grid.Row="2" DataContext="{Binding Start.TemplateUpdates}" />

@@ -54,6 +54,13 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
             <Color x:Key="chat.requestBackground">#0DFFFFFF</Color>
             <Color x:Key="chat.requestBorder">#1AFFFFFF</Color>
             <Color x:Key="focusBorder">#007FD4</Color>
+            <!--  ours: Visual Studio's framed panes (Styles/DockStyles.axaml) and its dark status bar  -->
+            <Color x:Key="app.pane.border">#3C3C3C</Color>
+            <Color x:Key="app.pane.focusBorder">#0068B8</Color>
+            <Color x:Key="app.paneGap.background">#181818</Color>
+            <Color x:Key="app.statusBar.background">#000000</Color>
+            <Color x:Key="app.statusBar.foreground">#CCCCCC</Color>
+            <Color x:Key="app.toggle.checkedBackground">#1A0068B8</Color>
             <!--  The explorer row a dragged file would drop into (VS Code's default).  -->
             <Color x:Key="list.dropBackground">#383B3D</Color>
             <Color x:Key="app.chat.inputBorder">#2EFFFFFF</Color>
@@ -110,6 +117,12 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
             <Color x:Key="chat.requestBackground">#0A000000</Color>
             <Color x:Key="chat.requestBorder">#1A000000</Color>
             <Color x:Key="focusBorder">#0090F1</Color>
+            <Color x:Key="app.pane.border">#CCCCCC</Color>
+            <Color x:Key="app.pane.focusBorder">#0068B8</Color>
+            <Color x:Key="app.paneGap.background">#E4E4E4</Color>
+            <Color x:Key="app.statusBar.background">#E4E4E4</Color>
+            <Color x:Key="app.statusBar.foreground">#333333</Color>
+            <Color x:Key="app.toggle.checkedBackground">#1A0068B8</Color>
             <!--  The explorer row a dragged file would drop into (VS Code's default).  -->
             <Color x:Key="list.dropBackground">#D6EBFF</Color>
             <Color x:Key="app.chat.inputBorder">#2E000000</Color>
@@ -222,8 +235,28 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="AppTitleBarForegroundBrush" Color="{DynamicResource titleBar.activeForeground}" />
     <SolidColorBrush x:Key="AppActivityBarBackgroundBrush" Color="{DynamicResource activityBar.background}" />
     <SolidColorBrush x:Key="AppActivityBarForegroundBrush" Color="{DynamicResource activityBar.foreground}" />
-    <SolidColorBrush x:Key="AppStatusBarBackgroundBrush" Color="{DynamicResource statusBar.background}" />
-    <SolidColorBrush x:Key="AppStatusBarForegroundBrush" Color="{DynamicResource statusBar.foreground}" />
+    <!--  Visual Studio's quiet status bar, not VS Code's coloured one (the theme's statusBar.* keys aren't used).  -->
+    <SolidColorBrush x:Key="AppStatusBarBackgroundBrush" Color="{DynamicResource app.statusBar.background}" />
+    <SolidColorBrush x:Key="AppStatusBarForegroundBrush" Color="{DynamicResource app.statusBar.foreground}" />
+
+    <!--  Panes (Styles/DockStyles.axaml): a frame each, the one with keyboard focus in blue, on the gap colour.  -->
+    <SolidColorBrush x:Key="PaneBorderBrush" Color="{DynamicResource app.pane.border}" />
+    <SolidColorBrush x:Key="PaneFocusBorderBrush" Color="{DynamicResource app.pane.focusBorder}" />
+    <SolidColorBrush x:Key="PaneGapBackgroundBrush" Color="{DynamicResource app.paneGap.background}" />
+
+    <!--
+        A checked toggle (Problems' filters, Code/Split/Design...): Visual Studio's outline in the pane focus blue
+        and a faint tint, not Fluent's solid accent fill. The text keeps its colour.
+    -->
+    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{DynamicResource app.toggle.checkedBackground}" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{DynamicResource list.hoverBackground}" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="{DynamicResource app.pane.focusBorder}" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="{DynamicResource app.pane.focusBorder}" />
+    <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="{DynamicResource app.pane.focusBorder}" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{DynamicResource sideBar.foreground}" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{DynamicResource sideBar.foreground}" />
+    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{DynamicResource sideBar.foreground}" />
     <!--  A status bar item under the mouse / pressed: the bar's text colour, faint, so it shows on any bar (VS Code's).  -->
     <SolidColorBrush
         x:Key="AppStatusBarItemHoverBrush"
