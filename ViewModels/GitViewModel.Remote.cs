@@ -48,8 +48,16 @@ public sealed partial class GitViewModel
     [RelayCommand]
     private async Task Sync()
     {
-        if (await RunRemoteAsync(root => _git.PullAsync(root), "Pulling...", null))
-            await Push();
+        BeginRemote();   // one turn of the icon from the pull to the end of the push
+        try
+        {
+            if (await RunRemoteAsync(root => _git.PullAsync(root), "Pulling...", null))
+                await Push();
+        }
+        finally
+        {
+            EndRemote();
+        }
     }
 
     /// <summary>Stage everything, then commit (when nothing was staged on purpose).</summary>

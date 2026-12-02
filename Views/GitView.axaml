@@ -394,10 +394,20 @@
                         <!--  Commit, or once there's nothing left to commit, Sync / Publish Branch (VS Code's)  -->
                         <Button
                             Command="{Binding PrimaryActionCommand}"
-                            Content="{Binding CommitButtonText}"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center"
-                            ToolTip.Tip="{Binding CommitButtonToolTip}" />
+                            ToolTip.Tip="{Binding CommitButtonToolTip}">
+                            <!--  Sync / Publish get VS Code's sync icon, which turns while it talks to the remote  -->
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon
+                                    Width="12"
+                                    Height="12"
+                                    Classes.spinning="{Binding IsSyncing}"
+                                    Data="{DynamicResource Icon.Sync}"
+                                    IsVisible="{Binding ShowsSyncIcon}" />
+                                <TextBlock Text="{Binding CommitButtonText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
 
                     <!--  Staged and unstaged changes  -->

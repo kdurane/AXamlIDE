@@ -111,6 +111,27 @@ public sealed partial class GitViewModel : ObservableObject
         ? _tracker.Current is { Upstream: null } ? "Publish Branch" : $"Sync Changes  ↑{_tracker.Current?.Ahead} ↓{_tracker.Current?.Behind}"
         : Staged.Count > 0 ? "Commit Staged" : "Commit All";
 
+    /// <summary>The big button shows the sync icon (Sync Changes / Publish Branch), as VS Code's does.</summary>
+    public bool ShowsSyncIcon => ShowsSync;
+
+    /// <summary>A pull, push, fetch or sync is talking to the remote: the button's sync icon turns meanwhile.</summary>
+    [ObservableProperty]
+    public partial bool IsSyncing { get; set; }
+
+    private int _remoteRuns;   // remote operations under way (Sync's pull and push count as one)
+
+    private void BeginRemote()
+    {
+        _remoteRuns++;
+        IsSyncing = true;
+    }
+
+    private void EndRemote()
+    {
+        if (--_remoteRuns == 0)
+            IsSyncing = false;
+    }
+
     public string CommitButtonToolTip => ShowsSync
         ? _tracker.Current is { Upstream: null } ? "Push the branch to a remote" : "Pull, then push the branch's commits"
         : Staged.Count > 0 ? "Commit the staged changes (Ctrl+Enter)"
@@ -141,6 +162,7 @@ public sealed partial class GitViewModel : ObservableObject
         OnPropertyChanged(nameof(PushHeader));
         OnPropertyChanged(nameof(CommitButtonText));
         OnPropertyChanged(nameof(CommitButtonToolTip));
+        OnPropertyChanged(nameof(ShowsSyncIcon));
         CommitCommand.NotifyCanExecuteChanged();
         PrimaryActionCommand.NotifyCanExecuteChanged();
         GenerateCommitMessageCommand.NotifyCanExecuteChanged();
@@ -388,6 +410,19 @@ public sealed partial class GitViewModel : ObservableObject
     /// for, offer to set up Git Credential Manager, then try once more.
     /// </summary>
     private async Task<bool> RunRemoteAsync(Func<string, Task> action, string starting, string? done)
+    {
+        BeginRemote();
+        try
+        {
+            return await RunRemoteCoreAsync(action, starting, done);
+        }
+        finally
+        {
+            EndRemote();
+        }
+    }
+
+    private async Task<bool> RunRemoteCoreAsync(Func<string, Task> action, string starting, string? done)
     {
         var error = await TryRunAsync(action, starting, done);
         if (error is { Length: > 0 } && IsSignInProblem(error) && _tracker.RepositoryRoot is { } root)
