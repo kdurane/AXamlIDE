@@ -1,6 +1,7 @@
 ﻿using System;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AXamlIDE.Editor.Highlighting;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
@@ -27,7 +28,8 @@ public sealed class EditorContext(
     XamlLanguageService xaml,
     IDocumentHost documents,
     LanguageSessionService languages,
-    IMessenger messenger)
+    IMessenger messenger,
+    CodeHighlighter highlighter)
 {
     private TextDocument? _hooked;
 
@@ -42,6 +44,9 @@ public sealed class EditorContext(
 
     /// <summary>Language-server connections: <c>Languages.ConnectionFor(doc)</c> is null when a document has none.</summary>
     public LanguageSessionService Languages { get; } = languages;
+
+    /// <summary>Colours code outside the editor in its theme: signatures in hover cards, parameter info and completion.</summary>
+    public CodeHighlighter Highlighter { get; } = highlighter;
 
     /// <summary>Single place controllers report status.</summary>
     public void Status(string text) => Messenger.Send(new StatusMessage(text));

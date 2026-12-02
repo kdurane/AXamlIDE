@@ -10,6 +10,7 @@ using Avalonia.Media;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using AXamlIDE.Editor.Highlighting;
 using AXamlIDE.Editor.Snippets;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Snippets;
@@ -25,7 +26,9 @@ namespace AXamlIDE.Editor.CodeCompletion;
 /// controller asks for that as soon as an item is selected (<see cref="Resolve"/>), so it's normally there by the time
 /// the item is picked; if not, the item goes in straight away and the rest follows when the server answers.
 /// </summary>
-public sealed class LspCompletionData(LspCompletionItem item, int editStartOffset, double priority, LspClient client, string? filePath)
+/// <param name="highlighter">Colours the item's detail (its C# signature) in the description; null leaves it plain.</param>
+public sealed class LspCompletionData(LspCompletionItem item, int editStartOffset, double priority, LspClient client, string? filePath,
+    CodeHighlighter? highlighter = null)
     : ICompletionData
 {
     private Task<LspCompletionItem>? _resolved;
@@ -62,10 +65,12 @@ public sealed class LspCompletionData(LspCompletionItem item, int editStartOffse
         {
             if (_description is not null)
                 return _description;
-            var text = DescriptionText(_resolved is { IsCompletedSuccessfully: true } done ? done.Result : item);
-            if (text is null && !client.SupportsCompletionResolve)
+            var current = _resolved is { IsCompletedSuccessfully: true } done ? done.Result : item;
+            if (DescriptionText(current) is null && !client.SupportsCompletionResolve)
                 return null;
-            return _description = new TextBlock { Text = text ?? item.Label, TextWrapping = TextWrapping.Wrap, MaxWidth = 500 };
+            _description = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = 500 };
+            FillDescription(current);
+            return _description;
         }
     }
 
@@ -79,13 +84,32 @@ public sealed class LspCompletionData(LspCompletionItem item, int editStartOffse
         try
         {
             var resolved = await client.ResolveCompletionAsync(item);
-            if (_description is not null && DescriptionText(resolved) is { } text)
-                _description.Text = text;
+            if (_description is not null && DescriptionText(resolved) is not null)
+                FillDescription(resolved);
             return resolved;
         }
         catch (Exception ex) when (ex is LspException or IOException or InvalidOperationException or OperationCanceledException)
         {
             return item;   // the server went away or gave up: just the item as it came
+        }
+    }
+
+    /// <summary>The detail (the signature, coloured as in the editor) then the documentation; the label when there's neither.</summary>
+    private void FillDescription(LspCompletionItem completion)
+    {
+        var inlines = _description!.Inlines!;
+        inlines.Clear();
+        if (highlighter is null || completion.Detail is not { Length: > 0 } detail)
+        {
+            inlines.Add(new Run(DescriptionText(completion) ?? item.Label));
+            return;
+        }
+        inlines.AddRange(highlighter.HighlightSignature(detail));
+        if (completion.Documentation is { Length: > 0 } documentation && documentation != detail)
+        {
+            inlines.Add(new LineBreak());
+            inlines.Add(new LineBreak());
+            inlines.Add(new Run(documentation));
         }
     }
 

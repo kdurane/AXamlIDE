@@ -9,13 +9,19 @@ namespace AXamlIDE.Editor.SignatureHelp;
 public sealed class SignatureOverloadProvider : IOverloadProvider
 {
     private readonly IReadOnlyList<SignatureInsightItem> _items;
+    private readonly Func<SignatureInsightItem, object>? _createHeader;
+    private readonly Dictionary<int, object> _headers = [];
     private int _selectedIndex;
 
+    /// <param name="createHeader">Makes the header shown for an item (coloured text); null shows the plain label.
+    /// Called once per item: a control can only be shown in one place.</param>
     public SignatureOverloadProvider(
         IReadOnlyList<SignatureInsightItem> items,
-        int selectedIndex = 0)
+        int selectedIndex = 0,
+        Func<SignatureInsightItem, object>? createHeader = null)
     {
         _items = items;
+        _createHeader = createHeader;
         SelectedIndex = selectedIndex;
     }
 
@@ -41,8 +47,17 @@ public sealed class SignatureOverloadProvider : IOverloadProvider
     public string CurrentIndexText =>
         $"{SelectedIndex + 1} of {Count}";
 
-    public object CurrentHeader =>
-        _items[SelectedIndex].Header;
+    public object CurrentHeader
+    {
+        get
+        {
+            if (_createHeader is null)
+                return _items[SelectedIndex].Header;
+            if (!_headers.TryGetValue(SelectedIndex, out var header))
+                _headers[SelectedIndex] = header = _createHeader(_items[SelectedIndex]);
+            return header;
+        }
+    }
 
     public object CurrentContent =>
         _items[SelectedIndex].Content;

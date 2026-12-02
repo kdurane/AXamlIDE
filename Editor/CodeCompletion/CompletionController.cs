@@ -149,12 +149,13 @@ public sealed class CompletionController
 
         var rank = 0;
         var data = new List<ICompletionData>(items.Count);
+        var highlighter = doc.LanguageId == LanguageIds.CSharp ? _ctx.Highlighter : null;   // details are C# signatures
         foreach (var item in items.OrderBy(i => i.SortText ?? i.Label, StringComparer.Ordinal))
         {
             var editStart = item.Edit is { } edit
                 ? doc.OffsetOf(edit.Range.StartLine, edit.Range.StartChar)
                 : start;
-            data.Add(new LspCompletionData(item, editStart, priority: -rank++, client, doc.Path));
+            data.Add(new LspCompletionData(item, editStart, priority: -rank++, client, doc.Path, highlighter));
         }
 
         // Asked again because the open list was incomplete: refill it rather than open another (no flicker, and the

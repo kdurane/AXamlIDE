@@ -242,7 +242,7 @@ public sealed class HoverController
         (int Start, int End) range = segments.Count > 0 ? (segments[0].StartOffset, segments[0].EndOffset) : (offset, offset + 1);
 
         // Quick Info switched off: just the errors and warnings (they always show).
-        var (signature, documentation, symbolRange) = _ctx.Settings.Features.QuickInfoOnHover
+        var (signature, documentation, language, symbolRange) = _ctx.Settings.Features.QuickInfoOnHover
             ? await GetSymbolHoverAsync(document, offset, cts.Token)
             : default;
         if (cts.IsCancellationRequested || offset != _hoverOffset || !ReferenceEquals(document, _ctx.Active))
@@ -252,7 +252,7 @@ public sealed class HoverController
 
         if (segments.Count == 0 && symbolRange is { } symbol)
             range = symbol;
-        var content = new HoverContent(diagnostics, signature, documentation);
+        var content = new HoverContent(diagnostics, signature, documentation, language);
         if (!content.IsEmpty)
             Show(content, range, quickFixLine: diagnostics.Count > 0 && _ctx.Languages.ClientFor(document)?.SupportsCodeActions == true
                 ? document.Document.GetLineByOffset(offset).LineNumber
@@ -260,7 +260,7 @@ public sealed class HoverController
     }
 
     /// <summary>The symbol's hover from the XAML engine (AXAML) or the language server, read into one shape.</summary>
-    private async System.Threading.Tasks.Task<(string? Signature, string? Documentation, (int, int)? Range)> GetSymbolHoverAsync(
+    private async System.Threading.Tasks.Task<(string? Signature, string? Documentation, string? Language, (int, int)? Range)> GetSymbolHoverAsync(
         OpenDocument document, int offset, CancellationToken cancellationToken)
     {
         try
@@ -272,45 +272,63 @@ public sealed class HoverController
                 // the engine's (which also covers elements and attributes).
                 var xamlHover = await _ctx.Xaml.GetHoverAsync(document.Path, document.Document.Text, offset);
                 if (xamlHover is null)
-                    return (null, null, null);
+                    return (null, null, null, null);
                 if (xamlHover.Binding is { } binding
                     && await BindingSymbols.HoverAsync(_ctx.Languages, binding, cancellationToken) is { } bound)
                 {
-                    var (boundSignature, boundDocs) = bound.IsMarkdown ? HoverContent.FromMarkdown(bound.Text) : HoverContent.FromPlainText(bound.Text);
-                    return (boundSignature, boundDocs, null);
+                    var (boundSignature, boundDocs, boundLanguage) = Read(bound.IsMarkdown, bound.Text);
+                    return (boundSignature, boundDocs, boundLanguage, null);
                 }
 
                 var (signature, documentation) = HoverContent.FromPlainText(xamlHover.Text);
-                return (signature, documentation, null);
+                return (signature, documentation, HoverContent.CSharp, null);
             }
 
             if (_ctx.Languages.ConnectionFor(document) is not { Client: var client, Sync: var sync })
-                return (null, null, null);
+                return (null, null, null, null);
             sync.Flush();   // the server has to see what's on screen
             var location = document.Document.GetLocation(offset);
             if (await client.HoverAsync(document.Uri, location.Line - 1, location.Column - 1, cancellationToken) is not { } hover)
-                return (null, null, null);
+                return (null, null, null, null);
 
-            var (codeSignature, docs) = hover.IsMarkdown ? HoverContent.FromMarkdown(hover.Text) : HoverContent.FromPlainText(hover.Text);
+            var (codeSignature, docs, codeLanguage) = Read(hover.IsMarkdown, hover.Text);
             (int, int)? range = hover.Range is { } r
                 ? (document.OffsetOf(r.StartLine, r.StartChar), document.OffsetOf(r.EndLine, r.EndChar))
                 : null;
-            return (codeSignature, docs, range);
+            return (codeSignature, docs, codeLanguage, range);
         }
         catch (OperationCanceledException)
         {
-            return (null, null, null);
+            return (null, null, null, null);
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[{document.LanguageId} hover] {ex}");
-            return (null, null, null);
+            return (null, null, null, null);
         }
     }
+
+    private static (string? Signature, string? Documentation, string? Language) Read(bool isMarkdown, string text)
+    {
+        if (isMarkdown)
+            return HoverContent.FromMarkdown(text);
+        var (signature, documentation) = HoverContent.FromPlainText(text);
+        return (signature, documentation, null);
+    }
+
+    /// <summary>Goes to the definition of the symbol at a document offset (set by EditorPaneView); null for no link on the card.</summary>
+    public Action<int>? GoToDefinition { get; set; }
 
     private void Show(HoverContent content, (int Start, int End) range, int? quickFixLine)
     {
         var editor = _ctx.Editor;
+        Action? goToDefinition = GoToDefinition is { } go && _hoverOffset is { } offset
+            ? () =>
+            {
+                Hide(resetOffset: true);
+                go(offset);
+            }
+            : null;
         Action? quickFix = quickFixLine is { } line
             ? () =>
             {
@@ -320,7 +338,7 @@ public sealed class HoverController
             }
         : null;
 
-        ShowCard(HoverCard.Create(content, editor.FontFamily, Math.Max(editor.FontSize - 1, 10), quickFix), range);
+        ShowCard(HoverCard.Create(content, editor.FontFamily, Math.Max(editor.FontSize - 1, 10), quickFix, _ctx.Highlighter, goToDefinition), range);
     }
 
     /// <summary>

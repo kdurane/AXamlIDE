@@ -107,7 +107,7 @@ public partial class EditorPaneView : UserControl,
         _settings = services.Settings;
         _services = services;
         _grammars = services.Grammars;
-        _ctx = new EditorContext(Editor, services.Settings, services.Xaml, services.Documents, services.Languages, services.Messenger);
+        _ctx = new EditorContext(Editor, services.Settings, services.Xaml, services.Documents, services.Languages, services.Messenger, services.CodeHighlighter);
 
         Editor.TextArea.TextView.BackgroundRenderers.Add(_diagnosticRenderer);
         Editor.TextArea.TextView.BackgroundRenderers.Add(_currentLineRenderer);
@@ -187,6 +187,12 @@ public partial class EditorPaneView : UserControl,
         _ = new TypingController(_ctx, _hover, _completion, _signatureHelp);
         _debugValues = new DebugValuesController(_ctx, services.DebugSnapshots, _breakpointMargin);
         _navigation = new NavigationCommands(_ctx, services.Dialogs, services.WorkspaceEdits, services.Navigation);
+        // The hover card's link: Go to Definition works from the caret, so the caret goes to the hovered word first.
+        _hover.GoToDefinition = offset =>
+        {
+            Editor.CaretOffset = offset;
+            _ = _navigation.GoToDefinitionAsync();
+        };
         _folding = new FoldingController(_ctx);
         _ = new IndentationController(_ctx);
         _ = new WhitespaceSelectionController(_ctx);

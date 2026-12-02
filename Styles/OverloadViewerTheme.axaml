@@ -1,0 +1,114 @@
+<!--
+    Parameter info (Editor/SignatureHelp, shown above the line by ParameterInfoWindow): AvaloniaEdit's OverloadViewer
+    with our own template, laid out like VS's:
+    
+    ˄ 12 of 18 ˅  void Console.WriteLine(uint value)          (the header: SignatureHelpController colours it)
+    Writes the text representation of the specified 32-bit
+    unsigned integer value...                                 (the content: wraps, the popup is at most 640 wide)
+    
+    value: The value to write.
+    
+    AvaloniaEdit's code needs PART_UP and PART_DOWN (it hooks their Click to change overload). The buttons can't take
+    focus: the popup closes when the editor loses it, so a focusable button closed the popup instead of paging.
+    Colours: Styles/ThemeResources.axaml (OverloadViewer*, the editor theme's hover widget colours).
+-->
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cc="using:AvaloniaEdit.CodeCompletion">
+
+    <ControlTheme x:Key="OverloadViewerButton" TargetType="Button">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Padding" Value="3.5" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource OverloadViewerForeground}" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Padding="{TemplateBinding Padding}"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter Content="{TemplateBinding Content}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SearchPanelButtonHoverBrush}" />
+        </Style>
+        <Style Selector="^:pressed">
+            <Setter Property="Background" Value="{DynamicResource SearchPanelButtonPressedBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type cc:OverloadViewer}" TargetType="cc:OverloadViewer">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OverloadViewerBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource OverloadViewerBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource OverloadViewerForeground}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="6,4,8,6" />
+        <Setter Property="MaxWidth" Value="640" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Padding="{TemplateBinding Padding}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                        <StackPanel
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Top"
+                            IsVisible="{Binding Provider.Count, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static cc:CollapseIfSingleOverloadConverter.Instance}}"
+                            Orientation="Horizontal">
+                            <Button
+                                Name="PART_UP"
+                                Theme="{StaticResource OverloadViewerButton}"
+                                ToolTip.Tip="Previous overload (Up)">
+                                <PathIcon
+                                    Width="12"
+                                    Height="12"
+                                    Data="{DynamicResource Icon.ChevronUp}" />
+                            </Button>
+                            <!--  Wide enough for "20 of 20", so the down arrow doesn't move as the count goes 9 -> 10.  -->
+                            <TextBlock
+                                MinWidth="60"
+                                Margin="2,0"
+                                VerticalAlignment="Center"
+                                Opacity="0.8"
+                                Text="{Binding Provider.CurrentIndexText, RelativeSource={RelativeSource TemplatedParent}}"
+                                TextAlignment="Center" />
+                            <Button
+                                Name="PART_DOWN"
+                                Theme="{StaticResource OverloadViewerButton}"
+                                ToolTip.Tip="Next overload (Down)">
+                                <PathIcon
+                                    Width="12"
+                                    Height="12"
+                                    Data="{DynamicResource Icon.ChevronDown}" />
+                            </Button>
+                        </StackPanel>
+                        <ContentPresenter
+                            Grid.Column="1"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Content="{Binding Provider.CurrentHeader, RelativeSource={RelativeSource TemplatedParent}}"
+                            TextWrapping="Wrap" />
+                        <ContentPresenter
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            Margin="0,4,0,0"
+                            HorizontalAlignment="Left"
+                            Content="{Binding Provider.CurrentContent, RelativeSource={RelativeSource TemplatedParent}}"
+                            TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

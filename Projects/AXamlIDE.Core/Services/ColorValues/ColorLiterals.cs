@@ -77,12 +77,16 @@ public static partial class ColorLiterals
 
     // ------------------------------------------------------------------ finding
 
-    /// <summary>Colours in a line of AXAML: hex anywhere it isn't an entity, names as whole values.</summary>
+    /// <summary>
+    /// Colours in a line of AXAML: hex in attribute values (not text ones like Text="Issue #123") and as an
+    /// element's whole content, names as whole values. Not entities (&amp;#123;).
+    /// </summary>
     public static IReadOnlyList<ColorLiteral> FindInXaml(string line)
     {
         var found = new List<ColorLiteral>();
+        var attributes = XamlAttributeValues(line);
         foreach (Match match in HexPattern().Matches(line))
-            if (TryParseHex(match.Value, out var color))
+            if (!IsXamlText(line, attributes, match.Index, match.Length) && TryParseHex(match.Value, out var color))
                 found.Add(new ColorLiteral(match.Index, match.Length, color, ColorLiteralKind.Hex, match.Value));
 
         foreach (Match match in XamlNamedAttributePattern().Matches(line))
@@ -130,6 +134,61 @@ public static partial class ColorLiterals
                 found.Add(new ColorLiteral(match.Index, match.Length, ArgbColor.FromUInt32((uint)value), ColorLiteralKind.FromUInt32, match.Value));
 
         return Sorted(found);
+    }
+
+    /// <summary>
+    /// Whether the hex at <paramref name="start"/> is words rather than a colour: in a text attribute's value
+    /// (Text="Issue #123"), or in element content that has more than the colour in it (&lt;Run&gt;Issue #123&lt;/Run&gt;).
+    /// </summary>
+    private static bool IsXamlText(string line, List<(string Name, int Start, int End)> attributes, int start, int length)
+    {
+        foreach (var attribute in attributes)
+            if (start >= attribute.Start && start < attribute.End)
+                return TextAttributes.Contains(attribute.Name);
+
+        // Outside attribute values: the colour has to be all there is between the tags around it.
+        var contentStart = line.LastIndexOf('>', start) + 1;
+        var contentEnd = line.IndexOf('<', start + length);
+        if (contentEnd < 0)
+            contentEnd = line.Length;
+        return line[contentStart..contentEnd].Trim().Length != length;
+    }
+
+    /// <summary>The attribute values in a line (name="value" or name='value'): the name, and where the value is.</summary>
+    private static List<(string Name, int Start, int End)> XamlAttributeValues(string line)
+    {
+        var values = new List<(string, int, int)>();
+        var i = 0;
+        while (i < line.Length)
+        {
+            var c = line[i];
+            if (c is not ('"' or '\''))
+            {
+                i++;
+                continue;
+            }
+
+            var close = line.IndexOf(c, i + 1);
+            if (close < 0)
+                close = line.Length;
+
+            // Back from the quote over spaces, '=', spaces, then the name.
+            var at = i - 1;
+            while (at >= 0 && line[at] == ' ')
+                at--;
+            if (at >= 0 && line[at] == '=')
+            {
+                at--;
+                while (at >= 0 && line[at] == ' ')
+                    at--;
+                var nameEnd = at + 1;
+                while (at >= 0 && (char.IsLetterOrDigit(line[at]) || line[at] is ':' or '.' or '_' or '-'))
+                    at--;
+                values.Add((line[(at + 1)..nameEnd], i + 1, close));
+            }
+            i = close + 1;
+        }
+        return values;
     }
 
     private static void AddName(List<ColorLiteral> found, Group name, ColorLiteralKind kind)

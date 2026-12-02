@@ -14,26 +14,35 @@ public sealed record HoverDiagnostic(int Severity, string Message);
 /// the signature, then paragraphs); AXAML hovers from the XAML engine as "signature, then summary" lines.
 /// Both are read into this shape so <see cref="HoverCard"/> draws them alike.
 /// </summary>
-public sealed record HoverContent(IReadOnlyList<HoverDiagnostic> Diagnostics, string? Signature, string? Documentation)
+/// <param name="SignatureLanguage">The signature's language (a code fence's), which colours it; null leaves it plain.</param>
+public sealed record HoverContent(IReadOnlyList<HoverDiagnostic> Diagnostics, string? Signature, string? Documentation, string? SignatureLanguage = null)
 {
+    /// <summary>The XAML engine's signatures read like C# ("Avalonia.Controls.Button.Content : System.Object").</summary>
+    public const string CSharp = "csharp";
+
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
 
     public bool IsEmpty => Diagnostics.Count == 0 && string.IsNullOrWhiteSpace(Signature) && string.IsNullOrWhiteSpace(Documentation);
 
-    /// <summary>A language server's hover: code blocks are the signature, everything else the documentation.</summary>
-    public static (string? Signature, string? Documentation) FromMarkdown(string markdown)
+    /// <summary>A language server's hover: code blocks are the signature (in the first fence's language), everything else the documentation.</summary>
+    public static (string? Signature, string? Documentation, string? Language) FromMarkdown(string markdown)
     {
         var document = Markdown.Parse(markdown, Pipeline);
         var code = new List<string>();
         var text = new List<string>();
+        string? language = null;
         foreach (var block in document)
         {
             if (block is CodeBlock codeBlock)
+            {
                 code.Add(codeBlock.Lines.ToString().TrimEnd());
+                if (codeBlock is FencedCodeBlock { Info: { Length: > 0 } info })
+                    language ??= info;
+            }
             else
                 text.Add(Markdown.ToPlainText(markdown.Substring(block.Span.Start, block.Span.Length), Pipeline).Trim());
         }
-        return (NullIfEmpty(string.Join("\n", code)), NullIfEmpty(string.Join("\n\n", text.Where(part => part.Length > 0))));
+        return (NullIfEmpty(string.Join("\n", code)), NullIfEmpty(string.Join("\n\n", text.Where(part => part.Length > 0))), language);
     }
 
     /// <summary>Plain hover text (the XAML engine's): the first line is the signature, the rest the documentation.</summary>

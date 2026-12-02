@@ -5,7 +5,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AvaloniaEdit.CodeCompletion;
+using Avalonia.Controls;
+using Avalonia.Media;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Lsp;
 
 namespace AXamlIDE.Editor.SignatureHelp;
 
@@ -16,7 +19,7 @@ public sealed class SignatureHelpController
 {
     private readonly EditorContext _ctx;
 
-    private OverloadInsightWindow? _insightWindow;
+    private ParameterInfoWindow? _insightWindow;
     private int _signatureHelpSequence;
     private CancellationTokenSource? _signatureHelpCts;
 
@@ -26,14 +29,14 @@ public sealed class SignatureHelpController
 
         ctx.Editor.TextArea.Caret.PositionChanged += (_, _) =>
         {
-            if (_insightWindow?.IsVisible == true && _ctx.Active is { } doc)
+            if (_insightWindow?.IsOpen == true && _ctx.Active is { } doc)
                 _ = RequestAsync(doc, triggerCharacter: null, isRetrigger: true);
         };
 
         ctx.Detaching += _ => Close();
     }
 
-    public bool IsVisible => _insightWindow?.IsVisible == true;
+    public bool IsVisible => _insightWindow?.IsOpen == true;   // IsOpen, not IsVisible: a popup control is "visible" while closed
 
     public async Task RequestAsync(OpenDocument doc, string? triggerCharacter, bool isRetrigger = false)
     {
@@ -81,17 +84,21 @@ public sealed class SignatureHelpController
                         signature.Label,
                         string.Join(Environment.NewLine + Environment.NewLine, contentParts));
                 var parameter = signature.Parameters[parameterIndex];
-                var parameterText = $"Active parameter: {parameter.Label}";
+                // As VS: "value: The value to write." (the header already shows which parameter, in bold).
                 if (!string.IsNullOrWhiteSpace(parameter.Documentation))
-                    parameterText += Environment.NewLine + parameter.Documentation;
-                contentParts.Add(parameterText);
+                {
+                    var name = parameter.Label.Trim();
+                    name = name[(name.LastIndexOf(' ') + 1)..];
+                    contentParts.Add($"{name}: {parameter.Documentation}");
+                }
 
                 return new SignatureInsightItem(
                     signature.Label,
-                    string.Join(Environment.NewLine + Environment.NewLine, contentParts));
+                    string.Join(Environment.NewLine + Environment.NewLine, contentParts),
+                    parameter.Label);
             }).ToArray();
 
-            Show(items, help.ActiveSignature);
+            Show(items, help.ActiveSignature, colored: doc.LanguageId == LanguageIds.CSharp);
         }
         catch (OperationCanceledException)
         {
@@ -110,7 +117,7 @@ public sealed class SignatureHelpController
         }
     }
 
-    private void Show(IReadOnlyList<SignatureInsightItem> items, int activeSignature = 0)
+    private void Show(IReadOnlyList<SignatureInsightItem> items, int activeSignature, bool colored)
     {
         if (items.Count == 0)
         {
@@ -120,16 +127,37 @@ public sealed class SignatureHelpController
 
         if (_insightWindow is null)
         {
-            _insightWindow = new OverloadInsightWindow(_ctx.Editor.TextArea);
+            _insightWindow = new ParameterInfoWindow(_ctx.Editor.TextArea);
             _insightWindow.Closed += (_, _) => _insightWindow = null;
         }
 
         _insightWindow.Provider = new SignatureOverloadProvider(
             items,
-            Math.Clamp(activeSignature, 0, items.Count - 1));
+            Math.Clamp(activeSignature, 0, items.Count - 1),
+            colored ? Header : null);
 
-        if (!_insightWindow.IsVisible)
+        if (!_insightWindow.IsOpen)
             _insightWindow.Show();
+        _insightWindow.FitAllOverloads();
+    }
+
+    /// <summary>The signature coloured as in the editor (VS's parameter info), with the current parameter in bold.</summary>
+    private object Header(SignatureInsightItem item)
+    {
+        var block = new TextBlock { TextWrapping = TextWrapping.Wrap, FontFamily = _ctx.Editor.FontFamily };   // width: Styles/OverloadViewerTheme.axaml
+        block.Inlines!.AddRange(_ctx.Highlighter.HighlightSignature(item.Header, ParameterRange(item.Header, item.ActiveParameter)));
+        return block;
+    }
+
+    /// <summary>Where the parameter's label is in the signature: searched for after the opening bracket, so a
+    /// parameter named like the method isn't found in its name.</summary>
+    private static (int Start, int Length)? ParameterRange(string signature, string? parameter)
+    {
+        if (string.IsNullOrEmpty(parameter))
+            return null;
+        var open = signature.IndexOfAny(['(', '[']);
+        var at = signature.IndexOf(parameter, Math.Max(open, 0), StringComparison.Ordinal);
+        return at < 0 ? null : (at, parameter.Length);
     }
 
     public void Close()

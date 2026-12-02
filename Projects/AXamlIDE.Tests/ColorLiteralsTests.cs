@@ -40,6 +40,17 @@ public class ColorLiteralsTests
     }
 
     [Fact]
+    public void Xaml_skips_hex_in_text()
+    {
+        Assert.Empty(ColorLiterals.FindInXaml("<TextBlock Text=\"Issue #123\" ToolTip.Tip='See #FFF' />"));
+        Assert.Empty(ColorLiterals.FindInXaml("<Run>Fixed in #123</Run>"));
+        Assert.Empty(ColorLiterals.FindInXaml("    and #ABC follows on the next line"));
+        Assert.Equal(["#FFF", "#80000000"], ColorLiterals.FindInXaml("<Color x:Key=\"A\">#FFF</Color> <Border BoxShadow=\"0 0 4 #80000000\" />").Select(literal => literal.Text));
+        Assert.Equal(["#123"], ColorLiterals.FindInXaml("    Background = \"#123\"").Select(literal => literal.Text));
+        Assert.Equal(["#ABCDEF"], ColorLiterals.FindInXaml("            #ABCDEF").Select(literal => literal.Text));
+    }
+
+    [Fact]
     public void CSharp_finds_strings_members_and_calls()
     {
         const string line = """var a = Color.Parse("#336699"); var b = Colors.Red; var c = Brushes.Teal; var d = Color.FromRgb(1, 2, 3); var e = Color.FromArgb(0x80, 0xFF, 0, 0); var f = Color.FromUInt32(0xFF00FF00); var g = Color.Parse("Gold");""";

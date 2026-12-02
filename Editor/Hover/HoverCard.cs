@@ -5,6 +5,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
+using AXamlIDE.Editor.Highlighting;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Views;
 
@@ -16,8 +17,9 @@ namespace AXamlIDE.Editor.Hover;
 ///   ● error / warning message           (in the diagnostic's colour)
 ///     Quick Fix...  Ctrl+.              (when the language server has quick fixes)
 ///   ─────────────
-///   signature                           (the editor's font)
+///   signature                           (the editor's font, coloured as in the editor)
 ///   documentation                       (normal text)
+///   Go to Definition                    (when there's a symbol)
 ///
 /// Colours are the Hover*/Diagnostic*/LinkBrush resources (Styles/ThemeResources.axaml), so it follows the theme.
 /// </summary>
@@ -26,7 +28,10 @@ public static class HoverCard
     private const double MaxWidth = 560;
 
     /// <param name="onQuickFix">Shows the quick fixes; null when there are none to offer.</param>
-    public static Control Create(HoverContent content, FontFamily codeFont, double codeFontSize, Action? onQuickFix)
+    /// <param name="highlighter">Colours the signature in the editor's theme (null: plain).</param>
+    /// <param name="onGoToDefinition">Goes to the symbol's definition; null for no link.</param>
+    public static Control Create(HoverContent content, FontFamily codeFont, double codeFontSize, Action? onQuickFix,
+        CodeHighlighter? highlighter = null, Action? onGoToDefinition = null)
     {
         var panel = new StackPanel { Spacing = 6, MaxWidth = MaxWidth };
 
@@ -34,23 +39,28 @@ public static class HoverCard
             panel.Children.Add(DiagnosticRow(diagnostic));
 
         if (onQuickFix is not null && content.Diagnostics.Count > 0)
-            panel.Children.Add(QuickFixLink(onQuickFix));
+            panel.Children.Add(Link("Quick Fix...", "Ctrl+.", new Thickness(13, 0, 0, 0), onQuickFix));
 
         var hasSymbol = content.Signature is not null || content.Documentation is not null;
         if (content.Diagnostics.Count > 0 && hasSymbol)
             panel.Children.Add(new Border { Height = 1, Background = Brush("HoverBorderBrush"), Margin = new Thickness(0, 2) });
 
         if (content.Signature is { } signature)
-            panel.Children.Add(new SelectableTextBlock
-            {
-                Text = signature,
-                FontFamily = codeFont,
-                FontSize = codeFontSize,
-                TextWrapping = TextWrapping.Wrap
-            });
+        {
+            var block = new SelectableTextBlock { FontFamily = codeFont, FontSize = codeFontSize, TextWrapping = TextWrapping.Wrap };
+            if (Colored(highlighter, content.SignatureLanguage, signature) is { } inlines)
+                block.Inlines!.AddRange(inlines);
+            else
+                block.Text = signature;
+            panel.Children.Add(block);
+        }
 
         if (content.Documentation is { } documentation)
             panel.Children.Add(new SelectableTextBlock { Text = documentation, TextWrapping = TextWrapping.Wrap, Opacity = 0.9 });
+
+        // No shortcut beside it: F12 or Ctrl+B, depending on the keymap.
+        if (onGoToDefinition is not null && content.Signature is not null)
+            panel.Children.Add(Link("Go to Definition", null, new Thickness(0), onGoToDefinition));
 
         return new Border
         {
@@ -72,6 +82,16 @@ public static class HoverCard
         };
     }
 
+    /// <summary>A C# signature as VS colours Quick Info; another language as its grammar colours it; null for plain.</summary>
+    private static System.Collections.Generic.IReadOnlyList<Inline>? Colored(CodeHighlighter? highlighter, string? language, string signature)
+    {
+        if (highlighter is null || language is null)
+            return null;
+        return language.ToLowerInvariant() is "csharp" or "cs" or "c#"
+            ? highlighter.HighlightSignature(signature)
+            : highlighter.Highlight(language, signature);
+    }
+
     private static Control DiagnosticRow(HoverDiagnostic diagnostic)
     {
         var brush = Brush(diagnostic.Severity switch
@@ -88,13 +108,15 @@ public static class HoverCard
         return row;
     }
 
-    private static Control QuickFixLink(Action onQuickFix)
+    /// <param name="shortcut">Shown dimmed after the link; null for none.</param>
+    private static Control Link(string text, string? shortcut, Thickness padding, Action onClick)
     {
         var link = new Button
         {
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
-            Padding = new Thickness(13, 0, 0, 0),
+            Padding = padding,
+            HorizontalAlignment = HorizontalAlignment.Left,
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
             Focusable = false,   // Enter must stay with the editor
             Content = new StackPanel
@@ -103,12 +125,12 @@ public static class HoverCard
                 Spacing = 8,
                 Children =
                 {
-                    new TextBlock { Text = "Quick Fix...", Foreground = Brush("LinkBrush"), TextDecorations = TextDecorations.Underline },
-                    new TextBlock { Text = "Ctrl+.", Opacity = 0.6 }
+                    new TextBlock { Text = text, Foreground = Brush("LinkBrush"), TextDecorations = TextDecorations.Underline },
+                    new TextBlock { Text = shortcut, Opacity = 0.6, IsVisible = shortcut is not null }
                 }
             }
         };
-        link.Click += (_, _) => onQuickFix();
+        link.Click += (_, _) => onClick();
         return link;
     }
 

@@ -22,6 +22,7 @@ public sealed record EditorServices(
     WorkspaceEditService WorkspaceEdits,
     DebugSnapshotTracker DebugSnapshots,
     EditorGrammars Grammars,
+    CodeHighlighter CodeHighlighter,
     SnippetLibrary Snippets,
     GitService Git,
     GitStatusTracker GitStatus,

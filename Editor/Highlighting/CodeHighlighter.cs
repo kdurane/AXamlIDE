@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
+using AXamlIDE.Services.CSharp;
 using AXamlIDE.Services.Settings;
 using TextMateSharp.Grammars;
 using TextMateSharp.Internal.Grammars;
@@ -74,6 +75,65 @@ public sealed class CodeHighlighter
             }
         }
         return inlines;
+    }
+
+    /// <summary>
+    /// A C# signature on its own (a hover card's, a completion item's detail, parameter info) coloured the way the
+    /// editor would colour it, as VS and Rider colour Quick Info: names by what they are (Core's
+    /// SignatureClassifier), keywords, strings and numbers as TextMate does. Plain parts keep the caller's colour.
+    /// </summary>
+    /// <param name="bold">A part to show in bold (parameter info's current parameter), as start and length.</param>
+    public IReadOnlyList<Inline> HighlightSignature(string signature, (int Start, int Length)? bold = null)
+    {
+        var colors = _grammars.SemanticColorsFor(_grammars.LoadTheme(_settings.SelectedTheme));
+        var inlines = new List<Inline>();
+        var at = 0;
+        foreach (var span in SignatureClassifier.Classify(signature))
+        {
+            AddRuns(inlines, signature, at, span.Start, null, bold);
+            AddRuns(inlines, signature, span.Start, span.Start + span.Length, BrushFor(colors, span.Kind), bold);
+            at = span.Start + span.Length;
+        }
+        AddRuns(inlines, signature, at, signature.Length, null, bold);
+        return inlines;
+    }
+
+    private static IBrush? BrushFor(SemanticTokenColors colors, SignatureKind kind) => kind switch
+    {
+        SignatureKind.Keyword => colors.ForSignature("keyword"),
+        SignatureKind.String => colors.ForSignature("string"),
+        SignatureKind.Number => colors.ForSignature("number"),
+        SignatureKind.Namespace => colors.For("namespace"),
+        SignatureKind.Class => colors.For("class"),
+        SignatureKind.Interface => colors.For("interface"),
+        SignatureKind.TypeParameter => colors.For("typeParameter"),
+        SignatureKind.Method => colors.For("method"),
+        SignatureKind.Property => colors.For("property"),
+        SignatureKind.Parameter => colors.For("parameter"),
+        SignatureKind.Variable => colors.For("variable"),
+        _ => null
+    };
+
+    /// <summary>The text from start to end as runs in one colour, split where the bold part begins and ends.</summary>
+    private static void AddRuns(List<Inline> inlines, string text, int start, int end, IBrush? brush, (int Start, int Length)? bold)
+    {
+        var cuts = new List<int> { start, end };
+        if (bold is { } b)
+            foreach (var cut in new[] { b.Start, b.Start + b.Length })
+                if (cut > start && cut < end)
+                    cuts.Add(cut);
+        cuts.Sort();
+        for (var i = 0; i + 1 < cuts.Count; i++)
+        {
+            if (cuts[i + 1] <= cuts[i])
+                continue;
+            var run = new Run(text[cuts[i]..cuts[i + 1]]);
+            if (brush is not null)
+                run.Foreground = brush;
+            if (bold is { } part && cuts[i] >= part.Start && cuts[i] < part.Start + part.Length)
+                run.FontWeight = FontWeight.Bold;
+            inlines.Add(run);
+        }
     }
 
     private Run RunFor(string text, int metadata, IReadOnlyList<string> colors)

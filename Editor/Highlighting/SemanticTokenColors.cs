@@ -42,11 +42,23 @@ public sealed class SemanticTokenColors
         ["label"] = ["entity.name.label"],
     };
 
+    // For signatures on their own (hover cards, parameter info): the TextMate colours of the parts that aren't names.
+    private static readonly Dictionary<string, string[]> SignatureScopes = new()
+    {
+        ["keyword"] = ["keyword.type", "storage.type", "storage.modifier", "keyword"],
+        ["string"] = ["string.quoted.double", "string"],
+        ["number"] = ["constant.numeric"],
+    };
+
     private readonly Dictionary<string, IBrush> _brushes = [];
+    private readonly Dictionary<string, IBrush> _signatureBrushes = [];
 
     public SemanticTokenColors(IRawTheme rawTheme, IRegistryOptions registry)
     {
         var theme = Theme.CreateFromRawTheme(rawTheme, registry);
+        foreach (var (kind, scopes) in SignatureScopes)
+            if (ColorOf(theme, scopes) is { } brush)
+                _signatureBrushes[kind] = brush;
         var plainText = theme.GetGuiColorDictionary().TryGetValue("editor.foreground", out var foreground)
                         && Color.TryParse(foreground, out var color)
             ? new SolidColorBrush(color)
@@ -64,6 +76,9 @@ public sealed class SemanticTokenColors
 
     /// <summary>The colour for a token type (the server's name for it), or null to leave it as TextMate coloured it.</summary>
     public IBrush? For(string tokenType) => _brushes.GetValueOrDefault(tokenType);
+
+    /// <summary>The colour for a keyword, string or number in a signature shown outside the editor.</summary>
+    public IBrush? ForSignature(string kind) => _signatureBrushes.GetValueOrDefault(kind);
 
     /// <summary>The theme's colour for the first of the scopes it has one for, matched the way TextMate colours text.</summary>
     private static IBrush? ColorOf(Theme theme, string[] scopes)
