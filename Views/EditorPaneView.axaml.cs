@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -162,6 +163,9 @@ public partial class EditorPaneView : UserControl,
 
         // Tunnel: seen before the editor's ScrollViewer, so Ctrl+wheel zooms without scrolling too.
         Editor.AddHandler(PointerWheelChangedEvent, OnPointerWheelChanged, RoutingStrategies.Tunnel);
+        // A right-click puts the caret where it was clicked (unless it's in the selection), as in VS: the menu's
+        // Run To Cursor, Rename, Add Watch... are then about the clicked spot.
+        Editor.TextArea.TextView.AddHandler(PointerPressedEvent, OnTextRightPressed, RoutingStrategies.Tunnel);
 
 
         _breakpointMargin = new BreakpointMargin();
@@ -498,6 +502,20 @@ public partial class EditorPaneView : UserControl,
         _settings.EditorFontSize = Math.Clamp(_settings.EditorFontSize + step, 6, 72);
     }
 
+    private void OnTextRightPressed(object? sender, PointerPressedEventArgs e)
+    {
+        var textView = Editor.TextArea.TextView;
+        if (!e.GetCurrentPoint(textView).Properties.IsRightButtonPressed
+            || textView.GetPosition(e.GetPosition(textView) + textView.ScrollOffset) is not { } position)
+            return;
+        var offset = Editor.Document.GetOffset(position.Location);
+        var selection = Editor.TextArea.Selection;
+        if (!selection.IsEmpty && selection.Segments.Any(segment => segment.StartOffset <= offset && offset <= segment.EndOffset))
+            return;
+        Editor.TextArea.ClearSelection();
+        Editor.TextArea.Caret.Position = position;
+    }
+
     // Context-menu "Quick Actions..." (the View menu uses EditorCommands.QuickActions).
     private void OnContextMenuOpening(object? sender, EventArgs e)
     {
@@ -506,6 +524,7 @@ public partial class EditorPaneView : UserControl,
         RenameMenuItem.IsVisible = csharp;
         ToggleCommentMenuItem.IsVisible = language is LanguageIds.CSharp or LanguageIds.Axaml or LanguageIds.Xml;
         AddWatchMenuItem.IsVisible = csharp && _services.DebugSnapshots.Current is not null;
+        RunToCursorMenuItem.IsVisible = ForceRunToCursorMenuItem.IsVisible = csharp;
         var line = Editor.TextArea.Caret.Line;
         RevertChangeMenuItem.IsVisible = _gitChanges.ChangeAt(line) is not null;
         ConflictMenuItem.IsVisible = _conflicts.ConflictAt(line) is not null;
@@ -520,6 +539,11 @@ public partial class EditorPaneView : UserControl,
     private void OnAcceptBothClick(object? sender, RoutedEventArgs e) => _conflicts.Resolve(ConflictChoice.Both);
 
     private void OnAddWatchClick(object? sender, RoutedEventArgs e) => AddWatchAtCaret();
+
+    // RunViewModel does it, at the caret's line (where the document says the caret is).
+    private void OnRunToCursorClick(object? sender, RoutedEventArgs e) => _ctx.Messenger.Send(new RunToCursorMessage(Force: false));
+
+    private void OnForceRunToCursorClick(object? sender, RoutedEventArgs e) => _ctx.Messenger.Send(new RunToCursorMessage(Force: true));
 
     private void OnInsertSnippetClick(object? sender, RoutedEventArgs e) => _ = _snippets.InsertFromListAsync();
 

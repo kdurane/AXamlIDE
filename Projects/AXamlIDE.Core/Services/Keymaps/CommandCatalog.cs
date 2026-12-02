@@ -136,6 +136,8 @@ public static class CommandCatalog
         new("Debug.StepOver", "Step Over", "Run the current line and stop at the next one."),
         new("Debug.StepInto", "Step Into", "Step into the call on the current line."),
         new("Debug.StepOut", "Step Out", "Run to the end of the current method."),
+        new("Debug.RunToCursor", "Run to Cursor", "Go on (or start debugging) and stop at the caret's line."),
+        new("Debug.ForceRunToCursor", "Force Run to Cursor", "Run to the caret's line without stopping at breakpoints on the way."),
         new("Debug.ToggleBreakpoint", "Toggle Breakpoint", "Set or remove a breakpoint on the caret's line.", Editor),
         new("Debug.DeleteAllBreakpoints", "Delete All Breakpoints", "Remove every breakpoint, in open and closed files."),
         new("Debug.AddWatch", "Add Watch", "Watch the selection, or the expression at the caret.", Editor),

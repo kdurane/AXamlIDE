@@ -90,4 +90,20 @@ public sealed class IndentUnitTests
     [InlineData("no indent at all", "    ")]
     [InlineData("a\n    \nb", "    ")]    // a line of only spaces says nothing
     public void Detects_the_files_indent(string text, string unit) => Assert.Equal(unit, IndentUnit.Detect(text));
+
+    [Fact]
+    public void Flatten_puts_the_caret_at_the_end_marker()
+    {
+        var (text, caret) = SnippetBody.Flatten(" <summary>\n/// $0\n/// </summary>");
+
+        Assert.Equal(" <summary>\n/// \n/// </summary>", text);
+        Assert.Equal(15, caret);
+    }
+
+    [Fact]
+    public void Flatten_without_an_end_marker_uses_the_first_field()
+    {
+        Assert.Equal(("a b c", (int?)2), SnippetBody.Flatten("a ${1:b} c"));
+        Assert.Equal(("plain \\$", (int?)null), SnippetBody.Flatten("plain \\\\\\$"));
+    }
 }

@@ -437,6 +437,8 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="CompletionListBorderBrush" Color="{DynamicResource editorSuggestWidget.border}" />
     <SolidColorBrush x:Key="CompletionListSelectedBackgroundBrush" Color="{DynamicResource editorSuggestWidget.selectedBackground}" />
     <SolidColorBrush x:Key="CompletionListSelectedForegroundBrush" Color="{DynamicResource editorSuggestWidget.selectedForeground}" />
+    <!--  The letters of an item that match what was typed (Editor/CodeCompletion/CompletionItemLabel)  -->
+    <SolidColorBrush x:Key="CompletionListHighlightBrush" Color="{DynamicResource editorSuggestWidget.highlightForeground}" />
     <SolidColorBrush x:Key="CompletionToolTipBackground" Color="{DynamicResource editorHoverWidget.background}" />
     <SolidColorBrush x:Key="CompletionToolTipForeground" Color="{DynamicResource editorHoverWidget.foreground}" />
     <SolidColorBrush x:Key="CompletionToolTipBorderBrush" Color="{DynamicResource editorHoverWidget.border}" />

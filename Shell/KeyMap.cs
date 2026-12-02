@@ -194,6 +194,8 @@ public sealed class KeyMap
             ["Debug.StepOver"] = (run.StepOverCommand, null),
             ["Debug.StepInto"] = (run.StepIntoCommand, null),
             ["Debug.StepOut"] = (run.StepOutCommand, null),
+            ["Debug.RunToCursor"] = (run.RunToCursorCommand, null),
+            ["Debug.ForceRunToCursor"] = (run.ForceRunToCursorCommand, null),
             ["Debug.ToggleBreakpoint"] = (editor.ToggleBreakpoint, null),
             ["Debug.DeleteAllBreakpoints"] = (shell.Breakpoints.DeleteAllCommand, null),
             ["Debug.AddWatch"] = (editor.AddWatch, null),

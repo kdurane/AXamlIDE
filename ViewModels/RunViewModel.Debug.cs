@@ -30,7 +30,8 @@ public partial class RunViewModel
     /// <summary>Paused at a breakpoint or step: Continue and the Step commands are only available then.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ContinueDebuggingCommand), nameof(StepOverCommand),
-        nameof(StepIntoCommand), nameof(StepOutCommand), nameof(PauseDebuggingCommand))]
+        nameof(StepIntoCommand), nameof(StepOutCommand), nameof(PauseDebuggingCommand),
+        nameof(RunToCursorCommand), nameof(ForceRunToCursorCommand))]
     public partial bool IsDebugStopped { get; set; }
 
     /// <summary>What the debugger is doing ("Paused (breakpoint).", "Stepping..."); shown in the status bar.</summary>
@@ -118,6 +119,7 @@ public partial class RunViewModel
                     return;
                 _stoppedThreadId = snapshot.ThreadId;
                 IsDebugStopped = true;
+                EndRunToCursor();   // there, or stopped on the way: either way it's over
                 if (!_hasStopped)
                 {
                     _hasStopped = true;   // the first stop of a session brings up Locals (VS shows its debugger windows)
@@ -145,15 +147,7 @@ public partial class RunViewModel
             session.Failed += error => Dispatcher.UIThread.Post(() =>
                 EndDebugSession(session, $"Debugger failed: {error.Message}"));
 
-            var breakpoints = _documents.Documents
-                .Where(document => document is { LanguageId: LanguageIds.CSharp, BreakpointLines.Count: > 0 })
-                .ToDictionary(
-                    document => document.Path,
-                    document => document.DebuggerBreakpoints,
-                    PathComparer);
-            foreach (var (path, _) in _closedBreakpoints.All)   // a closed file's breakpoints still stop, as in VS
-                if (IsCSharpFile(path) && !breakpoints.ContainsKey(path) && BreakpointsFor(path) is { Count: > 0 } closed)
-                    breakpoints[path] = closed;
+            var breakpoints = WithRunToCursor(AllBreakpoints());   // with Run to Cursor's line, when that started it
 
             _sentExceptionFilters = ExceptionFilterList();
             await session.StartAsync(programPath, workingDirectory, breakpoints, _sentExceptionFilters, _settings.Features.JustMyCode);
@@ -287,6 +281,7 @@ public partial class RunViewModel
         if (!ReferenceEquals(_debugSession, session))
             return;
 
+        _runToCursor = null;
         _debugSession = null;
         _inspector?.Detach();
         _inspector = null;
@@ -368,6 +363,18 @@ public partial class RunViewModel
             ? open.DebuggerBreakpoints
             : [.. _closedBreakpoints.For(path).Where(b => b.IsEnabled).Select(b => new SourceBreakpoint(b.Line, b.Condition, b.HitCondition))];
 
+    /// <summary>Every file's breakpoints for the debugger: open C# documents', and closed files' (they still stop, as in VS).</summary>
+    private Dictionary<string, IReadOnlyList<SourceBreakpoint>> AllBreakpoints()
+    {
+        var breakpoints = _documents.Documents
+            .Where(document => document is { LanguageId: LanguageIds.CSharp, BreakpointLines.Count: > 0 })
+            .ToDictionary(document => document.Path, document => document.DebuggerBreakpoints, PathComparer);
+        foreach (var (path, _) in _closedBreakpoints.All)
+            if (IsCSharpFile(path) && !breakpoints.ContainsKey(path) && BreakpointsFor(path) is { Count: > 0 } closed)
+                breakpoints[path] = closed;
+        return breakpoints;
+    }
+
     private static bool IsCSharpFile(string path) => path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase);
 
     private void OnDocumentBreakpointsChanged(OpenDocument document)
@@ -431,6 +438,8 @@ public partial class RunViewModel
         RestartDebuggingCommand.NotifyCanExecuteChanged();
         PauseDebuggingCommand.NotifyCanExecuteChanged();
         ContinueOrPauseDebuggingCommand.NotifyCanExecuteChanged();
+        RunToCursorCommand.NotifyCanExecuteChanged();
+        ForceRunToCursorCommand.NotifyCanExecuteChanged();
     }
 
     private void ShowStatus(string text) => _messenger.Send(new StatusMessage(text));

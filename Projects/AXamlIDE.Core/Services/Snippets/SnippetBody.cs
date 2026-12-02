@@ -65,6 +65,25 @@ public static class SnippetBody
         }
     }
 
+    /// <summary>
+    /// A server's one-off snippet as plain text (fields at their defaults) and where the caret goes: at $0, else
+    /// at the first field, else null (after the text). Roslyn's /// doc comment skeleton is one.
+    /// </summary>
+    public static (string Text, int? Caret) Flatten(string body)
+    {
+        var text = new StringBuilder();
+        int? end = null, firstField = null;
+        foreach (var part in Parse(body))
+            switch (part)
+            {
+                case SnippetText plain: text.Append(plain.Text); break;
+                case SnippetField field: firstField ??= text.Length; text.Append(field.Default); break;
+                case SnippetVariable variable: text.Append(variable.Default); break;
+                case SnippetEnd: end ??= text.Length; break;
+            }
+        return (text.ToString(), end ?? firstField);
+    }
+
     /// <summary>The body with every field at its default, variables from <paramref name="variables"/> (else their default).</summary>
     public static string Preview(string body, Func<string, string?>? variables = null)
     {

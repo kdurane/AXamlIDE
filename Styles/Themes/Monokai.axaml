@@ -70,6 +70,7 @@
     <Color x:Key="editorSuggestWidget.border">#75715E</Color>
     <Color x:Key="editorSuggestWidget.selectedBackground">#75715E</Color>   <!-- default -->
     <Color x:Key="editorSuggestWidget.selectedForeground">#FFFFFF</Color>   <!-- default -->
+    <Color x:Key="editorSuggestWidget.highlightForeground">#2AAAFF</Color>   <!-- default -->
     <Color x:Key="widget.shadow">#98000000</Color>
 
     <!--  Run and debug buttons (toolbar, debug toolbar).  -->

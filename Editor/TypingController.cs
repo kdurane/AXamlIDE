@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Input;
 using AvaloniaEdit.Document;
 using AXamlIDE.CompletionEngine.Parsing;
@@ -82,6 +83,9 @@ public sealed class TypingController
             case LanguageIds.CSharp when e.Text == ";" && features.FileScopedNamespaceOnSemicolon:
                 TryMakeNamespaceFileScoped(doc.Document);
                 break;
+            case LanguageIds.CSharp when e.Text == "/" && IsDocCommentStart(doc.Document):
+                _ = InsertDocCommentAsync(doc);
+                return;
         }
         FormatOnType(doc, e.Text);
 
@@ -168,6 +172,23 @@ public sealed class TypingController
                 => CommentKind.Plain,
             _ => CommentKind.None
         };
+    }
+
+    /// <summary>The caret is just after a "///" that's alone on its line (only indentation before it, nothing after).</summary>
+    private bool IsDocCommentStart(TextDocument document)
+    {
+        var caret = _ctx.Editor.CaretOffset;
+        var line = document.GetLineByOffset(caret);
+        return document.GetText(line.Offset, caret - line.Offset).TrimStart() == "///"
+               && document.GetText(caret, line.EndOffset - caret).Trim().Length == 0;
+    }
+
+    /// <summary>Visual Studio's /// skeleton from Roslyn (LanguageSessionService.DocCommentAsync), caret into the summary.</summary>
+    private async Task InsertDocCommentAsync(OpenDocument doc)
+    {
+        if (await _ctx.Languages.DocCommentAsync(doc, _ctx.Editor.CaretOffset) is { } caret
+            && ReferenceEquals(_ctx.Active, doc))
+            _ctx.Editor.CaretOffset = caret;
     }
 
     /// <summary>'}' or ';' typed in C#: format the block or statement it finished (see LanguageSessionService.FormatOnTypeAsync).</summary>

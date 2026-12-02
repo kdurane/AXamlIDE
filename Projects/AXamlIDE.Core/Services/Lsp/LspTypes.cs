@@ -89,3 +89,7 @@ public sealed record LspCodeAction(
     JsonElement? Edit,
     JsonElement? Command,
     JsonElement Raw);
+
+/// <summary>An edit the server makes as a character is typed (Roslyn's _vs_onAutoInsert): with IsSnippet, its text
+/// marks where the caret goes with $0.</summary>
+public sealed record LspAutoInsert(LspTextEdit Edit, bool IsSnippet);

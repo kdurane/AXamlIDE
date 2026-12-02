@@ -500,6 +500,30 @@ public sealed partial class LspClient
         return ParseTextEdits(result);
     }
 
+    /// <summary>
+    /// Roslyn's textDocument/_vs_onAutoInsert (Visual Studio's, also used by VS Code's C# extension):
+    /// <paramref name="character"/> was just typed at <paramref name="line"/>/<paramref name="column"/>; the edit it
+    /// makes then, or null. For "/" making "///" above a member it's the doc comment skeleton, as a snippet whose $0 is
+    /// where the caret goes (<see cref="LspAutoInsert.IsSnippet"/>).
+    /// </summary>
+    public async Task<LspAutoInsert?> OnAutoInsertAsync(
+        string uri, int line, int column, string character, int tabSize, bool insertSpaces, CancellationToken ct = default)
+    {
+        var result = await RequestAsync("textDocument/_vs_onAutoInsert", new Dictionary<string, object>
+        {
+            ["_vs_textDocument"] = new { uri },
+            ["_vs_position"] = new { line, character = column },
+            ["_vs_ch"] = character,
+            ["_vs_options"] = new { tabSize, insertSpaces }
+        }, ct);
+        if (result.ValueKind != JsonValueKind.Object
+            || !result.TryGetProperty("_vs_textEdit", out var edit) || edit.ValueKind != JsonValueKind.Object
+            || !edit.TryGetProperty("range", out var range))
+            return null;
+        var isSnippet = result.TryGetProperty("_vs_textEditFormat", out var format) && format.ValueKind == JsonValueKind.Number && format.GetInt32() == 2;
+        return new LspAutoInsert(new LspTextEdit(ParseRange(range), Str(edit, "newText") ?? ""), isSnippet);
+    }
+
     private static IReadOnlyList<LspTextEdit> ParseTextEdits(JsonElement result)
     {
         if (result.ValueKind != JsonValueKind.Array)

@@ -13,20 +13,42 @@
     xmlns:vm="using:AXamlIDE.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--  Program / debuggee output (DataContext: RunViewModel)  -->
-    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-        <ItemsControl ItemsSource="{Binding ConsoleOutput}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <SelectableTextBlock
-                        FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
-                        FontSize="11"
-                        Text="{Binding}" />
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <Interaction.Behaviors>
-            <b:FollowEndBehavior/>
-        </Interaction.Behaviors>
-    </ScrollViewer>
+    <!--
+    Program / debuggee output (DataContext: RunViewModel), and under it the Debug Console's input line
+    (DebugConsoleInputViewModel): Enter evaluates while paused, Up and Down go through earlier expressions.
+    -->
+    <DockPanel>
+        <TextBox
+            AcceptsReturn="False"
+            DataContext="{Binding ConsoleInput}"
+            DockPanel.Dock="Bottom"
+            FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
+            FontSize="11"
+            IsEnabled="{Binding CanEvaluate}"
+            Text="{Binding Text}"
+            ToolTip.Tip="{Binding Hint}"
+            PlaceholderText="{Binding Hint}"
+            x:DataType="vm:DebugConsoleInputViewModel">
+            <TextBox.KeyBindings>
+                <KeyBinding Command="{Binding EvaluateCommand}" Gesture="Enter" />
+                <KeyBinding Command="{Binding HistoryBackCommand}" Gesture="Up" />
+                <KeyBinding Command="{Binding HistoryForwardCommand}" Gesture="Down" />
+            </TextBox.KeyBindings>
+        </TextBox>
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding ConsoleOutput}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <SelectableTextBlock
+                            FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
+                            FontSize="11"
+                            Text="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Interaction.Behaviors>
+                <b:FollowEndBehavior />
+            </Interaction.Behaviors>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

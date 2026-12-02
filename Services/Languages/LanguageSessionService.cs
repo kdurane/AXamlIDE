@@ -11,6 +11,7 @@ using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Snippets;
 using AXamlIDE.Services.Settings;
 using AXamlIDE.Services.Xaml;
 using CommunityToolkit.Mvvm.Messaging;
@@ -338,6 +339,38 @@ public sealed class LanguageSessionService
         catch (Exception)
         {
             // Not worth interrupting the typing for: the text stays as typed, and Format Document still works.
+        }
+    }
+
+    /// <summary>
+    /// "///" typed above a C# member: Roslyn's doc comment skeleton (summary, a param per parameter, returns) goes in
+    /// as one undo step, as in Visual Studio. Returns where the caret goes (inside the summary), or null when the
+    /// server had nothing to add or the text changed while it was asked.
+    /// </summary>
+    public async Task<int?> DocCommentAsync(OpenDocument document, int caret)
+    {
+        if (document.IsReadOnly || ConnectionFor(document) is not { Client: var client, Sync: var sync })
+            return null;
+        sync.Flush();
+        var version = sync.Version;
+        var location = document.Document.GetLocation(caret);
+        try
+        {
+            if (await client.OnAutoInsertAsync(document.Uri, location.Line - 1, location.Column - 1, "/", tabSize: 4, insertSpaces: true)
+                    is not { } insert
+                || sync.HasPendingChanges || sync.Version != version)
+                return null;
+            var (text, caretInText) = insert.IsSnippet
+                ? SnippetBody.Flatten(insert.Edit.NewText)
+                : (insert.Edit.NewText, null);
+            var start = document.OffsetOf(insert.Edit.Range.StartLine, insert.Edit.Range.StartChar);
+            var end = document.OffsetOf(insert.Edit.Range.EndLine, insert.Edit.Range.EndChar);
+            document.Document.Replace(start, end - start, text);   // one change, so one undo step
+            return start + (caretInText ?? text.Length);
+        }
+        catch (Exception)
+        {
+            return null;   // the three slashes stay as typed
         }
     }
 

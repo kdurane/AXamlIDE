@@ -57,7 +57,8 @@ public partial class RunViewModel : ObservableObject, IDisposable
         Services.Settings.IEditorSettings settings,
         ClosedFileBreakpoints closedBreakpoints,
         RunTerminalViewModel runTerminal,
-        IMessenger messenger)
+        IMessenger messenger,
+        Services.Editor.DebugSnapshotTracker debugSnapshots)
     {
         _runTerminal = runTerminal;
         _settings = settings;
@@ -68,6 +69,8 @@ public partial class RunViewModel : ObservableObject, IDisposable
         _saver = saver;
         _dialogs = dialogs;
         _messenger = messenger;
+        messenger.Register<RunToCursorMessage>(this);
+        ConsoleInput = new DebugConsoleInputViewModel(debugSnapshots, messenger, AppendConsoleOutput);
 
         _projectRunner.OutputReceived += AppendProcessOutput;
 
@@ -83,6 +86,9 @@ public partial class RunViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<string> BuildOutput { get; } = [];
     public ObservableCollection<string> ConsoleOutput { get; } = [];
+
+    /// <summary>The Debug Console's input line: evaluate expressions while paused.</summary>
+    public DebugConsoleInputViewModel ConsoleInput { get; }
 
     /// <summary>A Run or Debug session is going (the toolbar's play button is a stop button then).</summary>
     [ObservableProperty] public partial bool IsRunning { get; set; }

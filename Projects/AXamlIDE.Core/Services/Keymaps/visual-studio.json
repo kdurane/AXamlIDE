@@ -1,4 +1,4 @@
-// Visual Studio's keys, plus VS Code's for the panels where VS has none (Ctrl+B, Ctrl+Shift+E...).
+// Visual Studio's keys, plus VS Code's for the panels where VS has none (Ctrl+Shift+E, Ctrl+Shift+G...).
 // A command takes one shortcut or a list; "Ctrl+K, Ctrl+C" is a chord (Ctrl+K, then Ctrl+C).
 // Command ids are listed in CommandCatalog.cs.
 {
@@ -35,7 +35,7 @@
     "Edit.InsertSnippet": ["Ctrl+J", "Ctrl+K, Ctrl+X"],
 
     // ---- View
-    "View.ToggleSideBar": "Ctrl+B",
+    "View.ToggleSideBar": "Alt+1",   // Rider's Project window key (Ctrl+B builds here)
     "View.Explorer": "Ctrl+Shift+E",
     "View.Git": "Ctrl+Shift+G",
     "View.GitGraph": "Ctrl+0, Ctrl+R",   // VS's View > Git Repository
@@ -60,7 +60,7 @@
     "Navigate.PreviousProblem": "Shift+F8",
 
     // ---- Build and Debug
-    "Build.Build": "Ctrl+Shift+B",
+    "Build.Build": ["Ctrl+Shift+B", "Ctrl+B"],
     "Build.Rebuild": "Ctrl+Alt+F7",
     "Build.Publish": "Shift+Alt+P",
     "Debug.StartOrContinue": "F5",
@@ -71,6 +71,7 @@
     "Debug.StepOver": "F10",
     "Debug.StepInto": "F11",
     "Debug.StepOut": "Shift+F11",
+    "Debug.RunToCursor": "Ctrl+F10",
     "Debug.ToggleBreakpoint": "F9",
     "Debug.DeleteAllBreakpoints": "Ctrl+Shift+F9",
     "Debug.AddWatch": "Shift+F9",

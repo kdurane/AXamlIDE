@@ -7,31 +7,71 @@
 <Styles
     xmlns="https://github.com/avaloniaui"
     xmlns:cc="using:AvaloniaEdit.CodeCompletion"
+    xmlns:completion="using:AXamlIDE.Editor.CodeCompletion"
+    xmlns:views="using:AXamlIDE.Views"
     xmlns:rendering="using:AvaloniaEdit.Rendering"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Styles.Resources>
         <CornerRadius x:Key="EditorCardCornerRadius">4</CornerRadius>
         <BoxShadows x:Key="EditorCardShadow">0 2 8 0 #40000000</BoxShadows>
         <!--
-        The completion list's rows (AvaloniaEdit's own template with room around the kind icon, as VS has): the icon, on a chip when selected
-        (Editor/CodeCompletion/SymbolIconImages; a blank of the same width when there's none, so names line up),
-        then the item. AvaloniaEdit finds the list box by its name, PART_ListBox.
+        The completion list (AvaloniaEdit finds the list box by its name, PART_ListBox), laid out like Visual Studio's:
+        each row is the kind icon (Editor/CodeCompletion/SymbolIconImages; a blank of the same width when there's
+        none, so names line up) and the name with the typed letters highlighted (CompletionItemLabel); under the
+        rows, a toggle per kind in the list to show only those (DataContext: CompletionKindFilters). The toggles
+        can't take focus: the list closes when the editor loses it.
         -->
         <ControlTheme x:Key="{x:Type cc:CompletionList}" TargetType="cc:CompletionList">
             <Setter Property="Template">
                 <ControlTemplate>
-                    <cc:CompletionListBox Name="PART_ListBox">
-                        <cc:CompletionListBox.ItemTemplate>
-                            <DataTemplate x:DataType="cc:ICompletionData">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <Border Classes="symbolIcon" CornerRadius="3" Padding="1" VerticalAlignment="Center">
-                                        <Image Height="16" Source="{Binding Image}" Width="16" />
-                                    </Border>
-                                    <ContentControl Content="{Binding Content}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </cc:CompletionListBox.ItemTemplate>
-                    </cc:CompletionListBox>
+                    <Border
+                        Background="{DynamicResource CompletionListBackgroundBrush}"
+                        BorderBrush="{DynamicResource CompletionListBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource EditorCardCornerRadius}">
+                        <DockPanel>
+                            <Border
+                                BorderBrush="{DynamicResource CompletionListBorderBrush}"
+                                BorderThickness="0,1,0,0"
+                                DockPanel.Dock="Bottom"
+                                IsVisible="{Binding HasChoice, FallbackValue=False}"
+                                Padding="3,2"
+                                x:DataType="completion:CompletionKindFilters">
+                                <ItemsControl ItemsSource="{Binding Kinds}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="completion:CompletionKindFilter">
+                                            <ToggleButton
+                                                Classes="completionFilter"
+                                                Focusable="False"
+                                                IsChecked="{Binding IsOn}"
+                                                ToolTip.Tip="{Binding ToolTip}">
+                                                <views:TwoToneIcon Height="14" IconKey="{Binding IconKey}" Width="14" />
+                                            </ToggleButton>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                            <cc:CompletionListBox Name="PART_ListBox">
+                                <cc:CompletionListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="cc:ICompletionData">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Image
+                                                Height="14"
+                                                Source="{Binding Image}"
+                                                VerticalAlignment="Center"
+                                                Width="14" />
+                                            <completion:CompletionItemLabel Item="{Binding}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </cc:CompletionListBox.ItemTemplate>
+                            </cc:CompletionListBox>
+                        </DockPanel>
+                    </Border>
                 </ControlTemplate>
             </Setter>
         </ControlTheme>
@@ -73,12 +113,28 @@
     <Style Selector="rendering|TextView">
         <Setter Property="LinkTextForegroundBrush" Value="{DynamicResource EditorLinkBrush}" />
     </Style>
+    <!--  The list box inside the completion list's card (its template above draws the border).  -->
     <Style Selector="cc|CompletionListBox">
         <Setter Property="CornerRadius" Value="{StaticResource EditorCardCornerRadius}" />
-        <Setter Property="Background" Value="{DynamicResource CompletionListBackgroundBrush}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource CompletionListForegroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CompletionListBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <!--  The kind filters under the completion list: flat, lit while on.  -->
+    <Style Selector="ToggleButton.completionFilter">
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="3" />
+        <Setter Property="Margin" Value="1" />
+    </Style>
+    <Style Selector="ToggleButton.completionFilter:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
+    </Style>
+    <Style Selector="ToggleButton.completionFilter:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelected}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CompletionListHighlightBrush}" />
     </Style>
     <Style Selector="cc|CompletionListBox ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
@@ -87,12 +143,17 @@
     <Style Selector="cc|CompletionListBox ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
     </Style>
-    <!--  On the selected row the icon sits on a chip of the list's own colour, so a purple or blue icon stays clear on the selection.  -->
-    <Style Selector="cc|CompletionListBox ListBoxItem:selected Border.symbolIcon">
-        <Setter Property="Background" Value="{DynamicResource CompletionListBackgroundBrush}" />
-    </Style>
+    <!--  The selected row as the explorer's: the theme's quiet list selection, text unchanged (the match highlight stays readable).  -->
     <Style Selector="cc|CompletionListBox ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource CompletionListSelectedBackgroundBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource CompletionListSelectedForegroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelected}" />
+        <Setter Property="Foreground" Value="{DynamicResource CompletionListForegroundBrush}" />
+    </Style>
+    <Style Selector="cc|CompletionListBox ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelectedPointerOver}" />
+    </Style>
+    <!--  Rows as tight as the explorer's.  -->
+    <Style Selector="cc|CompletionListBox ListBoxItem">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="4,1" />
     </Style>
 </Styles>

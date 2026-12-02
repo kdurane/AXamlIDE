@@ -9,9 +9,12 @@ using AXamlIDE.Services.Lsp;
 
 namespace AXamlIDE.Editor.CodeCompletion;
 
-public sealed class XamlEngineCompletionData(Completion completion, Action? triggerCompletion = null) : ICompletionData
+public sealed class XamlEngineCompletionData(Completion completion, Action? triggerCompletion = null) : ISymbolCompletionData
 {
-    public IImage? Image => SymbolIconImages.For(SymbolIcons.ForXamlKind(completion.Kind));
+    public IImage? Image => SymbolIconImages.For(IconKey);
+    public string Label => completion.DisplayText;
+    public string? LabelNote => null;
+    public string? IconKey => SymbolIcons.ForXamlKind(completion.Kind);
     public string Text => completion.DisplayText;
     public object Content => completion.DisplayText;
     public object Description => completion.Description;

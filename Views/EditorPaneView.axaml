@@ -58,6 +58,17 @@
                         Click="OnInsertSnippetClick"
                         Header="Insert Snippet..."
                         shell:KeyMap.CommandId="Edit.InsertSnippet" />
+                    <!--  C# only (shown by OnContextMenuOpening): go on, or start debugging, and stop at this line  -->
+                    <MenuItem
+                        Click="OnRunToCursorClick"
+                        Header="Run To Cursor"
+                        Name="RunToCursorMenuItem"
+                        shell:KeyMap.CommandId="Debug.RunToCursor" />
+                    <MenuItem
+                        Click="OnForceRunToCursorClick"
+                        Header="Force Run To Cursor"
+                        Name="ForceRunToCursorMenuItem"
+                        shell:KeyMap.CommandId="Debug.ForceRunToCursor" />
                     <!--  While paused in C#: watch the selection or the expression at the caret  -->
                     <MenuItem
                         Click="OnAddWatchClick"

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
@@ -180,20 +181,14 @@ public sealed class CompletionController
         _incompleteWindow = list.IsIncomplete ? window : null;
     }
 
-    /// <summary>Swap the open list's items for a new answer, keeping the filter (the word typed so far).</summary>
+    /// <summary>Swap the open list's items for a new answer, keeping the filters (the kinds picked, the word typed so far).</summary>
     private void Refill(CompletionWindow window, IReadOnlyList<ICompletionData> data, OpenDocument doc, int start)
     {
-        var completionList = window.CompletionList;
-        completionList.CompletionData.Clear();
-        foreach (var item in data)
-            completionList.CompletionData.Add(item);
-        AddSnippets(window, doc, start);
-
-        // SelectItem does nothing for the text it last filtered by, so clear the filter first.
+        if (window.CompletionList.DataContext is not CompletionKindFilters filters)
+            return;
         var caret = _ctx.Editor.CaretOffset;
-        completionList.SelectItem(string.Empty);
-        if (caret > start)
-            completionList.SelectItem(doc.Document.GetText(start, caret - start));
+        filters.Query = caret > start ? doc.Document.GetText(start, caret - start) : "";
+        filters.SetItems([.. data, .. _snippets.CompletionItems(doc, start)]);
     }
 
     /// <summary>The language's snippets go in every list (below the server's items; see SnippetCompletionData).</summary>
@@ -246,11 +241,35 @@ public sealed class CompletionController
             if (ReferenceEquals(_incompleteWindow, window)) _incompleteWindow = null;
         };
 
+        // VS's kind filters under the list, and the typed letters highlighted in each row (CompletionItemLabel).
+        var list = window.CompletionList;
+        var filters = new CompletionKindFilters(list);
+        list.DataContext = filters;
+        void TrackTyped()
+        {
+            var offset = _ctx.Editor.CaretOffset;
+            var typed = offset > window.StartOffset && window.StartOffset <= document.TextLength
+                ? document.GetText(window.StartOffset, Math.Min(offset, document.TextLength) - window.StartOffset)
+                : "";
+            filters.Query = typed;
+            CompletionItemLabel.SetQuery(list, typed);
+        }
+        void OnCaretMoved(object? sender, EventArgs e) => TrackTyped();
+        _ctx.Editor.TextArea.Caret.PositionChanged += OnCaretMoved;
+        window.Closed += (_, _) => _ctx.Editor.TextArea.Caret.PositionChanged -= OnCaretMoved;
+
+        // Alt+letter toggles a kind filter, as in VS (before the window's own menus see Alt+letter).
+        void OnKeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyModifiers == KeyModifiers.Alt && e.Key is >= Key.A and <= Key.Z && filters.Toggle((char)('A' + (e.Key - Key.A))))
+                e.Handled = true;
+        }
+        _ctx.Editor.TextArea.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        window.Closed += (_, _) => _ctx.Editor.TextArea.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
+
         _completionWindow = window;
         window.Show();
-
-        // Anything already typed after the word start becomes the initial filter.
-        if (caret > start)
-            window.CompletionList.SelectItem(document.GetText(start, caret - start));
+        TrackTyped();
+        filters.SetItems([.. list.CompletionData]);   // also filters by anything already typed after the word start
     }
 }

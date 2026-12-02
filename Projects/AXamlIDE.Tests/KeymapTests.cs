@@ -82,4 +82,8 @@ public sealed class KeymapTests
         Assert.Equal(CommandCatalog.All.Count, CommandCatalog.All.Select(c => c.Id).Distinct().Count());
         Assert.All(CommandCatalog.All, c => Assert.False(string.IsNullOrEmpty(c.Category)));
     }
+
+    [Fact]
+    public void Ctrl_B_builds_in_the_Visual_Studio_keymap()
+        => Assert.Contains("Ctrl+B", KeymapLibrary.Get("visual-studio").ShortcutsFor("Build.Build").Select(shortcut => shortcut.ToString()));
 }

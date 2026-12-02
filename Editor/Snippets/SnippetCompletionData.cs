@@ -11,9 +11,15 @@ using AXamlIDE.Editor.CodeCompletion;
 namespace AXamlIDE.Editor.Snippets;
 
 /// <summary>A snippet in the completion list: its prefix, with a snippet icon; picking it inserts the snippet.</summary>
-public sealed class SnippetCompletionData(SnippetDefinition snippet, string? filePath) : ICompletionData
+public sealed class SnippetCompletionData(SnippetDefinition snippet, string? filePath) : ISymbolCompletionData
 {
-    public IImage? Image => SymbolIconImages.For("Icon.Symbol.Snippet");
+    public IImage? Image => SymbolIconImages.For(IconKey);
+
+    public string Label => snippet.Prefix;
+
+    public string? LabelNote => null;
+
+    public string? IconKey => "Icon.Symbol.Snippet";
 
     public string Text => snippet.Prefix;
 

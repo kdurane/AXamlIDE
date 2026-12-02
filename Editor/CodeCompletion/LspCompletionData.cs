@@ -29,12 +29,18 @@ namespace AXamlIDE.Editor.CodeCompletion;
 /// <param name="highlighter">Colours the item's detail (its C# signature) in the description; null leaves it plain.</param>
 public sealed class LspCompletionData(LspCompletionItem item, int editStartOffset, double priority, LspClient client, string? filePath,
     CodeHighlighter? highlighter = null)
-    : ICompletionData
+    : ISymbolCompletionData
 {
     private Task<LspCompletionItem>? _resolved;
     private TextBlock? _description;
 
-    public IImage? Image => SymbolIconImages.For(SymbolIcons.ForCompletionKind(item.Kind));
+    public IImage? Image => SymbolIconImages.For(IconKey);
+
+    public string Label => item.Label;
+
+    public string? LabelNote => item.LabelDescription is { Length: > 0 } description ? description : null;
+
+    public string? IconKey => SymbolIcons.ForCompletionKind(item.Kind);
 
     /// <summary>What the typed prefix is matched against.</summary>
     public string Text => item.FilterText ?? item.Label;

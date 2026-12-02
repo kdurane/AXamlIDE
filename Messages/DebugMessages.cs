@@ -16,3 +16,6 @@ public sealed record DebuggeeStartedMessage(int ProcessId);
 
 /// <summary>A value was changed in a debugger view; the others re-read theirs.</summary>
 public sealed record DebugValuesEditedMessage;
+
+/// <summary>The editor's right-click Run to Cursor (or with <paramref name="Force"/>, Force Run to Cursor): RunViewModel does it.</summary>
+public sealed record RunToCursorMessage(bool Force);
