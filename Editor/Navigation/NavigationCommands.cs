@@ -252,16 +252,16 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
 
     /// <summary>
     /// Rename the C# symbol at the caret and every reference to it (through Roslyn), after showing the changes.
-    /// C# only, as in other IDEs: XAML isn't touched (renaming there causes more trouble than it saves); the
-    /// next build reports any XAML that still uses the old name. Two exceptions, as in Visual Studio: renaming the
-    /// type a file is named after offers to rename the file (Foo.cs, or Foo.axaml with its code-behind), and a
-    /// view's x:Class follows its code-behind class, or the view's generated partial class keeps the old name.
+    /// Roslyn's edits outside C# files are dropped. Renaming a type also renames it in the workspace's .axaml, as
+    /// Rider does: its prefixed uses (&lt;local:Foo&gt;, x:DataType="vm:Foo", local|Foo) and, for a view's class, the
+    /// view's x:Class; and renaming the type a file is named after offers to rename the file (Foo.cs, or Foo.axaml
+    /// with its code-behind), as in Visual Studio. Other XAML (binding paths) isn't touched.
     /// </summary>
     public async Task RenameSymbolAsync()
     {
         if (ctx.Active is { } active && active.LanguageId != LanguageIds.CSharp)
         {
-            ctx.Status("Rename works in C# files; XAML that uses the name is reported by the next build.");
+            ctx.Status("Rename works in C# files; renaming a type there renames its uses in XAML too.");
             return;
         }
         if (!TryGetActiveLanguageClient(out var document, out var client))
@@ -297,8 +297,10 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
                             && TypeFileRename.FindType(await client.DocumentSymbolsAsync(document.Uri), current) is not null;
             var fileToRename = namesFile ? TypeFileRename.FileToRename(document.Path) : null;
             var view = fileToRename != document.Path ? fileToRename : null;   // Foo.axaml, for a class in Foo.axaml.cs
-            if (view is not null && XClassEdit(view, current, newName) is { } xClass)
-                replacements[view] = [xClass];
+            var ns = await XamlNamespaceOfTypeAsync(client, document, line, character);
+            var xaml = await edits.XamlTypeRenameEditsAsync(view, ns, current, newName);
+            foreach (var (path, xamlEdits) in xaml)
+                replacements[path] = xamlEdits;
 
             var fileRename = fileToRename is null ? null
                 : $"{Path.GetFileName(fileToRename)} to {TypeFileRename.RenamedFileName(fileToRename, newName)}";
@@ -306,8 +308,11 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
             if (choice == RenameChoice.Cancel)
                 return;
 
-            if (view is not null && XClassEdit(view, current, newName) is { } latest)
-                replacements[view] = [latest];   // again: the view may have been edited while the dialog was up
+            // Again: the .axaml may have been edited while the dialog was up.
+            foreach (var path in xaml.Keys)
+                replacements.Remove(path);
+            foreach (var (path, xamlEdits) in await edits.XamlTypeRenameEditsAsync(view, ns, current, newName))
+                replacements[path] = xamlEdits;
             edits.Apply(replacements);
             ctx.Status($"Applied rename changes in {replacements.Count} file(s). Review and save the modified documents.");
             if (choice == RenameChoice.RenameWithFile && fileToRename is not null)
@@ -319,11 +324,31 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
         }
     }
 
-    /// <summary>The x:Class change in <paramref name="view"/> (its text as open, or on disk), as an LSP edit.</summary>
-    private (LspRange Range, string NewText)? XClassEdit(string view, string oldName, string newName)
+    /// <summary>
+    /// When the symbol at the position is a type XAML can name with a prefix (found where Go to Definition lands),
+    /// its namespace; else null.
+    /// </summary>
+    private async Task<string?> XamlNamespaceOfTypeAsync(LspClient client, OpenDocument document, int line, int character)
     {
-        var text = ctx.Documents.Find(view)?.Document is { } open ? open.Text : File.Exists(view) ? File.ReadAllText(view) : null;
-        return text is null ? null : TypeFileRename.XClassLspEdit(text, oldName, newName);
+        try
+        {
+            foreach (var definition in await client.DefinitionAsync(document.Uri, line, character))
+            {
+                if (FileUris.ToPath(definition.Uri) is not { } path || !path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var text = ctx.Documents.Find(path)?.Document.Text ?? (File.Exists(path) ? await File.ReadAllTextAsync(path) : null);
+                if (text is null)
+                    continue;
+                var symbols = await client.DocumentSymbolsAsync(definition.Uri);
+                if (TypeFileRename.TypeAt(symbols, definition.Range) is { } type)
+                    return TypeFileRename.XamlNamespaceOf(text, symbols, type);
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // No definition (or the server can't say): then it's a C# rename only.
+        }
+        return null;
     }
 
     // --------------------------------------------------------------- helpers

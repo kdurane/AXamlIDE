@@ -279,7 +279,7 @@ public sealed class AvaloniaPreviewProcess : IDisposable
     {
         if (string.IsNullOrWhiteSpace(e.Data)) return;
         _processOutput.Enqueue(e.Data);
-        while (_processOutput.Count > 8)
+        while (_processOutput.Count > PreviewHostCrash.KeptLines)
             _processOutput.TryDequeue(out _);
         Debug.WriteLine($"[preview host] {e.Data}");
     }
@@ -289,11 +289,7 @@ public sealed class AvaloniaPreviewProcess : IDisposable
         if (_process is not { } process) return;
         process.WaitForExit();
         _connecting?.TrySetException(new InvalidOperationException($"The preview host exited with code {process.ExitCode} before connecting."));
-        var output = string.Join(Environment.NewLine, _processOutput);
-        var details = string.IsNullOrWhiteSpace(output)
-            ? string.Empty
-            : $"{Environment.NewLine}{output}";
-        ErrorChanged?.Invoke(new PreviewError($"The preview host exited with code {process.ExitCode}.{details}", null, null));
+        ErrorChanged?.Invoke(new PreviewError(PreviewHostCrash.Describe(process.ExitCode, [.. _processOutput]), null, null, IsCrash: true));
     }
 
     private static void EnsureFile(string path)

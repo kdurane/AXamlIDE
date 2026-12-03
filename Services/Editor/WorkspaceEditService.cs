@@ -9,6 +9,7 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.Services.Editor;
@@ -110,6 +111,35 @@ public sealed class WorkspaceEditService
                 return false;
             }
         }).GetTask();
+
+    /// <summary>
+    /// The .axaml side of renaming type <paramref name="oldName"/>, which Roslyn's rename leaves out: the view's
+    /// x:Class (for a class in <paramref name="view"/>'s code-behind) and every prefixed use of the type in the
+    /// workspace's .axaml files (open ones as edited), when <paramref name="ns"/> says which namespace it's in.
+    /// </summary>
+    public async Task<Dictionary<string, List<(LspRange Range, string NewText)>>> XamlTypeRenameEditsAsync(
+        string? view, string? ns, string oldName, string newName)
+    {
+        var edits = new Dictionary<string, List<(LspRange Range, string NewText)>>(StringComparer.OrdinalIgnoreCase);
+        var views = ns is null ? [] : (await _documents.GetWorkspaceFilesAsync())
+            .Where(path => path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase));
+        if (view is not null)
+            views = views.Append(view);
+        foreach (var path in views.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var text = _documents.Find(path)?.Document.Text
+                       ?? (System.IO.File.Exists(path) ? await System.IO.File.ReadAllTextAsync(path) : null);
+            if (text is null)
+                continue;
+            var fileEdits = ns is null ? [] : TypeFileRename.XamlUseEdits(text, ns, oldName, newName);
+            if (string.Equals(path, view, StringComparison.OrdinalIgnoreCase)
+                && TypeFileRename.XClassLspEdit(text, oldName, newName) is { } xClass)
+                fileEdits.Insert(0, xClass);
+            if (fileEdits.Count > 0)
+                edits[path] = fileEdits;
+        }
+        return edits;
+    }
 
     private void Status(string text) => _messenger.Send(new StatusMessage(text));
 }

@@ -38,6 +38,7 @@ public sealed class PreviewPaneViewModel : ObservableObject, IDisposable
 
     private readonly XamlLanguageService _xaml;
     private readonly IMessenger _messenger;
+    private readonly PreviewCrashExplainer? _crashes;
 
     private readonly DispatcherTimer _previewUpdateTimer =
         new() { Interval = TimeSpan.FromMilliseconds(300) };
@@ -60,10 +61,11 @@ public sealed class PreviewPaneViewModel : ObservableObject, IDisposable
 
     public Task SendInputAsync(InputEventMessageBase message) => _process.SendInputAsync(message);
 
-    public PreviewPaneViewModel(OpenDocument document, XamlLanguageService xaml, IMessenger messenger)
+    public PreviewPaneViewModel(OpenDocument document, XamlLanguageService xaml, IMessenger messenger, PreviewCrashExplainer? crashes = null)
     {
         Document = document;
         _xaml = xaml;
+        _crashes = crashes;
         _messenger = messenger;
         Watch(_process);
 
@@ -329,19 +331,30 @@ public sealed class PreviewPaneViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// The details go to the Problems tab (they can be long, and need the line); the preview only says there's
-    /// an error. A successful update clears the problem.
+    /// an error. A successful update clears the problem. A crashed host's error first gets its likely cause, which
+    /// is usually in another file.
     /// </summary>
-    private void OnErrorChanged(PreviewError? error)
+    private async void OnErrorChanged(PreviewError? error)
     {
         if (_isDisposed)
             return;
+        if (error is { IsCrash: true } && _crashes is not null)
+        {
+            Message = "The preview crashed: looking for the cause...";
+            IsMessageVisible = true;
+            error = await _crashes.ExplainAsync(error);
+            if (_isDisposed)
+                return;
+        }
         _messenger.Send(new PreviewProblemMessage(Document, error));
         if (error is null)
             return;
 
-        Message = error.Line is { } line
-            ? $"The XAML has an error on line {line}: see the Problems tab."
-            : "The XAML has an error: see the Problems tab.";
+        Message = error.IsCrash
+            ? error.Path is { } path ? $"The preview crashed because of {System.IO.Path.GetFileName(path)}: see the Problems tab." : "The preview crashed: see the Problems tab."
+            : error.Line is { } line
+                ? $"The XAML has an error on line {line}: see the Problems tab."
+                : "The XAML has an error: see the Problems tab.";
         IsMessageVisible = true;
     }
 }

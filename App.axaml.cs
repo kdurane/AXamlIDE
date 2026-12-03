@@ -8,6 +8,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Preview;
 using AXamlIDE.Services.Diagnostics;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Languages;
@@ -43,6 +44,7 @@ public partial class App : Application
             services.GetRequiredService<DocumentReloader>();   // keeps open tabs in step with the disk (nothing else needs it)
             services.GetRequiredService<XamlCacheKeeper>();    // keeps XAML completion's caches current (nothing else needs it)
             services.GetRequiredService<XamlAnalysisService>(); // AXAML files' own diagnostics (nothing else needs it)
+            services.GetRequiredService<PreviewCrashExplainer>(); // hears every build, for when a preview crashes
             services.GetRequiredService<IdeMcpServer>().Start();   // render_xaml, get_problems... for Claude (panel and terminal)
             UseDockViews(services);
             Start(desktop, services);

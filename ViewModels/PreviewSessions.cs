@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
+using AXamlIDE.Services.Preview;
 using AXamlIDE.Services.Xaml;
 using CommunityToolkit.Mvvm.Messaging;
 
@@ -17,11 +18,13 @@ public sealed class PreviewSessions : IDisposable
 {
     private readonly XamlLanguageService _xaml;
     private readonly IMessenger _messenger;
+    private readonly PreviewCrashExplainer _crashes;
     private readonly Dictionary<OpenDocument, PreviewPaneViewModel> _previews = [];
 
-    public PreviewSessions(XamlLanguageService xaml, DocumentManager documents, IMessenger messenger)
+    public PreviewSessions(XamlLanguageService xaml, DocumentManager documents, IMessenger messenger, PreviewCrashExplainer crashes)
     {
         _xaml = xaml;
+        _crashes = crashes;
         messenger.Register<PreviewSessions, BuildStartedMessage>(this, (sessions, _) => sessions.OnBuildStarted());
         messenger.Register<PreviewSessions, BuildFinishedMessage>(this, (sessions, _) => sessions.OnBuildFinished());
         _messenger = messenger;
@@ -48,7 +51,7 @@ public sealed class PreviewSessions : IDisposable
     {
         if (!_previews.TryGetValue(document, out var preview))
         {
-            preview = new PreviewPaneViewModel(document, _xaml, _messenger);
+            preview = new PreviewPaneViewModel(document, _xaml, _messenger, _crashes);
             _previews[document] = preview;
         }
         return preview;

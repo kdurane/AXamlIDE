@@ -1,6 +1,7 @@
 using System.Linq;
 using AXamlIDE.Commands;
 using AXamlIDE.Editor.Highlighting;
+using AXamlIDE.Services.Preview;
 using AXamlIDE.Services.Agents;
 using AXamlIDE.Services.Dialogs;
 using AXamlIDE.Services.Documents;
@@ -95,6 +96,7 @@ public static class AppServices
         services.AddSingleton<XamlAnalysisService>();      // AXAML diagnostics: unused and undeclared xmlns prefixes
 
         // ---- view models
+        services.AddSingleton<PreviewCrashExplainer>();    // why a preview host crashed (another file's XAML, the build)
         services.AddSingleton<PreviewSessions>();          // each AXAML tab's preview and designer host
         services.AddSingleton<WorkspaceViewModel>();
         services.AddSingleton<ExplorerViewModel>();

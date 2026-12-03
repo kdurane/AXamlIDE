@@ -19,8 +19,8 @@ public static class PreviewErrorDiagnostic
     /// </summary>
     public static LspDiagnostic? From(PreviewError error, string text)
     {
-        if (error.Line is not { } errorLine)
-            return null;
+        if (error.Line is not { } errorLine || error.Path is not null)
+            return null;   // no line, or it's in another file
 
         // The line's start and end in the text, clamped to the last line.
         var line = 0;

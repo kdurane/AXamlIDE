@@ -325,7 +325,7 @@ public sealed partial class ExplorerViewModel
             return;
         }
 
-        if (await TypeNamedAfterAsync(node.FullPath, name) is var (client, codeFile, type, newType))
+        if (await TypeNamedAfterAsync(node.FullPath, name) is var (client, codeFile, type, newType, ns))
         {
             var oldType = TypeFileRename.TypeNameOf(node.FullPath)!;
             var kind = TypeFileRename.KindName(type.Kind);
@@ -333,7 +333,7 @@ public sealed partial class ExplorerViewModel
                 $"Also rename the {kind} '{oldType}' to '{newType}', and every reference to it?", [$"Rename {Capitalised(kind)} Too", "File Only"]);
             if (choice is null)
                 return;
-            if (choice != "File Only" && !await RenameTypeAsync(client, codeFile, type, oldType, newType))
+            if (choice != "File Only" && !await RenameTypeAsync(client, codeFile, type, ns, oldType, newType))
                 return;
         }
         await RenameFileAsync(node.FullPath, name);
@@ -375,7 +375,7 @@ public sealed partial class ExplorerViewModel
     /// Bar.cs, and Foo.cs declares type Foo): the C# server, the file declaring it, the type and its new name.
     /// Null otherwise, or when the server can't tell (not started yet): then it's just a file rename.
     /// </summary>
-    private async Task<(LspClient Client, string CodeFile, LspDocumentSymbol Type, string NewType)?> TypeNamedAfterAsync(string path, string name)
+    private async Task<(LspClient Client, string CodeFile, LspDocumentSymbol Type, string NewType, string? Namespace)?> TypeNamedAfterAsync(string path, string name)
     {
         if (TypeFileRename.TypeNameOf(path) is not { } oldType
             || TypeFileRename.TypeNameOf(name) is not { } newType
@@ -390,7 +390,10 @@ public sealed partial class ExplorerViewModel
                 return null;
             _languages.ConnectionFor(_openDocuments.Find(codeFile))?.Sync.Flush();
             var symbols = await client.DocumentSymbolsAsync(FileUris.FromPath(codeFile));
-            return TypeFileRename.FindType(symbols, oldType) is { } type ? (client, codeFile, type, newType) : null;
+            if (TypeFileRename.FindType(symbols, oldType) is not { } type)
+                return null;
+            var text = _openDocuments.Find(codeFile)?.Document.Text ?? await File.ReadAllTextAsync(codeFile);
+            return (client, codeFile, type, newType, TypeFileRename.XamlNamespaceOf(text, symbols, type));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -399,10 +402,11 @@ public sealed partial class ExplorerViewModel
     }
 
     /// <summary>
-    /// Rename the type through Roslyn (C# files) and the view's x:Class, leaving the changed files open and unsaved,
-    /// as the editor's Rename does. False (and a message) if it failed: then the file isn't renamed either.
+    /// Rename the type through Roslyn (C# files), the view's x:Class and its uses in the workspace's .axaml, leaving
+    /// the changed files open and unsaved, as the editor's Rename does. False (and a message) if it failed: then the
+    /// file isn't renamed either.
     /// </summary>
-    private async Task<bool> RenameTypeAsync(LspClient client, string codeFile, LspDocumentSymbol type, string oldType, string newType)
+    private async Task<bool> RenameTypeAsync(LspClient client, string codeFile, LspDocumentSymbol type, string? ns, string oldType, string newType)
     {
         try
         {
@@ -412,12 +416,8 @@ public sealed partial class ExplorerViewModel
             foreach (var path in replacements.Keys.Where(path => !path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).ToList())
                 replacements.Remove(path);   // C# files only, as the editor's Rename
             var view = TypeFileRename.FileToRename(codeFile);
-            if (view != codeFile)
-            {
-                var text = _openDocuments.Find(view)?.Document.Text ?? await File.ReadAllTextAsync(view);
-                if (TypeFileRename.XClassLspEdit(text, oldType, newType) is { } xClass)
-                    replacements[view] = [xClass];
-            }
+            foreach (var (path, xamlEdits) in await _edits.XamlTypeRenameEditsAsync(view != codeFile ? view : null, ns, oldType, newType))
+                replacements[path] = xamlEdits;
             if (replacements.Count == 0)
             {
                 Status($"The language server returned no changes for renaming '{oldType}'.");

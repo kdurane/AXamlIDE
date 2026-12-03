@@ -84,9 +84,51 @@ public static class TypeFileRename
     {
         if (XClassEdit(axamlText, oldName, newName) is not var (start, length, newText))
             return null;
-        var (startLine, startChar) = LineAndCharacter(axamlText, start);
-        var (endLine, endChar) = LineAndCharacter(axamlText, start + length);
-        return (new LspRange(startLine, startChar, endLine, endChar), newText);
+        return (RangeOf(axamlText, start, length), newText);
+    }
+
+    /// <summary>
+    /// The edits that rename type <paramref name="oldName"/> of namespace <paramref name="ns"/> where an .axaml uses
+    /// it through a prefix: elements and attached properties (&lt;local:Foo&gt;, local:Foo.Bar), x:DataType="local:Foo",
+    /// {x:Type local:Foo}, and style selectors (local|Foo). Roslyn's rename doesn't see .axaml, and the XAML compiler
+    /// fails on a name that no longer exists.
+    /// </summary>
+    public static List<(LspRange Range, string NewText)> XamlUseEdits(string axamlText, string ns, string oldName, string newName)
+    {
+        var edits = new List<(LspRange, string)>();
+        foreach (var xmlns in XamlText.Namespaces(axamlText).Where(x => x.Namespace == ns).DistinctBy(x => x.Prefix))
+            foreach (var separator in (char[])[':', '|'])
+                foreach (var at in Words.FindPrefixed(axamlText, xmlns.Prefix, oldName, separator))
+                    edits.Add((RangeOf(axamlText, at + xmlns.Prefix.Length + 1, oldName.Length), newName));
+        return edits;
+    }
+
+    /// <summary>
+    /// The namespace of <paramref name="type"/>, one of a C# file's document symbols, when XAML can name it with a
+    /// prefix: null for a type nested in another, or with no namespace.
+    /// </summary>
+    public static string? XamlNamespaceOf(string codeText, IEnumerable<LspDocumentSymbol> symbols, LspDocumentSymbol type)
+    {
+        var nested = symbols.Any(other => other != type && IsType(other.Kind) && Contains(other.Range, type.Range));
+        return nested ? null : CSharpText.Namespace(codeText)?.Name;
+
+        static bool Contains(LspRange outer, LspRange inner)
+            => (outer.StartLine, outer.StartChar).CompareTo((inner.StartLine, inner.StartChar)) <= 0
+               && (outer.EndLine, outer.EndChar).CompareTo((inner.EndLine, inner.EndChar)) >= 0;
+    }
+
+    /// <summary>The type whose name is at <paramref name="at"/> (where Go to Definition lands), or null.</summary>
+    public static LspDocumentSymbol? TypeAt(IEnumerable<LspDocumentSymbol> symbols, LspRange at)
+        => symbols.FirstOrDefault(symbol => IsType(symbol.Kind)
+                                            && symbol.SelectionRange.StartLine == at.StartLine
+                                            && symbol.SelectionRange.StartChar == at.StartChar);
+
+    /// <summary>An LSP range (lines and characters from 0) for a span of text.</summary>
+    private static LspRange RangeOf(string text, int start, int length)
+    {
+        var (startLine, startChar) = LineAndCharacter(text, start);
+        var (endLine, endChar) = LineAndCharacter(text, start + length);
+        return new LspRange(startLine, startChar, endLine, endChar);
 
         static (int Line, int Character) LineAndCharacter(string text, int offset)
         {

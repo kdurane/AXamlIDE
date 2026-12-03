@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Workspace;
 
@@ -88,5 +89,59 @@ public sealed class TypeFileRenameTests : IDisposable
 
         Assert.Equal((new LspRange(1, 27, 1, 37), "Shell"), edit);
         Assert.Null(TypeFileRename.XClassLspEdit(text, "Window", "Shell"));
+    }
+
+    [Fact]
+    public void XamlUseEdits_renames_prefixed_uses_in_the_type_namespace_only()
+    {
+        const string text = """
+            <UserControl xmlns="https://github.com/avaloniaui"
+                         xmlns:local="using:Nidea.Views"
+                         xmlns:other="using:Nidea.Other"
+                         x:Class="Nidea.Views.SettingsItemSetupView">
+              <UserControl.Styles>
+                <Style Selector="local|SettingsItemBrandView"/>
+              </UserControl.Styles>
+              <local:SettingsItemBrandView local:SettingsItemBrandView.Tag="x" DataContext="{x:Type local:SettingsItemBrandView}"/>
+              <other:SettingsItemBrandView/>
+              <local:SettingsItemBrandViewModel/>
+            </UserControl>
+            """;
+
+        var edits = TypeFileRename.XamlUseEdits(text, "Nidea.Views", "SettingsItemBrandView", "ItemBrandSettingsView");
+
+        var renamed = Apply(text, edits);
+        Assert.Contains("Selector=\"local|ItemBrandSettingsView\"", renamed);
+        Assert.Contains("<local:ItemBrandSettingsView local:ItemBrandSettingsView.Tag=\"x\" DataContext=\"{x:Type local:ItemBrandSettingsView}\"/>", renamed);
+        Assert.Contains("<other:SettingsItemBrandView/>", renamed);         // another namespace's type of that name
+        Assert.Contains("<local:SettingsItemBrandViewModel/>", renamed);    // a longer name
+        Assert.Contains("x:Class=\"Nidea.Views.SettingsItemSetupView\"", renamed);
+        Assert.Equal(4, edits.Count);
+    }
+
+    [Fact]
+    public void XamlNamespaceOf_skips_nested_types()
+    {
+        const string code = "namespace Nidea.ViewModels;\n\npublic class Outer\n{\n    public class Inner { }\n}\n";
+        var outer = new LspDocumentSymbol("Outer", LspSymbolKind.Class, new LspRange(2, 0, 5, 1), new LspRange(2, 13, 2, 18));
+        var inner = new LspDocumentSymbol("Inner", LspSymbolKind.Class, new LspRange(4, 4, 4, 26), new LspRange(4, 17, 4, 22), "Outer");
+        LspDocumentSymbol[] symbols = [outer, inner];
+
+        Assert.Equal("Nidea.ViewModels", TypeFileRename.XamlNamespaceOf(code, symbols, outer));
+        Assert.Null(TypeFileRename.XamlNamespaceOf(code, symbols, inner));
+        Assert.Equal(inner, TypeFileRename.TypeAt(symbols, new LspRange(4, 17, 4, 22)));
+        Assert.Null(TypeFileRename.TypeAt(symbols, new LspRange(4, 4, 4, 9)));
+    }
+
+    /// <summary>The edits applied to the text (lines and characters from 0, one line per edit).</summary>
+    private static string Apply(string text, System.Collections.Generic.List<(LspRange Range, string NewText)> edits)
+    {
+        var lines = text.Split('\n');
+        foreach (var (range, newText) in edits.OrderByDescending(e => (e.Range.StartLine, e.Range.StartChar)))
+        {
+            var line = lines[range.StartLine];
+            lines[range.StartLine] = line[..range.StartChar] + newText + line[range.EndChar..];
+        }
+        return string.Join('\n', lines);
     }
 }

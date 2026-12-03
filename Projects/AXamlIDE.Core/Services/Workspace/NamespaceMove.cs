@@ -508,11 +508,11 @@ internal static class Words
                          && (at - 1 - ns.Length == 0 || !(IsIdentifierChar(text[at - 2 - ns.Length]) || text[at - 2 - ns.Length] == '.')))
             .Select(at => at - 1 - ns.Length);
 
-    /// <summary>Where <c>prefix:Type</c> appears in XAML (the offset of prefix).</summary>
-    public static IEnumerable<int> FindPrefixed(string text, string prefix, string type)
+    /// <summary>Where <c>prefix:Type</c> appears in XAML (the offset of prefix); <c>prefix|Type</c> with '|', as style selectors write it.</summary>
+    public static IEnumerable<int> FindPrefixed(string text, string prefix, string type, char separator = ':')
         => Find(text, type)
-            .Where(at => at > prefix.Length && text[at - 1] == ':'
+            .Where(at => at > prefix.Length && text[at - 1] == separator
                          && string.CompareOrdinal(text, at - 1 - prefix.Length, prefix, 0, prefix.Length) == 0
-                         && (at - 1 - prefix.Length == 0 || !(IsIdentifierChar(text[at - 2 - prefix.Length]) || text[at - 2 - prefix.Length] == ':')))
+                         && (at - 1 - prefix.Length == 0 || !(IsIdentifierChar(text[at - 2 - prefix.Length]) || text[at - 2 - prefix.Length] == separator)))
             .Select(at => at - 1 - prefix.Length);
 }

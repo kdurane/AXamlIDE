@@ -5,8 +5,10 @@ namespace AXamlIDE.Services.Preview;
 /// <summary>
 /// Why the designer couldn't show a document, and where (1-based line and column, when known).
 /// Shown in the Problems tab; the preview itself only says there's an error.
+/// <paramref name="Path"/> is the file the line is in when it isn't the previewed one (a crash caused by another
+/// .axaml); <paramref name="IsCrash"/> marks the host process dying rather than the XAML failing to load.
 /// </summary>
-public sealed partial record PreviewError(string Message, int? Line, int? Column)
+public sealed partial record PreviewError(string Message, int? Line, int? Column, string? Path = null, bool IsCrash = false)
 {
     /// <summary>
     /// From the designer's report. When it gives no position, one written in the message

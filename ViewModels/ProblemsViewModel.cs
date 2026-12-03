@@ -254,6 +254,15 @@ public sealed partial class ProblemsViewModel : ObservableObject,
 
         foreach (var (document, error) in _previewErrors)
         {
+            if (error.Path is { } path && !GitStatus.PathComparer.Equals(path, document.Path))
+            {
+                // A crash caused by another file: the row goes to that file's line.
+                var other = open.GetValueOrDefault(path);
+                _all.Add(new ProblemItem(path, LspDiagnosticSeverity.Error, error.Line ?? 1, error.Column ?? 1, error.Message,
+                    ProblemSource.Preview, "", ProjectOf(path), other,
+                    other is not null ? OffsetIn(other, error.Line ?? 1, error.Column ?? 1) : -1));
+                continue;
+            }
             var line = Math.Clamp(error.Line ?? 1, 1, document.Document.LineCount);
             _all.Add(ProblemItem.InDocument(document, LspDiagnosticSeverity.Error, OffsetIn(document, line, error.Column ?? 1),
                 error.Message, ProblemSource.Preview, project: ProjectOf(document.Path)));
