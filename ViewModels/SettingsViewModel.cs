@@ -251,6 +251,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { XamlIndentSize = value });
     }
 
+    public bool SuggestPropertyAccessors
+    {
+        get => Features.SuggestPropertyAccessors;
+        set => SetFeatures(Features with { SuggestPropertyAccessors = value });
+    }
+
     public bool FileScopedNamespaceOnSemicolon
     {
         get => Features.FileScopedNamespaceOnSemicolon;

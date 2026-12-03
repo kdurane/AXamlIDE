@@ -48,6 +48,9 @@ public sealed partial class LspClient : ILspSender, IDisposable
 
     public bool SupportsIncrementalSync { get; private set; }
     public IReadOnlyList<string> CompletionTriggerCharacters { get; private set; } = [];
+    /// <summary>The server's completionProvider.allCommitCharacters: what commits an item that doesn't list its own. Empty
+    /// when the server didn't say.</summary>
+    public IReadOnlyList<string> AllCommitCharacters { get; private set; } = [];
     public IReadOnlyList<string> SignatureHelpTriggerCharacters { get; private set; } = [];
     public IReadOnlyList<string> SignatureHelpRetriggerCharacters { get; private set; } = [];
     public bool SupportsDefinition { get; private set; }
@@ -290,6 +293,7 @@ public sealed partial class LspClient : ILspSender, IDisposable
                         completionItem = new
                         {
                             snippetSupport = false,
+                            commitCharactersSupport = true,
                             labelDetailsSupport = true,
                             resolveSupport = new { properties = _completionResolve }
                         }
@@ -343,6 +347,8 @@ public sealed partial class LspClient : ILspSender, IDisposable
                 CompletionTriggerCharacters =
                 [.. trig.EnumerateArray().Select(t => t.GetString() ?? "").Where(t => t.Length > 0)];
             }
+            if (comp.ValueKind == JsonValueKind.Object)
+                AllCommitCharacters = ReadStringArray(comp, "allCommitCharacters");
             SupportsCompletionResolve = comp.ValueKind == JsonValueKind.Object
                                         && comp.TryGetProperty("resolveProvider", out var completionResolve)
                                         && completionResolve.ValueKind == JsonValueKind.True;

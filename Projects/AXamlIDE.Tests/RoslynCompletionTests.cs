@@ -41,6 +41,19 @@ public class RoslynCompletionTests
     }
 
     [Fact]
+    public void Commit_characters_are_read_and_an_empty_list_means_none()
+    {
+        // Roslyn's suggestion for a name being declared ("x.Id " offers "id"): nothing but Tab or Enter takes it.
+        var name = LspClient.ParseCompletionItem(Json("""{ "label": "id", "kind": 6, "commitCharacters": [] }"""));
+        var member = LspClient.ParseCompletionItem(Json("""{ "label": "Id", "kind": 10, "commitCharacters": [" ", "=", "."] }"""));
+        var plain = LspClient.ParseCompletionItem(Json("""{ "label": "Name", "kind": 10 }"""));
+
+        Assert.Empty(name.CommitCharacters!);
+        Assert.Equal([" ", "=", "."], member.CommitCharacters);
+        Assert.Null(plain.CommitCharacters);   // the server's allCommitCharacters count
+    }
+
+    [Fact]
     public void Override_completion_command_is_a_complex_edit()
     {
         var item = LspClient.ParseCompletionItem(Json("""

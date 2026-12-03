@@ -19,6 +19,9 @@ public sealed record EditorFeatureSettings
     /// <summary>Typing the > of an AXAML start tag adds its end tag. VS: "Auto insert close tag".</summary>
     public bool AutoCloseXamlTags { get; init; } = true;
 
+    /// <summary>Typing { after a property's name in a class suggests "get; set; }" in faded text; Tab takes it. Rider does it.</summary>
+    public bool SuggestPropertyAccessors { get; init; } = true;
+
     /// <summary>Typing ; after "namespace X" makes the namespace file-scoped.</summary>
     public bool FileScopedNamespaceOnSemicolon { get; init; } = true;
 

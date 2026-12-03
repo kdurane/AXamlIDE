@@ -44,6 +44,8 @@ public sealed record LspTextEdit(LspRange Range, string NewText);
 /// <param name="Raw">The server's object, sent back as-is to resolve it.</param>
 /// <param name="Preselect">The server's pick for this spot (Roslyn: the item that fits the expected type, as an enum
 /// member for an enum parameter): the list starts on it.</param>
+/// <param name="CommitCharacters">The characters that, typed while it's selected, put it in first; null when the server
+/// didn't say (its <see cref="LspClient.AllCommitCharacters"/> then count). Empty: only Tab and Enter do.</param>
 public sealed record LspCompletionItem(
     string Label,
     int Kind,
@@ -57,11 +59,13 @@ public sealed record LspCompletionItem(
     IReadOnlyList<LspTextEdit>? AdditionalEdits = null,
     JsonElement? Command = null,
     JsonElement? Raw = null,
-    bool Preselect = false);
+    bool Preselect = false,
+    IReadOnlyList<string>? CommitCharacters = null);
 
 /// <summary>A completion list. Incomplete means the server left items out (too many, or still loading): ask again as
-/// more of the word is typed.</summary>
-public sealed record LspCompletionList(IReadOnlyList<LspCompletionItem> Items, bool IsIncomplete);
+/// more of the word is typed. SuggestionMode (Roslyn's _vs_suggestionMode, VS's soft selection): the items are only
+/// guesses, such as a name for a variable being declared, so only Tab and Enter take one; anything else just types.</summary>
+public sealed record LspCompletionList(IReadOnlyList<LspCompletionItem> Items, bool IsIncomplete, bool SuggestionMode = false);
 
 /// <summary>
 /// A semantic token: what the code at a place is (a class, a parameter, a local...), which plain syntax colouring

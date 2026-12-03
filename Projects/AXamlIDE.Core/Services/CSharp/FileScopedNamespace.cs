@@ -101,7 +101,7 @@ public static partial class FileScopedNamespace
     }
 
     /// <summary>The last offset of the string literal starting at <paramref name="quote"/> (normal, verbatim @"", or raw """).</summary>
-    private static int SkipString(string text, int quote)
+    internal static int SkipString(string text, int quote)
     {
         // @"..." (or $@"/@$"): "" is a quote. Checked first: @""" is a verbatim string, not a raw one.
         var verbatim = quote > 0 && text[quote - 1] == '@' || quote > 1 && text[quote - 1] == '$' && text[quote - 2] == '@';
@@ -128,7 +128,7 @@ public static partial class FileScopedNamespace
         return text.Length;
     }
 
-    private static int SkipCharacter(string text, int quote)
+    internal static int SkipCharacter(string text, int quote)
     {
         for (var i = quote + 1; i < text.Length && i < quote + 8; i++)
         {

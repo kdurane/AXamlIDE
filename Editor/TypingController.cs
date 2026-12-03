@@ -5,6 +5,7 @@ using Avalonia.Input;
 using AvaloniaEdit.Document;
 using AXamlIDE.CompletionEngine.Parsing;
 using AXamlIDE.Editor.CodeCompletion;
+using AXamlIDE.Editor.GhostText;
 using AXamlIDE.Editor.Hover;
 using AXamlIDE.Editor.SignatureHelp;
 using AXamlIDE.Models;
@@ -29,6 +30,7 @@ public sealed class TypingController
     private readonly HoverController _hover;
     private readonly CompletionController _completion;
     private readonly SignatureHelpController _signature;
+    private readonly GhostTextController _ghost;
 
     /// <summary>
     /// Where the caret was left after '/' became "/>", so a '>' typed straight after (typing "/>" in full) isn't a
@@ -36,9 +38,11 @@ public sealed class TypingController
     /// </summary>
     private int _selfClosedAt = -1;
 
-    public TypingController(EditorContext ctx, HoverController hover, CompletionController completion, SignatureHelpController signature)
+    public TypingController(EditorContext ctx, HoverController hover, CompletionController completion, SignatureHelpController signature,
+        GhostTextController ghost)
     {
         _ctx = ctx;
+        _ghost = ghost;
         _hover = hover;
         _completion = completion;
         _signature = signature;
@@ -77,8 +81,11 @@ public sealed class TypingController
             case LanguageIds.Axaml when e.Text == "{" && features.AutoCloseBraces && IsInAttributeValue(doc.Document):
                 TryInsertClosingBrace(doc.Document);
                 break;
-            case LanguageIds.CSharp when e.Text == "{" && features.AutoCloseBraces:
-                TryInsertClosingBrace(doc.Document);
+            case LanguageIds.CSharp when e.Text == "{":
+                if (features.AutoCloseBraces)
+                    TryInsertClosingBrace(doc.Document);
+                if (features.SuggestPropertyAccessors)
+                    TrySuggestAccessors(doc.Document);
                 break;
             case LanguageIds.CSharp when e.Text == ";" && features.FileScopedNamespaceOnSemicolon:
                 TryMakeNamespaceFileScoped(doc.Document);
@@ -340,6 +347,27 @@ public sealed class TypingController
                 document.Replace(edit.Offset, edit.Length, edit.Replacement);
         _ctx.Editor.CaretOffset = semicolon + 1;
         _ctx.Status("Made the namespace file-scoped (Ctrl+Z to undo).");
+    }
+
+    /// <summary>
+    /// '{' typed after a property's name in a class: suggest <c>{ get; set; }</c> in faded text, as Rider does. Tab
+    /// takes it (and joins a '{' typed on the line under the name); typing anything else just carries on.
+    /// </summary>
+    private void TrySuggestAccessors(TextDocument document)
+    {
+        var brace = _ctx.Editor.CaretOffset - 1;
+        if (AutoPropertyAccessors.ExpandAfterBrace(document.Text, brace) is null)
+            return;
+
+        var closed = brace + 1 < document.TextLength && document.GetCharAt(brace + 1) == '}';
+        _ghost.Show(closed ? " get; set; " : " get; set; }", () =>
+        {
+            // Asked again: only the caret has to be where it was, and the text can't have changed since (that dismisses).
+            if (AutoPropertyAccessors.ExpandAfterBrace(document.Text, brace) is not var (edit, caret))
+                return;
+            document.Replace(edit.Offset, edit.Length, edit.Replacement);
+            _ctx.Editor.CaretOffset = caret;
+        });
     }
 
     private void TryInsertClosingBrace(TextDocument document)

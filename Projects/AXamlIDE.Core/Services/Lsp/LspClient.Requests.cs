@@ -163,9 +163,13 @@ public sealed partial class LspClient
                            && result.TryGetProperty("isIncomplete", out var incomplete)
                            && incomplete.ValueKind == JsonValueKind.True;
 
-        if (items.ValueKind != JsonValueKind.Array) return new LspCompletionList([], isIncomplete);
+        var suggestionMode = result.ValueKind == JsonValueKind.Object
+                             && result.TryGetProperty("_vs_suggestionMode", out var suggestion)
+                             && suggestion.ValueKind == JsonValueKind.True;
 
-        return new LspCompletionList([.. items.EnumerateArray().Select(ParseCompletionItem)], isIncomplete);
+        if (items.ValueKind != JsonValueKind.Array) return new LspCompletionList([], isIncomplete, suggestionMode);
+
+        return new LspCompletionList([.. items.EnumerateArray().Select(ParseCompletionItem)], isIncomplete, suggestionMode);
     }
 
     /// <summary>

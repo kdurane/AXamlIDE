@@ -41,6 +41,10 @@ public sealed partial class LanguageSessionService
     /// </summary>
     private readonly DispatcherTimer _generatorRefresh = new() { Interval = TimeSpan.FromMilliseconds(600) };
     private LspClient? _generatorClient;
+    // An edit can change other files' errors (a property's type changed in a model), but Roslyn only tells us about
+    // the file edited: once typing pauses, the other open files are asked again, as VS Code does.
+    private readonly DispatcherTimer _othersRefresh = new() { Interval = TimeSpan.FromSeconds(1) };
+    private OpenDocument? _othersEdited;
 
     /// <summary>The open folder/solution: where the XAML formatter stops looking for Settings.XamlStyler.</summary>
     private string? _workspaceRoot;
@@ -70,6 +74,15 @@ public sealed partial class LanguageSessionService
 
         _xamlChanged.Tick += OnXamlChangedTick;
 
+        _othersRefresh.Tick += (_, _) =>
+        {
+            _othersRefresh.Stop();
+            if (_othersEdited is { } edited && ConnectionFor(edited) is { } source)
+                foreach (var (document, connection) in _connections.ToArray())
+                    if (document != edited && ReferenceEquals(connection.Client, source.Client))
+                        _ = PullDiagnosticsAsync(document);
+            _othersEdited = null;
+        };
         _generatorRefresh.Tick += (_, _) =>
         {
             _generatorRefresh.Stop();
@@ -165,7 +178,12 @@ public sealed partial class LanguageSessionService
         connection.Sync.Flushed += () =>
         {
             if (client.SupportsPullDiagnostics)
+            {
                 _ = PullDiagnosticsAsync(document);
+                _othersEdited = document;
+                _othersRefresh.Stop();
+                _othersRefresh.Start();   // restart: once typing pauses
+            }
             if (document.LanguageId == LanguageIds.CSharp)
             {
                 _generatorClient = client;

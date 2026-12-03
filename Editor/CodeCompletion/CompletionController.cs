@@ -60,6 +60,9 @@ public sealed class CompletionController
         // A snippet only goes in with Tab or Enter, as in Visual Studio: typing anything else just carries on typing.
         if (window.CompletionList.SelectedItem is SnippetCompletionData)
             window.Close();
+        // Not one of the item's commit characters (or a suggestion-mode list, where none are): just type it.
+        else if (window.CompletionList.SelectedItem is LspCompletionData data && !data.CommitsOn(e.Text[0]))
+            window.Close();
         else
             window.CompletionList.RequestInsertion(e);
     }
@@ -161,7 +164,7 @@ public sealed class CompletionController
             var editStart = item.Edit is { } edit
                 ? doc.OffsetOf(edit.Range.StartLine, edit.Range.StartChar)
                 : start;
-            data.Add(new LspCompletionData(item, editStart, priority: -rank++, client, doc.Path, highlighter));
+            data.Add(new LspCompletionData(item, editStart, priority: -rank++, client, doc.Path, highlighter, list.SuggestionMode));
         }
 
         // Asked again because the open list was incomplete: refill it rather than open another (no flicker, and the

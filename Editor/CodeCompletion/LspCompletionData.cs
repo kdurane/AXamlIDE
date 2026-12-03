@@ -27,8 +27,9 @@ namespace AXamlIDE.Editor.CodeCompletion;
 /// the item is picked; if not, the item goes in straight away and the rest follows when the server answers.
 /// </summary>
 /// <param name="highlighter">Colours the item's detail (its C# signature) in the description; null leaves it plain.</param>
+/// <param name="suggestionMode">The list is only guesses (<see cref="LspCompletionList.SuggestionMode"/>): no character commits.</param>
 public sealed class LspCompletionData(LspCompletionItem item, int editStartOffset, double priority, LspClient client, string? filePath,
-    CodeHighlighter? highlighter = null)
+    CodeHighlighter? highlighter = null, bool suggestionMode = false)
     : ISymbolCompletionData
 {
     private Task<LspCompletionItem>? _resolved;
@@ -38,6 +39,19 @@ public sealed class LspCompletionData(LspCompletionItem item, int editStartOffse
 
     /// <summary>The server's item, as it came in the list.</summary>
     public LspCompletionItem Item => item;
+
+    /// <summary>
+    /// Whether typing this character while the item is selected puts it in first (as "." after a name does). The item's
+    /// own commit characters, else the server's; a server that says nothing commits on anything, as before. In a
+    /// suggestion-mode list nothing does: "x.Id " offers "id" for a declaration, and "=" must not take it.
+    /// </summary>
+    public bool CommitsOn(char typed)
+    {
+        if (suggestionMode)
+            return false;
+        var characters = item.CommitCharacters ?? (client.AllCommitCharacters.Count > 0 ? client.AllCommitCharacters : null);
+        return characters is null || characters.Contains(typed.ToString());
+    }
 
     public string Label => item.Label;
 

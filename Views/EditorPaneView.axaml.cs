@@ -20,6 +20,7 @@ using AXamlIDE.Editor.ColorSwatches;
 using AXamlIDE.Editor.CodeCompletion;
 using AXamlIDE.Editor.Debugging;
 using AXamlIDE.Editor.Folding;
+using AXamlIDE.Editor.GhostText;
 using AXamlIDE.Editor.GitChanges;
 using AXamlIDE.Services.Git;
 using AXamlIDE.Editor.Indentation;
@@ -185,10 +186,11 @@ public partial class EditorPaneView : UserControl,
         // Not kept in fields: these wire themselves to the editor's events and live as long as it does.
         _ = new ColorSwatchController(_ctx, ColorPopup, ColorPicker);
         _signatureHelp = new SignatureHelpController(_ctx);
+        var ghostText = new GhostTextController(_ctx);   // before snippets: its Tab goes first
         _snippets = new SnippetController(_ctx, services.Snippets, services.Dialogs);
         _completion = new CompletionController(_ctx, _hover, _snippets);
         _snippets.IsCompletionOpen = () => _completion.IsOpen;
-        _ = new TypingController(_ctx, _hover, _completion, _signatureHelp);
+        _ = new TypingController(_ctx, _hover, _completion, _signatureHelp, ghostText);
         _debugValues = new DebugValuesController(_ctx, services.DebugSnapshots, _breakpointMargin);
         _ = new ExceptionHelperController(_ctx, services.DebugSnapshots, EditorOverlay, services.Messenger, services.Clipboard, services.Dialogs);
         _navigation = new NavigationCommands(_ctx, services.Dialogs, services.WorkspaceEdits, services.Navigation);
