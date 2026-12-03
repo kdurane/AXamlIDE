@@ -16,6 +16,8 @@
         <ProjectReference Include="Projects/AXamlIDE.RoslynExtension/AXamlIDE.RoslynExtension.csproj" ReferenceOutputAssembly="false" Private="false" />
         <!-- And the ui_* tools' host, which runs on the user's app's own Avalonia from uihost/ (CopyUiHost). -->
         <ProjectReference Include="Projects/AXamlIDE.UiHost/AXamlIDE.UiHost.csproj" ReferenceOutputAssembly="false" Private="false" />
+        <!-- And the startup hook that keeps the preview's tab and scroll position across updates, from previewhook/ (CopyPreviewHook). -->
+        <ProjectReference Include="Projects/AXamlIDE.PreviewHook/AXamlIDE.PreviewHook.csproj" ReferenceOutputAssembly="false" Private="false" />
         <ProjectReference Include="Projects/AXamlIDE.Core/AXamlIDE.Core.csproj" />
         <Compile Update="Views\EditorPaneView.axaml.cs">
           <DependentUpon>EditorPaneView.axaml</DependentUpon>
@@ -65,6 +67,12 @@
             <UiHostFiles Include="Projects/AXamlIDE.UiHost/bin/$(Configuration)/net8.0/AXamlIDE.UiHost.*" />
         </ItemGroup>
         <Copy SourceFiles="@(UiHostFiles)" DestinationFolder="$(OutDir)uihost" SkipUnchangedFiles="true" />
+    </Target>
+    <Target Name="CopyPreviewHook" AfterTargets="Build">
+        <ItemGroup>
+            <PreviewHookFiles Include="Projects/AXamlIDE.PreviewHook/bin/$(Configuration)/net8.0/AXamlIDE.PreviewHook.*" />
+        </ItemGroup>
+        <Copy SourceFiles="@(PreviewHookFiles)" DestinationFolder="$(OutDir)previewhook" SkipUnchangedFiles="true" />
     </Target>
     <Target Name="CopyRoslynExtension" AfterTargets="Build">
         <ItemGroup>
@@ -144,6 +152,12 @@
             <_UiHostPublishFile Include="Projects/AXamlIDE.UiHost/bin/$(Configuration)/net8.0/AXamlIDE.UiHost.*" Exclude="**/*.pdb" />
             <ResolvedFileToPublish Include="@(_UiHostPublishFile)">
                 <RelativePath>uihost/%(_UiHostPublishFile.Filename)%(_UiHostPublishFile.Extension)</RelativePath>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+                <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+            </ResolvedFileToPublish>
+            <_PreviewHookPublishFile Include="Projects/AXamlIDE.PreviewHook/bin/$(Configuration)/net8.0/AXamlIDE.PreviewHook.*" Exclude="**/*.pdb" />
+            <ResolvedFileToPublish Include="@(_PreviewHookPublishFile)">
+                <RelativePath>previewhook/%(_PreviewHookPublishFile.Filename)%(_PreviewHookPublishFile.Extension)</RelativePath>
                 <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
                 <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
             </ResolvedFileToPublish>

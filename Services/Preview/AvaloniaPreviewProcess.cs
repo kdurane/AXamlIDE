@@ -79,6 +79,10 @@ public sealed class AvaloniaPreviewProcess : IDisposable
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
+            // Keeps the selected tab, scroll position and so on when an update rebuilds the preview's window.
+            var hook = Path.Combine(AppContext.BaseDirectory, "previewhook", "AXamlIDE.PreviewHook.dll");
+            if (File.Exists(hook))
+                startInfo.Environment["DOTNET_STARTUP_HOOKS"] = hook;
             startInfo.ArgumentList.Add("exec");
             startInfo.ArgumentList.Add("--runtimeconfig");
             startInfo.ArgumentList.Add(runtimeConfig);
