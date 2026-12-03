@@ -190,15 +190,16 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="ListBoxItemBackground" Color="{DynamicResource sideBar.background}" />
     <SolidColorBrush x:Key="TreeViewItemForeground" Color="{DynamicResource sideBar.foreground}" />
     <SolidColorBrush x:Key="ListBoxItemForeground" Color="{DynamicResource sideBar.foreground}" />
-    <SolidColorBrush x:Key="DockSurfaceHeaderBrush" Color="{DynamicResource sideBarSectionHeader.background}" />
-    <SolidColorBrush x:Key="DockSurfaceHeaderActiveBrush" Color="{DynamicResource app.panelHeader.activeBackground}" />
+    <SolidColorBrush x:Key="DockSurfaceHeaderBrush" Color="{DynamicResource sideBar.background}" />
+    <!--  The tool title and the selected document tab stay the panel colour (the frame shows focus, Styles/DockStyles.axaml).  -->
+    <SolidColorBrush x:Key="DockSurfaceHeaderActiveBrush" Color="{DynamicResource sideBar.background}" />
     <SolidColorBrush x:Key="DockWindowChromeForegroundBrush" Color="{DynamicResource sideBarSectionHeader.foreground}" />
     <SolidColorBrush x:Key="DockChromeButtonForegroundBrush" Color="{DynamicResource sideBarSectionHeader.foreground}" />
 
     <!--  Tabs  -->
     <SolidColorBrush x:Key="DockTabBackgroundBrush" Color="{DynamicResource tab.inactiveBackground}" />
     <SolidColorBrush x:Key="DockTabForegroundBrush" Color="{DynamicResource tab.inactiveForeground}" />
-    <SolidColorBrush x:Key="DockTabActiveBackgroundBrush" Color="{DynamicResource app.tab.selectedBackground}" />
+    <SolidColorBrush x:Key="DockTabActiveBackgroundBrush" Color="{DynamicResource sideBar.background}" />
     <SolidColorBrush x:Key="DockTabActiveForegroundBrush" Color="{DynamicResource tab.activeForeground}" />
     <SolidColorBrush x:Key="DockTabSelectedForegroundBrush" Color="{DynamicResource tab.activeForeground}" />
     <SolidColorBrush x:Key="DockDocumentTabSelectedForegroundBrush" Color="{DynamicResource tab.activeForeground}" />

@@ -46,6 +46,8 @@
             <Thickness x:Key="DockDocumentTabItemPadding">10,2,6,2</Thickness>
             <!--  No line under the document tabs: the selected tab joins the pane's frame instead (Styles/DockStyles.axaml).  -->
             <x:Double x:Key="DockDocumentTabStripSeparatorSize">0</x:Double>
+            <!--  No line across a tool's title on hover (Dock's PART_Panel divider).  -->
+            <x:Double x:Key="DockToolChromeDividerThickness">0</x:Double>
             <Thickness x:Key="DockToolTabItemPadding">10,2,10,2</Thickness>
             <Thickness x:Key="DockToolTabItemSelectedPadding">10,2,10,2</Thickness>
             <x:Double x:Key="TreeViewItemIndent">4</x:Double>

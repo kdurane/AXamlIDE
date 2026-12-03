@@ -118,7 +118,10 @@
         <Setter Property="BorderThickness" Value="1,1,1,0" />
         <Setter Property="CornerRadius" Value="4,4,0,0" />
         <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}" />
-        <Setter Property="Background" Value="{DynamicResource PaneGapBackgroundBrush}" />
+    </Style>
+    <!--  The selected tab is the colour of the pane it opens into (also under the pointer).  -->
+    <Style Selector="DocumentTabStripItem:selected, DocumentTabStripItem:selected:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppDocumentBarBackgroundBrush}" />
     </Style>
 
     <!--
@@ -129,9 +132,23 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}" />
     </Style>
+    <!--
+        The title box: rounded top corners, its colour on the border (the grip inside is see-through, or its square
+        corners would show), and no hover: Dock's PART_Panel behind it shows on pointer-over, so it stays hidden.
+    -->
     <Style Selector="ToolChromeControl /template/ Border#PART_Border">
         <Setter Property="CornerRadius" Value="4,4,0,0" />
         <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource DockSurfacePanelBrush}" />
+        <!--  Dock's styles keep the grip's own background (they outrank ours), so it's inset clear of the curve.  -->
+        <Setter Property="Padding" Value="1,1,1,0" />
+    </Style>
+    <Style Selector="ToolChromeControl /template/ Grid#PART_Grip, ToolChromeControl:active /template/ Grid#PART_Grip">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ToolChromeControl /template/ Panel#PART_Panel, ToolChromeControl:pointerover /template/ Panel#PART_Panel">
+        <Setter Property="IsVisible" Value="False" />
+        <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="ToolControl /template/ Border#PART_Border">
         <Setter Property="BorderThickness" Value="1,0,1,1" />
@@ -153,7 +170,9 @@
     <Style Selector="ToolTabStripItem:selected">
         <Setter Property="BorderThickness" Value="1,0,1,1" />
         <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}" />
-        <Setter Property="Background" Value="{DynamicResource PaneGapBackgroundBrush}" />
+    </Style>
+    <Style Selector="ToolTabStripItem:selected, ToolTabStripItem:selected:pointerover">
+        <Setter Property="Background" Value="{DynamicResource DockSurfacePanelBrush}" />
     </Style>
     <Style Selector="ToolTabStripItem:selected /template/ Border">
         <Setter Property="CornerRadius" Value="0,0,4,4" />
