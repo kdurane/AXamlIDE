@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Remote.Protocol;
 using Avalonia.Remote.Protocol.Designer;
 using Avalonia.Remote.Protocol.Input;
@@ -20,6 +23,7 @@ public sealed class AvaloniaPreviewProcess : IDisposable
     private Process? _process;
     private IDisposable? _listener;
     private IAvaloniaRemoteTransportConnection? _connection;
+    private PreviewHookChannel? _hook;
     private TaskCompletionSource? _connecting;   // StartAsync waiting for the host to connect
     private readonly ConcurrentQueue<string> _processOutput = new();
     private bool _disposed;
@@ -81,8 +85,13 @@ public sealed class AvaloniaPreviewProcess : IDisposable
             };
             // Keeps the selected tab, scroll position and so on when an update rebuilds the preview's window.
             var hook = Path.Combine(AppContext.BaseDirectory, "previewhook", "AXamlIDE.PreviewHook.dll");
+            // It also answers click-to-code's questions, over its own channel.
             if (File.Exists(hook))
+            {
+                _hook = new PreviewHookChannel();
                 startInfo.Environment["DOTNET_STARTUP_HOOKS"] = hook;
+                startInfo.Environment[PreviewHookChannel.EnvironmentVariable] = _hook.EnvironmentValue;
+            }
             startInfo.ArgumentList.Add("exec");
             startInfo.ArgumentList.Add("--runtimeconfig");
             startInfo.ArgumentList.Add(runtimeConfig);
@@ -136,6 +145,33 @@ public sealed class AvaloniaPreviewProcess : IDisposable
     }
 
 
+    /// <summary>The document's control at a point of the page (its coordinates, as for input); null if the hook can't tell.</summary>
+    public Task<PreviewElement?> HitTestAsync(double x, double y)
+        => AskAsync(FormattableString.Invariant($"hit {x:0.##} {y:0.##}"));
+
+    /// <summary>
+    /// Where the first of these elements that has a control on show is: each "line:column" (as Avalonia gives them) or
+    /// "root". Null when none is shown (an unselected tab's content...) or the hook can't tell.
+    /// </summary>
+    public Task<PreviewElement?> FindAsync(IEnumerable<string> positions)
+        => AskAsync("find " + string.Join(' ', positions));
+
+    private async Task<PreviewElement?> AskAsync(string request)
+    {
+        if (_hook is not { } hook || await hook.RequestAsync(request) is not { } answer)
+            return null;
+        var parts = answer.Split(' ');
+        static double D(string text) => double.Parse(text, CultureInfo.InvariantCulture);
+        return parts switch
+        {
+            ["el", var line, var column, var x, var y, var w, var h] => new PreviewElement(PreviewElementKind.Element,
+                int.Parse(line, CultureInfo.InvariantCulture), int.Parse(column, CultureInfo.InvariantCulture), new Rect(D(x), D(y), D(w), D(h))),
+            ["root", var x, var y, var w, var h] => new PreviewElement(PreviewElementKind.Root, 0, 0, new Rect(D(x), D(y), D(w), D(h))),
+            ["nosource"] => new PreviewElement(PreviewElementKind.NoSource, 0, 0, default),
+            _ => null
+        };
+    }
+
     public async Task SetScalingAsync(double scaling)
     {
         if (!double.IsFinite(scaling) || scaling <= 0)
@@ -161,6 +197,8 @@ public sealed class AvaloniaPreviewProcess : IDisposable
         _connecting = null;
         _listener?.Dispose();
         _listener = null;
+        _hook?.Dispose();
+        _hook = null;
 
         if (_connection is { } connection)
         {

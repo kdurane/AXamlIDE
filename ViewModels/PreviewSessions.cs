@@ -57,6 +57,9 @@ public sealed class PreviewSessions : IDisposable
         return preview;
     }
 
+    /// <summary>The document's preview if it has been made (its tab has shown it), else null.</summary>
+    public PreviewPaneViewModel? Find(OpenDocument document) => _previews.GetValueOrDefault(document);
+
     public void Dispose()
     {
         foreach (var preview in _previews.Values)

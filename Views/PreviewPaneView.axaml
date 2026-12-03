@@ -5,6 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:design="using:AXamlIDE.SampleData"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shell="using:AXamlIDE.Shell"
     xmlns:stylefolder="using:AXamlIDE.Styles"
     xmlns:views="using:AXamlIDE.Views"
     xmlns:vm="using:AXamlIDE.ViewModels"
@@ -24,6 +25,13 @@
                 HorizontalAlignment="Right"
                 Orientation="Horizontal"
                 Spacing="8">
+                <ToggleButton
+                    Name="SelectModeButton"
+                    Padding="6,2"
+                    shell:KeyMap.CommandId="View.SelectInPreview"
+                    shell:KeyMap.ShortcutTip="Select an element: click a control to go to its XAML (Ctrl+click always does)"
+                    Content="Select"
+                    IsChecked="{Binding IsSelectMode}" />
                 <TextBlock
                     VerticalAlignment="Center"
                     Foreground="{DynamicResource ThemeForegroundBrush}"
@@ -76,11 +84,23 @@
                 VerticalContentAlignment="Center"
                 HorizontalScrollBarVisibility="Auto"
                 VerticalScrollBarVisibility="Auto">
-                <views:SkImageControl
-                    Name="PreviewImage"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Stretch="Fill" />
+                <!--  The page, with click-to-code's outlines over it: the caret's element, and the control under the mouse in select mode.  -->
+                <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <views:SkImageControl Name="PreviewImage" Stretch="Fill" />
+                    <Canvas Name="OutlineLayer" IsHitTestVisible="False">
+                        <Rectangle
+                            Name="SelectedOutline"
+                            IsVisible="False"
+                            Stroke="{DynamicResource PaneFocusBorderBrush}"
+                            StrokeThickness="2" />
+                        <Rectangle
+                            Name="HoverOutline"
+                            IsVisible="False"
+                            Stroke="{DynamicResource PaneFocusBorderBrush}"
+                            StrokeDashArray="3,2"
+                            StrokeThickness="1" />
+                    </Canvas>
+                </Panel>
             </ScrollViewer>
             <Border
                 MaxWidth="500"

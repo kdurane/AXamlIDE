@@ -8,6 +8,7 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Dialogs;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Languages;
+using AXamlIDE.ViewModels;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 
@@ -23,8 +24,22 @@ public sealed partial class DocumentCommands(
     DocumentSaveService saver,
     LanguageSessionService languages,
     IDialogService dialogs,
-    IMessenger messenger)
+    IMessenger messenger,
+    PreviewSessions previews)
 {
+    /// <summary>
+    /// View > Select Element in Preview (Ctrl+Shift+C, the browsers' key): the selected AXAML tab's preview select mode
+    /// on or off. Its preview's own Select button toggles the same thing.
+    /// </summary>
+    [RelayCommand]
+    private void TogglePreviewSelect()
+    {
+        if (documents.Active is { } active && previews.Find(active) is { } preview)
+            preview.IsSelectMode = !preview.IsSelectMode;
+        else
+            messenger.Send(new StatusMessage("Select Element works in an AXAML file's preview."));
+    }
+
     [RelayCommand]
     private Task SaveDocumentAsync(OpenDocument? document)
         => (document ?? documents.Active) is { } target ? saver.SaveAsync(target) : Task.CompletedTask;

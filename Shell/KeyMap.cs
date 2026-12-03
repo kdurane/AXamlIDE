@@ -39,12 +39,15 @@ public sealed record KeyMapEntry(Shortcut Shortcut, IReadOnlyList<KeyGesture> St
 /// </summary>
 public sealed class KeyMap
 {
-    /// <summary>For menu items without a Command (they use Click): which command's key to show beside it.</summary>
+    /// <summary>
+    /// For menu items and buttons without the catalog's Command (they use Click, or a per-tab toggle): which command's
+    /// key to show beside it, or in its <see cref="ShortcutTipProperty"/> tooltip.
+    /// </summary>
     public static readonly AttachedProperty<string?> CommandIdProperty =
-        AvaloniaProperty.RegisterAttached<KeyMap, MenuItem, string?>("CommandId");
+        AvaloniaProperty.RegisterAttached<KeyMap, Control, string?>("CommandId");
 
-    public static string? GetCommandId(MenuItem item) => item.GetValue(CommandIdProperty);
-    public static void SetCommandId(MenuItem item, string? value) => item.SetValue(CommandIdProperty, value);
+    public static string? GetCommandId(Control item) => item.GetValue(CommandIdProperty);
+    public static void SetCommandId(Control item, string? value) => item.SetValue(CommandIdProperty, value);
 
     /// <summary>
     /// A button's tooltip, used instead of ToolTip.Tip: the key of the button's Command in the active keymap is added
@@ -150,6 +153,7 @@ public sealed class KeyMap
             ["View.TogglePanel"] = (shell.TogglePanelCommand, null),
             ["View.ResetWindowLayout"] = (shell.ResetWindowLayoutCommand, null),
             ["View.Claude"] = (shell.ShowClaudeCommand, null),
+            ["View.SelectInPreview"] = (documents.TogglePreviewSelectCommand, null),
 
             ["Claude.NewChat"] = (shell.NewClaudeChatCommand, null),
             ["Git.GenerateCommitMessage"] = (shell.Git.GenerateCommitMessageCommand, null),
@@ -353,7 +357,8 @@ public sealed class KeyMap
     /// Keys the terminal keeps even when a shortcut uses them, like Rider's "Override IDE shortcuts": typing, and
     /// Ctrl or Alt with a letter or digit (Ctrl+R history search, Ctrl+K cut, Alt+B back a word, Ctrl+P in readline).
     /// Function keys, Ctrl+Shift, Ctrl+Alt, Ctrl+` and Ctrl+Tab still reach the IDE, so Search Everywhere, the
-    /// command palette, the debugger and moving between panels work from the terminal.
+    /// command palette, the debugger and moving between panels work from the terminal; except Ctrl+Shift+C and
+    /// Ctrl+Shift+V, a Linux terminal's copy and paste.
     /// </summary>
     private static bool BelongsToShell(KeyEventArgs e)
     {
@@ -364,6 +369,7 @@ public sealed class KeyMap
         {
             KeyModifiers.None or KeyModifiers.Shift => true,
             KeyModifiers.Control or KeyModifiers.Alt => letterOrDigit,
+            KeyModifiers.Control | KeyModifiers.Shift => e.Key is Key.C or Key.V,
             _ => false
         };
     }
@@ -399,7 +405,7 @@ public sealed class KeyMap
     {
         if (button is not ICommandSource source || GetShortcutTip(button) is not { } tip)
             return;
-        var id = IdFor(source.Command, source.CommandParameter);
+        var id = GetCommandId(button) ?? IdFor(source.Command, source.CommandParameter);
         var entry = Entries.FirstOrDefault(e => e.Info.Id == id);
         ToolTip.SetTip(button, entry is null ? tip : $"{tip} ({entry.Shortcut})");
     }

@@ -39,6 +39,7 @@
     "View.Terminal": "Ctrl+`",
     "View.TogglePanel": "Ctrl+J",
     "View.Claude": "Ctrl+Alt+I",               // VS Code's Open Chat
+    "View.SelectInPreview": "Ctrl+Shift+C",    // the browsers' "select an element" key
 
     // ---- Claude and Git (VS Code has no default key for these)
     "Claude.NewChat": "Ctrl+Alt+N",

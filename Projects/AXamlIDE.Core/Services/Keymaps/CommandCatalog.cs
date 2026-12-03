@@ -86,6 +86,7 @@ public static class CommandCatalog
         new("View.TogglePanel", "Show/Hide Panel", "Show or hide the bottom panel (Problems, Output, Terminal...)."),
         new("View.ResetWindowLayout", "Reset Window Layout", "Put every panel back where it started, at its first size, and floating tabs back in the main window."),
         new("View.Claude", "Claude", "Open the Claude tab and type a message."),
+        new("View.SelectInPreview", "Select Element in Preview", "Turn the AXAML preview's select mode on or off: clicking a control in the preview goes to its XAML (Ctrl+click always does)."),
 
         // ---- Claude
         new("Claude.NewChat", "New Claude Chat", "Start a new conversation in the Claude tab."),

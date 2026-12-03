@@ -33,8 +33,8 @@ internal static class PreviewState
     public static void Register()
     {
         foreach (var (owner, property) in Remembered)
-            property.Changed.AddClassHandler<Control>((control, e) => OnChanged(control, property, e.NewValue));
-        Control.LoadedEvent.AddClassHandler<Control>((control, _) => OnLoaded(control));
+            property.Changed.AddClassHandler<Control>((control, e) => StartupHook.Guard(() => OnChanged(control, property, e.NewValue)));
+        Control.LoadedEvent.AddClassHandler<Control>((control, _) => StartupHook.Guard(() => OnLoaded(control)));
     }
 
     private static void OnChanged(Control control, AvaloniaProperty property, object? value)

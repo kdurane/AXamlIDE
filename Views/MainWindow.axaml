@@ -140,6 +140,7 @@
                                 Header="R_un and Debug" />
                             <MenuItem Command="{Binding Git.ShowGraphCommand}" Header="Git Gra_ph" />
                             <MenuItem Command="{Binding Properties.ShowCommand}" Header="P_roperties" />
+                            <MenuItem Command="{Binding DocumentCommands.TogglePreviewSelectCommand}" Header="Select Ele_ment in Preview" />
                             <Separator />
                             <MenuItem
                                 Command="{Binding ShowToolCommand}"

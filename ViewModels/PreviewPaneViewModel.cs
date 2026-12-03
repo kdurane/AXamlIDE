@@ -30,7 +30,7 @@ namespace AXamlIDE.ViewModels;
 /// there), so after <see cref="RecycleAfterUpdates"/> updates a fresh host is started alongside, given the same
 /// XAML and zoom, and swapped in once it has drawn; the old one shows its picture until then.
 /// </summary>
-public sealed class PreviewPaneViewModel : ObservableObject, IDisposable
+public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 {
     /// <summary>About 3 MB of host memory per update for a small file; more for a big one.</summary>
     private const int RecycleAfterUpdates = 100;
@@ -71,6 +71,7 @@ public sealed class PreviewPaneViewModel : ObservableObject, IDisposable
 
         document.Document.Changed += OnDocumentChanged;
         _previewUpdateTimer.Tick += OnPreviewUpdateTimer;
+        messenger.Register<PreviewPaneViewModel, EditorStateChangedMessage>(this, (preview, _) => preview.OnEditorStateChanged());
         if (!Avalonia.Controls.Design.IsDesignMode)   // no designer host inside the designer
             _ = UpdatePreviewAsync();
     }
@@ -166,6 +167,8 @@ public sealed class PreviewPaneViewModel : ObservableObject, IDisposable
             return;
         _isDisposed = true;
         _previewUpdateTimer.Stop();
+        _outlineTimer?.Stop();
+        _messenger.UnregisterAll(this);
         Document.Document.Changed -= OnDocumentChanged;
         _process.Dispose();
     }
@@ -183,8 +186,6 @@ public sealed class PreviewPaneViewModel : ObservableObject, IDisposable
         _previewUpdateTimer.Stop();
         _ = UpdatePreviewAsync();
     }
-
-    private string GetPreviewXaml(string xaml) => PreviewThemeVariant.Apply(xaml, SelectedTheme);
 
     /// <summary>
     /// Send the document to the designer host (starting it first if needed), unless the host already has
@@ -204,7 +205,10 @@ public sealed class PreviewPaneViewModel : ObservableObject, IDisposable
             if (IsStale())
                 return;
 
-            var xaml = GetPreviewXaml(Document.Document.Text);
+            var text = Document.Document.Text;
+            var textVersion = Document.Document.Version;
+            var source = new PreviewSource(text, PreviewThemeVariant.Edits(text, SelectedTheme));
+            var xaml = source.Text;
             if (_process.IsReady && xaml == _sentXaml && _target?.IsCurrent == true)
                 return;   // the host already shows this text, from the current build
 
@@ -230,6 +234,7 @@ public sealed class PreviewPaneViewModel : ObservableObject, IDisposable
 
             await _process.UpdateXamlAsync(target.XamlAssemblyPath, Document.Path, xaml);
             _sentXaml = xaml;
+            Sent(source, textVersion);
             if (++_updates >= RecycleAfterUpdates)
                 _ = RecycleAsync();
         }
@@ -324,6 +329,7 @@ public sealed class PreviewPaneViewModel : ObservableObject, IDisposable
             return;   // a late frame from a closed tab's host
 
         RaiseFrameChanged(frame);
+        QueueOutlines();   // the controls may have moved
         IsMessageVisible = frame is null || _isPausedForBuild;
         if (frame is null && string.IsNullOrEmpty(Message))
             Message = "Waiting for preview frame...";

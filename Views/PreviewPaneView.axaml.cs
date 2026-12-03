@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -38,6 +40,7 @@ public partial class PreviewPaneView : UserControl
     private string _zoom = DefaultZoom;     // the current choice: "137%", "Fit All", "Fit to Width"
     private double _wheelRemainder;         // smooth-scrolling touchpads send fractions of a notch
     private bool _settingZoomBox;
+    private bool _selectPress;              // the left button went down to select an element, not on the page
 
     public PreviewPaneView()
     {
@@ -55,13 +58,14 @@ public partial class PreviewPaneView : UserControl
         PreviewThemeComboBox.SelectionChanged += OnPreviewThemeSelectionChanged;
         PreviewViewport.SizeChanged += OnPreviewViewportSizeChanged;
 
-        PreviewImage.PointerMoved += (_, e) => SendPointer(e, new RemoteInput.PointerMovedEventMessage());
-        PreviewImage.PointerPressed += (_, e) => SendPointer(e, new RemoteInput.PointerPressedEventMessage
-        { Button = ToRemoteButton(e.GetCurrentPoint(PreviewImage).Properties.PointerUpdateKind) });
-        PreviewImage.PointerReleased += (_, e) => SendPointer(e, new RemoteInput.PointerReleasedEventMessage
-        { Button = ToRemoteButton(e.InitialPressMouseButton) });
+        PreviewImage.PointerMoved += OnPreviewPointerMoved;
+        PreviewImage.PointerPressed += OnPreviewPointerPressed;
+        PreviewImage.PointerReleased += OnPreviewPointerReleased;
         PreviewImage.PointerExited += (_, _) =>
-        _viewModel?.SendInputAsync(new RemoteInput.PointerMovedEventMessage { X = -1, Y = -1 });
+        {
+            _viewModel?.HoverAt(null);
+            _viewModel?.SendInputAsync(new RemoteInput.PointerMovedEventMessage { X = -1, Y = -1 });
+        };
 
         PreviewImage.PointerWheelChanged += (_, e) =>
         {
@@ -127,6 +131,71 @@ public partial class PreviewPaneView : UserControl
         return [.. result];
     }
 
+    // ------------------------------------------------------- mouse: the page's, or click-to-code's
+
+    private void OnPreviewPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_viewModel is { IsSelectMode: true } && PreviewImage.Source is not null)
+            _viewModel.HoverAt(ToPagePoint(e));
+        else
+            SendPointer(e, new RemoteInput.PointerMovedEventMessage());
+    }
+
+    /// <summary>In select mode, or with Ctrl, a left click goes to the element's code instead of the page.</summary>
+    private void OnPreviewPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        var properties = e.GetCurrentPoint(PreviewImage).Properties;
+        if (_viewModel is not null && PreviewImage.Source is not null && properties.IsLeftButtonPressed
+            && (_viewModel.IsSelectMode || e.KeyModifiers == KeyModifiers.Control))
+        {
+            _selectPress = true;
+            e.Handled = true;
+            _ = _viewModel.SelectAtAsync(ToPagePoint(e));
+            return;
+        }
+        SendPointer(e, new RemoteInput.PointerPressedEventMessage { Button = ToRemoteButton(properties.PointerUpdateKind) });
+    }
+
+    private void OnPreviewPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_selectPress)
+        {
+            _selectPress = false;   // the page never saw the press, so it doesn't get the release either
+            e.Handled = true;
+            return;
+        }
+        SendPointer(e, new RemoteInput.PointerReleasedEventMessage { Button = ToRemoteButton(e.InitialPressMouseButton) });
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PreviewPaneViewModel.IsSelectMode) && _viewModel is { IsSelectMode: true })
+            _ = _viewModel.SendInputAsync(new RemoteInput.PointerMovedEventMessage { X = -1, Y = -1 });   // the page's hover ends
+        if (e.PropertyName is nameof(PreviewPaneViewModel.SelectedBounds) or nameof(PreviewPaneViewModel.HoverBounds)
+            or nameof(PreviewPaneViewModel.IsSelectMode))
+            UpdateOutlines();
+    }
+
+    /// <summary>The outlines are in the page's coordinates; the picture is the page at the zoom.</summary>
+    private void UpdateOutlines()
+    {
+        var shown = PreviewImage.Source is not null && _viewModel is not null;
+        var zoom = _viewModel is null ? 1 : _viewModel.Scaling / GetPreviewRenderScaling();
+        Place(SelectedOutline, shown ? _viewModel!.SelectedBounds : null, zoom);
+        Place(HoverOutline, shown && _viewModel!.IsSelectMode ? _viewModel.HoverBounds : null, zoom);
+
+        static void Place(Rectangle outline, Rect? bounds, double zoom)
+        {
+            outline.IsVisible = bounds is not null;
+            if (bounds is not { } b)
+                return;
+            Canvas.SetLeft(outline, b.X * zoom);
+            Canvas.SetTop(outline, b.Y * zoom);
+            outline.Width = Math.Max(b.Width * zoom, 1);
+            outline.Height = Math.Max(b.Height * zoom, 1);
+        }
+    }
+
     private void SendPointer(PointerEventArgs e, RemoteInput.PointerEventMessageBase message)
     {
         if (_viewModel is null || PreviewImage.Source is null)
@@ -150,6 +219,7 @@ public partial class PreviewPaneView : UserControl
         if (_viewModel is not null)
         {
             _viewModel.FrameChanged -= OnFrameChanged;
+            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         }
 
         _viewModel = DataContext as PreviewPaneViewModel;
@@ -157,6 +227,7 @@ public partial class PreviewPaneView : UserControl
         if (_viewModel is not null)
         {
             _viewModel.FrameChanged += OnFrameChanged;
+            _viewModel.PropertyChanged += OnViewModelPropertyChanged;
             _viewModel.SelectedTheme = GetComboBoxSelection(PreviewThemeComboBox) ?? "No theme";
 
             // Catch up with the frame it may already have, and the zoom chosen for the file.
@@ -172,6 +243,7 @@ public partial class PreviewPaneView : UserControl
     private void OnFrameChanged(RawImageData? frame)
     {
         PreviewImage.Source = frame;
+        UpdateOutlines();
 
         if (frame is null)
         {

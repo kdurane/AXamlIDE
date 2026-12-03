@@ -46,6 +46,7 @@
     "View.Terminal": "Ctrl+`",
     "View.TestExplorer": "Ctrl+E, T",
     "View.Claude": "Ctrl+\\, Ctrl+C",     // VS's GitHub Copilot Chat window
+    "View.SelectInPreview": "Ctrl+Shift+C",    // the browsers' "select an element" key
     "View.TogglePanel": "Ctrl+Shift+F12",   // Rider's Hide All Tool Windows; VS has none, and Ctrl+J is Insert Snippet here
 
     // ---- Navigate
