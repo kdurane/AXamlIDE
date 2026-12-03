@@ -217,7 +217,8 @@ public sealed partial class LspClient
                 : null,
             Command: i.TryGetProperty("command", out var command) && command.ValueKind == JsonValueKind.Object ? command : null,
             // The response is already a clone (see HandleResponse), so this outlives the message.
-            Raw: i);
+            Raw: i,
+            Preselect: i.TryGetProperty("preselect", out var preselect) && preselect.ValueKind == JsonValueKind.True);
     }
 
     /// <summary>An inlay hint; its label is a string or a list of parts (joined). Null when it has no position or text.</summary>

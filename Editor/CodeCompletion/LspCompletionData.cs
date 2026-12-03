@@ -36,6 +36,9 @@ public sealed class LspCompletionData(LspCompletionItem item, int editStartOffse
 
     public IImage? Image => SymbolIconImages.For(IconKey);
 
+    /// <summary>The server's item, as it came in the list.</summary>
+    public LspCompletionItem Item => item;
+
     public string Label => item.Label;
 
     public string? LabelNote => item.LabelDescription is { Length: > 0 } description ? description : null;

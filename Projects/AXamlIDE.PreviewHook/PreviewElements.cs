@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AXamlIDE.PreviewHook;
@@ -18,9 +19,13 @@ internal static class PreviewElements
     private static Window? _window;      // the preview's current window: the host makes a new one for every update
     private static string? _documentUri; // the XAML it was loaded from, as XamlSourceInfo names it
 
+    /// <summary>The UI thread's dispatcher, taken on that thread once a window has loaded; null before.</summary>
+    public static Dispatcher? Dispatcher { get; private set; }
+
     public static void Register()
         => Control.LoadedEvent.AddClassHandler<Window>((window, _) => StartupHook.Guard(() =>
         {
+            Dispatcher = Dispatcher.UIThread;   // we're on the UI thread here, so this is safe
             _window = window;
             _documentUri = null;
         }));

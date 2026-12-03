@@ -30,6 +30,17 @@ public class RoslynCompletionTests
     }
 
     [Fact]
+    public void Preselect_marks_the_item_that_fits_the_parameter()
+    {
+        // Roslyn's answer to "(" before an enum parameter: the enum's type is preselected, the rest aren't.
+        var kind = LspClient.ParseCompletionItem(Json("""{ "label": "Kind", "kind": 13, "preselect": true }"""));
+        var other = LspClient.ParseCompletionItem(Json("""{ "label": "async", "kind": 14 }"""));
+
+        Assert.True(kind.Preselect);
+        Assert.False(other.Preselect);
+    }
+
+    [Fact]
     public void Override_completion_command_is_a_complex_edit()
     {
         var item = LspClient.ParseCompletionItem(Json("""

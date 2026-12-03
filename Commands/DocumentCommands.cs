@@ -40,6 +40,16 @@ public sealed partial class DocumentCommands(
             messenger.Send(new StatusMessage("Select Element works in an AXAML file's preview."));
     }
 
+    /// <summary>View > Restart Preview: a fresh designer host for the selected AXAML tab (its pane has the button too).</summary>
+    [RelayCommand]
+    private void RestartPreview()
+    {
+        if (documents.Active is { } active && previews.Find(active) is { } preview)
+            preview.Restart();
+        else
+            messenger.Send(new StatusMessage("Restart Preview works in an AXAML file's preview."));
+    }
+
     [RelayCommand]
     private Task SaveDocumentAsync(OpenDocument? document)
         => (document ?? documents.Active) is { } target ? saver.SaveAsync(target) : Task.CompletedTask;

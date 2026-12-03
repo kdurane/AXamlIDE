@@ -141,6 +141,11 @@ public sealed class CompletionController
         var items = list.Items;
         if (items.Count == 0)
             return;
+        // Roslyn opens a list for "(", "," and so on in an argument list. As in Visual Studio, it only shows when there is
+        // something that fits the parameter (an enum's members...); otherwise parameter info is enough, not every type A-Z.
+        var preselected = items.FirstOrDefault(i => i.Preselect);
+        if (preselected is null && IsArgumentListTrigger(doc.Document, caret, triggerChar))
+            return;
 
         // The server knows where the word being completed starts; otherwise walk back over name characters.
         var start = items[0].Edit is { } first
@@ -178,7 +183,23 @@ public sealed class CompletionController
         window.CompletionList.SelectionChanged += (_, _) => (window.CompletionList.SelectedItem as LspCompletionData)?.Resolve();
 
         ShowCompletionWindow(window, doc, start, caret);
+        if (preselected is not null && data.OfType<LspCompletionData>().FirstOrDefault(d => ReferenceEquals(d.Item, preselected)) is { } pick)
+            window.CompletionList.SelectedItem = pick;
         _incompleteWindow = list.IsIncomplete ? window : null;
+    }
+
+    /// <summary>"(", "[" or "," typed, or a space after one of them: the start of an argument (or of an index, or a
+    /// tuple's next element).</summary>
+    private static bool IsArgumentListTrigger(TextDocument document, int caret, string? triggerChar)
+    {
+        if (triggerChar is "(" or "[" or ",")
+            return true;
+        if (triggerChar != " ")
+            return false;
+        var at = caret - 1;
+        while (at > 0 && char.IsWhiteSpace(document.GetCharAt(at - 1)))
+            at--;
+        return at > 0 && document.GetCharAt(at - 1) is '(' or '[' or ',';
     }
 
     /// <summary>Swap the open list's items for a new answer, keeping the filters (the kinds picked, the word typed so far).</summary>

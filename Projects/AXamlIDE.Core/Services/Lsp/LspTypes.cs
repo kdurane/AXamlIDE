@@ -42,6 +42,8 @@ public sealed record LspTextEdit(LspRange Range, string NewText);
 /// <param name="AdditionalEdits">Made along with the completion, elsewhere in the file: the using for that namespace.</param>
 /// <param name="Command">Run after inserting it (Roslyn's override completion, see <see cref="RoslynCompletion"/>).</param>
 /// <param name="Raw">The server's object, sent back as-is to resolve it.</param>
+/// <param name="Preselect">The server's pick for this spot (Roslyn: the item that fits the expected type, as an enum
+/// member for an enum parameter): the list starts on it.</param>
 public sealed record LspCompletionItem(
     string Label,
     int Kind,
@@ -54,7 +56,8 @@ public sealed record LspCompletionItem(
     string? LabelDescription = null,
     IReadOnlyList<LspTextEdit>? AdditionalEdits = null,
     JsonElement? Command = null,
-    JsonElement? Raw = null);
+    JsonElement? Raw = null,
+    bool Preselect = false);
 
 /// <summary>A completion list. Incomplete means the server left items out (too many, or still loading): ask again as
 /// more of the word is typed.</summary>

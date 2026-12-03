@@ -154,6 +154,7 @@ public sealed class KeyMap
             ["View.ResetWindowLayout"] = (shell.ResetWindowLayoutCommand, null),
             ["View.Claude"] = (shell.ShowClaudeCommand, null),
             ["View.SelectInPreview"] = (documents.TogglePreviewSelectCommand, null),
+            ["View.RestartPreview"] = (documents.RestartPreviewCommand, null),
 
             ["Claude.NewChat"] = (shell.NewClaudeChatCommand, null),
             ["Git.GenerateCommitMessage"] = (shell.Git.GenerateCommitMessageCommand, null),

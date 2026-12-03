@@ -87,6 +87,7 @@ public static class CommandCatalog
         new("View.ResetWindowLayout", "Reset Window Layout", "Put every panel back where it started, at its first size, and floating tabs back in the main window."),
         new("View.Claude", "Claude", "Open the Claude tab and type a message."),
         new("View.SelectInPreview", "Select Element in Preview", "Turn the AXAML preview's select mode on or off: clicking a control in the preview goes to its XAML (Ctrl+click always does)."),
+        new("View.RestartPreview", "Restart Preview", "Start the AXAML preview's designer host again, for when it crashed or stopped updating."),
 
         // ---- Claude
         new("Claude.NewChat", "New Claude Chat", "Start a new conversation in the Claude tab."),

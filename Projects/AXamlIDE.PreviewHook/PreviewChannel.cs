@@ -45,9 +45,14 @@ internal static class PreviewChannel
 
     private static string OnUiThread(string[] request)
     {
+        // Never Dispatcher.UIThread from here: the first thread to touch it becomes Avalonia's UI thread, and we connect
+        // before the host's Main has started Avalonia. Taking it then made the host crash on its first XAML
+        // ("a different thread owns it"). Until a preview window has loaded there is nothing to answer anyway.
+        if (PreviewElements.Dispatcher is not { } dispatcher)
+            return "none";
         var answer = "none";
-        using var done = new ManualResetEventSlim();
-        Dispatcher.UIThread.Post(() =>
+        var done = new ManualResetEventSlim();   // not disposed: a late answer (after the timeout) still sets it
+        dispatcher.Post(() =>
         {
             StartupHook.Guard(() => answer = PreviewElements.Answer(request));
             done.Set();

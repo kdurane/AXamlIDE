@@ -160,6 +160,22 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     }
 
 
+    /// <summary>
+    /// Restart Preview (the pane's button, View > Restart Preview): a fresh designer host, for one that crashed, hung or
+    /// went odd. The last picture stays until the new host draws.
+    /// </summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    public void Restart()
+    {
+        if (_isDisposed || Avalonia.Controls.Design.IsDesignMode)
+            return;
+        _requestVersion++;   // an update still starting the old host gives up
+        _process.Stop();
+        _target = null;
+        _sentXaml = null;
+        _ = UpdatePreviewAsync();
+    }
+
     /// <summary>The tab closed (or the app is exiting): its designer host goes with it.</summary>
     public void Dispose()
     {
