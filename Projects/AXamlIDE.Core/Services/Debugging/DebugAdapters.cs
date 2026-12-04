@@ -27,13 +27,16 @@ public enum DebuggerChoice
 /// Raw View), so the IDE takes them as they come rather than working them out (see IDebugEvaluator.FormatsValues).</param>
 /// <param name="DecompilesExternalCode">With Just My Code off it decompiles code that has no PDB when it reaches it,
 /// and answers SharpDbg's resolveStackFrame request (decompile one Call Stack frame): see DecompiledSources.</param>
+/// <param name="PicksLambdaOnLine">Given only a line, it puts the breakpoint in a lambda on that line rather than on the
+/// statement (SharpDbg 0.1.20), so the IDE also sends the statement's column: see ProgramSymbols.StatementColumn.</param>
 public sealed record DebugAdapter(
     string Name,
     string FileName,
     IReadOnlyList<string> Arguments,
     bool RunsInTerminal,
     bool FormatsValues,
-    bool DecompilesExternalCode = false);
+    bool DecompilesExternalCode = false,
+    bool PicksLambdaOnLine = false);
 
 /// <summary>
 /// The debuggers that come with the IDE (copied next to it at build time), and which one to use:
@@ -97,7 +100,7 @@ public static class DebugAdapters
         else if (!DotNetRuntimes.HasReleased(SharpDbgRuntime))
             return null;
         arguments.AddRange([SharpDbgPath, "--interpreter=vscode"]);
-        return new DebugAdapter("SharpDbg", dotnet, arguments, RunsInTerminal: true, FormatsValues: true, DecompilesExternalCode: true);
+        return new DebugAdapter("SharpDbg", dotnet, arguments, RunsInTerminal: true, FormatsValues: true, DecompilesExternalCode: true, PicksLambdaOnLine: true);
     }
 
     private static string SharpDbgUnavailableReason()

@@ -94,7 +94,7 @@ public static class DecompiledSources
     }
 
     /// <summary>Embedded source's blob: a 4-byte format (0: the text as it is; otherwise its length, deflated), then the text.</summary>
-    private static string Decode(byte[] blob)
+    internal static string Decode(byte[] blob)
     {
         var format = BitConverter.ToInt32(blob, 0);
         if (format == 0)

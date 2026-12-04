@@ -52,6 +52,7 @@ public sealed class DebugValuesController : IDisposable
             ? (frame.Line, frame == stop?.Top)
             : null;
         _statement.Statement = statement;
+        _statement.Span = statement is not null && _snapshots.SelectedFrame is { Column: > 0 } f ? (f.Column, f.EndLine, f.EndColumn) : null;
         _margin.CurrentStatement = statement;
 
         var textView = _ctx.Editor.TextArea.TextView;

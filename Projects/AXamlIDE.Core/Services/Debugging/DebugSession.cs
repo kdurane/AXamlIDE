@@ -80,6 +80,9 @@ public sealed partial class DebugSession : IDisposable
     /// <summary>Only the project's own code is stepped into and shown (the launch's justMyCode; Settings > Debugging).</summary>
     public bool JustMyCode { get; private set; } = true;
 
+    /// <summary>The debugged program's PDBs (from <see cref="StartAsync"/>): breakpoint columns and generated source.</summary>
+    private ProgramSymbols? _symbols;
+
     public async Task StartAsync(
         string programPath,
         string workingDirectory,
@@ -89,6 +92,7 @@ public sealed partial class DebugSession : IDisposable
         CancellationToken cancellationToken = default)
     {
         JustMyCode = justMyCode;
+        _symbols = new ProgramSymbols(programPath);
         using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         linkedCancellation.CancelAfter(TimeSpan.FromSeconds(45));
         var token = linkedCancellation.Token;
@@ -147,14 +151,16 @@ public sealed partial class DebugSession : IDisposable
         {
             source = new { name = Path.GetFileName(sourcePath), path = sourcePath },
             // Only the fields that are set: an empty condition must not reach the adapter as "".
-            breakpoints = distinct.Select(ToDap).ToArray(),
+            breakpoints = distinct.Select(b => ToDap(b, Adapter.PicksLambdaOnLine ? _symbols?.StatementColumn(sourcePath, b.Line) : null)).ToArray(),
             lines = distinct.Select(b => b.Line).ToArray()
         }, cancellationToken);
         return response.RootElement.GetRawText();
 
-        static Dictionary<string, object> ToDap(SourceBreakpoint breakpoint)
+        static Dictionary<string, object> ToDap(SourceBreakpoint breakpoint, int? column)
         {
             var dap = new Dictionary<string, object> { ["line"] = breakpoint.Line };
+            if (column is { } c)
+                dap["column"] = c;   // the statement, not a lambda in it (DebugAdapter.PicksLambdaOnLine)
             if (!string.IsNullOrWhiteSpace(breakpoint.Condition))
                 dap["condition"] = breakpoint.Condition.Trim();
             if (!string.IsNullOrWhiteSpace(breakpoint.HitCondition))

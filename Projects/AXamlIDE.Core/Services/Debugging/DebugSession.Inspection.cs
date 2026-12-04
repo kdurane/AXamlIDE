@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using System.Text.Json;
@@ -7,7 +8,9 @@ using System.Threading.Tasks;
 
 namespace AXamlIDE.Services.Debugging;
 
-public sealed record DebugFrame(int Id, string Name, string? Path, int Line);
+/// <summary>A stack frame. Column, EndLine and EndColumn (from 1, end exclusive; 0 when the debugger didn't say) mark the
+/// part of the line that's running: the statement, or the lambda body inside it.</summary>
+public sealed record DebugFrame(int Id, string Name, string? Path, int Line, int Column = 0, int EndLine = 0, int EndColumn = 0);
 
 public sealed partial class DebugSession : IDebugEvaluator
 {
@@ -59,19 +62,27 @@ public sealed partial class DebugSession : IDebugEvaluator
         return resolved.Path is null ? null : resolved;
     }
 
-    /// <summary>A DAP stack frame. A decompiled frame's made-up path becomes the real file its source is written to.</summary>
-    private static DebugFrame ReadFrame(JsonElement f)
+    /// <summary>
+    /// A DAP stack frame. A decompiled frame's made-up path becomes the real file its source is written to, and so
+    /// does a generated file's (under obj/, not on disk) when its source is in the program's PDB: see ProgramSymbols.
+    /// </summary>
+    private DebugFrame ReadFrame(JsonElement f)
     {
         var path = f.TryGetProperty("source", out var s) && s.ValueKind == JsonValueKind.Object && s.TryGetProperty("path", out var p)
             ? p.GetString()
             : null;
         if (DecompiledSources.IsDecompiledPath(path))
             path = DecompiledSources.ToLocalFile(path!);
+        else if (path is { Length: > 0 } && Path.IsPathRooted(path) && !File.Exists(path) && _symbols?.GeneratedSourceFile(path) is { } generated)
+            path = generated;
         return new DebugFrame(
             f.GetProperty("id").GetInt32(),
             f.TryGetProperty("name", out var n) ? n.GetString() ?? "?" : "?",
             path,
-            f.TryGetProperty("line", out var l) ? l.GetInt32() : 0);
+            f.TryGetProperty("line", out var l) ? l.GetInt32() : 0,
+            Int(f, "column"), Int(f, "endLine"), Int(f, "endColumn"));
+
+        static int Int(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
     }
 
     /// <summary>Variables of every non-expensive scope of a frame (netcoredbg gives one "Locals" scope, including `this`).</summary>
