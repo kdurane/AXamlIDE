@@ -55,7 +55,9 @@ public sealed class PreviewCrashExplainer
                 Column = error.HasLocation ? error.Column : null
             };
 
-        return crash with { Message = $"{crash.Message}{Environment.NewLine}Build the project: its errors usually say why." };
+        return crash.Message.Contains(PreviewHostCrash.MissingCompiledXamlHint, StringComparison.Ordinal)
+            ? crash   // it already says to rebuild: a build may well "succeed" without compiling the XAML
+            : crash with { Message = $"{crash.Message}{Environment.NewLine}Build the project: its errors usually say why." };
     }
 
     /// <summary>The workspace's AXAML that names undeclared types (open files as edited).</summary>

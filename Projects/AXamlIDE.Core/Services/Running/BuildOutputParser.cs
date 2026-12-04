@@ -20,18 +20,19 @@ public sealed record BuildDiagnostic(string Path, int Line, int Column, int Seve
 /// <summary>
 /// Reads the errors and warnings out of <c>dotnet build</c> output. MSBuild's canonical format is
 /// <c>path(line,col): error CS1002: message [project.csproj]</c>; the column, the code and the project are each
-/// optional, and errors with no file at all look like <c>MSBUILD : error MSB1009: message</c>. A build prints
+/// optional (as is a subcategory word before "error"), and errors with no file at all look like <c>MSBUILD : error MSB1009: message</c>. A build prints
 /// each diagnostic twice (once as it happens, again in the summary), so <see cref="Parse"/> returns each once.
 /// </summary>
 public static partial class BuildOutputParser
 {
-    // path(line[,col]): error|warning CODE: message [project]
-    [GeneratedRegex(@"^\s*(?<path>[^()]+?)\((?<line>\d+)(?:,(?<col>\d+))?(?:,\d+,\d+)?\)\s*:\s*(?<sev>error|warning)\s+(?<code>[A-Za-z]+\d+)?\s*:\s*(?<msg>.*?)(?:\s+\[(?<proj>[^\[\]]+\.\w+)\])?\s*$",
+    // path(line[,col]): [subcategory] error|warning CODE: message [project]
+    // (Avalonia's XAML compiler gives "Avalonia" as the subcategory: "A.axaml(15,29,15,29): Avalonia error AVLN2000: ...")
+    [GeneratedRegex(@"^\s*(?<path>[^()]+?)\((?<line>\d+)(?:,(?<col>\d+))?(?:,\d+,\d+)?\)\s*:\s*(?:\w+\s+)?(?<sev>error|warning)\s+(?<code>[A-Za-z]+\d+)?\s*:\s*(?<msg>.*?)(?:\s+\[(?<proj>[^\[\]]+\.\w+)\])?\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LocatedPattern();
 
-    // origin : error|warning CODE: message [project]   (no line: an MSB error, or NuGet's NU warnings)
-    [GeneratedRegex(@"^\s*(?<path>.*?)\s*:\s*(?<sev>error|warning)\s+(?<code>[A-Za-z]+\d+)?\s*:\s*(?<msg>.*?)(?:\s+\[(?<proj>[^\[\]]+\.\w+)\])?\s*$",
+    // origin : [subcategory] error|warning CODE: message [project]   (no line: an MSB error, or NuGet's NU warnings)
+    [GeneratedRegex(@"^\s*(?<path>.*?)\s*:\s*(?:\w+\s+)?(?<sev>error|warning)\s+(?<code>[A-Za-z]+\d+)?\s*:\s*(?<msg>.*?)(?:\s+\[(?<proj>[^\[\]]+\.\w+)\])?\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex UnlocatedPattern();
 

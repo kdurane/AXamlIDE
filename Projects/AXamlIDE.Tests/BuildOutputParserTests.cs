@@ -20,6 +20,21 @@ public class BuildOutputParserTests
     }
 
     [Fact]
+    public void Parses_an_Avalonia_XAML_error_with_its_subcategory()
+    {
+        var d = BuildOutputParser.TryParseLine(
+            "/src/App/Views/ReportView.axaml(15,29,15,29): Avalonia error AVLN2000: Unable to resolve property or method of name 'WindowTitle' on type 'ReportViewModel'. Line 15, position 29. [/src/App/App.csproj]");
+        Assert.NotNull(d);
+        Assert.Equal("/src/App/Views/ReportView.axaml", d.Path);
+        Assert.Equal(15, d.Line);
+        Assert.Equal(29, d.Column);
+        Assert.True(d.IsError);
+        Assert.Equal("AVLN2000", d.Code);
+        Assert.StartsWith("Unable to resolve property", d.Message);
+        Assert.Equal("/src/App/App.csproj", d.Project);
+    }
+
+    [Fact]
     public void Parses_a_warning_without_a_project()
     {
         var d = BuildOutputParser.TryParseLine("/home/me/app/Main.cs(3,5): warning CS0168: The variable 'x' is declared but never used");

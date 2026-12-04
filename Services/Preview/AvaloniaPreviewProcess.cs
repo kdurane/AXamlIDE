@@ -311,11 +311,34 @@ public sealed class AvaloniaPreviewProcess : IDisposable
         return new RawImageData(frame.Data, frame.Width, frame.Height, colorType, SKAlphaType.Unpremul, frame.Stride);
     }
 
-    private void OnConnectionException(IAvaloniaRemoteTransportConnection connection, Exception exception)
+    /// <summary>
+    /// A host that crashes closes the connection before its exit is noticed, and "lost its connection" would then
+    /// be the error a caller sees first. So when the host is exiting, its crash report (with the exception) is
+    /// left to say what happened.
+    /// </summary>
+    private async void OnConnectionException(IAvaloniaRemoteTransportConnection connection, Exception exception)
     {
         Debug.WriteLine($"[preview] Remote connection failed: {exception}");
-        ErrorChanged?.Invoke(new PreviewError("The preview lost its connection: " + exception.Message, null, null));
+        if (_process is { } process)
+        {
+            try
+            {
+                await process.WaitForExitAsync().WaitAsync(ExitAfterDisconnect);
+                return;
+            }
+            catch (TimeoutException)
+            {
+            }
+            catch (InvalidOperationException)
+            {
+                return;   // stopped meanwhile
+            }
+        }
+        if (ReferenceEquals(_connection, connection))
+            ErrorChanged?.Invoke(new PreviewError("The preview lost its connection: " + exception.Message, null, null));
     }
+
+    private static readonly TimeSpan ExitAfterDisconnect = TimeSpan.FromSeconds(2);
 
     private void OnProcessOutput(object sender, DataReceivedEventArgs e)
     {

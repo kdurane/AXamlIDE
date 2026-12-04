@@ -71,6 +71,8 @@ public sealed class DotNetProjectRunner : IDisposable
         };
         foreach (var argument in arguments)
             process.StartInfo.ArgumentList.Add(argument);
+        var started = DateTime.UtcNow;
+        var xamlFailures = new HashSet<string>(StringComparer.Ordinal);
 
         try
         {
@@ -78,10 +80,13 @@ public sealed class DotNetProjectRunner : IDisposable
                 throw new InvalidOperationException("Could not start the dotnet process.");
 
             _activeProcess = process;
-            var standardOutput = ReadOutputAsync(process.StandardOutput, isRun);
-            var standardError = ReadOutputAsync(process.StandardError, isRun);
+            var standardOutput = ReadOutputAsync(process.StandardOutput, isRun, xamlFailures);
+            var standardError = ReadOutputAsync(process.StandardError, isRun, xamlFailures);
             await process.WaitForExitAsync();
             await Task.WhenAll(standardOutput, standardError);
+            if (process.ExitCode != 0)
+                foreach (var project in xamlFailures)
+                    AvaloniaXamlBuildRepair.ForgetUncompiledAssemblies(project, started);
             return process.ExitCode;
         }
         finally
@@ -92,10 +97,19 @@ public sealed class DotNetProjectRunner : IDisposable
         }
     }
 
-    private async Task ReadOutputAsync(StreamReader reader, bool isRun)
+    /// <param name="xamlFailures">Gets the projects whose XAML failed to compile (see <see cref="AvaloniaXamlBuildRepair"/>).</param>
+    private async Task ReadOutputAsync(StreamReader reader, bool isRun, HashSet<string> xamlFailures)
     {
         while (await reader.ReadLineAsync() is { } line)
+        {
+            if (line.Contains("AVLN", StringComparison.Ordinal)
+                && BuildOutputParser.TryParseLine(line) is { } diagnostic
+                && AvaloniaXamlBuildRepair.IsXamlCompileError(diagnostic)
+                && AvaloniaXamlBuildRepair.ProjectOf(diagnostic) is { } project)
+                lock (xamlFailures)
+                    xamlFailures.Add(project);
             OutputReceived?.Invoke(line, isRun);
+        }
     }
 
     public void Dispose() => Stop();

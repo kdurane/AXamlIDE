@@ -32,7 +32,8 @@ public sealed class PreviewHostCrashTests
             "   at NideaAvalonia.App.Initialize() in /src/App.axaml.cs:line 44",
             "   at Avalonia.AppBuilder.SetupUnsafe()",
             "   at Avalonia.AppBuilder.Setup()",
-            "   ..."
+            "   ...",
+            PreviewHostCrash.MissingCompiledXamlHint
         ], lines);
     }
 

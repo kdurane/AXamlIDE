@@ -14,6 +14,9 @@ public static class PreviewHostCrash
     /// <summary>How many lines of the host's output to keep (a crash's stack trace fits easily).</summary>
     public const int KeptLines = 200;
 
+    /// <summary>What the host prints when the app's assembly has no compiled XAML.</summary>
+    private const string NoCompiledXaml = "No precompiled XAML found";
+
     private const int FramesShown = 4;
     private const int TailShown = 8;
 
@@ -29,8 +32,22 @@ public static class PreviewHostCrash
         var start = LastIndex(output, line => line.TrimStart().StartsWith("Unhandled exception", StringComparison.OrdinalIgnoreCase));
         var details = start < 0 ? output.TakeLast(TailShown) : Exception(output.Skip(start));
         var text = string.Join(Environment.NewLine, details);
+        if (IsMissingCompiledXaml(output))
+            text += (text.Length == 0 ? "" : Environment.NewLine) + MissingCompiledXamlHint;
         return text.Length == 0 ? heading : heading + Environment.NewLine + text;
     }
+
+    /// <summary>
+    /// Why an app has no compiled XAML, and the fix. A build after one whose XAML failed to compile can skip the
+    /// XAML compiler and report no errors (see AvaloniaXamlBuildRepair), so only a rebuild shows the XAML error.
+    /// </summary>
+    public const string MissingCompiledXamlHint =
+        "The app was built without its compiled XAML: its XAML failed to compile, and a later build skipped that step " +
+        "without saying so. Rebuild the project (Build > Rebuild) to see the XAML error.";
+
+    /// <summary>The host died because the app's assembly has no compiled XAML.</summary>
+    public static bool IsMissingCompiledXaml(IEnumerable<string> output)
+        => output.Any(line => line.Contains(NoCompiledXaml, StringComparison.Ordinal));
 
     /// <summary>The exception's message lines (inner exceptions included) and the first few frames of the stack.</summary>
     private static IEnumerable<string> Exception(IEnumerable<string> lines)
