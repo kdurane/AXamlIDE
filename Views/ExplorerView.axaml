@@ -65,8 +65,8 @@
                 Classes="icon"
                 Command="{Binding NewItemCommand}">
                 <views:TwoToneIcon
-                    Width="16"
-                    Height="16"
+                    Width="14"
+                    Height="14"
                     IconKey="Icon.NewItem" />
             </Button>
             <Button
@@ -74,8 +74,8 @@
                 Classes="icon"
                 Command="{Binding NewFolderCommand}">
                 <views:TwoToneIcon
-                    Width="18"
-                    Height="18"
+                    Width="16"
+                    Height="16"
                     IconKey="Icon.NewFolder" />
             </Button>
         </StackPanel>
