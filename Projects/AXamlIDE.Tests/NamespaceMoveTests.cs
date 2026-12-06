@@ -61,7 +61,7 @@ public sealed class NamespaceMoveTests : IDisposable
     private string PathOf(string relative) => Path.Combine(_workspace.Root, relative.Replace('/', Path.DirectorySeparatorChar));
 
     private Dictionary<string, NamespaceFileUpdate> Plan(string source, string target)
-        => NamespaceMove.Plan(PathOf(source), PathOf(target), _workspace.Root, new Dictionary<string, string>())
+        => NamespaceMove.Plan(PathOf(source), PathOf(target), [_workspace.Root], new Dictionary<string, string>())
             .ToDictionary(update => Path.GetRelativePath(_workspace.Root, update.Path).Replace(Path.DirectorySeparatorChar, '/'));
 
     [Fact]

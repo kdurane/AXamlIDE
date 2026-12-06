@@ -69,6 +69,20 @@ public sealed class WorkspaceSearchServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ApplyReplacePlan_keeps_a_file_with_or_without_a_bom_as_it_was()
+    {
+        var plain = _workspace.Write("plain.cs", "Foo");
+        var withBom = _workspace.PathOf("bom.cs");
+        File.WriteAllText(withBom, "Foo", new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+
+        var plan = await _search.PrepareReplaceAsync([_workspace.Root], "Foo", "Bar", NoOpenDocuments);
+        _search.ApplyReplacePlan(plan, new Dictionary<string, ITextBuffer>());
+
+        Assert.Equal("Bar"u8.ToArray(), File.ReadAllBytes(plain));
+        Assert.Equal([0xEF, 0xBB, 0xBF, .. "Bar"u8.ToArray()], File.ReadAllBytes(withBom));
+    }
+
+    [Fact]
     public async Task ListWorkspaceFiles_skips_build_output()
     {
         _workspace.Write("bin/x.dll", "");

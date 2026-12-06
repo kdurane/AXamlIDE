@@ -208,12 +208,13 @@ public sealed partial class ExplorerViewModel
     private async Task<string?> MoveWithNamespacesAsync(string source, ProjectTreeNode targetNode, string folder, bool alwaysAsk)
     {
         var root = Workspace.Roots.FirstOrDefault()?.FullPath is { } workspace ? FolderOf(workspace) : folder;
+        IReadOnlyList<string> searchRoots = _model.SearchRoots is { Count: > 0 } roots ? roots : [root];
         var openTexts = _openDocuments.Documents.ToDictionary(
             document => Path.GetFullPath(document.Path), document => document.Document.Text, StringComparer.Ordinal);
         IReadOnlyList<NamespaceFileUpdate> updates;
         try
         {
-            updates = await Task.Run(() => NamespaceMove.Plan(source, folder, root, openTexts));
+            updates = await Task.Run(() => NamespaceMove.Plan(source, folder, searchRoots, openTexts));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -248,6 +249,7 @@ public sealed partial class ExplorerViewModel
     /// </summary>
     private void ApplyNamespaceUpdates(IReadOnlyList<NamespaceFileUpdate> updates)
     {
+        updates = [.. updates.Where(update => update.UpdatedText != update.OriginalText)];   // skipped files only have a note
         var paths = updates.Select(update => update.Path).ToHashSet(StringComparer.Ordinal);
         var cleanBefore = _openDocuments.Documents
             .Where(document => !document.IsDirty && !document.IsReadOnly && paths.Contains(Path.GetFullPath(document.Path)))

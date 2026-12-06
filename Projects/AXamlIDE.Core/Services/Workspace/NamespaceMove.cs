@@ -6,7 +6,10 @@ using AXamlIDE.Services.CSharp;
 
 namespace AXamlIDE.Services.Workspace;
 
-/// <summary>One file's text before and after a namespace update, and what changed in it (for the confirmation).</summary>
+/// <summary>
+/// One file's text before and after a namespace update, and what changed in it (for the confirmation). A file
+/// that was skipped has the same text before and after, and says why in <see cref="Changes"/>.
+/// </summary>
 public sealed record NamespaceFileUpdate(string Path, string OriginalText, string UpdatedText, IReadOnlyList<string> Changes);
 
 /// <summary>
@@ -24,6 +27,11 @@ public sealed record NamespaceFileUpdate(string Path, string OriginalText, strin
 ///
 /// It reads the text, not the compiled code, so it finds a moved type by its name as a whole word. That can
 /// add a using that isn't needed (harmless), which is why every change is shown before it's made.
+///
+/// Like Visual Studio it only changes what it's sure of, and otherwise leaves the code for the build to point
+/// at: an old using is only removed or renamed when every file of every project was read and nothing at all is
+/// left in that namespace, and a moved file is skipped (and listed as skipped) when it declares more than one
+/// namespace or is half of a partial class whose other half stays behind.
 /// </summary>
 public static class NamespaceMove
 {
@@ -34,36 +42,45 @@ public static class NamespaceMove
 
     /// <summary>
     /// The updates for moving <paramref name="source"/> (a file or folder) into <paramref name="targetFolder"/>.
-    /// <paramref name="openTexts"/> holds open documents' text by full path (it wins over the file on disk).
-    /// Empty when nothing needs to change.
+    /// <paramref name="searchRoots"/> are the folders holding the workspace's code: the workspace folder and every
+    /// solution project's folder (a solution can list ..\Other\Other.csproj); the moved file's own project is
+    /// always looked at too. <paramref name="openTexts"/> holds open documents' text by full path (it wins over the
+    /// file on disk). Empty when nothing needs to change.
     /// </summary>
     public static IReadOnlyList<NamespaceFileUpdate> Plan(
-        string source, string targetFolder, string workspaceRoot, IReadOnlyDictionary<string, string> openTexts)
+        string source, string targetFolder, IReadOnlyList<string> searchRoots, IReadOnlyDictionary<string, string> openTexts)
     {
         source = Path.TrimEndingDirectorySeparator(Path.GetFullPath(source));
         var sourceParent = Path.GetDirectoryName(source)!;
+        var scan = new Scan();
         var moving = Directory.Exists(source)
-            ? CodeFiles(source).ToHashSet(StringComparer.Ordinal)
+            ? CodeFiles(source, scan).ToHashSet(StringComparer.Ordinal)
             : new HashSet<string>(StringComparer.Ordinal) { source, FileOperations.CodeBehindOf(source) ?? source };
         moving.RemoveWhere(path => !IsCodeFile(path));   // a moved image or text file has no namespace
 
+        var roots = Outermost(searchRoots.Append(ProjectFolderOf(sourceParent) ?? sourceParent));
         var files = new Dictionary<string, FileText>(StringComparer.Ordinal);
-        foreach (var path in CodeFiles(workspaceRoot).Concat(moving).Distinct())
+        foreach (var path in roots.SelectMany(root => CodeFiles(root, scan)).Concat(moving).Distinct())
+        {
             if (Read(path, openTexts) is { } text)
                 files[path] = new FileText(path, text, moving.Contains(path)
                     ? Path.Combine(targetFolder, Path.GetRelativePath(sourceParent, path))
                     : path);
+            else
+                scan.Complete = false;
+        }
 
-        var moves = MovedFileChanges(files.Values.Where(f => f.IsMoving).ToList());
-        if (moves.Count == 0)
-            return [];
-
-        var leftBehind = DeclaredTypes(files.Values.Where(f => !f.IsMoving));
+        var moves = MovedFileChanges(files.Values.Where(f => f.IsMoving).ToList(), DeclaredTypes(files.Values.Where(f => !f.IsMoving)));
+        // What stays where it was: the files not moved, and moved ones whose namespace was left as it is.
+        var leftBehind = DeclaredTypes(files.Values.Where(f => !f.NamespaceChanged));
         foreach (var move in moves)
             UseLeftBehindTypes(move, files.Values.Where(f => f.IsMoving), leftBehind);
         foreach (var move in moves)
         {
-            var oldGone = !leftBehind.Keys.Any(ns => ns == move.OldNamespace || ns.StartsWith(move.OldNamespace + ".", StringComparison.Ordinal));
+            // Only certain when every file was read: a namespace still used by a file we couldn't see would
+            // otherwise lose its usings everywhere.
+            var oldGone = scan.Complete
+                          && !leftBehind.Keys.Any(ns => ns == move.OldNamespace || ns.StartsWith(move.OldNamespace + ".", StringComparison.Ordinal));
             foreach (var file in files.Values)
             {
                 if (file.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
@@ -73,7 +90,42 @@ public static class NamespaceMove
             }
         }
 
-        return [.. files.Values.Where(f => f.Edits.Count > 0).Select(f => f.ToUpdate()).OrderBy(u => u.Path, StringComparer.Ordinal)];
+        return [.. files.Values.Where(f => f.Changes.Count > 0).Select(f => f.ToUpdate()).OrderBy(u => u.Path, StringComparer.Ordinal)];
+    }
+
+    /// <summary>Whether every file and folder looked at could be read.</summary>
+    private sealed class Scan
+    {
+        public bool Complete { get; set; } = true;
+    }
+
+    /// <summary>The folders, without any that are inside another (so nothing is read twice).</summary>
+    private static List<string> Outermost(IEnumerable<string> folders)
+    {
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var kept = new List<string>();
+        foreach (var folder in folders.Select(f => Path.TrimEndingDirectorySeparator(Path.GetFullPath(f))).OrderBy(f => f.Length))
+            if (!kept.Any(k => string.Equals(folder, k, comparison) || folder.StartsWith(k + Path.DirectorySeparatorChar, comparison)))
+                kept.Add(folder);
+        return kept;
+    }
+
+    /// <summary>The folder of the project a folder is in (the nearest *.csproj at or above it).</summary>
+    private static string? ProjectFolderOf(string folder)
+    {
+        for (var dir = new DirectoryInfo(folder); dir is not null; dir = dir.Parent)
+        {
+            try
+            {
+                if (dir.Exists && dir.EnumerateFiles("*.csproj").Any())
+                    return dir.FullName;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+        return null;
     }
 
     // ---------------------------------------------------------------- the moved files
@@ -81,31 +133,52 @@ public static class NamespaceMove
     /// <summary>A namespace whose types moved, and the names of the types that went.</summary>
     private sealed record MovedNamespace(string OldNamespace, string NewNamespace, HashSet<string> Types);
 
-    /// <summary>Change the moved files' namespace lines and x:Class, and say which types moved where.</summary>
-    private static List<MovedNamespace> MovedFileChanges(List<FileText> moving)
+    /// <summary>
+    /// Change the moved files' namespace lines and x:Class, and say which types moved where. A file it can't be
+    /// sure about is left as it is, with a note saying why.
+    /// </summary>
+    private static List<MovedNamespace> MovedFileChanges(List<FileText> moving, Dictionary<string, HashSet<string>> leftBehind)
     {
         var moves = new List<MovedNamespace>();
-        foreach (var file in moving)
+        foreach (var file in moving.Where(f => f.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)))
         {
-            var oldNamespace = ItemTemplates.ProjectNamespaceFor(Path.GetDirectoryName(file.Path)!);
-            var newNamespace = ItemTemplates.ProjectNamespaceFor(Path.GetDirectoryName(file.NewPath)!);
-            if (oldNamespace is null || newNamespace is null || oldNamespace == newNamespace)
+            if (Namespaces(file) is not var (oldNamespace, newNamespace))
                 continue;
-
-            if (file.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            var declarations = CSharpText.Namespaces(file.Text).ToList();
+            if (declarations.Count == 0 || declarations[0].Name != oldNamespace)
+                continue;   // not named after its folder: leave it as the author chose
+            if (declarations.Count > 1)
             {
-                if (CSharpText.Namespace(file.Text) is not { } declared || declared.Name != oldNamespace)
-                    continue;   // not named after its folder: leave it as the author chose
-                file.Replace(declared.Start, declared.Name.Length, newNamespace, $"namespace {oldNamespace} → {newNamespace}");
-                var move = moves.FirstOrDefault(m => m.OldNamespace == oldNamespace && m.NewNamespace == newNamespace);
-                if (move is null)
-                    moves.Add(move = new MovedNamespace(oldNamespace, newNamespace, []));
-                move.Types.UnionWith(CSharpText.DeclaredTypes(file.Text));
+                file.Note($"skipped: it declares more than one namespace, so {oldNamespace} was left as it is");
+                continue;
             }
-            else if (XamlText.Class(file.Text) is { } xClass
-                     && xClass.Name.StartsWith(oldNamespace + ".", StringComparison.Ordinal)
-                     && !xClass.Name[(oldNamespace.Length + 1)..].Contains('.'))
+            var types = CSharpText.DeclaredTypes(file.Text).ToHashSet(StringComparer.Ordinal);
+            if (leftBehind.TryGetValue(oldNamespace, out var staying) && types.FirstOrDefault(staying.Contains) is { } split)
             {
+                file.Note($"skipped: {split} is also declared in a file staying in {oldNamespace} (a partial class?), so its namespace was left as it is");
+                continue;
+            }
+
+            file.Replace(declarations[0].Start, oldNamespace.Length, newNamespace, $"namespace {oldNamespace} → {newNamespace}");
+            file.NamespaceChanged = true;
+            var move = moves.FirstOrDefault(m => m.OldNamespace == oldNamespace && m.NewNamespace == newNamespace);
+            if (move is null)
+                moves.Add(move = new MovedNamespace(oldNamespace, newNamespace, []));
+            move.Types.UnionWith(types);
+        }
+
+        foreach (var file in moving.Where(f => !f.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)))
+        {
+            if (Namespaces(file) is not var (oldNamespace, newNamespace))
+                continue;
+            if (XamlText.Class(file.Text) is { } xClass
+                && xClass.Name.StartsWith(oldNamespace + ".", StringComparison.Ordinal)
+                && xClass.Name[(oldNamespace.Length + 1)..] is var className
+                && !className.Contains('.'))
+            {
+                // Only alongside its code-behind's namespace, so the two never disagree.
+                if (!moves.Any(m => m.OldNamespace == oldNamespace && m.NewNamespace == newNamespace && m.Types.Contains(className)))
+                    continue;
                 file.Replace(xClass.Start, oldNamespace.Length, newNamespace,
                     $"x:Class {xClass.Name} → {newNamespace}{xClass.Name[oldNamespace.Length..]}");
             }
@@ -113,14 +186,23 @@ public static class NamespaceMove
         return moves;
     }
 
+    /// <summary>The namespaces a moved file's folders stand for, before and after; null when they're the same.</summary>
+    private static (string Old, string New)? Namespaces(FileText file)
+    {
+        var oldNamespace = ItemTemplates.ProjectNamespaceFor(Path.GetDirectoryName(file.Path)!);
+        var newNamespace = ItemTemplates.ProjectNamespaceFor(Path.GetDirectoryName(file.NewPath)!);
+        return oldNamespace is null || newNamespace is null || oldNamespace == newNamespace ? null : (oldNamespace, newNamespace);
+    }
+
     /// <summary>A moved C# file that uses types left behind in its old namespace needs a using for it now.</summary>
     private static void UseLeftBehindTypes(MovedNamespace move, IEnumerable<FileText> moving, Dictionary<string, HashSet<string>> leftBehind)
     {
-        if (!leftBehind.TryGetValue(move.OldNamespace, out var types))
-            return;
+        if (!leftBehind.TryGetValue(move.OldNamespace, out var types) || IsSameOrInside(move.NewNamespace, move.OldNamespace))
+            return;   // nothing left behind, or the new namespace is inside the old one and sees it anyway
         foreach (var file in moving)
         {
             if (!file.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
+                || !file.NamespaceChanged
                 || CSharpText.Namespace(file.Text)?.Name != move.OldNamespace
                 || CSharpText.HasUsing(file.Text, move.OldNamespace)
                 || !types.Any(type => Words.Contains(file.Text, type)))
@@ -133,7 +215,7 @@ public static class NamespaceMove
 
     private static void UpdateCSharpReferences(FileText file, MovedNamespace move, bool oldGone)
     {
-        if (file.IsMoving && CSharpText.Namespace(file.Text)?.Name == move.OldNamespace)
+        if (file.NamespaceChanged)
             return;   // a moved file: done above
 
         // Old.Ns.Type → New.Ns.Type, wherever it's written out in full.
@@ -155,6 +237,13 @@ public static class NamespaceMove
             return;
         }
 
+        // Not sure the old namespace is empty: keep its using and add the new one beside it.
+        if (oldUsing is { IsGlobal: true } && !seesNew)
+        {
+            // Other files rely on it: give them the new namespace the same way.
+            file.AddGlobalUsingAfter(oldUsing, move.NewNamespace);
+            return;
+        }
         var seesOld = oldUsing is not null || IsSameOrInside(fileNamespace, move.OldNamespace);
         if (seesOld && !seesNew && move.Types.Any(type => Words.Contains(file.Text, type)))
             file.AddUsing(move.NewNamespace);
@@ -192,11 +281,13 @@ public static class NamespaceMove
         var byNamespace = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         foreach (var file in files.Where(f => f.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)))
         {
-            if (CSharpText.Namespace(file.Text) is not { } ns)
-                continue;
-            if (!byNamespace.TryGetValue(ns.Name, out var types))
-                byNamespace[ns.Name] = types = [];
-            types.UnionWith(CSharpText.DeclaredTypes(file.Text));
+            // A file with several namespaces counts its types in each: too many is safe (a using kept), too few isn't.
+            foreach (var ns in CSharpText.Namespaces(file.Text).Select(n => n.Name).Distinct())
+            {
+                if (!byNamespace.TryGetValue(ns, out var types))
+                    byNamespace[ns] = types = [];
+                types.UnionWith(CSharpText.DeclaredTypes(file.Text));
+            }
         }
         return byNamespace;
     }
@@ -204,7 +295,7 @@ public static class NamespaceMove
     // ---------------------------------------------------------------- files
 
     /// <summary>Every .cs and .axaml file under a folder, skipping bin, obj and hidden folders.</summary>
-    private static IEnumerable<string> CodeFiles(string folder)
+    private static IEnumerable<string> CodeFiles(string folder, Scan scan)
     {
         var folders = new Stack<string>([Path.GetFullPath(folder)]);
         while (folders.TryPop(out var current))
@@ -217,6 +308,7 @@ public static class NamespaceMove
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                scan.Complete = false;
                 continue;
             }
             foreach (var file in here.Where(IsCodeFile))
@@ -256,6 +348,8 @@ public static class NamespaceMove
         public string Text { get; } = text;
         public string NewPath { get; } = newPath;
         public bool IsMoving => Path != NewPath;
+        /// <summary>A moved C# file whose namespace line is being changed (not one skipped or with its own namespace).</summary>
+        public bool NamespaceChanged { get; set; }
         public List<TextEdit> Edits { get; } = [];
         public List<string> Changes { get; } = [];
 
@@ -279,6 +373,22 @@ public static class NamespaceMove
         }
 
         public bool AddsUsing(string ns) => _addedUsings.Contains(ns);
+
+        /// <summary>Something left alone on purpose, to show in the confirmation.</summary>
+        public void Note(string why) => Changes.Add(why);
+
+        /// <summary>Add <c>global using ns;</c> on the line after <paramref name="existing"/> (once).</summary>
+        public void AddGlobalUsingAfter(CSharpText.UsingDirective existing, string ns)
+        {
+            if (!_addedUsings.Add(ns))
+                return;
+            var end = existing.LineStart + existing.LineLength;
+            var newline = Text.Contains("\r\n") ? "\r\n" : "\n";
+            Edits.Add(end > 0 && Text[end - 1] == '\n'
+                ? new TextEdit(end, 0, $"global using {ns};{newline}")
+                : new TextEdit(end, 0, $"{newline}global using {ns};"));
+            Changes.Add($"added global using {ns}");
+        }
 
         /// <summary>Declare an xmlns for <paramref name="ns"/> just after the <paramref name="existing"/> one; returns its prefix.</summary>
         public string AddXmlns(XamlText.Xmlns existing, string ns)
@@ -315,10 +425,13 @@ internal static class CSharpText
     public sealed record NamespaceDeclaration(string Name, int Start);
 
     /// <summary>A using directive: where the namespace name starts, and the whole line (with its line break).</summary>
-    public sealed record UsingDirective(string Namespace, int Start, int LineStart, int LineLength);
+    public sealed record UsingDirective(string Namespace, int Start, int LineStart, int LineLength, bool IsGlobal);
 
     /// <summary>The first <c>namespace X</c> (block or file-scoped).</summary>
-    public static NamespaceDeclaration? Namespace(string text)
+    public static NamespaceDeclaration? Namespace(string text) => Namespaces(text).FirstOrDefault();
+
+    /// <summary>Every <c>namespace X</c> in the file, in order.</summary>
+    public static IEnumerable<NamespaceDeclaration> Namespaces(string text)
     {
         foreach (var (start, end) in Lines(text))
         {
@@ -330,9 +443,8 @@ internal static class CSharpText
             while (nameEnd < end && (Words.IsIdentifierChar(text[nameEnd]) || text[nameEnd] == '.'))
                 nameEnd++;
             if (nameEnd > nameStart)
-                return new NamespaceDeclaration(text[nameStart..nameEnd], nameStart);
+                yield return new NamespaceDeclaration(text[nameStart..nameEnd], nameStart);
         }
-        return null;
     }
 
     public static bool HasUsing(string text, string ns) => Using(text, ns) is not null;
@@ -346,7 +458,8 @@ internal static class CSharpText
         foreach (var (start, end) in Lines(text))
         {
             var i = SkipSpaces(text, start, end);
-            if (Words.At(text, i, "global"))
+            var isGlobal = Words.At(text, i, "global");
+            if (isGlobal)
                 i = SkipSpaces(text, i + 6, end);
             if (!Words.At(text, i, "using") || i + 5 >= end || !char.IsWhiteSpace(text[i + 5]))
                 continue;
@@ -360,7 +473,7 @@ internal static class CSharpText
             var lineEnd = end < text.Length && text[end] == '\r' ? end + 1 : end;
             if (lineEnd < text.Length && text[lineEnd] == '\n')
                 lineEnd++;
-            yield return new UsingDirective(name, nameStart, start, lineEnd - start);
+            yield return new UsingDirective(name, nameStart, start, lineEnd - start, isGlobal);
         }
     }
 
@@ -368,7 +481,7 @@ internal static class CSharpText
     public static (int Offset, string Text) PlaceForUsing(string text, string ns)
     {
         var newline = text.Contains("\r\n") ? "\r\n" : "\n";
-        var usings = Usings(text).Where(u => !text.AsSpan(u.LineStart, u.LineLength).TrimStart().StartsWith("global")).ToList();
+        var usings = Usings(text).Where(u => !u.IsGlobal).ToList();
         if (usings.Count > 0)
         {
             var after = usings.FirstOrDefault(u => string.CompareOrdinal(u.Namespace, ns) > 0);
@@ -393,6 +506,8 @@ internal static class CSharpText
         {
             foreach (var at in Words.Find(text, keyword))
             {
+                if (InComment(text, at))
+                    continue;   // "the class that ..." in a doc comment isn't a type called "that"
                 var i = at + keyword.Length;
                 while (i < text.Length && char.IsWhiteSpace(text[i]))
                     i++;
@@ -404,6 +519,16 @@ internal static class CSharpText
                     yield return name;
             }
         }
+    }
+
+    /// <summary>After // on its line, or on a line that starts with * (inside a /* */ block).</summary>
+    private static bool InComment(string text, int at)
+    {
+        var lineStart = text.LastIndexOf('\n', Math.Max(at - 1, 0)) + 1;
+        if (at == 0)
+            lineStart = 0;
+        var before = text.AsSpan(lineStart, at - lineStart);
+        return before.Contains("//", StringComparison.Ordinal) || before.TrimStart().StartsWith("*") || before.TrimStart().StartsWith("/*");
     }
 
     private static int SkipSpaces(string text, int i, int end)

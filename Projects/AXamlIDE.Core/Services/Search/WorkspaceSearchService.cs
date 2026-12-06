@@ -260,7 +260,8 @@ public sealed class WorkspaceSearchService
 
     private static string ReadText(string path, out Encoding encoding)
     {
-        using var reader = new StreamReader(path, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        // UTF-8 without a BOM unless the file has one: Encoding.UTF8 would write a BOM into every file it touched.
+        using var reader = new StreamReader(path, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), detectEncodingFromByteOrderMarks: true);
         var text = reader.ReadToEnd();
         encoding = reader.CurrentEncoding;
         return text;
