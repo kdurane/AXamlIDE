@@ -618,6 +618,9 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
         return await new CloneRepositoryWindow { DataContext = viewModel }.ShowDialog<string?>(Owner);
     }
 
+    public async Task<bool> EditBreakpointSettingsAsync(BreakpointSettingsViewModel settings)
+        => await new BreakpointSettingsWindow { DataContext = settings }.ShowDialog<bool>(Owner);
+
     public async Task<string?> NewProjectAsync(string defaultLocation)
     {
         var viewModel = new NewProjectViewModel(defaultLocation, this);

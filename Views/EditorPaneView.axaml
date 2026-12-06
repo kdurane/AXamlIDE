@@ -69,6 +69,12 @@
                         Header="Force Run To Cursor"
                         Name="ForceRunToCursorMenuItem"
                         shell:KeyMap.CommandId="Debug.ForceRunToCursor" />
+                    <!--  While paused in C#, under a debugger that can (enabled by OnContextMenuOpening)  -->
+                    <MenuItem
+                        Click="OnSetNextStatementClick"
+                        Header="Set Next Statement"
+                        Name="SetNextStatementMenuItem"
+                        shell:KeyMap.CommandId="Debug.SetNextStatement" />
                     <!--  While paused in C#: watch the selection or the expression at the caret  -->
                     <MenuItem
                         Click="OnAddWatchClick"

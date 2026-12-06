@@ -1,0 +1,92 @@
+<!--
+Visual Studio's Breakpoint Settings (DataContext: ViewModels/BreakpointSettingsViewModel): Conditions (an expression
+that must be true, a hit count) and Actions (a message to log, which makes it a tracepoint that doesn't stop).
+-->
+<Window
+    Background="{DynamicResource ThemeBackgroundBrush}"
+    Classes="customChrome"
+    CanMinimize="False"
+    CanResize="False"
+    SizeToContent="Height"
+    Title="Breakpoint Settings"
+    Width="560"
+    WindowStartupLocation="CenterOwner"
+    x:Class="AXamlIDE.Views.BreakpointSettingsWindow"
+    x:DataType="vm:BreakpointSettingsViewModel"
+    Design.DataContext="{x:Static design:DesignData.BreakpointSettings}"
+    d:DesignWidth="560"
+    mc:Ignorable="d"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    xmlns:views="using:AXamlIDE.Views"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <DockPanel>
+        <views:WindowTitleBar DockPanel.Dock="Top" />
+        <StackPanel Margin="20" Spacing="6">
+            <TextBlock FontSize="18" Text="Breakpoint Settings" />
+            <TextBlock
+                Margin="0,0,0,8"
+                Opacity="0.7"
+                Text="{Binding Location}" />
+
+            <TextBlock FontWeight="SemiBold" Text="Conditions" />
+            <TextBlock Margin="0,2,0,0" Text="Conditional expression (break when true)" />
+            <TextBox
+                AutomationProperties.Name="Conditional expression"
+                FontFamily="{DynamicResource EditorFontFamily}"
+                Name="ConditionBox"
+                PlaceholderText="e.g. order.Total &gt; 100 (empty for none)"
+                Text="{Binding Condition}" />
+            <TextBlock Margin="0,4,0,0" Text="Hit count" />
+            <TextBox
+                AutomationProperties.Name="Hit count"
+                HorizontalAlignment="Left"
+                PlaceholderText="5, &gt;= 5 or % 5 (empty for every hit)"
+                Text="{Binding HitCondition}"
+                Width="260" />
+
+            <TextBlock
+                FontWeight="SemiBold"
+                Margin="0,12,0,0"
+                Text="Actions" />
+            <TextBlock Margin="0,2,0,0" Text="Show a message in the Console, and don't stop (a tracepoint)" />
+            <TextBox
+                AutomationProperties.Name="Message to log"
+                FontFamily="{DynamicResource EditorFontFamily}"
+                Name="LogMessageBox"
+                PlaceholderText="e.g. Total is {order.Total} (empty to stop as a breakpoint)"
+                Text="{Binding LogMessage}" />
+            <TextBlock
+                Opacity="0.7"
+                Text="Put values in {braces}. Also $FUNCTION, $CALLER, $TID, $TNAME, $PID, $PNAME, $FILEPOS, $HITCOUNT."
+                TextWrapping="Wrap" />
+            <TextBlock
+                Foreground="{DynamicResource DiagnosticWarningBrush}"
+                IsVisible="{Binding HasLogNote}"
+                Text="{Binding LogNote}"
+                TextWrapping="Wrap" />
+
+            <StackPanel
+                HorizontalAlignment="Right"
+                Margin="0,12,0,0"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button
+                    Classes="accent"
+                    Click="OnOkClick"
+                    Content="OK"
+                    IsDefault="True"
+                    MinWidth="80" />
+                <Button
+                    Click="OnCancelClick"
+                    Content="Cancel"
+                    IsCancel="True"
+                    MinWidth="80" />
+            </StackPanel>
+        </StackPanel>
+    </DockPanel>
+</Window>

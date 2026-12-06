@@ -20,7 +20,8 @@ public class DebugValueProviderTests
             => Task.FromResult<IReadOnlyList<DebugVariable>>(Locals);
 
         public Task<IReadOnlyList<DebugVariable>> GetVariablesAsync(int variablesReference, CancellationToken ct = default)
-            => Task.FromResult<IReadOnlyList<DebugVariable>>(Children.GetValueOrDefault(variablesReference, []));
+            => Task.FromResult<IReadOnlyList<DebugVariable>>(
+                [.. Children.GetValueOrDefault(variablesReference, []).Select(child => child with { Container = variablesReference })]);
 
         public Task<DebugEvaluation> EvaluateAsync(int frameId, string expression, string context, CancellationToken ct = default)
         {
@@ -32,8 +33,27 @@ public class DebugValueProviderTests
 
         public Task<DebugEvaluation> SetExpressionAsync(int frameId, string expression, string value, CancellationToken ct = default)
         {
+            Requests.Add($"setExpression {expression} = {value}");
             Values[expression] = new DebugVariable(expression, value, "int", 0, expression);
             return Task.FromResult(new DebugEvaluation(Values[expression], null));
+        }
+
+        /// <summary>The edits asked for, in order: "setExpression x = 1", "setVariable 2 Name = 1".</summary>
+        public List<string> Requests { get; } = [];
+
+        /// <summary>Rows setVariable refuses (as SharpDbg refuses a type proxy's members), with the message.</summary>
+        public Dictionary<string, string> RefusedRows { get; } = [];
+
+        public bool SetsExpressions { get; init; } = true;
+
+        public bool SetsVariables { get; init; }
+
+        public Task<DebugEvaluation> SetVariableAsync(int container, string name, string value, CancellationToken ct = default)
+        {
+            Requests.Add($"setVariable {container} {name} = {value}");
+            return Task.FromResult(RefusedRows.TryGetValue(name, out var refusal)
+                ? new DebugEvaluation(null, refusal)
+                : new DebugEvaluation(new DebugVariable(name, value, "int", 0), null));
         }
 
         public IReadOnlyCollection<string> LoadedModules => [];
@@ -273,6 +293,65 @@ public class DebugValueProviderTests
         var total = await provider.EvaluateAsync("total", "watch");
         Assert.True(total.CanEdit);
         Assert.Equal("99", (await provider.SetValueAsync(total, "99")).Display);
+    }
+
+    [Fact]
+    public async Task Without_setExpression_an_edit_sets_the_row_with_setVariable()
+    {
+        // SharpDbg: Locals come in a scope (container 7); its HashSet items have no expression at all.
+        var debugger = new FakeDebugger { FormatsValues = true, SetsExpressions = false, SetsVariables = true };
+        debugger.Children[7] = [Var("total", "32", "int", 0, "total")];
+        debugger.Locals.AddRange(await debugger.GetVariablesAsync(7));
+        debugger.Value("total", "32");
+        debugger.Children[9] = [Var("[0]", "5", "int")];
+        var provider = new DebugValueProvider(debugger, 1);
+
+        var total = (await provider.LocalsAsync())[0];
+        Assert.Equal(7, total.Container);
+        debugger.Value("total", "99");   // what the debuggee holds after the edit
+        Assert.Equal("99", (await provider.SetValueAsync(total, "99")).Display);
+
+        var item = provider.Classify((await debugger.GetVariablesAsync(9))[0], expression: null);
+        Assert.True(item.CanEdit);
+        var edited = await provider.SetValueAsync(item, "6");
+        Assert.Equal("6", edited.Display);
+        Assert.Equal(["setVariable 7 total = 99", "setVariable 9 [0] = 6"], debugger.Requests);
+    }
+
+    [Fact]
+    public async Task A_refused_setVariable_falls_back_to_assigning_the_expression()
+    {
+        var debugger = new FakeDebugger { FormatsValues = true, SetsExpressions = false, SetsVariables = true };
+        debugger.Children[3] = [Var("Value", "1", "int")];
+        debugger.Value("entry.Value", "2");
+        debugger.RefusedRows["Value"] = "The members of a debugger type proxy cannot be set";
+        var provider = new DebugValueProvider(debugger, 1);
+
+        var value = provider.Classify((await debugger.GetVariablesAsync(3))[0], expression: "entry.Value");
+        Assert.Equal("2", (await provider.SetValueAsync(value, "2")).Display);
+        Assert.Equal(["setVariable 3 Value = 2", "setExpression entry.Value = 2"], debugger.Requests);
+
+        // No expression to fall back on (a HashSet item): the adapter's reason is shown.
+        debugger.Children[5] = [Var("[0]", "1", "int")];
+        debugger.RefusedRows["[0]"] = "The members of a debugger type proxy cannot be set";
+        var orphan = provider.Classify((await debugger.GetVariablesAsync(5))[0], expression: null);
+        var failed = await provider.SetValueAsync(orphan, "3");
+        Assert.Equal(DebugValueKind.Error, failed.Kind);
+        Assert.Contains("type proxy", failed.Display);
+    }
+
+    [Fact]
+    public async Task With_setExpression_an_edit_assigns_the_expression_as_before()
+    {
+        // netcoredbg has both: VS Code's choice, setExpression when there's an expression.
+        var debugger = new FakeDebugger { SetsVariables = true };
+        debugger.Children[4] = [Var("count", "1", "int", 0, "count")];
+        debugger.Value("count", "1");
+        var provider = new DebugValueProvider(debugger, 1);
+
+        var count = provider.Classify((await debugger.GetVariablesAsync(4))[0]);
+        await provider.SetValueAsync(count, "5");
+        Assert.Equal(["setExpression count = 5"], debugger.Requests);
     }
 
     [Fact]

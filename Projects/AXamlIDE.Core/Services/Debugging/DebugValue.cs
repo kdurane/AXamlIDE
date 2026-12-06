@@ -43,8 +43,16 @@ public sealed record DebugValue(
     public bool CanVisualize => Kind is DebugValueKind.Collection || Children is ResultsChildren
                                 || Kind is DebugValueKind.Text && Display != "null";
 
-    /// <summary>Whether the value can be edited in place (simple values with an expression to assign to).</summary>
-    public bool CanEdit => Expression is not null && Kind is DebugValueKind.Value or DebugValueKind.Text;
+    /// <summary>Whether the value can be edited in place: a simple value with an expression to assign to, or a row
+    /// the debugger can set by itself (<see cref="Container"/>).</summary>
+    public bool CanEdit => (Expression is not null || Container != 0) && Kind is DebugValueKind.Value or DebugValueKind.Text;
+
+    /// <summary>The adapter's list this value came in (<see cref="DebugVariable.Container"/>), 0 if none: with
+    /// <see cref="VariableName"/>, how setVariable changes it when there's no expression for it, or no setExpression.</summary>
+    public int Container { get; init; }
+
+    /// <summary>Its name in <see cref="Container"/> as the adapter gave it (<see cref="Name"/> may be shown differently).</summary>
+    public string? VariableName { get; init; }
 }
 
 /// <summary>Where a <see cref="DebugValue"/>'s children come from. Opaque outside <see cref="DebugValueProvider"/>.</summary>

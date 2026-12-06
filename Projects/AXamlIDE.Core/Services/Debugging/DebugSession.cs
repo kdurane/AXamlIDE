@@ -77,6 +77,9 @@ public sealed partial class DebugSession : IDisposable
         _messagePump = PumpMessagesAsync();
     }
 
+    /// <summary>What the adapter said it can do (DAP's initialize): which debugger features the IDE offers.</summary>
+    public DebugCapabilities Capabilities { get; private set; } = DebugCapabilities.None;
+
     /// <summary>Only the project's own code is stepped into and shown (the launch's justMyCode; Settings > Debugging).</summary>
     public bool JustMyCode { get; private set; } = true;
 
@@ -97,7 +100,7 @@ public sealed partial class DebugSession : IDisposable
         linkedCancellation.CancelAfter(TimeSpan.FromSeconds(45));
         var token = linkedCancellation.Token;
 
-        using (await RequestAsync("initialize", new
+        using (var initialize = await RequestAsync("initialize", new
         {
             clientID = "AXamlIDE",
             clientName = "AXamlIDE",
@@ -107,6 +110,8 @@ public sealed partial class DebugSession : IDisposable
             columnsStartAt1 = true
         }, token))
         {
+            if (initialize.RootElement.TryGetProperty("body", out var capabilities))
+                Capabilities = DebugCapabilities.From(capabilities);
         }
 
         var launch = RequestAsync("launch", new
@@ -146,7 +151,9 @@ public sealed partial class DebugSession : IDisposable
     /// <summary>Replace every breakpoint in one source file (DAP's setBreakpoints), with their conditions.</summary>
     public async Task<string> SetBreakpointsAsync(string sourcePath, IReadOnlyList<SourceBreakpoint> breakpoints, CancellationToken cancellationToken = default)
     {
-        var distinct = breakpoints.GroupBy(b => b.Line).Select(g => g.First()).OrderBy(b => b.Line).ToArray();
+        // A logpoint can't stop, so an adapter that can't log (netcoredbg) doesn't get it at all.
+        var distinct = breakpoints.Where(b => string.IsNullOrWhiteSpace(b.LogMessage) || Capabilities.LogPoints)
+            .GroupBy(b => b.Line).Select(g => g.First()).OrderBy(b => b.Line).ToArray();
         using var response = await RequestAsync("setBreakpoints", new
         {
             source = new { name = Path.GetFileName(sourcePath), path = sourcePath },
@@ -156,7 +163,7 @@ public sealed partial class DebugSession : IDisposable
         }, cancellationToken);
         return response.RootElement.GetRawText();
 
-        static Dictionary<string, object> ToDap(SourceBreakpoint breakpoint, int? column)
+        Dictionary<string, object> ToDap(SourceBreakpoint breakpoint, int? column)
         {
             var dap = new Dictionary<string, object> { ["line"] = breakpoint.Line };
             if (column is { } c)
@@ -165,6 +172,8 @@ public sealed partial class DebugSession : IDisposable
                 dap["condition"] = breakpoint.Condition.Trim();
             if (!string.IsNullOrWhiteSpace(breakpoint.HitCondition))
                 dap["hitCondition"] = breakpoint.HitCondition.Trim();
+            if (!string.IsNullOrWhiteSpace(breakpoint.LogMessage) && Capabilities.LogPoints)
+                dap["logMessage"] = breakpoint.LogMessage;   // printed with {expressions} filled in; doesn't stop
             return dap;
         }
     }

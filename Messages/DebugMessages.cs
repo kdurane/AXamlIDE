@@ -19,3 +19,6 @@ public sealed record DebugValuesEditedMessage;
 
 /// <summary>The editor's right-click Run to Cursor (or with <paramref name="Force"/>, Force Run to Cursor): RunViewModel does it.</summary>
 public sealed record RunToCursorMessage(bool Force);
+
+/// <summary>The editor's right-click Set Next Statement, at the caret's line: RunViewModel does it.</summary>
+public sealed record SetNextStatementMessage;

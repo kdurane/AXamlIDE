@@ -313,6 +313,7 @@
                             <MenuItem Command="{Binding Run.StepOutCommand}" Header="Step O_ut" />
                             <MenuItem Command="{Binding Run.RunToCursorCommand}" Header="Run To Cu_rsor" />
                             <MenuItem Command="{Binding Run.ForceRunToCursorCommand}" Header="_Force Run To Cursor" />
+                            <MenuItem Command="{Binding Run.SetNextStatementCommand}" Header="Set Ne_xt Statement" />
                             <Separator />
                             <MenuItem Command="{Binding EditorCommands.ToggleBreakpoint}" Header="Toggle _Breakpoint" />
                             <MenuItem Command="{Binding Breakpoints.DeleteAllCommand}" Header="_Delete All Breakpoints" />

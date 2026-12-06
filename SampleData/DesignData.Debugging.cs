@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using AXamlIDE.Messages;
+using AXamlIDE.Models;
 using AXamlIDE.Services.Debugging;
 using AXamlIDE.Services.Dialogs;
 using AXamlIDE.Services.Documents;
@@ -94,6 +95,12 @@ public static partial class DesignData
     /// <summary>Breakpoints in two open files: one off, one with Conditions.</summary>
     public static BreakpointsViewModel Breakpoints => LazyBreakpoints.Value;
 
+    /// <summary>A tracepoint's settings, under netcoredbg (so the note shows).</summary>
+    public static BreakpointSettingsViewModel BreakpointSettings => new(
+        "OrdersViewModel.cs, line 57",
+        new BreakpointInfo(57, true, "order.Total > 100", null, "Order {order.Id}: {order.Total}"),
+        "netcoredbg can't log messages, so while it debugs this tracepoint is skipped. SharpDbg (with a .NET 11 runtime) runs it.");
+
     private static readonly Lazy<BreakpointsViewModel> LazyBreakpoints = new(() =>
     {
         var breakpoints = Get<BreakpointsViewModel>();
@@ -104,8 +111,10 @@ public static partial class DesignData
         foreach (var line in (int[])[31, 57, 64])
             orders.ToggleBreakpoint(line);
         orders.SetBreakpointEnabled(64, false);
-        orders.SetBreakpointConditions(57, "order.Total > 100", null);
+        orders.SetBreakpointSettings(57, "order.Total > 100", null, null);
         program.ToggleBreakpoint(12);
+        program.ToggleBreakpoint(20);
+        program.SetBreakpointSettings(20, null, null, "Loaded {orders.Count} orders");
         Dispatcher.UIThread.RunJobs();   // the list refreshes once things settle
         return breakpoints;
     });

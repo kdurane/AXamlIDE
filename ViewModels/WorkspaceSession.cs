@@ -144,7 +144,8 @@ public sealed class WorkspaceSession
                 Line = item.Breakpoint.Line,
                 IsEnabled = item.Breakpoint.IsEnabled,
                 Condition = item.Breakpoint.Condition,
-                HitCondition = item.Breakpoint.HitCondition
+                HitCondition = item.Breakpoint.HitCondition,
+                LogMessage = item.Breakpoint.LogMessage
             })
         ];
     }
@@ -164,7 +165,7 @@ public sealed class WorkspaceSession
         _closedFolds = new Dictionary<string, List<int>>(state.ClosedFileFolds, StringComparer.Ordinal);
         // Before the files open, so each takes its own back as it does.
         _closedBreakpoints.Begin(_settings.Features.RememberBreakpoints
-            ? state.Breakpoints.Select(b => (b.Path, new BreakpointInfo(b.Line, b.IsEnabled, b.Condition, b.HitCondition)))
+            ? state.Breakpoints.Select(b => (b.Path, new BreakpointInfo(b.Line, b.IsEnabled, b.Condition, b.HitCondition, b.LogMessage)))
             : []);
         _docking.ApplyLayout(state.Layout);
         _ = _tree.RestoreExpandedAsync(state.ExpandedNodes);

@@ -170,7 +170,7 @@ public partial class EditorPaneView : UserControl,
 
 
         _breakpointMargin = new BreakpointMargin();
-        _breakpointMargin.ConditionsRequested += line => _ = EditBreakpointConditionsAsync(line);
+        _breakpointMargin.SettingsRequested += (line, actions, inserted) => _ = EditBreakpointSettingsAsync(line, actions, inserted);
         Editor.TextArea.LeftMargins.Insert(0, _breakpointMargin);
 
         _codeActions = new CodeActionController(_ctx, services.WorkspaceEdits); // inserts its margin at index 1
@@ -435,23 +435,30 @@ public partial class EditorPaneView : UserControl,
     }
 
     /// <summary>
-    /// The margin's Conditions...: Visual Studio's breakpoint settings, as two prompts: a C# expression that must
-    /// be true, then a hit count. An empty answer clears that part; Cancel on either keeps the old settings.
+    /// The margin's Conditions... and Actions...: Visual Studio's Breakpoint Settings for the line's breakpoint, at
+    /// the log message for Actions. Cancel keeps the old settings, and takes out a breakpoint the menu's Insert ...
+    /// just added (<paramref name="inserted"/>), as VS does.
     /// </summary>
-    private async System.Threading.Tasks.Task EditBreakpointConditionsAsync(int line)
+    private async System.Threading.Tasks.Task EditBreakpointSettingsAsync(int line, bool actions, bool inserted)
     {
         if (_ctx.Active is not { } document || document.BreakpointAt(line) is not { } breakpoint)
             return;
-        var condition = await _services.Dialogs.PromptForTextAsync(
-            $"Breakpoint Conditions (line {line})", "Condition, e.g. count > 5 (empty for none)", "Next", breakpoint.Condition ?? "");
-        if (condition is null)
-            return;
-        var hitCount = await _services.Dialogs.PromptForTextAsync(
-            $"Breakpoint Conditions (line {line})", "Hit count: break on this hit, e.g. 10 (empty for every hit)", "OK", breakpoint.HitCondition ?? "");
-        if (hitCount is null)
-            return;
-        document.SetBreakpointConditions(line, condition, hitCount);
+        var settings = new ViewModels.BreakpointSettingsViewModel(
+            $"{System.IO.Path.GetFileName(document.Path)}, line {line}", breakpoint, TracepointNote())
+        {
+            FocusLogMessage = actions
+        };
+        if (await _services.Dialogs.EditBreakpointSettingsAsync(settings))
+            document.SetBreakpointSettings(line, settings.Condition, settings.HitCondition, settings.LogMessage);
+        else if (inserted)
+            document.ToggleBreakpoint(line);   // Insert Tracepoint... then Cancel: no plain breakpoint left behind
     }
+
+    /// <summary>Why a tracepoint won't log with the debugger Settings picks here (netcoredbg can't), or null.</summary>
+    private string? TracepointNote()
+        => Services.Debugging.DebugAdapters.Choose(_settings.Features.Debugger).Adapter.Name == "netcoredbg"
+            ? "netcoredbg is debugging here, and it can't log messages, so tracepoints are skipped. SharpDbg (with a .NET 11 runtime) runs them."
+            : null;
 
     /// <summary>Ctrl+F / Ctrl+H: AvaloniaEdit's search panel, searching for the selected text when there is some.</summary>
     private void OpenSearchPanel(bool replace)
@@ -527,6 +534,9 @@ public partial class EditorPaneView : UserControl,
         ToggleCommentMenuItem.IsVisible = language is LanguageIds.CSharp or LanguageIds.Axaml or LanguageIds.Xml;
         AddWatchMenuItem.IsVisible = csharp && _services.DebugSnapshots.Current is not null;
         RunToCursorMenuItem.IsVisible = ForceRunToCursorMenuItem.IsVisible = csharp;
+        var paused = _services.DebugSnapshots.Current;
+        SetNextStatementMenuItem.IsVisible = csharp && paused is not null;
+        SetNextStatementMenuItem.IsEnabled = paused?.Debugger is Services.Debugging.DebugSession { Capabilities.GotoTargets: true };
         var line = Editor.TextArea.Caret.Line;
         RevertChangeMenuItem.IsVisible = _gitChanges.ChangeAt(line) is not null;
         ConflictMenuItem.IsVisible = _conflicts.ConflictAt(line) is not null;
@@ -546,6 +556,8 @@ public partial class EditorPaneView : UserControl,
     private void OnRunToCursorClick(object? sender, RoutedEventArgs e) => _ctx.Messenger.Send(new RunToCursorMessage(Force: false));
 
     private void OnForceRunToCursorClick(object? sender, RoutedEventArgs e) => _ctx.Messenger.Send(new RunToCursorMessage(Force: true));
+
+    private void OnSetNextStatementClick(object? sender, RoutedEventArgs e) => _ctx.Messenger.Send(new SetNextStatementMessage());
 
     private void OnInsertSnippetClick(object? sender, RoutedEventArgs e) => _ = _snippets.InsertFromListAsync();
 

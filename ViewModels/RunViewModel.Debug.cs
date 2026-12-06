@@ -31,7 +31,8 @@ public partial class RunViewModel
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ContinueDebuggingCommand), nameof(StepOverCommand),
         nameof(StepIntoCommand), nameof(StepOutCommand), nameof(PauseDebuggingCommand),
-        nameof(RunToCursorCommand), nameof(ForceRunToCursorCommand))]
+        nameof(RunToCursorCommand), nameof(ForceRunToCursorCommand), nameof(SetNextStatementCommand))]
+    [NotifyPropertyChangedFor(nameof(CanSetNextStatement))]
     public partial bool IsDebugStopped { get; set; }
 
     /// <summary>What the debugger is doing ("Paused (breakpoint).", "Stepping..."); shown in the status bar.</summary>
@@ -125,7 +126,7 @@ public partial class RunViewModel
                     _hasStopped = true;   // the first stop of a session brings up Locals (VS shows its debugger windows)
                     _messenger.Send(new ShowToolTabMessage(ToolTab.Locals));
                 }
-                DebugStatus = $"Paused ({snapshot.Reason}).";
+                DebugStatus = snapshot.Reason == "goto" ? "Paused (next statement set)." : $"Paused ({snapshot.Reason}).";
                 if (snapshot.Top is { Path: { } path } top && File.Exists(path))
                     _messenger.Send(new NavigateToDebugLocationMessage(path, top.Line)); // navigate first so the doc is open...
                 _messenger.Send(new DebugSnapshotChangedMessage(snapshot));                // ...then show the values
@@ -361,7 +362,7 @@ public partial class RunViewModel
     private IReadOnlyList<SourceBreakpoint> BreakpointsFor(string path)
         => _documents.Documents.FirstOrDefault(document => PathComparer.Equals(document.Path, path)) is { } open
             ? open.DebuggerBreakpoints
-            : [.. _closedBreakpoints.For(path).Where(b => b.IsEnabled).Select(b => new SourceBreakpoint(b.Line, b.Condition, b.HitCondition))];
+            : [.. _closedBreakpoints.For(path).Where(b => b.IsEnabled).Select(b => b.ToDebugger())];
 
     /// <summary>Every file's breakpoints for the debugger: open C# documents', and closed files' (they still stop, as in VS).</summary>
     private Dictionary<string, IReadOnlyList<SourceBreakpoint>> AllBreakpoints()
@@ -440,6 +441,8 @@ public partial class RunViewModel
         ContinueOrPauseDebuggingCommand.NotifyCanExecuteChanged();
         RunToCursorCommand.NotifyCanExecuteChanged();
         ForceRunToCursorCommand.NotifyCanExecuteChanged();
+        SetNextStatementCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(CanSetNextStatement));
     }
 
     private void ShowStatus(string text) => _messenger.Send(new StatusMessage(text));

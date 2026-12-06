@@ -88,6 +88,9 @@ public interface IDialogService
     /// <summary>Visual Studio's Publish wizard for a new profile: its target and location, or a file to import; null if cancelled.</summary>
     Task<PublishWizardResult?> ShowPublishWizardAsync(string projectPath, string? targetFramework);
 
+    /// <summary>Visual Studio's Breakpoint Settings, edited in <paramref name="settings"/>: true for OK.</summary>
+    Task<bool> EditBreakpointSettingsAsync(ViewModels.BreakpointSettingsViewModel settings);
+
     /// <summary>Visual Studio's Profile settings ("Show all settings"): the edited profile (not yet saved), or null if cancelled.</summary>
     Task<PublishProfile?> EditPublishProfileAsync(string projectPath, PublishProfile profile, IReadOnlyList<string> targetFrameworks);
 }

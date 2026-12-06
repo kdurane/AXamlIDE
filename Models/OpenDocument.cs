@@ -20,6 +20,7 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
         public ITextAnchor Anchor { get; } = anchor;
         public string? Condition { get; set; }
         public string? HitCondition { get; set; }
+        public string? LogMessage { get; set; }
         public bool IsEnabled { get; set; } = true;
     }
 
@@ -48,14 +49,14 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
                 .Select(group =>
                 {
                     var entry = group.First();
-                    return new BreakpointInfo(group.Key, entry.IsEnabled, entry.Condition, entry.HitCondition);
+                    return new BreakpointInfo(group.Key, entry.IsEnabled, entry.Condition, entry.HitCondition, entry.LogMessage);
                 })
                 .OrderBy(info => info.Line)
         ];
 
     /// <summary>The enabled breakpoints with their conditions, as the debugger is told them.</summary>
     public IReadOnlyList<Services.Debugging.SourceBreakpoint> DebuggerBreakpoints
-        => [.. Breakpoints.Where(b => b.IsEnabled).Select(b => new Services.Debugging.SourceBreakpoint(b.Line, b.Condition, b.HitCondition))];
+        => [.. Breakpoints.Where(b => b.IsEnabled).Select(b => b.ToDebugger())];
 
     /// <summary>The breakpoint on a line, or null.</summary>
     public BreakpointInfo? BreakpointAt(int lineNumber) => Breakpoints.FirstOrDefault(b => b.Line == lineNumber);
@@ -65,13 +66,17 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
     private BreakpointEntry? EntryAt(int lineNumber)
         => _breakpoints.FirstOrDefault(entry => !entry.Anchor.IsDeleted && LineOf(entry) == lineNumber);
 
-    /// <summary>The breakpoint's Conditions (empty or null clears them).</summary>
-    public void SetBreakpointConditions(int lineNumber, string? condition, string? hitCondition)
+    /// <summary>
+    /// The breakpoint's settings (VS's Conditions and Actions): an expression that must be true, a hit count, and a
+    /// message to log, which makes it a logpoint that doesn't stop. Empty or null clears that part.
+    /// </summary>
+    public void SetBreakpointSettings(int lineNumber, string? condition, string? hitCondition, string? logMessage)
     {
         if (EntryAt(lineNumber) is not { } entry)
             return;
         entry.Condition = string.IsNullOrWhiteSpace(condition) ? null : condition.Trim();
         entry.HitCondition = string.IsNullOrWhiteSpace(hitCondition) ? null : hitCondition.Trim();
+        entry.LogMessage = string.IsNullOrWhiteSpace(logMessage) ? null : logMessage.Trim();
         BreakpointsChanged?.Invoke();
     }
 
@@ -101,7 +106,8 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
             {
                 IsEnabled = breakpoint.IsEnabled,
                 Condition = breakpoint.Condition,
-                HitCondition = breakpoint.HitCondition
+                HitCondition = breakpoint.HitCondition,
+                LogMessage = breakpoint.LogMessage
             });
             added = true;
         }
@@ -458,8 +464,16 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
     public void MarkDeletedOnDisk() => DeletedOnDisk = true;
 }
 
-/// <summary>One breakpoint as the margin and menus see it: its line, whether it's on, and its Conditions.</summary>
-public sealed record BreakpointInfo(int Line, bool IsEnabled, string? Condition, string? HitCondition)
+/// <summary>
+/// One breakpoint as the margin and menus see it: its line, whether it's on, its Conditions, and the message it logs
+/// (a logpoint, VS's tracepoint: prints and goes on instead of stopping).
+/// </summary>
+public sealed record BreakpointInfo(int Line, bool IsEnabled, string? Condition, string? HitCondition, string? LogMessage = null)
 {
     public bool HasCondition => Condition is not null || HitCondition is not null;
+
+    public bool IsLogpoint => LogMessage is not null;
+
+    /// <summary>As the debugger is told it.</summary>
+    public Services.Debugging.SourceBreakpoint ToDebugger() => new(Line, Condition, HitCondition, LogMessage);
 }

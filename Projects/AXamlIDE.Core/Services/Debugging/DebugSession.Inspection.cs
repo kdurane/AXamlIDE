@@ -108,7 +108,7 @@ public sealed partial class DebugSession : IDebugEvaluator
         using var r = await RequestAsync("variables", new { variablesReference }, ct);
         var list = new List<DebugVariable>();
         foreach (var v in r.RootElement.GetProperty("body").GetProperty("variables").EnumerateArray())
-            list.Add(ToVariable(v));
+            list.Add(ToVariable(v) with { Container = variablesReference });
         return list;
     }
 
@@ -154,6 +154,57 @@ public sealed partial class DebugSession : IDebugEvaluator
         catch (DebugAdapterException ex)
         {
             return new DebugEvaluation(null, ex.AdapterMessage);
+        }
+    }
+
+    public bool SetsExpressions => Capabilities.SetExpression;
+
+    public bool SetsVariables => Capabilities.SetVariable;
+
+    public async Task<DebugEvaluation> SetVariableAsync(int container, string name, string value, CancellationToken ct = default)
+    {
+        try
+        {
+            using var r = await RequestAsync("setVariable", new { variablesReference = container, name, value }, ct);
+            var body = r.RootElement.GetProperty("body");
+            return new DebugEvaluation(new DebugVariable(
+                name,
+                body.TryGetProperty("value", out var v) ? v.GetString() ?? "" : value,
+                body.TryGetProperty("type", out var t) ? t.GetString() : null,
+                body.TryGetProperty("variablesReference", out var vr) ? vr.GetInt32() : 0), null);
+        }
+        catch (DebugAdapterException ex)
+        {
+            return new DebugEvaluation(null, ex.AdapterMessage);
+        }
+    }
+
+    /// <summary>
+    /// Visual Studio's Set Next Statement: the thread's next statement becomes the one at <paramref name="line"/>
+    /// (and <paramref name="column"/>, the statement rather than a lambda in it), in the method it's in, without
+    /// running anything in between. DAP's gotoTargets then goto; the adapter then reports a stop there ("goto").
+    /// Returns null, or why it couldn't (another method, a line with no code...).
+    /// </summary>
+    public async Task<string?> GoToLineAsync(int threadId, string path, int line, CancellationToken ct = default)
+    {
+        if (!Capabilities.GotoTargets)
+            return $"{Adapter.Name} can't move the next statement.";
+        try
+        {
+            var column = Adapter.PicksLambdaOnLine ? _symbols?.StatementColumn(path, line) : null;
+            using var targets = await RequestAsync("gotoTargets", column is { } c
+                ? new { source = new { name = Path.GetFileName(path), path }, line, column = c }
+                : (object)new { source = new { name = Path.GetFileName(path), path }, line }, ct);
+            if (!targets.RootElement.TryGetProperty("body", out var body) || !body.TryGetProperty("targets", out var list)
+                || list.GetArrayLength() == 0)
+                return "There's no code on that line to go to.";
+            var targetId = list[0].GetProperty("id").GetInt32();
+            using var _ = await RequestAsync("goto", new { threadId, targetId }, ct);
+            return null;
+        }
+        catch (DebugAdapterException ex)
+        {
+            return ex.AdapterMessage is { Length: > 0 } message ? message : "The next statement can't be moved there.";
         }
     }
 

@@ -50,16 +50,43 @@ public sealed partial class DebugValueProvider(IDebugEvaluator debugger, int fra
     }
 
     /// <summary>Assign a new value (C# text) to an editable value; the result is the value as it is now.</summary>
+    /// <remarks>
+    /// As VS Code chooses: setExpression when the value has an expression and the adapter has it (netcoredbg), else
+    /// setVariable on its row (SharpDbg: Locals and expanded members, even ones no expression reaches, such as a
+    /// dictionary's values). Without either, an expression is assigned by evaluating "x = value".
+    /// </remarks>
     public async Task<DebugValue> SetValueAsync(DebugValue value, string newValue, CancellationToken ct = default)
     {
+        var byRow = value is { Container: not 0, VariableName: not null } && debugger.SetsVariables
+                    && (value.Expression is null || !debugger.SetsExpressions);
+        string? rowError = null;
+        if (byRow)
+        {
+            var set = await debugger.SetVariableAsync(value.Container, value.VariableName!, newValue, ct);
+            if (set.Value is { } changed)
+            {
+                if (value.Expression is { } changedExpression)
+                    return await RereadAsync(changedExpression);
+                var shown = await RefineAsync(Classify(changed with { Container = value.Container }, value.Name), ct);
+                return shown with { Container = value.Container, VariableName = value.VariableName };
+            }
+            rowError = set.Error;   // a type proxy's member, say: an expression may still reach it
+        }
         if (value.Expression is not { } expression)
-            return Error(value.Name, "This value can't be changed.");
+            return Failed(rowError ?? "This value can't be changed.");
         var result = await debugger.SetExpressionAsync(frameId, expression, newValue, ct);
         if (result.Error is { } error)
-            return value with { Display = error, Kind = DebugValueKind.Error, Children = null };
+            return Failed(rowError ?? error);
+        return await RereadAsync(expression);
+
+        DebugValue Failed(string message) => value with { Display = message, Kind = DebugValueKind.Error, Children = null };
+
         // Re-read it, so an object assigned gets its children and display.
-        var reread = await EvaluateAsync(expression, "watch", ct);
-        return reread with { Name = value.Name };
+        async Task<DebugValue> RereadAsync(string assigned)
+        {
+            var reread = await EvaluateAsync(assigned, "watch", ct);
+            return reread with { Name = value.Name, Container = value.Container, VariableName = value.VariableName };
+        }
     }
 
     public static DebugValue Error(string name, string message) => new(name, message, null, null, DebugValueKind.Error, null);
@@ -68,6 +95,13 @@ public sealed partial class DebugValueProvider(IDebugEvaluator debugger, int fra
 
     /// <summary>What a raw variable is and how to get its children, with the adapter's display.</summary>
     public DebugValue Classify(DebugVariable variable, string? name = null, string? expression = null)
+        => ClassifyRow(variable, name, expression) with
+        {
+            Container = variable.Container,
+            VariableName = variable.Container != 0 ? variable.Name : null
+        };
+
+    private DebugValue ClassifyRow(DebugVariable variable, string? name, string? expression)
     {
         name ??= variable.Name;
         expression ??= variable.EvaluateName ?? (IsIdentifier(variable.Name) ? variable.Name : null);

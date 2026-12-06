@@ -133,8 +133,12 @@ public sealed class BreakpointMargin : AbstractMargin
         base.OnPointerExited(e);
     }
 
-    /// <summary>The margin's Conditions... item: the editor asks for the condition and hit count (it has the dialogs).</summary>
-    public event Action<int>? ConditionsRequested;
+    /// <summary>
+    /// The margin's Conditions... and Actions... items: the editor opens the line's Breakpoint Settings (it has the
+    /// dialogs): the line, whether at the log message (Actions..., Insert Tracepoint...), and whether the menu just
+    /// inserted the breakpoint (Cancel then takes it out again).
+    /// </summary>
+    public event Action<int, bool, bool>? SettingsRequested;
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -155,7 +159,7 @@ public sealed class BreakpointMargin : AbstractMargin
         base.OnPointerPressed(e);
     }
 
-    /// <summary>Visual Studio's breakpoint menu: on a breakpoint, Delete / Disable / Conditions; else Insert.</summary>
+    /// <summary>Visual Studio's breakpoint menu: on a breakpoint, Delete / Disable / Conditions / Actions; else Insert.</summary>
     private void ShowMenu(int line)
     {
         if (_document is not { } document)
@@ -175,9 +179,11 @@ public sealed class BreakpointMargin : AbstractMargin
             menu.Items.Add(Item(breakpoint.IsEnabled ? "Disa_ble Breakpoint" : "Ena_ble Breakpoint",
                 () => document.SetBreakpointEnabled(line, !breakpoint.IsEnabled)));
             menu.Items.Add(new Avalonia.Controls.Separator());
-            menu.Items.Add(Item("_Conditions...", () => ConditionsRequested?.Invoke(line)));
+            menu.Items.Add(Item("_Conditions...", () => SettingsRequested?.Invoke(line, false, false)));
+            menu.Items.Add(Item("_Actions...", () => SettingsRequested?.Invoke(line, true, false)));
             if (breakpoint.HasCondition)
-                menu.Items.Add(Item("Remove Co_nditions", () => document.SetBreakpointConditions(line, null, null)));
+                menu.Items.Add(Item("Remove Co_nditions",
+                    () => document.SetBreakpointSettings(line, null, null, breakpoint.LogMessage)));
         }
         else
         {
@@ -185,7 +191,12 @@ public sealed class BreakpointMargin : AbstractMargin
             menu.Items.Add(Item("Insert _Conditional Breakpoint...", () =>
             {
                 document.ToggleBreakpoint(line);
-                ConditionsRequested?.Invoke(line);
+                SettingsRequested?.Invoke(line, false, true);
+            }));
+            menu.Items.Add(Item("Insert _Tracepoint...", () =>
+            {
+                document.ToggleBreakpoint(line);
+                SettingsRequested?.Invoke(line, true, true);
             }));
         }
 
@@ -209,6 +220,22 @@ public sealed class BreakpointMargin : AbstractMargin
             g.EndFigure(true);
         }
         context.DrawGeometry(fill, new Pen(Brushes.Black, 0.8), geometry);
+    }
+
+    /// <summary>VS's tracepoint: a diamond the size of the breakpoint dot (its corners reach a little further).</summary>
+    private static void DrawDiamond(DrawingContext context, double y, double radius, IBrush? fill, IPen pen)
+    {
+        var reach = radius * 1.2;
+        var geometry = new StreamGeometry();
+        using (var g = geometry.Open())
+        {
+            g.BeginFigure(new Point(10, y - reach), true);
+            g.LineTo(new Point(10 + reach, y));
+            g.LineTo(new Point(10, y + reach));
+            g.LineTo(new Point(10 - reach, y));
+            g.EndFigure(true);
+        }
+        context.DrawGeometry(fill, pen, geometry);
     }
 
     /// <summary>A bookmark ribbon (a rectangle with a notch at the bottom), the breakpoint dot's height.</summary>
@@ -249,8 +276,12 @@ public sealed class BreakpointMargin : AbstractMargin
                     DrawBookmark(context, y, radius, bookmarkBrush);
                 if (breakpoints?.FirstOrDefault(b => b.Line == lineNumber) is { } breakpoint)
                 {
-                    // VS: a filled dot; hollow when disabled; a white plus inside when it has Conditions.
-                    if (breakpoint.IsEnabled)
+                    // VS: a filled dot (a diamond for a tracepoint); hollow when disabled; a white plus inside when it
+                    // has Conditions.
+                    if (breakpoint.IsLogpoint)
+                        DrawDiamond(context, y, radius, breakpoint.IsEnabled ? _markerBrush : null,
+                            breakpoint.IsEnabled ? _markerPen : new Pen(_markerPen.Brush, 1.5));
+                    else if (breakpoint.IsEnabled)
                         context.DrawEllipse(_markerBrush, _markerPen, centre, radius, radius);
                     else
                         context.DrawEllipse(null, new Pen(_markerPen.Brush, 1.5), centre, radius - 0.75, radius - 0.75);

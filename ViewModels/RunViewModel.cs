@@ -70,6 +70,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
         _dialogs = dialogs;
         _messenger = messenger;
         messenger.Register<RunToCursorMessage>(this);
+        messenger.Register<SetNextStatementMessage>(this);
         ConsoleInput = new DebugConsoleInputViewModel(debugSnapshots, messenger, AppendConsoleOutput);
 
         _projectRunner.OutputReceived += AppendProcessOutput;

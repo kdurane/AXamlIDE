@@ -49,6 +49,8 @@ public sealed record BreakpointState
     public bool IsEnabled { get; init; } = true;
     public string? Condition { get; init; }
     public string? HitCondition { get; init; }
+    /// <summary>A logpoint's message: it prints this instead of stopping.</summary>
+    public string? LogMessage { get; init; }
 }
 
 /// <summary>One open file: where the caret and scroll were, and (for AXAML) how the preview was laid out.</summary>

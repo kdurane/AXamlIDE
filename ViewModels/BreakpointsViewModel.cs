@@ -64,6 +64,8 @@ public sealed partial class BreakpointRow(string path, BreakpointInfo info, Acti
             parts.Add($"when {condition}");
         if (info.HitCondition is { } hits)
             parts.Add($"hit count {hits}");
+        if (info.LogMessage is { } message)
+            parts.Add($"logs \"{message}\"");
         return parts.Count == 0 ? null : string.Join(", ", parts);
     }
 }

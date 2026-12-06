@@ -73,6 +73,7 @@
     "Debug.StepInto": "F11",
     "Debug.StepOut": "Shift+F11",
     "Debug.RunToCursor": "Ctrl+F10",
+    "Debug.SetNextStatement": "Ctrl+Shift+F10",
     "Debug.ToggleBreakpoint": "F9",
     "Debug.DeleteAllBreakpoints": "Ctrl+Shift+F9",
     "Debug.AddWatch": "Shift+F9",
