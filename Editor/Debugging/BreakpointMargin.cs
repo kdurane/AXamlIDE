@@ -61,6 +61,9 @@ public sealed class BreakpointMargin : AbstractMargin
     public BreakpointMargin()
     {
         Cursor = new Cursor(StandardCursorType.Arrow);
+        // The right-click opens our own menu (OnPointerPressed). Avalonia also raises ContextRequested on the release,
+        // which bubbles to the editor and would open its text menu over ours.
+        AddHandler(ContextRequestedEvent, (_, e) => e.Handled = true);
     }
 
     public void SetDocument(OpenDocument? document)
