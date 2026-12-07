@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Shell;
@@ -87,6 +88,13 @@ public partial class MainWindow : Window
             _searchEverywhere ??= new SearchEverywhereWindow(this, viewModel.SearchEverywhere);
             _searchEverywhere.ShowOver();
         };
+        // The status bar's branch picker: opened by its button or Git > Branch > Switch Branch; closes once a
+        // branch is picked, before the switch (or a question about it) happens.
+        var branchFlyout = (Flyout)BranchButton.Flyout!;
+        var branchPicker = (BranchPickerView)branchFlyout.Content!;
+        branchFlyout.Opened += (_, _) => branchPicker.Opened();
+        viewModel.Git.BranchPickerRequested += () => branchFlyout.ShowAt(BranchButton);
+        viewModel.Git.BranchPickerCloseRequested += branchFlyout.Hide;
         Activated += (_, _) =>
         {
             fileWatcher.CheckAll();

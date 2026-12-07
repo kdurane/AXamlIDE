@@ -174,6 +174,13 @@ public static partial class DesignData
         [SamplePath("Contoso.App/Models/Order.cs"), SamplePath("Contoso.App/Views/MainWindow.axaml")],
         ["Undo Changes"]);
 
+    /// <summary>Reset's warning: three long choices, so the window has to widen to fit them.</summary>
+    public static WarningViewModel WarningManyChoices => new(
+        "Move main to 'Show orders without a customer' (4f2a9c1)? The commits after it leave the branch. Mixed keeps " +
+        "what they changed as unstaged changes; Soft keeps it staged; Hard deletes it, with every uncommitted change, " +
+        "and can't be undone. Don't reset past commits that are already pushed.",
+        [], ["Mixed: Keep Changes", "Soft: Keep Changes Staged", "Hard: Delete Changes"]);
+
     public static CloneRepositoryViewModel CloneRepository => new(SampleRoot, Get<IDialogService>());
 
     public static PublishWizardViewModel PublishWizard => new(SamplePath("Contoso.App/Contoso.App.csproj"), "net10.0");

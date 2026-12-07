@@ -224,6 +224,76 @@ public sealed class GitService
             .ToList();
     }
 
+    /// <summary>
+    /// Every local branch, then every remote one (HEAD aliases left out), for the branch picker. Local branches come
+    /// in the order they were last checked out (from the reflog, so the one you were just on is near the top), then
+    /// by their last commit; remote ones by their last commit.
+    /// </summary>
+    public async Task<IReadOnlyList<GitBranch>> GetBranchDetailsAsync(string repositoryRoot)
+    {
+        var refs = RunAsync(repositoryRoot,
+        [
+            "for-each-ref", "--sort=-committerdate",
+            "--format=%(refname)%09%(refname:short)%09%(symref)%09%(HEAD)%09%(worktreepath)%09%(upstream:short)%09%(upstream:track,nobracket)%09%(committerdate:relative)%09%(contents:subject)",
+            "refs/heads", "refs/remotes"
+        ]);
+        var recent = await GetRecentlyCheckedOutAsync(repositoryRoot);
+        var root = Path.GetFullPath(repositoryRoot).TrimEnd(Path.DirectorySeparatorChar);
+
+        var branches = new List<GitBranch>();
+        foreach (var line in (await refs).Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var fields = line.Split('\t', 9);
+            if (fields.Length < 9 || fields[2].Length > 0)   // origin/HEAD -> origin/main
+                continue;
+            var isCurrent = fields[3] == "*";
+            var worktree = fields[4].Length > 0 && !isCurrent
+                           && !string.Equals(Path.GetFullPath(fields[4]).TrimEnd(Path.DirectorySeparatorChar), root, StringComparison.Ordinal)
+                ? fields[4]
+                : null;
+            branches.Add(new GitBranch(fields[1], fields[0].StartsWith("refs/remotes/", StringComparison.Ordinal), isCurrent,
+                worktree, fields[5].Length > 0 ? fields[5] : null, fields[6], fields[7], fields[8].TrimEnd('\r')));
+        }
+
+        // Stable sort: recently checked out first, the rest keep their commit-date order.
+        return
+        [
+            .. branches.Where(branch => !branch.IsRemote)
+                .OrderBy(branch => recent.IndexOf(branch.Name) is var index and >= 0 ? index : int.MaxValue),
+            .. branches.Where(branch => branch.IsRemote)
+        ];
+    }
+
+    /// <summary>Branch names from the reflog's "checkout: moving from A to B" entries, most recently checked out first.</summary>
+    private static async Task<List<string>> GetRecentlyCheckedOutAsync(string repositoryRoot)
+    {
+        const string prefix = "checkout: moving from ";
+        string output;
+        try
+        {
+            output = await RunAsync(repositoryRoot, ["reflog", "-n", "300", "--format=%gs", "HEAD"]);
+        }
+        catch (GitException)
+        {
+            return [];   // a new repository has no reflog yet
+        }
+
+        var names = new List<string>();
+        foreach (var line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!line.StartsWith(prefix, StringComparison.Ordinal) || line.IndexOf(" to ", prefix.Length, StringComparison.Ordinal) is not (var to and > 0))
+                continue;
+            foreach (var name in new[] { line[(to + 4)..].Trim(), line[prefix.Length..to] })
+                if (!names.Contains(name))
+                    names.Add(name);
+        }
+        return names;
+    }
+
+    /// <summary>Put the given files back as they are in HEAD (staged and on disk), e.g. so a switch can go ahead.</summary>
+    public Task DiscardFilesAsync(string repositoryRoot, IReadOnlyList<string> relativePaths)
+        => RunAsync(repositoryRoot, ["restore", "--source=HEAD", "--staged", "--worktree", "--", .. relativePaths]);
+
     /// <summary>Switch to a branch; a remote one ("origin/feature") gets a local branch that tracks it.</summary>
     public async Task SwitchBranchAsync(string repositoryRoot, string branch)
     {
@@ -232,9 +302,13 @@ public sealed class GitService
         await RunAsync(repositoryRoot, isRemote ? ["switch", "--track", branch] : ["switch", branch]);
     }
 
-    /// <summary>Make a branch and switch to it: from HEAD, or from <paramref name="startPoint"/> (a commit or branch).</summary>
+    /// <summary>
+    /// Make a branch and switch to it: from HEAD, or from <paramref name="startPoint"/> (a commit or branch). It
+    /// tracks nothing until it's published: made from origin/main, git would have it track origin/main, and then
+    /// refuse to push it ("the upstream branch ... does not match the name of your current branch").
+    /// </summary>
     public Task CreateBranchAsync(string repositoryRoot, string name, string? startPoint = null)
-        => RunAsync(repositoryRoot, startPoint is null ? ["switch", "-c", name] : ["switch", "-c", name, startPoint]);
+        => RunAsync(repositoryRoot, startPoint is null ? ["switch", "--no-track", "-c", name] : ["switch", "--no-track", "-c", name, startPoint]);
 
     /// <summary>Local branches only (for delete, rename and merge pickers).</summary>
     public async Task<IReadOnlyList<string>> GetLocalBranchesAsync(string repositoryRoot)

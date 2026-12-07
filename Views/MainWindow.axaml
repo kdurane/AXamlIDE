@@ -934,21 +934,30 @@
                         ToolTip.Tip="{Binding MessageHistory}" />
                 </DockPanel>
 
-                <StackPanel
+                <!--  The branch: click (or Git > Branch > Switch Branch) for the branch picker, as Visual Studio's.  -->
+                <Button
+                    Name="BranchButton"
                     Grid.Column="1"
                     Margin="8,0,0,0"
-                    VerticalAlignment="Center"
+                    VerticalAlignment="Stretch"
+                    AutomationProperties.Name="Current Git branch"
+                    Classes="statusBarItem"
                     IsVisible="{Binding Git.IsRepository}"
-                    Orientation="Horizontal"
-                    Spacing="4"
-                    ToolTip.Tip="Current Git branch">
-                    <PathIcon
-                        Width="12"
-                        Height="12"
-                        Data="{StaticResource Icon.SourceBranch}"
-                        Foreground="{DynamicResource AppStatusBarForegroundBrush}" />
-                    <TextBlock Text="{Binding Git.BranchText}" />
-                </StackPanel>
+                    shell:KeyMap.CommandId="Git.SwitchBranch"
+                    shell:KeyMap.ShortcutTip="Current Git branch: click to switch branches">
+                    <Button.Flyout>
+                        <Flyout Placement="TopEdgeAlignedRight">
+                            <views:BranchPickerView DataContext="{Binding Git}" />
+                        </Flyout>
+                    </Button.Flyout>
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <PathIcon
+                            Width="12"
+                            Height="12"
+                            Data="{StaticResource Icon.SourceBranch}" />
+                        <TextBlock Text="{Binding Git.BranchText}" />
+                    </StackPanel>
+                </Button>
             </Grid>
         </Border>
     </Grid>

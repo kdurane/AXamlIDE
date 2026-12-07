@@ -170,6 +170,15 @@ public static partial class DesignData
             Change("Contoso.App/Models/Customer.cs", GitFileState.None, GitFileState.Untracked)
         ], []));
         git.CommitMessage = "Show orders without a customer";
+        git.ShowBranchesForDesign(
+        [
+            new GitBranch("main", false, true, null, "origin/main", "ahead 2", "10 minutes ago", "Show orders without a customer"),
+            new GitBranch("feature/customer-search", false, false, null, "origin/feature/customer-search", "", "2 hours ago", "Search customers by email"),
+            new GitBranch("fix/order-totals", false, false, "/home/me/src/contoso-totals", null, "", "yesterday", "Round totals once, after tax"),
+            new GitBranch("spike/charts", false, false, null, null, "", "3 weeks ago", "Try a chart of orders per day"),
+            new GitBranch("origin/main", true, false, null, null, "", "2 hours ago", "Merge pull request #41"),
+            new GitBranch("origin/feature/customer-search", true, false, null, null, "", "2 hours ago", "Search customers by email")
+        ]);
         return git;
     });
 

@@ -22,13 +22,14 @@ public sealed partial class GitViewModel
             await RunAsync(root => _git.CreateBranchAsync(root, name.Trim()), null, $"Switched to the new branch {name.Trim()}.");
     }
 
+    /// <summary>Opens the status bar's branch picker (GitViewModel.BranchPicker.cs).</summary>
     [RelayCommand]
-    private async Task SwitchBranch()
+    private void SwitchBranch()
     {
-        if (await ListAsync(_git.GetBranchesAsync) is not { } branches)
-            return;
-        if (await _dialogs.PickAsync("Switch Branch", "Choose a branch (a remote one gets a local branch that tracks it).", branches) is { } branch)
-            await RunAsync(r => _git.SwitchBranchAsync(r, branch), null, $"Switched to {branch}.");
+        if (!IsRepository)
+            Report("this folder isn't in a Git repository.");
+        else
+            BranchPickerRequested?.Invoke();
     }
 
     /// <summary>Merge another branch (local or remote) into the current one.</summary>

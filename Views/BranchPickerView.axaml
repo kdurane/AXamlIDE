@@ -1,0 +1,136 @@
+<!--
+    The status bar's branch picker (Visual Studio's): a filter box, then the local and remote branches. Up/Down and
+    Enter work from the filter box; typing a name no branch has offers to create it. DataContext: GitViewModel
+    (GitViewModel.BranchPicker.cs). Shown in a flyout on the status bar's branch (MainWindow).
+-->
+<UserControl
+    x:Class="AXamlIDE.Views.BranchPickerView"
+    x:DataType="vm:GitViewModel"
+    Design.DataContext="{x:Static design:DesignData.Git}"
+    d:DesignWidth="480"
+    d:DesignHeight="360"
+    mc:Ignorable="d"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <!--  Headings sit in the list but can't be picked; they get a little room above.  -->
+        <Style x:DataType="vm:BranchPickerRow" Selector="ListBox#Rows ListBoxItem">
+            <Setter Property="IsEnabled" Value="{Binding IsPickable}" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="CornerRadius" Value="3" />
+        </Style>
+        <Style Selector="ListBox#Rows ListBoxItem:disabled">
+            <Setter Property="Padding" Value="8,8,8,2" />
+        </Style>
+        <Style Selector="TextBlock.current">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.dim">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Width="480">
+        <TextBox
+            Name="Filter"
+            Margin="8,8,8,4"
+            AutomationProperties.Name="Filter branches"
+            Classes="SearchBox"
+            DockPanel.Dock="Top"
+            PlaceholderText="Switch to a branch, or type a name to create one"
+            Text="{Binding BranchFilter}" />
+
+        <TextBlock
+            Margin="12,8"
+            Classes="dim"
+            DockPanel.Dock="Top"
+            IsVisible="{Binding IsLoadingBranches}"
+            Text="Reading branches..." />
+
+        <ListBox
+            Name="Rows"
+            MaxHeight="420"
+            Margin="4,0,4,6"
+            Background="Transparent"
+            ItemsSource="{Binding BranchRows}"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+            SelectedItem="{Binding SelectedBranchRow}">
+            <ListBox.DataTemplates>
+                <DataTemplate x:DataType="vm:BranchHeadingRow">
+                    <TextBlock
+                        Classes="dim"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Text="{Binding Text}" />
+                </DataTemplate>
+
+                <DataTemplate x:DataType="vm:CreateBranchRow">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon
+                            Width="14"
+                            Height="14"
+                            Data="{DynamicResource Icon.Plus}" />
+                        <TextBlock Text="{Binding Text}" />
+                    </StackPanel>
+                </DataTemplate>
+
+                <!--  Tick or branch icon, name, ahead/behind, "worktree", last commit (dim), when (dim, right).  -->
+                <DataTemplate x:DataType="vm:BranchRow">
+                    <Grid
+                        Background="Transparent"
+                        ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto"
+                        ToolTip.Tip="{Binding ToolTip}">
+                        <Panel Grid.Column="0" Width="14" Height="14" Margin="0,0,8,0">
+                            <PathIcon
+                                Data="{DynamicResource Icon.Check}"
+                                IsVisible="{Binding Branch.IsCurrent}" />
+                            <PathIcon
+                                Data="{DynamicResource Icon.SourceBranch}"
+                                IsVisible="{Binding !Branch.IsCurrent}"
+                                Opacity="0.7" />
+                        </Panel>
+                        <TextBlock
+                            Grid.Column="1"
+                            MaxWidth="260"
+                            Classes.current="{Binding Branch.IsCurrent}"
+                            Text="{Binding Branch.Name}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            Grid.Column="2"
+                            Margin="6,0,0,0"
+                            Classes="dim"
+                            IsVisible="{Binding TrackText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            Text="{Binding TrackText}" />
+                        <Border
+                            Grid.Column="3"
+                            Margin="6,0,0,0"
+                            Padding="4,0"
+                            VerticalAlignment="Center"
+                            BorderBrush="{DynamicResource PaneBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="3"
+                            IsVisible="{Binding InOtherWorktree}">
+                            <TextBlock FontSize="11" Text="other worktree" />
+                        </Border>
+                        <TextBlock
+                            Grid.Column="4"
+                            Margin="10,0,0,0"
+                            Classes="dim"
+                            Text="{Binding Branch.Subject}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            Grid.Column="5"
+                            Margin="10,0,0,0"
+                            Classes="dim"
+                            Text="{Binding Branch.When}" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.DataTemplates>
+        </ListBox>
+    </DockPanel>
+</UserControl>

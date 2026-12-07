@@ -2,15 +2,18 @@
 A warning before something that can't be undone (DataContext: ViewModels/WarningViewModel), as VS Code asks before
 discarding: a warning sign, the question, the files it touches, a button per choice and Cancel. Cancel is the
 default, so Enter or Escape never throws anything away. Closes with the choice clicked (null for Cancel).
+It's 460 wide, wider when the buttons need it (Reset's three choices). The text and the list take the button row's
+width (at least 428), so they wrap to it rather than widening the window themselves.
 -->
 <Window
     Background="{DynamicResource ThemeBackgroundBrush}"
     CanMinimize="False"
     CanResize="False"
     Classes="customChrome"
-    SizeToContent="Height"
+    MaxWidth="900"
+    MinWidth="460"
+    SizeToContent="WidthAndHeight"
     Title="Warning"
-    Width="460"
     WindowStartupLocation="CenterOwner"
     x:Class="AXamlIDE.Views.WarningWindow"
     x:DataType="vm:WarningViewModel"
@@ -28,7 +31,7 @@ default, so Enter or Escape never throws anything away. Closes with the choice c
     <DockPanel>
         <views:WindowTitleBar DockPanel.Dock="Top" />
         <StackPanel Margin="16" Spacing="12">
-            <Grid ColumnDefinitions="Auto,*">
+            <Grid ColumnDefinitions="Auto,*" HorizontalAlignment="Left" Width="{Binding #ButtonRow.Bounds.Width}">
                 <PathIcon
                     Data="{DynamicResource Icon.AlertOutline}"
                     Foreground="{DynamicResource DiagnosticWarningBrush}"
@@ -46,6 +49,8 @@ default, so Enter or Escape never throws anything away. Closes with the choice c
             <Border
                 BorderBrush="{DynamicResource HoverBorderBrush}"
                 BorderThickness="1"
+                HorizontalAlignment="Left"
+                Width="{Binding #ButtonRow.Bounds.Width}"
                 IsVisible="{Binding ShowList}">
                 <ScrollViewer MaxHeight="220">
                     <ItemsControl ItemsSource="{Binding Items}" Margin="6,4">
@@ -67,33 +72,35 @@ default, so Enter or Escape never throws anything away. Closes with the choice c
                 </ScrollViewer>
             </Border>
 
-            <StackPanel
-                HorizontalAlignment="Right"
-                Orientation="Horizontal"
-                Spacing="8">
-                <ItemsControl ItemsSource="{Binding Choices}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" Spacing="8" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="x:String">
-                            <Button
-                                Click="OnChoiceClick"
-                                Content="{Binding}"
-                                MinWidth="90" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <Button
-                    Classes="accent"
-                    Click="OnCancelClick"
-                    Content="Cancel"
-                    IsCancel="True"
-                    IsDefault="True"
-                    MinWidth="90" />
-            </StackPanel>
+            <Panel Name="ButtonRow" HorizontalAlignment="Left" MinWidth="428">
+                <StackPanel
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <ItemsControl ItemsSource="{Binding Choices}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Button
+                                    Click="OnChoiceClick"
+                                    Content="{Binding}"
+                                    MinWidth="90" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button
+                        Classes="accent"
+                        Click="OnCancelClick"
+                        Content="Cancel"
+                        IsCancel="True"
+                        IsDefault="True"
+                        MinWidth="90" />
+                </StackPanel>
+            </Panel>
         </StackPanel>
     </DockPanel>
 </Window>

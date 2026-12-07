@@ -25,14 +25,17 @@ public sealed partial class GitViewModel
     [RelayCommand]
     private Task PullRebase() => RunRemoteAsync(_git.PullRebaseAsync, "Pulling (rebase)...", "Pulled.");
 
-    /// <summary>Push; a new branch is published (to the only remote, or one the user picks).</summary>
+    /// <summary>
+    /// Push; a branch not yet on a remote under its own name is published (to the only remote, or one the user
+    /// picks) and tracks it from then on.
+    /// </summary>
     [RelayCommand]
     private async Task Push()
     {
-        if (_tracker.RepositoryRoot is not { } root || _tracker.Current is not { } status)
+        if (_tracker.RepositoryRoot is not { } root || _tracker.Current is null)
             return;
         string? remote = null;
-        if (status.Upstream is null)
+        if (NeedsPublish)
         {
             if (await PickRemoteAsync(root) is not { } picked)
                 return;

@@ -50,6 +50,56 @@ public sealed class GitServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Branch_details_list_recently_checked_out_first_and_mark_other_worktrees()
+    {
+        _workspace.Write("A.cs", "a");
+        Git("add", "A.cs");
+        await _git.CommitAsync(_workspace.Root, "First");
+        Git("branch", "older");
+        Git("branch", "in-worktree");
+        Git("switch", "-q", "-c", "feature");
+        Git("switch", "-q", "main");
+        var worktree = Path.Combine(Path.GetTempPath(), "axamlide-worktree-" + Guid.NewGuid().ToString("N"));
+        Git("worktree", "add", "-q", worktree, "in-worktree");
+        try
+        {
+            var branches = await _git.GetBranchDetailsAsync(_workspace.Root);
+
+            Assert.Equal(["main", "feature"], branches.Take(2).Select(branch => branch.Name));
+            Assert.True(branches[0].IsCurrent);
+            Assert.Equal("First", branches[0].Subject);
+            Assert.Null(branches[0].WorktreePath);
+            Assert.Equal(Path.GetFullPath(worktree), Path.GetFullPath(branches.Single(branch => branch.Name == "in-worktree").WorktreePath!));
+            Assert.Contains(branches, branch => branch.Name == "older" && !branch.IsRemote && branch.WorktreePath is null);
+        }
+        finally
+        {
+            Git("worktree", "remove", "--force", worktree);
+        }
+    }
+
+    [Fact]
+    public async Task Discarding_the_files_in_the_way_lets_a_switch_go_ahead()
+    {
+        _workspace.Write("A.cs", "a");
+        Git("add", "A.cs");
+        await _git.CommitAsync(_workspace.Root, "First");
+        Git("switch", "-q", "-c", "other");
+        _workspace.Write("A.cs", "b");
+        Git("commit", "-q", "-am", "Second");
+        Git("switch", "-q", "main");
+        _workspace.Write("A.cs", "local edit");
+
+        var error = await Assert.ThrowsAsync<GitException>(() => _git.SwitchBranchAsync(_workspace.Root, "other"));
+        Assert.Contains("would be overwritten", error.Message);
+        Assert.Contains("\tA.cs", error.Message);
+
+        await _git.DiscardFilesAsync(_workspace.Root, ["A.cs"]);
+        await _git.SwitchBranchAsync(_workspace.Root, "other");
+        Assert.Equal("other", (await _git.GetStatusAsync(_workspace.Root)).Branch);
+    }
+
+    [Fact]
     public async Task Outside_a_repository_there_is_no_root()
     {
         using var other = new TempWorkspace();

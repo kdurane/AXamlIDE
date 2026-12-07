@@ -68,6 +68,11 @@ public sealed class WorkspaceStateStore
             var folder = Directory.CreateDirectory(Path.Combine(workspaceFolder, FolderName));
             if (OperatingSystem.IsWindows())
                 folder.Attributes |= FileAttributes.Hidden;   // dot-folders are already hidden elsewhere
+            // Per-user state (absolute paths, window places): keep it out of git, or it gets committed by
+            // accident and then blocks switching branches. "*" ignores the whole folder, this file included.
+            var ignore = Path.Combine(folder.FullName, ".gitignore");
+            if (!File.Exists(ignore))
+                File.WriteAllText(ignore, "*\n");
             File.WriteAllText(StatePath(workspaceFolder), JsonSerializer.Serialize(relative, JsonOptions));
             return null;
         }

@@ -92,7 +92,17 @@ public sealed partial class GitViewModel : ObservableObject
     public string StagedHeader => $"Staged Changes ({Staged.Count})";
 
     /// <summary>"Push", or "Publish Branch" when the branch isn't on a remote yet.</summary>
-    public string PushHeader => _tracker.Current is { Upstream: null, Branch: not null } ? "Publish Branch" : "Push";
+    public string PushHeader => NeedsPublish ? "Publish Branch" : "Push";
+
+    /// <summary>
+    /// The branch isn't on a remote under its own name yet: it tracks nothing, or another branch (one made from
+    /// origin/main tracks origin/main, and git won't push it there). Push publishes it, as Visual Studio does.
+    /// </summary>
+    private bool NeedsPublish => _tracker.Current is { Branch: { } branch } status && !IsPublished(status.Upstream, branch);
+
+    /// <summary>The upstream is the branch's own name on a remote: "fork/feature" for "feature".</summary>
+    private static bool IsPublished(string? upstream, string branch)
+        => upstream is not null && upstream.EndsWith("/" + branch, StringComparison.Ordinal);
     public string ChangesHeader => $"Changes ({Changes.Count})";
 
     /// <summary>
@@ -101,14 +111,14 @@ public sealed partial class GitViewModel : ObservableObject
     /// </summary>
     private bool ShowsSync => Staged.Count + Changes.Count == 0
                               && _tracker.Current is { Branch: not null } status
-                              && (status.Upstream is null || status.Ahead > 0 || status.Behind > 0);
+                              && (!IsPublished(status.Upstream, status.Branch) || status.Ahead > 0 || status.Behind > 0);
 
     /// <summary>
     /// The commit button (Visual Studio's): "Commit Staged" when something is staged, else "Commit All"; once
     /// committed, "Sync Changes ↑1 ↓0" or "Publish Branch".
     /// </summary>
     public string CommitButtonText => ShowsSync
-        ? _tracker.Current is { Upstream: null } ? "Publish Branch" : $"Sync Changes  ↑{_tracker.Current?.Ahead} ↓{_tracker.Current?.Behind}"
+        ? NeedsPublish ? "Publish Branch" : $"Sync Changes  ↑{_tracker.Current?.Ahead} ↓{_tracker.Current?.Behind}"
         : Staged.Count > 0 ? "Commit Staged" : "Commit All";
 
     /// <summary>The big button shows the sync icon (Sync Changes / Publish Branch), as VS Code's does.</summary>
@@ -133,7 +143,7 @@ public sealed partial class GitViewModel : ObservableObject
     }
 
     public string CommitButtonToolTip => ShowsSync
-        ? _tracker.Current is { Upstream: null } ? "Push the branch to a remote" : "Pull, then push the branch's commits"
+        ? NeedsPublish ? "Push the branch to a remote" : "Pull, then push the branch's commits"
         : Staged.Count > 0 ? "Commit the staged changes (Ctrl+Enter)"
         : "Stage and commit all changes (Ctrl+Enter)";
 
@@ -310,7 +320,7 @@ public sealed partial class GitViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanPrimaryAction))]
     private Task PrimaryAction()
         => !ShowsSync ? Commit()
-            : _tracker.Current is { Upstream: null } ? Push()   // Push publishes a branch that isn't on a remote
+            : NeedsPublish ? Push()   // Push publishes a branch that isn't on a remote
             : Sync();
 
     private bool CanPrimaryAction() => ShowsSync ? !IsBusy : CanCommit();
