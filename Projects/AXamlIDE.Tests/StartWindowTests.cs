@@ -77,10 +77,12 @@ public sealed class StartWindowTests : IDisposable
     }
 
     [Fact]
-    public void Names_come_from_the_solution_or_folder()
+    public void Names_come_from_the_solution_project_or_folder()
     {
         Assert.Equal("App", new RecentWorkspace("/src/App/App.slnx", Now).Name);
         Assert.True(new RecentWorkspace("/src/App/App.sln", Now).IsSolution);
+        Assert.Equal("Demo", new RecentWorkspace("/src/Demo/Demo.csproj", Now).Name);
+        Assert.True(new RecentWorkspace("/src/Demo/Demo.csproj", Now).IsProject);
         Assert.Equal("Tools", new RecentWorkspace("/src/Tools", Now).Name);
     }
 
@@ -96,6 +98,29 @@ public sealed class StartWindowTests : IDisposable
     [InlineData("https:", "")]
     public void The_clone_folder_is_named_after_the_repository(string url, string name)
         => Assert.Equal(name, GitClone.RepositoryName(url));
+
+    [Fact]
+    public void A_recent_project_exists_while_its_file_does()
+    {
+        var project = _workspace.Write("Demo/Demo.csproj", "<Project />");
+        Assert.True(new RecentWorkspace(project, Now).Exists);
+        Assert.False(new RecentWorkspace(Path.Combine(_workspace.Root, "Gone/Gone.csproj"), Now).Exists);
+    }
+
+    [Fact]
+    public void After_cloning_the_one_project_is_opened_when_there_is_no_solution()
+    {
+        var lone = Path.Combine(_workspace.Root, "lone");
+        _workspace.Write("lone/Demo.csproj", "<Project />");
+        _workspace.Write("both/App.sln", "");
+        _workspace.Write("both/App.csproj", "<Project />");
+        _workspace.Write("pair/A.csproj", "<Project />");
+        _workspace.Write("pair/B.csproj", "<Project />");
+
+        Assert.Equal(Path.Combine(lone, "Demo.csproj"), GitClone.PathToOpen(lone));
+        Assert.Equal(Path.Combine(_workspace.Root, "both", "App.sln"), GitClone.PathToOpen(Path.Combine(_workspace.Root, "both")));
+        Assert.Equal(Path.Combine(_workspace.Root, "pair"), GitClone.PathToOpen(Path.Combine(_workspace.Root, "pair")));
+    }
 
     [Fact]
     public void After_cloning_the_one_solution_is_opened_else_the_folder()

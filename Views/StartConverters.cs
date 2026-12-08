@@ -3,11 +3,11 @@ using Avalonia.Data.Converters;
 
 namespace AXamlIDE.Views;
 
-/// <summary>How a recent entry looks in the start window: a solution or folder icon, the pin's fill, and a missing entry faded.</summary>
+/// <summary>How a recent entry looks in the start window: its icon (by resource key), the pin's fill, and a missing entry faded.</summary>
 public static class StartConverters
 {
     public static readonly IValueConverter Icon =
-        new FuncValueConverter<bool, object?>(isSolution => Resource(isSolution ? "Icon.Solution" : "Icon.FolderOutline"));
+        new FuncValueConverter<string, object?>(key => key is null ? AvaloniaProperty.UnsetValue : Resource(key));
 
     public static readonly IValueConverter PinIcon =
         new FuncValueConverter<bool, object?>(pinned => Resource(pinned ? "Icon.Pin" : "Icon.PinOutline"));

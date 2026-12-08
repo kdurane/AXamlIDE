@@ -67,7 +67,7 @@ public sealed partial class StartViewModel : ObservableObject
 
     partial void OnSearchChanged(string value) => Rebuild();
 
-    /// <summary>The solution or folder opened last (for "On startup, open: Most recent solution").</summary>
+    /// <summary>The solution, project or folder opened last (for "On startup, open: Most recent solution").</summary>
     public string? MostRecentPath => _recent.OrderByDescending(item => item.LastOpened).FirstOrDefault(item => item.Exists)?.Path;
 
     /// <summary>
@@ -80,7 +80,7 @@ public sealed partial class StartViewModel : ObservableObject
         {
             foreach (var item in _recent.OrderByDescending(item => item.LastOpened).Where(item => item.Exists))
             {
-                var folder = item.IsSolution ? Path.GetDirectoryName(item.Path) : item.Path;
+                var folder = RecentWorkspace.IsFilePath(item.Path) ? Path.GetDirectoryName(item.Path) : item.Path;
                 if (folder is not null && Path.GetDirectoryName(folder.TrimEnd(Path.DirectorySeparatorChar)) is { } parent)
                     return parent;
             }
@@ -103,7 +103,7 @@ public sealed partial class StartViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenSolution()
     {
-        if (await _dialogs.PickSolutionAsync() is { } path)
+        if (await _dialogs.PickSolutionOrProjectAsync() is { } path)
             Choose(path);
     }
 
@@ -212,7 +212,8 @@ public sealed class RecentItemViewModel(RecentWorkspace item, DateTime now, int 
     /// <summary>The folder it's in, with the home folder as ~ (as VS Code does), dimmed under the name.</summary>
     public string Location => Tidy(Path.GetDirectoryName(Item.Path.TrimEnd(Path.DirectorySeparatorChar)) ?? Item.Path);
 
-    public bool IsSolution => Item.IsSolution;
+    /// <summary>The icon's resource key: a solution, a project or a folder.</summary>
+    public string Icon => Item.IsSolution ? "Icon.Solution" : Item.IsProject ? "Icon.CSharpProject" : "Icon.FolderOutline";
 
     public bool IsMissing => !Item.Exists;
 

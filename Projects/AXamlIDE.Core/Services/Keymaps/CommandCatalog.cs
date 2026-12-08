@@ -36,7 +36,7 @@ public static class CommandCatalog
     [
         // ---- File
         new("File.OpenFolder", "Open Folder", "Open a folder as the workspace."),
-        new("File.OpenSolution", "Open Solution", "Open a .sln or .slnx solution."),
+        new("File.OpenSolution", "Open Project/Solution", "Open a .sln or .slnx solution, or a .csproj project on its own."),
         new("File.NewProject", "New Project", "Create a new project and solution from a template."),
         new("File.CloneRepository", "Clone Repository", "Clone a Git repository and open it."),
         new("File.StartWindow", "Start Window", "Show the start window: recent solutions and folders, clone, open or create."),

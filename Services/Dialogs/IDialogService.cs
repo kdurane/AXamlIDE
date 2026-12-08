@@ -54,7 +54,8 @@ public interface IDialogService
     /// <summary>Pick one of <paramref name="items"/>; null if cancelled.</summary>
     Task<string?> PickAsync(string title, string prompt, IReadOnlyList<string> items);
     Task<string?> PickFolderAsync();
-    Task<string?> PickSolutionAsync();
+    /// <summary>A .sln, .slnx or .csproj file (Visual Studio's Open Project/Solution).</summary>
+    Task<string?> PickSolutionOrProjectAsync();
     /// <summary>Pick any number of files (the Claude panel's Add Files); empty if cancelled.</summary>
     Task<IReadOnlyList<string>> PickFilesAsync(string title, string? startFolder = null);
     /// <summary>Save As: a file name to write to, starting in the current file's folder; null if cancelled.</summary>

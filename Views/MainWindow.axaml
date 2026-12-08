@@ -44,7 +44,7 @@
                             <Separator />
                             <MenuItem Command="{Binding Start.NewProjectCommand}" Header="_New Project..." />
                             <MenuItem Command="{Binding Start.CloneRepositoryCommand}" Header="Clone _Repository..." />
-                            <MenuItem Command="{Binding Start.OpenSolutionCommand}" Header="Open _Solution..." />
+                            <MenuItem Command="{Binding Start.OpenSolutionCommand}" Header="Open Project/_Solution..." />
                             <MenuItem Command="{Binding Start.OpenFolderCommand}" Header="Open _Folder..." />
                             <MenuItem Command="{Binding CloseSolutionCommand}" Header="_Close Solution" />
                             <Separator />

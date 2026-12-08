@@ -116,7 +116,7 @@
                                                                 Height="18"
                                                                 Margin="0,0,12,0"
                                                                 VerticalAlignment="Center"
-                                                                Data="{Binding IsSolution, Converter={x:Static views:StartConverters.Icon}}" />
+                                                                Data="{Binding Icon, Converter={x:Static views:StartConverters.Icon}}" />
                                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                                 <TextBlock
                                                                     FontWeight="SemiBold"
@@ -178,10 +178,10 @@
                         <DockPanel>
                             <PathIcon Data="{StaticResource Icon.Solution}" />
                             <StackPanel Spacing="2">
-                                <TextBlock FontSize="15" Text="Open a solution" />
+                                <TextBlock FontSize="15" Text="Open a project or solution" />
                                 <TextBlock
                                     Classes="dim"
-                                    Text="Open a .sln or .slnx solution file"
+                                    Text="Open a .sln or .slnx solution, or a .csproj on its own"
                                     TextWrapping="Wrap" />
                             </StackPanel>
                         </DockPanel>

@@ -79,9 +79,9 @@ public sealed class WorkspaceTrust(string? storePath = null)
 
     // ------------------------------------------------------------- the list
 
-    /// <summary>The folder a workspace is in: a solution's folder, or the folder itself.</summary>
+    /// <summary>The folder a workspace is in: a solution's or project's folder, or the folder itself.</summary>
     public static string FolderOf(string workspacePath)
-        => Normalize(RecentWorkspace.IsSolutionPath(workspacePath) ? Path.GetDirectoryName(Path.GetFullPath(workspacePath))! : workspacePath);
+        => Normalize(RecentWorkspace.IsFilePath(workspacePath) ? Path.GetDirectoryName(Path.GetFullPath(workspacePath))! : workspacePath);
 
     /// <summary>Whether <paramref name="folder"/> is one of <paramref name="trusted"/> or under one.</summary>
     public static bool IsTrusted(IReadOnlyList<string> trusted, string folder)

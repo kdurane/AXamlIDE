@@ -28,7 +28,7 @@ public sealed class WorkspaceModel : IDisposable
     private (string Root, IReadOnlyList<string> Projects)? _found;
     private string[] _solutionProjects = [];
 
-    /// <summary>Project files directly under the open solution (empty for a plain folder).</summary>
+    /// <summary>Project files directly under the open solution, or the project opened on its own (empty for a plain folder).</summary>
     public string[] SolutionProjects
     {
         get => _solutionProjects;
@@ -66,13 +66,13 @@ public sealed class WorkspaceModel : IDisposable
     /// <summary>The workspace's projects: the solution's, or for a plain folder the ones found under it.</summary>
     public IReadOnlyList<string> Projects => SolutionProjects.Length > 0 ? SolutionProjects : ProjectFilesUnderRoot;
 
-    /// <summary>FullPath of the first root node (the solution file, or the folder).</summary>
+    /// <summary>FullPath of the first root node (the solution file, the project file opened on its own, or the folder).</summary>
     public string? RootPath => WorkspaceRoots.FirstOrDefault()?.FullPath;
 
-    /// <summary>The directory files live under: the open folder, or the solution file's folder.</summary>
+    /// <summary>The directory files live under: the open folder, or the solution's (or lone project's) folder.</summary>
     public string? RootDirectory => WorkspaceRoots.FirstOrDefault() is not { } root
         ? null
-        : root.Kind == NodeKind.Solution ? Path.GetDirectoryName(root.FullPath) : root.FullPath;
+        : root.Kind is NodeKind.Solution or NodeKind.Project ? Path.GetDirectoryName(root.FullPath) : root.FullPath;
 
     /// <summary>
     /// The folders search walks: the workspace folder, plus the folder of each solution project that

@@ -10,7 +10,12 @@ namespace AXamlIDE.Services.Lsp;
 /// <summary>What the IDE currently has open: a root folder, and the .sln if one was opened.</summary>
 /// <param name="Projects">For a plain folder, the project files the workspace found under it (WorkspaceModel), so
 /// a server given projects rather than a solution loads the same ones the rest of the IDE knows about.</param>
-public sealed record LspWorkspace(string RootPath, string? SolutionPath, IReadOnlyList<string>? Projects = null);
+/// <summary>
+/// What the language servers load. <paramref name="SearchForSolution"/>: with no <paramref name="SolutionPath"/>, use a
+/// solution found in the folder if there is one (a plain folder); false when a project was opened on its own, so
+/// only <paramref name="Projects"/> are loaded.
+/// </summary>
+public sealed record LspWorkspace(string RootPath, string? SolutionPath, IReadOnlyList<string>? Projects = null, bool SearchForSolution = true);
 
 /// <summary>How to find, launch and prepare one language server. Add a new server by adding one of these.</summary>
 /// <param name="Id">Shown in the status bar; also the log prefix.</param>
@@ -83,14 +88,14 @@ public static class LspServers
     // Roslyn does nothing useful until it is told what to load.
     private static Task OpenRoslynWorkspace(LspClient client, LspWorkspace workspace)
     {
-        var solution = workspace.SolutionPath ?? FindSolution(workspace.RootPath);
+        var solution = workspace.SolutionPath ?? (workspace.SearchForSolution ? FindSolution(workspace.RootPath) : null);
         if (solution is not null)
         {
             client.Notify("solution/open", new { solution = new Uri(solution).AbsoluteUri });
             return Task.CompletedTask;
         }
 
-        // Plain folder with no solution: hand over its projects instead.
+        // Plain folder with no solution, or a project opened on its own: hand over its projects instead.
         var projects = workspace.Projects ?? [];
         if (projects.Count > 0)
             client.Notify("project/open", new { projects = projects.Select(p => new Uri(p).AbsoluteUri).ToArray() });

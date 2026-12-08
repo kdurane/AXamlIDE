@@ -61,7 +61,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     /// <summary>The open solution's .sln/.slnx, or null when a folder (or nothing) is open.</summary>
     public string? SolutionPath => Roots.FirstOrDefault(root => root.Kind == NodeKind.Solution)?.FullPath;
 
-    /// <summary>What was opened: the solution file, or the folder (null when nothing is open).</summary>
+    /// <summary>What was opened: the solution file, the project file, or the folder (null when nothing is open).</summary>
     public string? WorkspacePath => SolutionPath ?? Roots.FirstOrDefault()?.FullPath;
 
     /// <summary>A folder or solution was opened (or re-opened by a refresh). See WorkspaceSession.</summary>
@@ -73,7 +73,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     // ------------------------------------------------------------- open
 
     /// <summary>
-    /// Open a solution (.sln/.slnx) or a folder, replacing what's open (the caller deals with unsaved changes first).
+    /// Open a solution (.sln/.slnx), a project (.csproj) or a folder, replacing what's open (the caller deals with unsaved changes first).
     /// False, with the reason in the status bar, when it can't be opened. A solution is loaded off the UI thread
     /// (every project is evaluated by the MSBuild host, which can take seconds), so windows keep drawing meanwhile.
     /// </summary>
@@ -87,6 +87,8 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         {
             if (RecentWorkspace.IsSolutionPath(path) && File.Exists(path))
                 await OpenSolutionAsync(path);
+            else if (RecentWorkspace.IsProjectPath(path) && File.Exists(path))
+                await OpenProjectAsync(path);
             else if (Directory.Exists(path))
                 OpenFolder(path);
             else
@@ -157,6 +159,33 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         Opened?.Invoke();
     }
 
+    /// <summary>
+    /// A project opened on its own (Visual Studio's Open Project/Solution with a .csproj): the project is the tree's
+    /// root, shown as it is inside a solution, and the only project of the workspace. No solution file is written.
+    /// </summary>
+    private async Task OpenProjectAsync(string path)
+    {
+        path = Path.GetFullPath(path);
+        var folder = Path.GetDirectoryName(path)!;
+        _workspace.UseFolder(folder);   // its global.json picks the SDK
+        _workspace.ClearProjectCaches();
+        _messenger.Send(new StatusMessage($"Opening {Path.GetFileName(path)}..."));
+        var root = ProjectTreeNode.CreateProjectRoot(path, _workspace.Host);
+        await root.PopulateAsync();   // evaluates the project off the UI thread
+        PerfTimeline.Mark(PerfTimeline.Open, "projects-read", "1 project");
+        _xaml.ClearProjectCaches();
+        SelectedNode = null;
+        _workspace.SolutionProjects = [path];
+        root.IsExpanded = true;
+        Roots.Clear();
+        Roots.Add(root);
+        PerfTimeline.Mark(PerfTimeline.Open, "tree-shown");
+        _languages.SetWorkspace(new LspWorkspace(folder, SolutionPath: null, [path], SearchForSolution: false));
+        OnPropertyChanged(nameof(IsOpen));
+        _messenger.Send(new StatusMessage(""));
+        Opened?.Invoke();
+    }
+
     // ---------------------------------------------------------- refresh
 
     /// <summary>
@@ -165,7 +194,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     /// </summary>
     public async Task RefreshAsync(ProjectTreeNode node)
     {
-        if (node.Kind is NodeKind.Directory or NodeKind.Solution
+        if (node.Kind is NodeKind.Directory or NodeKind.Solution or NodeKind.Project
             && ReferenceEquals(node, Roots.FirstOrDefault()))
         {
             await ReopenAsync();
@@ -348,6 +377,8 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
 
         if (root.Kind == NodeKind.Solution)
             await OpenSolutionAsync(root.FullPath);
+        else if (root.Kind == NodeKind.Project)
+            await OpenProjectAsync(root.FullPath);
         else
             OpenFolder(root.FullPath);
     }

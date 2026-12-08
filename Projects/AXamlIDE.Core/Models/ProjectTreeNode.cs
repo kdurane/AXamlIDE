@@ -220,6 +220,12 @@ public class ProjectTreeNode : INotifyPropertyChanged
     private static ProjectTreeNode CreateProject(string name, string csprojPath, MsBuildHostClient host)
         => new(name, csprojPath, NodeKind.Project, () => SolutionLoader.LoadProjectItems(host, csprojPath));
 
+    // ---- Project tree (a .csproj opened on its own) ----
+
+    /// <summary>A project opened without a solution: the project is the root, shown as it is inside a solution.</summary>
+    public static ProjectTreeNode CreateProjectRoot(string csprojPath, MsBuildHostClient host)
+        => CreateProject(Path.GetFileNameWithoutExtension(csprojPath), csprojPath, host);
+
     /// <summary>An entry under a project's Dependencies node (see DependencyTree): a category, package, framework,
     /// project, analyzer or assembly. <paramref name="fullPath"/> is the file behind it when there is one, else "".</summary>
     public static ProjectTreeNode CreateDependency(string name, string icon, string fullPath, Func<IEnumerable<ProjectTreeNode>>? children)

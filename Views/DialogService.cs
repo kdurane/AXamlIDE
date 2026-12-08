@@ -561,13 +561,18 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
         return folders.FirstOrDefault()?.TryGetLocalPath();
     }
 
-    public async Task<string?> PickSolutionAsync()
+    public async Task<string?> PickSolutionOrProjectAsync()
     {
         var files = await Owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open Solution",
+            Title = "Open Project or Solution",
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Solution files") { Patterns = ["*.sln", "*.slnx"] }]
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Solutions and projects") { Patterns = ["*.sln", "*.slnx", "*.csproj"] },
+                new FilePickerFileType("Solutions") { Patterns = ["*.sln", "*.slnx"] },
+                new FilePickerFileType("C# projects") { Patterns = ["*.csproj"] }
+            ]
         });
 
         return files.FirstOrDefault()?.TryGetLocalPath();

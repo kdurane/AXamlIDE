@@ -70,11 +70,15 @@ public static class GitClone
 
     /// <summary>
     /// What to open after cloning (or creating) into <paramref name="folder"/>: its solution when there's exactly one
-    /// at the top, else the folder (Visual Studio opens the folder and lists the solutions in it).
+    /// at the top, else its project when there's no solution and exactly one project at the top, else the folder
+    /// (Visual Studio opens the folder and lists the solutions in it).
     /// </summary>
     public static string PathToOpen(string folder)
     {
         var solutions = Directory.EnumerateFiles(folder, "*.sln").Concat(Directory.EnumerateFiles(folder, "*.slnx")).Distinct().ToList();
-        return solutions.Count == 1 ? solutions[0] : folder;
+        if (solutions.Count > 0)
+            return solutions.Count == 1 ? solutions[0] : folder;
+        var projects = Directory.EnumerateFiles(folder, "*.csproj").ToList();
+        return projects.Count == 1 ? projects[0] : folder;
     }
 }

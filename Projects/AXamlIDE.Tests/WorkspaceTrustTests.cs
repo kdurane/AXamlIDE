@@ -33,6 +33,7 @@ public sealed class WorkspaceTrustTests : IDisposable
     {
         Assert.Equal(P("/home/me/App"), WorkspaceTrust.FolderOf("/home/me/App/App.sln"));
         Assert.Equal(P("/home/me/App"), WorkspaceTrust.FolderOf("/home/me/App/App.slnx"));
+        Assert.Equal(P("/home/me/App"), WorkspaceTrust.FolderOf("/home/me/App/App.csproj"));
         Assert.Equal(P("/home/me/App"), WorkspaceTrust.FolderOf("/home/me/App/"));
     }
 

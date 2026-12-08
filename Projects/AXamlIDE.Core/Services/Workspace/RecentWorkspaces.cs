@@ -6,20 +6,28 @@ using System.Text.Json;
 
 namespace AXamlIDE.Services.Workspace;
 
-/// <summary>A solution or folder that was opened: the start window's "Open recent" list.</summary>
+/// <summary>A solution, project or folder that was opened: the start window's "Open recent" list.</summary>
 public sealed record RecentWorkspace(string Path, DateTime LastOpened, bool Pinned = false)
 {
     public bool IsSolution => IsSolutionPath(Path);
 
-    /// <summary>The solution's name without its extension, or the folder's name.</summary>
-    public string Name => IsSolution
+    public bool IsProject => IsProjectPath(Path);
+
+    /// <summary>The solution's or project's name without its extension, or the folder's name.</summary>
+    public string Name => IsFilePath(Path)
         ? System.IO.Path.GetFileNameWithoutExtension(Path)
         : System.IO.Path.GetFileName(Path.TrimEnd(System.IO.Path.DirectorySeparatorChar)) is { Length: > 0 } name ? name : Path;
 
-    public bool Exists => IsSolution ? File.Exists(Path) : Directory.Exists(Path);
+    public bool Exists => IsFilePath(Path) ? File.Exists(Path) : Directory.Exists(Path);
 
     public static bool IsSolutionPath(string path)
         => path.EndsWith(".sln", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A project file opened on its own (Visual Studio's Open Project/Solution takes one).</summary>
+    public static bool IsProjectPath(string path) => path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A solution or project file rather than a folder: the workspace's folder is the file's folder.</summary>
+    public static bool IsFilePath(string path) => IsSolutionPath(path) || IsProjectPath(path);
 }
 
 /// <summary>One heading of the recent list ("Pinned", "Today", "Yesterday"...) and what's under it.</summary>
