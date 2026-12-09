@@ -187,19 +187,19 @@ public sealed partial class DocumentCommands(
 
     /// <summary>Window > Close All Documents: every tab, asking about each with unsaved changes (Cancel keeps them all).</summary>
     [RelayCommand]
-    private Task CloseAllAsync() => CloseManyAsync(documents.Documents.ToArray());
+    private Task CloseAllAsync() => CloseManyAsync([.. documents.Documents]);
 
     /// <summary>The tab's menu: Close All But This (pinned tabs stay too, as in Visual Studio).</summary>
     [RelayCommand]
     private Task CloseOthersAsync(OpenDocument? keep)
     {
         keep ??= documents.Active;
-        return CloseManyAsync(documents.Documents.Where(d => !ReferenceEquals(d, keep) && !d.IsPinned).ToArray());
+        return CloseManyAsync([.. documents.Documents.Where(d => !ReferenceEquals(d, keep) && !d.IsPinned)]);
     }
 
     /// <summary>Window > Close All But Pinned: every tab that isn't pinned.</summary>
     [RelayCommand]
-    private Task CloseAllButPinnedAsync() => CloseManyAsync(documents.Documents.Where(d => !d.IsPinned).ToArray());
+    private Task CloseAllButPinnedAsync() => CloseManyAsync([.. documents.Documents.Where(d => !d.IsPinned)]);
 
     // ---------------------------------------------------------------- bookmarks (Visual Studio's)
 
@@ -254,8 +254,7 @@ public sealed partial class DocumentCommands(
     private void TogglePin(OpenDocument? document)
     {
         document ??= documents.Active;
-        if (document is not null)
-            document.IsPinned = !document.IsPinned;
+        document?.IsPinned = !document.IsPinned;
     }
 
     /// <summary>
