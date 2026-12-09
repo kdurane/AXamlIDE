@@ -63,6 +63,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
         NuGetManager nuGet,
         PublishManager publish,
         VisualizerManager visualizers,
+        BreakModeManager breakMode,
         StatusBarViewModel statusBar,
         EditorCommands editorCommands,
         NavigationService navigation,
@@ -105,6 +106,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
         NuGet = nuGet;
         Publish = publish;
         Visualizers = visualizers;
+        BreakMode = breakMode;
         StatusBar = statusBar;
 
         messenger.RegisterAll(this);
@@ -150,6 +152,9 @@ public sealed partial class MainWindowViewModel : ObservableObject,
 
     /// <summary>Opens debugger visualizer tabs (created with the shell so it listens from the start).</summary>
     public VisualizerManager Visualizers { get; }
+
+    /// <summary>Opens the Break Mode tab for stops with no source (created with the shell so it listens from the start).</summary>
+    public BreakModeManager BreakMode { get; }
 
     /// <summary>Save / close / format, acting on the selected tab wherever it is.</summary>
     public DocumentCommands DocumentCommands { get; }

@@ -471,6 +471,16 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
         Activate(page);
     }
 
+    /// <summary>Close the page tab with this id, if it's open.</summary>
+    public void ClosePage(string id)
+    {
+        if (!_pages.TryGetValue(id, out var page))
+            return;
+        if (_factory.IsInLayout(page))
+            _factory.RemoveDockable(page, collapse: true);
+        ForgetPage(page);
+    }
+
     /// <summary>Close every page tab (diffs, NuGet, Publish...): they belong to the workspace that's closing.</summary>
     public void CloseAllPages()
     {

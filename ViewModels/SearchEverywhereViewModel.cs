@@ -406,6 +406,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
             new("Automatic brace completion", "Text Editor", () => s.AutoCloseBraces, v => s.AutoCloseBraces = v),
             new("Surround the selection with quotes and brackets", "Text Editor", () => s.SurroundSelection, v => s.SurroundSelection = v),
             new("Close AXAML tags", "Text Editor", () => s.AutoCloseXamlTags, v => s.AutoCloseXamlTags = v),
+            new("Edit AXAML start and end tag names together", "Text Editor", () => s.LinkedXamlTagEditing, v => s.LinkedXamlTagEditing = v, "Linked tag editing"),
             new("Suggest get; set; after a property's name", "Text Editor", () => s.SuggestPropertyAccessors, v => s.SuggestPropertyAccessors = v),
             new("Format documents on save", "Text Editor", () => s.FormatOnSave, v => s.FormatOnSave = v, "Format documents on save when supported"),
             new("Show the completion list while typing", "IntelliSense", () => s.CompletionWhileTyping, v => s.CompletionWhileTyping = v),

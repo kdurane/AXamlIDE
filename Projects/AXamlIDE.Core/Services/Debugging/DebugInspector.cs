@@ -24,6 +24,13 @@ public sealed record StopSnapshot(
     /// <summary>First frame that has source (Just My Code hides the framework's frames; without it, a decompiled frame has source too).</summary>
     public DebugFrame? Top => Frames.FirstOrDefault(f => f.Path is not null);
 
+    /// <summary>
+    /// The stop has code to show: <see cref="Top"/>'s file is on disk. Not when every frame is external (an exception
+    /// thrown in framework code from a binding or a dispatcher callback, or Pause while the app idles), nor when the
+    /// PDB's path is the build machine's (/_/src/...): the IDE then shows its Break Mode tab instead.
+    /// </summary>
+    public bool HasSourceToShow => Top is { Path: { } path } && System.IO.File.Exists(path);
+
     /// <summary>The exception stopped on, as text (type: message, stack, inner exceptions); null for another stop.</summary>
     public string? ExceptionText => Exception?.ToText();
 }

@@ -127,8 +127,8 @@ public partial class RunViewModel
                     _messenger.Send(new ShowToolTabMessage(ToolTab.Locals));
                 }
                 DebugStatus = snapshot.Reason == "goto" ? "Paused (next statement set)." : $"Paused ({snapshot.Reason}).";
-                if (snapshot.Top is { Path: { } path } top && File.Exists(path))
-                    _messenger.Send(new NavigateToDebugLocationMessage(path, top.Line)); // navigate first so the doc is open...
+                if (snapshot.HasSourceToShow)   // else BreakModeManager opens the Break Mode tab
+                    _messenger.Send(new NavigateToDebugLocationMessage(snapshot.Top!.Path!, snapshot.Top.Line)); // navigate first so the doc is open...
                 _messenger.Send(new DebugSnapshotChangedMessage(snapshot));                // ...then show the values
             });
             inspector.Resumed += () => Dispatcher.UIThread.Post(() => _messenger.Send(new DebugSnapshotChangedMessage(null)));

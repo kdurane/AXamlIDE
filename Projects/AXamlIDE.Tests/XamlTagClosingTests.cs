@@ -60,4 +60,49 @@ public sealed class XamlTagClosingTests
     [InlineData("<Grid/></Border>")]
     public void A_non_empty_element_keeps_its_end_tag(string text)
         => Assert.Null(XamlTagClosing.EmptyEndTagAfter(text, 6, "Grid"));
+
+    /// <summary>The name paired with the tag name at '|' (in it or at one of its ends), or null.</summary>
+    private static string? Paired(string textWithCaret)
+    {
+        var caret = textWithCaret.IndexOf('|');
+        var text = textWithCaret.Remove(caret, 1);
+        return XamlTagClosing.TagNameAt(text, caret, caret) is { } name
+               && XamlTagClosing.PairedTagName(text, name.Start, name.Length, name.IsEnd) is { } other
+            ? text.Substring(other.Start, other.Length) + "@" + other.Start
+            : null;
+    }
+
+    [Fact]
+    public void A_start_tag_finds_its_end_tag_past_the_content()
+        => Assert.Equal("TextBlock@40", Paired("<Text|Block Margin=\"4\"> a <Run>b</Run> </TextBlock>"));
+
+    [Fact]
+    public void An_end_tag_finds_its_start_tag_past_the_content()
+        => Assert.Equal("Grid@9", Paired("<Border><Grid><Grid /><Grid>a</Grid></Grid|></Border>"));
+
+    [Fact]
+    public void An_end_tag_lined_up_under_the_start_tag_is_found()
+        => Assert.Equal("Grid@24", Paired("<Grid|>\n    <Button />\n</Grid>\n"));
+
+    [Fact]
+    public void A_parents_end_tag_is_left_alone()
+        => Assert.Null(Paired("<Grid>\n    <Grid|>\n</Grid>"));
+
+    [Fact]
+    public void A_self_closing_or_unfinished_tag_has_no_pair()
+    {
+        Assert.Null(Paired("<Grid| /></Grid>"));
+        Assert.Null(Paired("<StackPanel>\n    <Gri|\n</StackPanel>"));
+    }
+
+    [Fact]
+    public void An_attribute_or_content_is_not_a_tag_name()
+    {
+        Assert.Null(Paired("<Grid Mar|gin=\"4\"></Grid>"));
+        Assert.Null(Paired("<Grid>te|xt</Grid>"));
+    }
+
+    [Fact]
+    public void An_emptied_end_tag_name_is_still_a_tag_name()
+        => Assert.Equal((8, 0, true), XamlTagClosing.TagNameAt("<Grid></>", 8, 8));
 }

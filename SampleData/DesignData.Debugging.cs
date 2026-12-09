@@ -136,10 +136,30 @@ public static partial class DesignData
 
     /// <summary>The Exception Helper for an unhandled exception with an inner one.</summary>
     public static ExceptionHelperViewModel ExceptionHelper => new(
-        new DebugExceptionInfo("userUnhandled", new DebugExceptionDetails(
-            "System.InvalidOperationException", "Couldn't load the orders.", "$exception", null,
-            [new DebugExceptionDetails("System.IO.FileNotFoundException", "Could not find file '/data/orders.json'.", null, null, [])])),
-        Get<IMessenger>(), Get<IClipboardService>(), Get<IDialogService>(), () => { });
+        SampleException, Get<IMessenger>(), Get<IClipboardService>(), Get<IDialogService>(), () => { });
+
+    private static DebugExceptionInfo SampleException => new("userUnhandled", new DebugExceptionDetails(
+        "System.InvalidOperationException", "Couldn't load the orders.", "$exception", null,
+        [new DebugExceptionDetails("System.IO.FileNotFoundException", "Could not find file '/data/orders.json'.", null, null, [])]));
+
+    /// <summary>The Break Mode tab, stopped on an exception thrown in Avalonia's code.</summary>
+    public static BreakModeDockable BreakMode
+    {
+        get
+        {
+            var run = Get<RunViewModel>();
+            var page = new BreakModeDockable(run.ContinueDebuggingCommand, run.StopRunningProjectCommand);
+            var stop = new StopSnapshot("exception", 1,
+            [
+                new DebugFrame(1, "Avalonia.Data.Core.ExpressionNode.SetValue(object value)", null, 0),
+                new DebugFrame(2, "Avalonia.Data.Core.BindingExpression.WriteValueToSource(object value)", null, 0),
+                new DebugFrame(3, "Avalonia.Threading.Dispatcher.InvokeAsyncImpl(...)", null, 0),
+                new DebugFrame(4, "Avalonia.Threading.DispatcherFrame.Run(...)", null, 0)
+            ], new Dictionary<string, string>(), SampleException, new SampleDebugger(), new DebuggerAttributeIndex(() => []));
+            page.Show(stop, ExceptionHelper);
+            return page;
+        }
+    }
 
     public static CollectionDataTip CollectionDataTip => LazyDataTip.Value;
 

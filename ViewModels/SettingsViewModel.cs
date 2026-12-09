@@ -236,6 +236,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { AutoCloseXamlTags = value });
     }
 
+    public bool LinkedXamlTagEditing
+    {
+        get => Features.LinkedXamlTagEditing;
+        set => SetFeatures(Features with { LinkedXamlTagEditing = value });
+    }
+
     public bool FormatXamlOnSave
     {
         get => Features.FormatXamlOnSave;

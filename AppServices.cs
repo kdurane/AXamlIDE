@@ -129,6 +129,7 @@ public static class AppServices
         services.AddSingleton<DiagnosticsViewModel>();     // the Debug tab's memory and CPU graphs
         services.AddSingleton<DebugSideBarViewModel>();    // the side bar's Debug tab (VS Code's Run and Debug view)
         services.AddSingleton<VisualizerManager>();
+        services.AddSingleton<BreakModeManager>();         // the Break Mode tab, for stops with no source to show
         services.AddSingleton<DockLayoutViewModel>();
         services.AddSingleton<McpPreviewRenderer>();      // render_xaml's own designer host
         services.AddSingleton<McpUiHost>();               // ui_open/ui_act's host: the user's app, headless

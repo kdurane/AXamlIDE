@@ -100,6 +100,8 @@
                             <TextBlock Classes="SettingHint" Text="With text selected, typing &quot; ' ` ( [ or { puts the pair around it instead of replacing it." />
                             <CheckBox Content="Close AXAML tags" IsChecked="{Binding AutoCloseXamlTags, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Typing the &gt; of a start tag adds its end tag." />
+                            <CheckBox Content="Edit AXAML start and end tag names together" IsChecked="{Binding LinkedXamlTagEditing, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Changing &lt;TextBlock&gt; to &lt;SelectableTextBlock&gt; changes its &lt;/TextBlock&gt; as you type, and the other way round." />
                             <CheckBox Content="Suggest get; set; after a property's name" IsChecked="{Binding SuggestPropertyAccessors, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Typing { after public int Id shows { get; set; } faded; Tab takes it, carrying on typing ignores it. C#." />
                             <CheckBox Content="Make namespaces file-scoped on ;" IsChecked="{Binding FileScopedNamespaceOnSemicolon, Mode=TwoWay}" />

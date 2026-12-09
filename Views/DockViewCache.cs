@@ -145,6 +145,7 @@ public sealed class DockViewCache : IControlRecycling
             NuGetDockable nuget => new NuGetView { DataContext = nuget },
             PublishDockable publish => new PublishView { DataContext = publish },
             VisualizerDockable visualizer => new VisualizerView { DataContext = visualizer },
+            BreakModeDockable breakMode => new BreakModeView { DataContext = breakMode },
             ImageDockable image => new ImageView { DataContext = image },
             AgentChatDockable chat => ChatView(chat),
             _ => null

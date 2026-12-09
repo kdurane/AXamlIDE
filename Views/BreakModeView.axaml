@@ -1,0 +1,51 @@
+<!--
+    Visual Studio's Break Mode tab (BreakModeDockable): the debugger stopped with no code of yours to show. Why, the
+    Exception Helper when it stopped on an exception, Continue / Stop, and the stopped thread's frames.
+-->
+<UserControl
+    x:Class="AXamlIDE.Views.BreakModeView"
+    x:DataType="vm:BreakModeDockable"
+    Design.DataContext="{x:Static design:DesignData.BreakMode}"
+    d:DesignHeight="500"
+    d:DesignWidth="800"
+    mc:Ignorable="d"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:views="using:AXamlIDE.Views"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Background="{DynamicResource DockSurfaceEditorBrush}">
+        <StackPanel Margin="24,20" MaxWidth="760" HorizontalAlignment="Left" Spacing="14">
+            <TextBlock FontSize="18" FontWeight="SemiBold" Text="Break Mode" />
+            <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" />
+
+            <views:ExceptionHelperView
+                DataContext="{Binding ExceptionHelper}"
+                HorizontalAlignment="Left"
+                IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Command="{Binding ContinueCommand}" Content="Continue" ToolTip.Tip="Continue (F5)" />
+                <Button Command="{Binding StopCommand}" Content="Stop Debugging" />
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock FontWeight="SemiBold" Text="Call Stack" />
+                <ItemsControl ItemsSource="{Binding Frames}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <SelectableTextBlock
+                                FontFamily="{DynamicResource EditorFontFamily}"
+                                Margin="0,1"
+                                Opacity="0.8"
+                                Text="{Binding}"
+                                TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

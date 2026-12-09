@@ -204,6 +204,7 @@ public partial class EditorPaneView : UserControl,
         _ = new IndentationController(_ctx);
         _ = new WhitespaceSelectionController(_ctx);
         _ = new ScrollAnchorController(_ctx);
+        _ = new LinkedTagController(_ctx);
         _comments = new CommentController(_ctx);
 
         _textMate = Editor.InstallTextMate(_grammars);
