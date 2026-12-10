@@ -29,6 +29,9 @@ public interface IDocumentHost
 
     /// <summary>A file was closed (its tab is gone).</summary>
     event Action<OpenDocument>? Closed;
+
+    /// <summary>A file was saved.</summary>
+    event Action<OpenDocument>? Saved;
     void Activate(OpenDocument document);
     Task<IReadOnlyList<string>> GetWorkspaceFilesAsync();
 }

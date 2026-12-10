@@ -76,6 +76,11 @@ public sealed class CodeLensController : IDisposable
         ctx.FeaturesChanged += () => _ = FetchAsync();
         ctx.TextChanged += _ => ScheduleFetch();
         ctx.Languages.ClientAttached += OnClientAttached;
+        // Reference counts depend on other files, and Roslyn doesn't send codeLens/refresh for edits to files the IDE
+        // has open. So ask again when this tab comes back into view (a background tab is out of the visual tree),
+        // and when another file is saved while this one is on screen (side by side), as Rider and VS keep them current.
+        ctx.Editor.AttachedToVisualTree += OnEditorShown;
+        ctx.Documents.Saved += OnOtherDocumentSaved;
 
         popup.PlacementTarget = textView;
         tree.AddHandler(InputElement.TappedEvent, OnTreeTapped);
@@ -94,6 +99,19 @@ public sealed class CodeLensController : IDisposable
         _retries = 0;
         SetItems([]);
         _ = FetchAsync();
+    }
+
+    private void OnEditorShown(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (_ctx.Active is not null)
+            _ = FetchAsync();
+    }
+
+    private void OnOtherDocumentSaved(OpenDocument saved)
+    {
+        if (!ReferenceEquals(saved, _ctx.Active) && saved.LanguageId == LanguageIds.CSharp
+            && _ctx.Active is { LanguageId: LanguageIds.CSharp } && _ctx.Editor.IsAttachedToVisualTree())
+            ScheduleFetch();
     }
 
     private void ScheduleFetch()
@@ -367,6 +385,8 @@ public sealed class CodeLensController : IDisposable
     public void Dispose()
     {
         _ctx.Languages.ClientAttached -= OnClientAttached;
+        _ctx.Editor.AttachedToVisualTree -= OnEditorShown;
+        _ctx.Documents.Saved -= OnOtherDocumentSaved;
         _refreshSource?.CodeLensRefreshRequested -= OnRefreshRequested;
         _refreshSource = null;
         _fetchTimer.Stop();

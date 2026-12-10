@@ -40,6 +40,12 @@ public sealed class DocumentHost(DocumentManager documents, WorkspaceModel works
         remove => documents.Closed -= value;
     }
 
+    public event Action<OpenDocument>? Saved
+    {
+        add => documents.Saved += value;
+        remove => documents.Saved -= value;
+    }
+
     public void Activate(OpenDocument document) => documents.BringToFront(document);
 
     public async Task<IReadOnlyList<string>> GetWorkspaceFilesAsync()
