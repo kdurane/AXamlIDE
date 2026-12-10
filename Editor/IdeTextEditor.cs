@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Specialized;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
@@ -48,7 +51,30 @@ public class IdeTextEditor() : TextEditor(new IdeTextArea())
     {
         private bool _arranging;
 
+        public ClampedTextView()
+        {
+            VisualChildren.CollectionChanged += ReleaseRemovedInlineObjects;
+        }
+
         protected override Type StyleKeyOverride => typeof(TextView);
+
+        // AvaloniaEdit 12.0.0 (and its master branch) makes the text view the logical parent of each inline object
+        // (code lens, inlay hint, ghost text, colour swatch, diff spacer) when it adds one, but doesn't clear that when
+        // it takes the object out again. Each removed object then stays in the text view's property-inheritance list,
+        // stays attached to the logical tree (so its theme resources keep updating it) and is never collected. One
+        // editor kept 292 dead code lenses after a long session. Let go of them here once they're out of the view.
+        private void ReleaseRemovedInlineObjects(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.OldItems is null || e.Action == NotifyCollectionChangedAction.Move)
+                return;
+            foreach (var item in e.OldItems)
+            {
+                if (item is ILogical { LogicalParent: var parent } and ISetLogicalParent child
+                    && ReferenceEquals(parent, this)
+                    && !VisualChildren.Contains((Visual)item))
+                    child.SetParent(null);
+            }
+        }
 
         protected override Size ArrangeOverride(Size finalSize)
         {
