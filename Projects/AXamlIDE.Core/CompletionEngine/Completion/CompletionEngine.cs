@@ -790,6 +790,7 @@ public class CompletionEngine
 
         MetadataType? target;
         string? targetName;
+        string[] propertyItems = [];
         var dot = parentTag.IndexOf('.');
         if (parentTag is "Setter" or "Setter.Value")
         {
@@ -801,12 +802,12 @@ public class CompletionEngine
             var property = setterProperty.Split('.') is [var owner, var attached]
                 ? Helper.LookupProperty(owner, attached)
                 : Helper.LookupProperty(ResolveStyleTargetType(state, setterLevel + 1), setterProperty);
-            (target, targetName) = (property?.Type, property?.TypeFullName);
+            (target, targetName, propertyItems) = (property?.Type, property?.TypeFullName, property?.ItemTypeNames ?? []);
         }
         else if (dot > 0)
         {
             var property = Helper.LookupProperty(parentTag[..dot], parentTag[(dot + 1)..]);
-            (target, targetName) = (property?.Type, property?.TypeFullName);
+            (target, targetName, propertyItems) = (property?.Type, property?.TypeFullName, property?.ItemTypeNames ?? []);
         }
         else
         {
@@ -817,7 +818,7 @@ public class CompletionEngine
             if (parentType.ContentPropertyName is not { } contentName
                 || parentType.Properties.FirstOrDefault(p => p.Name == contentName) is not { } content)
                 return null;
-            (target, targetName) = (content.Type, content.TypeFullName);
+            (target, targetName, propertyItems) = (content.Type, content.TypeFullName, content.ItemTypeNames);
 
             // Content="object" on a control or template (Button, UserControl, DataTemplate): in practice, controls
             if (targetName == "System.Object" && (IsStyleable(parentType) || IsTemplate(parentType)))
@@ -826,6 +827,8 @@ public class CompletionEngine
 
         if (target is { ItemTypeNames.Length: > 0 })
             return OrAnything(target.ItemTypeNames);
+        if (propertyItems.Length > 0)
+            return OrAnything(propertyItems);
         if (CollectionItemTypeFromName(targetName) is { } itemName)
             return OrAnything([itemName]);
         if (target is not null)
@@ -836,7 +839,8 @@ public class CompletionEngine
     }
 
     private static bool IsCollection(MetadataProperty property)
-        => property.Type is { ItemTypeNames.Length: > 0 } || CollectionItemTypeFromName(property.TypeFullName) is not null;
+        => property.Type is { ItemTypeNames.Length: > 0 } || property.ItemTypeNames.Length > 0
+           || CollectionItemTypeFromName(property.TypeFullName) is not null;
 
     /// <summary>"X" from an interface-typed collection: IList`1&lt;X&gt; or ICollection`1&lt;X&gt;.</summary>
     private static string? CollectionItemTypeFromName(string? typeName)

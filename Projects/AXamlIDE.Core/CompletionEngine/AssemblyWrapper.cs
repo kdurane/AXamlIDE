@@ -85,7 +85,7 @@ namespace AXamlIDE.CompletionEngine;
                 || (p.SetMethod?.IsPublicOrInternal() == true && p.SetMethod.Parameters.Count == (p.SetMethod.IsStatic ? 1 : 2)))
             // Filter property overrides
             .Where(p => !p.Name.Contains("."))
-            .Select(p => new PropertyWrapper(p));
+            .Select(p => new PropertyWrapper(p, _session));
         public bool IsEnum => _type.IsEnum;
         public bool IsStatic => _type is { IsAbstract: true, IsSealed: true };
         public bool IsInterface => _type.IsInterface;
@@ -102,43 +102,7 @@ namespace AXamlIDE.CompletionEngine;
             => _session.GetHierarchy(_type).Names.Distinct();
 
         public IEnumerable<string> CollectionItemTypeNames
-        {
-            get
-            {
-                // A typed collection usually implements the untyped IList too (AvaloniaList<T> does): the typed
-                // item type wins. A dictionary takes anything (keyed resources).
-                var typedItems = new HashSet<string>();
-                var untyped = false;
-                foreach (var sig in _session.GetHierarchy(_type).Sigs)
-                {
-                    if (sig is GenericInstSig generic)
-                    {
-                        switch (generic.GenericType.FullName)
-                        {
-                            case "System.Collections.Generic.ICollection`1":
-                            case "Avalonia.Metadata.IAddChild`1":
-                                var item = generic.GenericArguments[0];
-                                if (item is GenericSig)
-                                    untyped = true;
-                                else
-                                    typedItems.Add(item.FullName);
-                                break;
-                            case "System.Collections.Generic.IDictionary`2":
-                                return ["System.Object"];
-                        }
-                    }
-                    else if (sig.FullName is "System.Collections.IDictionary")
-                    {
-                        return ["System.Object"];
-                    }
-                    else if (sig.FullName is "System.Collections.IList" or "Avalonia.Metadata.IAddChild")
-                    {
-                        untyped = true;
-                    }
-                }
-                return typedItems.Count > 0 ? typedItems : untyped ? ["System.Object"] : [];
-            }
-        }
+            => DnlibMetadataProviderSession.CollectionItemTypeNames(_session.GetHierarchy(_type).Sigs);
 
         public IEnumerable<string> EnumValues
         {
@@ -221,8 +185,12 @@ namespace AXamlIDE.CompletionEngine;
         private readonly PropertyDef _prop;
         private readonly Func<PropertyDef, IAssemblyInformation, bool> _isVisbleTo;
 
-        public PropertyWrapper(PropertyDef prop)
+        private readonly DnlibMetadataProviderSession _session;
+        private readonly TypeSig _typeSig;
+
+        public PropertyWrapper(PropertyDef prop, DnlibMetadataProviderSession session)
         {
+            _session = session;
             Name = prop.Name;
             IsContent = prop.CustomAttributes.Any(a => a.TypeFullName == "Avalonia.Metadata.ContentAttribute");
             Obsolete = ObsoleteReader.Read(prop);
@@ -250,6 +218,7 @@ namespace AXamlIDE.CompletionEngine;
                 throw new InvalidOperationException("Property without a type was found.");
             }
 
+            _typeSig = type;
             TypeFullName = type.FullName;
             QualifiedTypeFullName = type.DefinitionAssembly is null
                 ? type.FullName
@@ -316,6 +285,8 @@ namespace AXamlIDE.CompletionEngine;
         public bool HasPublicGetter { get; }
         public string TypeFullName { get; }
         public string QualifiedTypeFullName { get; }
+        public IEnumerable<string> CollectionItemTypeNames
+            => DnlibMetadataProviderSession.CollectionItemTypeNames(_session.GetHierarchy(_typeSig));
         public string Name { get; }
         public bool IsContent { get; }
         public MetadataObsolete? Obsolete { get; }

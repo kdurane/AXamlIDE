@@ -79,6 +79,15 @@ public class XamlCompletionEngineTests(AvaloniaMetadataFixture fixture) : IClass
     public void Collection_property_children_are_its_items()
         => Assert.Equal(["RowDefinition"], Complete("<Grid><Grid.RowDefinitions><").Items.Where(i => !i.StartsWith('/') && i != "!--"));
 
+    // Get-only List<KeyBinding>: a generic collection like DataGrid.Columns (ObservableCollection<DataGridColumn>)
+    [Fact]
+    public void Generic_collection_property_is_offered_as_a_property_element()
+        => Assert.Contains("KeyBindings", Complete("<Button><Button.").Items);
+
+    [Fact]
+    public void Generic_collection_property_children_are_its_items()
+        => Assert.Equal(["KeyBinding"], Complete("<Button><Button.KeyBindings><").Items.Where(i => !i.StartsWith('/') && i != "!--"));
+
     [Fact]
     public void Property_element_children_fit_the_property_type()
     {

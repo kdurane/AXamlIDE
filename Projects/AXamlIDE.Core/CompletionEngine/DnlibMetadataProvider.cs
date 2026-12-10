@@ -98,6 +98,68 @@ namespace AXamlIDE.CompletionEngine;
             return _hierarchies[type] = WalkHierarchy(type, type.ToTypeSig(), null, depth: 0);
         }
 
+        /// <summary>
+        /// The hierarchy of a type as written, generic arguments included: ObservableCollection&lt;DataGridColumn&gt;
+        /// gives ICollection&lt;DataGridColumn&gt;. Just the type itself when it can't be resolved (the .NET
+        /// framework's own assemblies aren't loaded, so List&lt;X&gt; isn't).
+        /// </summary>
+        public List<TypeSig> GetHierarchy(TypeSig sig)
+        {
+            if (sig is GenericInstSig generic)
+                return GetTypeDef(generic.GenericType.TypeDefOrRef) is { } genericDef
+                    ? WalkHierarchy(genericDef, sig, generic.GenericArguments, depth: 0).Sigs
+                    : [sig];
+            return sig.ToTypeDefOrRef() is { } typeRef && GetTypeDef(typeRef) is { } def ? GetHierarchy(def).Sigs : [sig];
+        }
+
+        /// <summary>
+        /// What a collection with this hierarchy takes as items: the typed item types; "System.Object" for an
+        /// untyped list or a dictionary (keyed resources); none when it isn't a collection.
+        /// </summary>
+        public static IEnumerable<string> CollectionItemTypeNames(IEnumerable<TypeSig> hierarchy)
+        {
+            // A typed collection usually implements the untyped IList too (AvaloniaList<T> does): the typed
+            // item type wins.
+            var typedItems = new HashSet<string>();
+            var untyped = false;
+            foreach (var sig in hierarchy)
+            {
+                if (sig is GenericInstSig generic)
+                {
+                    switch (generic.GenericType.FullName)
+                    {
+                        case "System.Collections.Generic.ICollection`1":
+                        case "Avalonia.Metadata.IAddChild`1":
+                        // The framework's collections, named because their assemblies aren't loaded to walk
+                        case "System.Collections.Generic.IList`1":
+                        case "System.Collections.Generic.List`1":
+                        case "System.Collections.Generic.HashSet`1":
+                        case "System.Collections.Generic.ISet`1":
+                        case "System.Collections.ObjectModel.Collection`1":
+                        case "System.Collections.ObjectModel.ObservableCollection`1":
+                            var item = generic.GenericArguments[0];
+                            if (item is GenericSig)
+                                untyped = true;
+                            else
+                                typedItems.Add(item.FullName);
+                            break;
+                        case "System.Collections.Generic.IDictionary`2":
+                        case "System.Collections.Generic.Dictionary`2":
+                            return ["System.Object"];
+                    }
+                }
+                else if (sig.FullName is "System.Collections.IDictionary")
+                {
+                    return ["System.Object"];
+                }
+                else if (sig.FullName is "System.Collections.IList" or "Avalonia.Metadata.IAddChild")
+                {
+                    untyped = true;
+                }
+            }
+            return typedItems.Count > 0 ? typedItems : untyped ? ["System.Object"] : [];
+        }
+
         private (List<TypeSig> Sigs, List<string> Names) WalkHierarchy(TypeDef def, TypeSig sig, IList<TypeSig>? arguments, int depth)
         {
             List<TypeSig> sigs = [sig];

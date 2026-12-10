@@ -101,6 +101,12 @@ public record MetadataProperty(string Name, MetadataType? Type, MetadataType? De
 {
     /// <summary>Marked [Obsolete] (for an attached property, its XxxProperty field).</summary>
     public MetadataObsolete? Obsolete { get; init; }
+
+    /// <summary>
+    /// The item types when the property is a collection whose type isn't in the metadata (a generic instance like
+    /// ObservableCollection&lt;DataGridColumn&gt;); otherwise empty, and Type.ItemTypeNames says.
+    /// </summary>
+    public string[] ItemTypeNames { get; init; } = [];
 }
 
 /// <summary>What an [Obsolete] attribute says: its message ("" when it has none) and whether using it is an error.</summary>

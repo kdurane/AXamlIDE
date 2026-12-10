@@ -113,6 +113,11 @@ public interface IPropertyInformation
     bool HasPublicGetter { get; }
     string TypeFullName { get; }
     string QualifiedTypeFullName { get; }
+    /// <summary>
+    /// What the property's type takes as items when it's a collection (see ITypeInformation.CollectionItemTypeNames),
+    /// worked out from the type as written, so it covers generic instances like ObservableCollection&lt;X&gt;.
+    /// </summary>
+    IEnumerable<string> CollectionItemTypeNames { get; }
     string Name { get; }
     /// <summary>Marked [Content]: child elements of the declaring type are assigned to this property.</summary>
     bool IsContent { get; }

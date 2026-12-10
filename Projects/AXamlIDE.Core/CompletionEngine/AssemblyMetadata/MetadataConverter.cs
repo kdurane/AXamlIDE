@@ -272,7 +272,8 @@ public static class MetadataConverter
                         IsAvaloniaProperty: avaloniaProperties.Contains(prop.Name),
                         TypeFullName: prop.TypeFullName)
                     {
-                        Obsolete = prop.Obsolete
+                        Obsolete = prop.Obsolete,
+                        ItemTypeNames = propertyType is null && prop.TypeFullName.EndsWith('>') ? [.. prop.CollectionItemTypeNames] : [],
                     };
 
                     type.Properties.Add(p);
