@@ -10,5 +10,15 @@ namespace AXamlIDE.ViewModels;
 /// </summary>
 public abstract class PageDockable : Document, IDisposable
 {
+    /// <summary>
+    /// The tab the user is in (set by DockLayoutViewModel), so its view takes the Edit menu's actions and keys
+    /// (Ctrl+F...) that an editor tab would.
+    /// </summary>
+    public bool IsCurrent
+    {
+        get;
+        internal set => SetProperty(ref field, value);
+    }
+
     public abstract void Dispose();
 }

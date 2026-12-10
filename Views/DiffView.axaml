@@ -12,6 +12,7 @@
     xmlns:edit="using:AvaloniaEdit"
     xmlns:editor="using:AXamlIDE.Editor"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shell="using:AXamlIDE.Shell"
     xmlns:vm="using:AXamlIDE.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
@@ -23,6 +24,30 @@
             <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
         </Style>
     </UserControl.Styles>
+
+    <UserControl.Resources>
+        <!--  Both sides' right-click menu (read-only text, so no Cut or Paste); acts on the side it opened on  -->
+        <MenuFlyout
+            FlyoutPresenterClasses="editorMenu"
+            Opening="OnContextMenuOpening"
+            x:Key="SideMenu">
+            <MenuItem
+                Click="OnCopyClick"
+                Header="Copy"
+                InputGesture="ctrl+C"
+                Name="CopyMenuItem" />
+            <MenuItem Header="-" />
+            <MenuItem
+                Click="OnFindClick"
+                Header="Find..."
+                shell:KeyMap.CommandId="Edit.Find" />
+            <MenuItem Header="-" />
+            <MenuItem
+                Click="OnSelectAllClick"
+                Header="Select All"
+                InputGesture="ctrl+A" />
+        </MenuFlyout>
+    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto,Auto,*">
 
@@ -72,9 +97,12 @@
         </Grid>
 
         <Grid ColumnDefinitions="*,4,*,Auto" Grid.Row="2">
-            <editor:IdeTextEditor Name="LeftEditor" />
+            <editor:IdeTextEditor ContextFlyout="{StaticResource SideMenu}" Name="LeftEditor" />
             <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
-            <editor:IdeTextEditor Grid.Column="2" Name="RightEditor" />
+            <editor:IdeTextEditor
+                ContextFlyout="{StaticResource SideMenu}"
+                Grid.Column="2"
+                Name="RightEditor" />
 
             <!--  One scrollbar for both sides, with the changes mapped on it (Editor/Diff/DiffOverviewRuler)  -->
             <diff:DiffOverviewRuler

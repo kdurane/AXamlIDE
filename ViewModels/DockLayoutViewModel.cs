@@ -52,7 +52,19 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     private readonly Dictionary<string, PageDockable> _pages = [];
     private IDock? _lastActiveDock;
     private IDocumentDock? _lastMainStrip;   // the main window's tab strip the user was last in (new tabs go there)
-    private PageDockable? _activePage;   // the page tab the user is in (then DocumentManager.Active is null)
+    /// <summary>The page tab the user is in (then DocumentManager.Active is null); it knows (PageDockable.IsCurrent).</summary>
+    private PageDockable? ActivePage
+    {
+        get;
+        set
+        {
+            if (ReferenceEquals(field, value))
+                return;
+            field?.IsCurrent = false;
+            field = value;
+            value?.IsCurrent = true;
+        }
+    }
     private PreviewMode _previewMode = PreviewMode.Split;      // new AXAML tabs start like the last one changed
     private PreviewSplit _previewSplit = PreviewSplit.SideBySide;
     private bool _previewFirst;
@@ -334,7 +346,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     /// </summary>
     private IDock TargetDocumentDock()
     {
-        if (((IDockable?)ActiveTab ?? _activePage) is { Owner: IDocumentDock dock } && _factory.IsInMainWindow(dock))
+        if (((IDockable?)ActiveTab ?? ActivePage) is { Owner: IDocumentDock dock } && _factory.IsInMainWindow(dock))
             return dock;
         return _lastMainStrip is { } strip && _factory.IsInMainWindow(strip) ? strip : _factory.MainDocuments;
     }
@@ -356,7 +368,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     {
         if (_syncing || document is null || !_tabs.TryGetValue(document, out var tab))
             return;
-        _activePage = null;
+        ActivePage = null;
 
         _syncing = true;
         try
@@ -396,7 +408,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     private void OnDockActiveDockableChanged(object? sender, ActiveDockableChangedEventArgs e)
     {
         if (e.Dockable is DocumentDockable tab
-            && ((_documents.Active is null && _activePage is null) || IsWorkingStrip(tab.Owner)))
+            && ((_documents.Active is null && ActivePage is null) || IsWorkingStrip(tab.Owner)))
             MakeActive(tab);
         else if (e.Dockable is PageDockable page && IsWorkingStrip(page.Owner))
             MakePageActive(page);
@@ -412,7 +424,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
         _syncing = true;
         try
         {
-            _activePage = null;
+            ActivePage = null;
             _documents.Active = tab.Document;
             RememberStrip(tab.Owner as IDock);
         }
@@ -431,7 +443,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
         _syncing = true;
         try
         {
-            _activePage = page;
+            ActivePage = page;
             _documents.Active = null;
             RememberStrip(page.Owner as IDock);
         }
@@ -511,8 +523,8 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     private void ForgetPage(PageDockable page)
     {
         _pages.Remove(page.Id);
-        if (ReferenceEquals(_activePage, page))
-            _activePage = null;
+        if (ReferenceEquals(ActivePage, page))
+            ActivePage = null;
         page.Dispose();
         TabRemoved?.Invoke(page);
     }

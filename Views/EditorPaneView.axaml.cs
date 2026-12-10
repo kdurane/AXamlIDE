@@ -391,6 +391,8 @@ public partial class EditorPaneView : UserControl,
     {
         if (!ReferenceEquals(_ctx.Active, _services.Documents.Active))
             return;   // another pane shows the selected tab
+        if (_ctx.Active is null && message.Action is not (EditorAction.QuickOpen or EditorAction.WorkspaceSymbols))
+            return;   // no file in front (a diff tab, say, which takes Find and Copy itself)
 
         switch (message.Action)
         {
