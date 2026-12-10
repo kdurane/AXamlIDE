@@ -60,10 +60,25 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
         {
             if (ReferenceEquals(field, value))
                 return;
-            field?.IsCurrent = false;
+            if (field is not null)
+            {
+                field.IsCurrent = false;
+                field.PropertyChanged -= OnActivePagePropertyChanged;
+            }
             field = value;
-            value?.IsCurrent = true;
+            if (value is not null)
+            {
+                value.IsCurrent = true;
+                value.PropertyChanged += OnActivePagePropertyChanged;
+            }
+            _documents.PageDocument = value?.EditedDocument;
         }
+    }
+
+    private void OnActivePagePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PageDockable.EditedDocument) && ReferenceEquals(sender, ActivePage))
+            _documents.PageDocument = ActivePage?.EditedDocument;
     }
     private PreviewMode _previewMode = PreviewMode.Split;      // new AXAML tabs start like the last one changed
     private PreviewSplit _previewSplit = PreviewSplit.SideBySide;

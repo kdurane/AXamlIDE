@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
-using AXamlIDE.Editor.CodeLens;
 using AXamlIDE.Views;
 
 namespace AXamlIDE.Editor.Debugging;
@@ -38,7 +37,7 @@ public sealed class CurrentStatementRenderer : IBackgroundRenderer
         if (SpanSegment(document, statement.Line) is { } segment)
         {
             foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, segment))
-                drawingContext.FillRectangle(brush, CodeLensSpace.Trim(textView, rect));
+                drawingContext.FillRectangle(brush, LineBands.Trim(textView, rect));
             return;
         }
 
@@ -48,7 +47,7 @@ public sealed class CurrentStatementRenderer : IBackgroundRenderer
             if (visualLine.FirstDocumentLine.LineNumber > line.LineNumber || visualLine.LastDocumentLine.LineNumber < line.LineNumber)
                 continue;
 
-            var lens = CodeLensSpace.Above(visualLine);
+            var lens = LineBands.Above(visualLine);
             var top = visualLine.VisualTop - textView.VerticalOffset + lens;
             drawingContext.FillRectangle(brush, new Rect(0, top, textView.Bounds.Width, visualLine.Height - lens));
         }

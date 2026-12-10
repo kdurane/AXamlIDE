@@ -17,7 +17,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
         <Style Selector="edit|TextEditor">
-            <Setter Property="IsReadOnly" Value="True" />
             <Setter Property="ShowLineNumbers" Value="False" />
             <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
             <!--  Hidden, not Disabled (that stops scrolling): the ruler on the right is the scrollbar for both.  -->
@@ -26,16 +25,26 @@
     </UserControl.Styles>
 
     <UserControl.Resources>
-        <!--  Both sides' right-click menu (read-only text, so no Cut or Paste); acts on the side it opened on  -->
+        <!--  Both sides' right-click menu (Cut and Paste only on the editable side); acts on the side it opened on  -->
         <MenuFlyout
             FlyoutPresenterClasses="editorMenu"
             Opening="OnContextMenuOpening"
             x:Key="SideMenu">
             <MenuItem
+                Click="OnCutClick"
+                Header="Cut"
+                InputGesture="ctrl+X"
+                Name="CutMenuItem" />
+            <MenuItem
                 Click="OnCopyClick"
                 Header="Copy"
                 InputGesture="ctrl+C"
                 Name="CopyMenuItem" />
+            <MenuItem
+                Click="OnPasteClick"
+                Header="Paste"
+                InputGesture="ctrl+V"
+                Name="PasteMenuItem" />
             <MenuItem Header="-" />
             <MenuItem
                 Click="OnFindClick"

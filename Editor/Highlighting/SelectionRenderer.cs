@@ -5,13 +5,12 @@ using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
-using AXamlIDE.Editor.CodeLens;
 
 namespace AXamlIDE.Editor.Highlighting;
 
 /// <summary>
 /// Draws the selection in place of AvaloniaEdit's own selection layer (which is internal, so it is kept but given a
-/// transparent brush): the same shape, but not over a code lens's band above its line (<see cref="CodeLensSpace"/>).
+/// transparent brush): the same shape, but not over a band a code lens or a diff's spacing adds to its line (<see cref="LineBands"/>).
 /// A selected line break is drawn a space wide past the end of its line (as Visual Studio, VS Code and Rider do);
 /// AvaloniaEdit draws it zero wide, so selecting from the end of a line to the start of the next showed one pixel.
 /// TextMateController sets the brush from the theme.
@@ -47,7 +46,7 @@ public sealed class SelectionRenderer(TextArea textArea) : IBackgroundRenderer
         {
             var lineBreaks = builder.ExtendToFullWidthAtLineEnd ? [] : SelectedLineBreaks(textView, segment);
             foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, segment, builder.ExtendToFullWidthAtLineEnd))
-                builder.AddRectangle(textView, CodeLensSpace.Trim(textView, WidenAtLineBreak(textView, rect, lineBreaks)));
+                builder.AddRectangle(textView, LineBands.Trim(textView, WidenAtLineBreak(textView, rect, lineBreaks)));
         }
 
         if (builder.CreateGeometry() is { } geometry)

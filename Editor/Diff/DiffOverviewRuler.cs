@@ -1,4 +1,5 @@
 using System;
+using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
@@ -16,7 +17,8 @@ namespace AXamlIDE.Editor.Diff;
 ///   ▌   lines removed from the left (old) side, in the left half
 ///    ▐  lines added on the right (new) side, in the right half; a changed line gets both
 ///
-/// One strip does for both sides: they have the same lines (filler included) and scroll together.
+/// One strip does for both sides: they have the same rows (lines and the space opposite the other side's) and
+/// scroll together, and every row is one line high, so a diff row's place is its number times the line height.
 /// Declared in DiffView.axaml, given the right-hand editor by <see cref="Attach"/>. Colours: DiffOverviewRemovedBrush
 /// and DiffOverviewInsertedBrush (diffEditorOverview.* theme keys), plus the OverviewRuler* ones.
 /// </summary>
@@ -57,7 +59,8 @@ public sealed class DiffOverviewRuler : EditorScrollRuler
         if (ThemeBrushes.Get(left ? "DiffOverviewRemovedBrush" : "DiffOverviewInsertedBrush") is not { } brush)
             return;
         var lines = left ? diff.Left : diff.Right;
-        var count = Math.Min(lines.Count, textView.Document?.LineCount ?? 0);
+        var count = lines.Count;
+        var rowHeight = textView.DefaultLineHeight * scale;
         int? start = null;
         for (var i = 0; i <= count; i++)
         {
@@ -66,7 +69,7 @@ public sealed class DiffOverviewRuler : EditorScrollRuler
                 start = i;
             else if (!changed && start is { } first)
             {
-                context.FillRectangle(brush, LinesRect(textView, first + 1, i, x, width, scale));
+                context.FillRectangle(brush, new Rect(x, first * rowHeight, width, Math.Max(MinMarkHeight, (i - first) * rowHeight)));
                 start = null;
             }
         }

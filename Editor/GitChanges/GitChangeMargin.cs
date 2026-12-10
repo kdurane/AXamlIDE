@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
-using AXamlIDE.Editor.CodeLens;
 using AXamlIDE.Services.Git;
 using AXamlIDE.Views;
 
@@ -117,7 +116,7 @@ public sealed class GitChangeMargin : AbstractMargin
         => textView.GetVisualTopByDocumentLine(line) - textView.VerticalOffset;
 
     private static double LensAbove(TextView textView, int line)
-        => textView.GetVisualLine(line) is { } visualLine ? CodeLensSpace.Above(visualLine) : 0;
+        => textView.GetVisualLine(line) is { } visualLine ? LineBands.Above(visualLine) : 0;
 
     private static double LineHeight(TextView textView, int line)
         => textView.GetVisualLine(line)?.Height ?? textView.DefaultLineHeight;

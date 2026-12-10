@@ -16,7 +16,7 @@ namespace AXamlIDE.Editor.CodeLens;
 /// its own row and the lens is drawn in the space above, from the declaration's indentation. Only the text is
 /// clickable (<see cref="ICustomHitTest"/>), so a click anywhere else still puts the caret there.
 /// </summary>
-internal sealed class CodeLensControl : Control, ICustomHitTest
+internal sealed class CodeLensControl : Control, ICustomHitTest, ILineBand
 {
     private readonly TextView _textView;
     private readonly Action<CodeLensControl> _clicked;
@@ -52,6 +52,9 @@ internal sealed class CodeLensControl : Control, ICustomHitTest
 
     /// <summary>The band above the code this lens is drawn in.</summary>
     public double LensHeight => _lensHeight;
+
+    double ILineBand.Above => _lensHeight;
+    double ILineBand.Below => 0;
 
     /// <summary>Where the text is, for placing the references list under it.</summary>
     public Rect TextBounds => new(0, 0, _text.Width, _lensHeight);

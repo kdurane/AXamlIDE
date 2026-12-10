@@ -63,7 +63,7 @@ public static partial class DesignData
         var change = new GitChangeItem(new GitChange("Contoso.App/Models/Order.cs", SamplePath("Contoso.App/Models/Order.cs"),
             GitFileState.None, GitFileState.Modified), IsStagedSide: false);
         var diff = new DiffDockable(change, SampleRoot, Get<GitService>(), Get<GitStatusTracker>(), Get<IDocumentHost>());
-        diff.Diff = SideBySideDiff.Compare(
+        diff.ShowSample(
             "public sealed class Order\n{\n    public int Id { get; set; }\n    public Customer Customer { get; set; }\n    public decimal Total { get; set; }\n}\n",
             "public sealed class Order\n{\n    public int Id { get; set; }\n    public Customer? Customer { get; set; }\n    public decimal Total { get; set; }\n    public bool IsOpen { get; set; } = true;\n}\n");
         return diff;

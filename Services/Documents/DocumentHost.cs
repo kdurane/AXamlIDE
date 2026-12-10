@@ -1,3 +1,6 @@
+using System;
+using System.Text;
+using AvaloniaEdit.Document;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using AXamlIDE.Models;
@@ -22,6 +25,20 @@ public sealed class DocumentHost(DocumentManager documents, WorkspaceModel works
 
     public OpenDocument OpenReadOnly(string path, string text, string languageId)
         => documents.OpenReadOnly(path, text, languageId);
+
+    public OpenDocument Adopt(string path, TextDocument document, Encoding encoding) => documents.Adopt(path, document, encoding);
+
+    public event Action<OpenDocument>? Opened
+    {
+        add => documents.Opened += value;
+        remove => documents.Opened -= value;
+    }
+
+    public event Action<OpenDocument>? Closed
+    {
+        add => documents.Closed += value;
+        remove => documents.Closed -= value;
+    }
 
     public void Activate(OpenDocument document) => documents.BringToFront(document);
 

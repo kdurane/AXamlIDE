@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Rendering;
 using AvaloniaEdit.Rendering;
-using AXamlIDE.Editor.CodeLens;
 using AXamlIDE.Views;
 
 namespace AXamlIDE.Editor.GhostText;
@@ -27,7 +26,7 @@ internal sealed class GhostTextControl : Control, ICustomHitTest
         _baseline = textView.DefaultBaseline;
         _text = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface(font), fontSize, null);
         TextBlock.SetBaselineOffset(this, _baseline);
-        ClipToBounds = false;   // drawn lower than its bounds on a line with a code lens (see CodeLensSpace.CodeBaseline)
+        ClipToBounds = false;   // drawn lower than its bounds on a line with a code lens (see LineBands.CodeBaseline)
     }
 
     protected override Size MeasureOverride(Size availableSize) => new(_text.WidthIncludingTrailingWhitespace, _lineHeight);
@@ -36,7 +35,7 @@ internal sealed class GhostTextControl : Control, ICustomHitTest
 
     public override void Render(DrawingContext context)
     {
-        var top = CodeLensSpace.CodeBaseline(_textView, this) - _baseline;
+        var top = LineBands.CodeBaseline(_textView, this) - _baseline;
         _text.SetForegroundBrush(ThemeBrushes.Get("InlayHintForegroundBrush") ?? Brushes.Gray);
         context.DrawText(_text, new Point(0, top + _baseline - _text.Baseline));
     }

@@ -7,7 +7,6 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Rendering;
 using AvaloniaEdit.Rendering;
-using AXamlIDE.Editor.CodeLens;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Views;
 
@@ -40,7 +39,7 @@ internal sealed class InlayHintControl : Control, ICustomHitTest
         _text = new FormattedText(string.Join(" ", hints.Select(hint => hint.Label)), CultureInfo.CurrentUICulture,
             FlowDirection.LeftToRight, new Typeface(font), Math.Max(9, fontSize * 0.9), null);
         TextBlock.SetBaselineOffset(this, _baseline);
-        ClipToBounds = false;   // drawn lower than its bounds on a line with a code lens (see CodeLensSpace.CodeBaseline)
+        ClipToBounds = false;   // drawn lower than its bounds on a line with a code lens (see LineBands.CodeBaseline)
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -51,7 +50,7 @@ internal sealed class InlayHintControl : Control, ICustomHitTest
     public override void Render(DrawingContext context)
     {
         // Lined up with the code's baseline, wherever that is in the line.
-        var top = CodeLensSpace.CodeBaseline(_textView, this) - _baseline;
+        var top = LineBands.CodeBaseline(_textView, this) - _baseline;
         var background = new Rect(_left, top + 1, Padding + _text.Width + Padding, Math.Max(0, _lineHeight - 2));
         context.DrawRectangle(ThemeBrushes.Get("InlayHintBackgroundBrush"), null, background, 3, 3);
 

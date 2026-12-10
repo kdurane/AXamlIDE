@@ -12,15 +12,14 @@ using AXamlIDE.Services.Git;
 namespace AXamlIDE.Editor.Diff;
 
 /// <summary>
-/// Line numbers for one side of a diff: each line's number in its own file, and none beside filler lines
-/// (the editor's own line numbers would count the filler too).
+/// Line numbers for one side of a diff, beside the code rather than the space above it (DiffSpacer's bands, which
+/// the editor's own line numbers would sit in), and none for an empty file's one line.
 /// </summary>
 public sealed class DiffLineNumberMargin : AbstractMargin
 {
     private const double Padding = 8;
 
-    /// <summary>One entry per document line.</summary>
-    public IReadOnlyList<DiffLine> Lines
+    public DiffSideLayout Layout
     {
         get;
         set
@@ -29,7 +28,7 @@ public sealed class DiffLineNumberMargin : AbstractMargin
             InvalidateMeasure();
             InvalidateVisual();
         }
-    } = [];
+    } = DiffSideLayout.Plain(1);
 
     public IBrush? Foreground
     {
@@ -43,7 +42,7 @@ public sealed class DiffLineNumberMargin : AbstractMargin
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var largest = Lines.Max(line => line.Number) ?? 1;
+        var largest = TextView?.Document?.LineCount ?? Layout.LineCount;
         var digits = Math.Max(2, largest.ToString(CultureInfo.InvariantCulture).Length);
         return new Size(Format(new string('9', digits)).Width + Padding * 2, 0);
     }
@@ -55,24 +54,32 @@ public sealed class DiffLineNumberMargin : AbstractMargin
 
         foreach (var line in view.VisualLines)
         {
-            var index = line.FirstDocumentLine.LineNumber - 1;
-            if (index >= Lines.Count || Lines[index].Number is not { } number)
+            var number = line.FirstDocumentLine.LineNumber;
+            if (Layout.LineAt(number)?.Kind == DiffLineKind.Filler)
                 continue;
             var text = Format(number.ToString(CultureInfo.InvariantCulture));
-            context.DrawText(text, new Point(Bounds.Width - text.Width - Padding, line.VisualTop - view.VerticalOffset));
+            context.DrawText(text, new Point(Bounds.Width - text.Width - Padding, line.VisualTop - view.VerticalOffset + LineBands.Above(line)));
         }
     }
 
     protected override void OnTextViewChanged(TextView? oldTextView, TextView? newTextView)
     {
         if (oldTextView is not null)
+        {
             oldTextView.VisualLinesChanged -= OnVisualLinesChanged;
+            oldTextView.DocumentChanged -= OnDocumentChanged;
+        }
         base.OnTextViewChanged(oldTextView, newTextView);
         if (newTextView is not null)
+        {
             newTextView.VisualLinesChanged += OnVisualLinesChanged;
+            newTextView.DocumentChanged += OnDocumentChanged;
+        }
     }
 
     private void OnVisualLinesChanged(object? sender, EventArgs e) => InvalidateVisual();
+
+    private void OnDocumentChanged(object? sender, EventArgs e) => InvalidateMeasure();   // another width of numbers
 
     private FormattedText Format(string text) => new(
         text,

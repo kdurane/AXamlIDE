@@ -6,7 +6,6 @@ using Avalonia.Media;
 using Avalonia.Rendering;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
-using AXamlIDE.Editor.CodeLens;
 using AXamlIDE.Services.ColorValues;
 using AXamlIDE.Views;
 
@@ -37,7 +36,7 @@ internal sealed class ColorSwatch : Control, ICustomHitTest
         Cursor = new Cursor(StandardCursorType.Hand);
         ToolTip.SetTip(this, "Pick a colour");
         TextBlock.SetBaselineOffset(this, _baseline);
-        ClipToBounds = false;   // drawn lower than its bounds on a line with a code lens (see CodeLensSpace.CodeBaseline)
+        ClipToBounds = false;   // drawn lower than its bounds on a line with a code lens (see LineBands.CodeBaseline)
     }
 
     /// <summary>The line and colour it was made for (the column is <see cref="ColorLiteral.Start"/>).</summary>
@@ -47,7 +46,7 @@ internal sealed class ColorSwatch : Control, ICustomHitTest
     protected override Size MeasureOverride(Size availableSize) => new(_size + 4, _lineHeight);
 
     /// <summary>Where the code is in this control: the whole of it, or below the band on a line with a code lens.</summary>
-    private double CodeTop => CodeLensSpace.CodeBaseline(_textView, this) - _baseline;
+    private double CodeTop => LineBands.CodeBaseline(_textView, this) - _baseline;
 
     /// <summary>The bottom of the code row, where the colour picker opens.</summary>
     public double CodeBottom => CodeTop + _lineHeight;

@@ -219,13 +219,19 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
     }
 
     public OpenDocument(string path, string text, Encoding encoding, string languageId, bool isReadOnly = false)
+        : this(path, new TextDocument(text), encoding, languageId, isReadOnly)
+    {
+    }
+
+    /// <summary>The file, with <paramref name="document"/> (already holding what's on disk) as its text.</summary>
+    public OpenDocument(string path, TextDocument document, Encoding encoding, string languageId, bool isReadOnly = false)
     {
         Path = path;
         Encoding = encoding;
         LanguageId = languageId;
         IsReadOnly = isReadOnly;
 
-        Document = new TextDocument(text);
+        Document = document;
         Document.UndoStack.MarkAsOriginalFile();
         Diagnostics = new TextSegmentCollection<DiagnosticSegment>(Document);
 

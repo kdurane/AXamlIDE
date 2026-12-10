@@ -50,9 +50,10 @@ public sealed partial class DocumentCommands(
             messenger.Send(new StatusMessage("Restart Preview works in an AXAML file's preview."));
     }
 
+    /// <summary>File > Save (Ctrl+S): the given document, else the selected tab's, or the file a diff tab in front edits.</summary>
     [RelayCommand]
     private Task SaveDocumentAsync(OpenDocument? document)
-        => (document ?? documents.Active) is { } target ? saver.SaveAsync(target) : Task.CompletedTask;
+        => (document ?? documents.Active ?? documents.PageDocument) is { } target ? saver.SaveAsync(target) : Task.CompletedTask;
 
     /// <summary>File > Save All (Ctrl+Shift+S): every document with unsaved changes.</summary>
     [RelayCommand]

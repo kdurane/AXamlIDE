@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using AvaloniaEdit.Rendering;
-using AXamlIDE.Editor.CodeLens;
 
 namespace AXamlIDE.Editor.Highlighting;
 
@@ -35,7 +34,7 @@ public sealed class CurrentLineRenderer : IBackgroundRenderer
                     if (!IsEnabled || textView.HighlightedLine < 1 || textView.GetVisualLine(textView.HighlightedLine) is not { } visualLine)
                               return;   // off, or the caret's line is scrolled out of view
 
-                    var lens = CodeLensSpace.Above(visualLine);
+                    var lens = LineBands.Above(visualLine);
                     var top = visualLine.VisualTop - textView.VerticalOffset + lens;
                     var builder = new BackgroundGeometryBuilder();
                     builder.AddRectangle(textView, new Rect(0, top, textView.Bounds.Width, visualLine.Height - lens));

@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text;
+using AvaloniaEdit.Document;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Lsp;
 
@@ -22,6 +23,7 @@ public sealed class DocumentManager
 
     public event Action<OpenDocument>? Opened;    // -> didOpen + create DocumentSync
     public event Action<OpenDocument>? Closing;   // -> didClose
+    public event Action<OpenDocument>? Closed;    // gone from Documents (a diff showing it goes back to the disk's text)
     public event Action<OpenDocument>? Saving;    // -> flush pending didChange
     public event Action<OpenDocument>? Saved;     // -> didSave
 
@@ -75,6 +77,28 @@ public sealed class DocumentManager
         return doc;
     }
 
+    /// <summary>
+    /// Open the file with <paramref name="document"/> as its text: one that already holds what's on disk, so it
+    /// becomes the file's own (a diff's right side, edited before the file had a tab). The file's already open: that one.
+    /// </summary>
+    public OpenDocument Adopt(string path, TextDocument document, Encoding encoding)
+    {
+        if (_byPath.TryGetValue(path, out var existing))
+            return existing;
+
+        var doc = new OpenDocument(path, document, encoding, LanguageFor(path));
+        _byPath[path] = doc;
+        Documents.Add(doc);
+        Opened?.Invoke(doc);
+        return doc;
+    }
+
+    /// <summary>
+    /// The file a page tab edits while it's in front and no file tab is <see cref="Active"/> (a diff's right side):
+    /// what Save saves then. Set by the shell.
+    /// </summary>
+    public OpenDocument? PageDocument { get; set; }
+
     public OpenDocument OpenReadOnly(string path, string text, string languageId)
     {
         if (_byPath.TryGetValue(path, out var existing))
@@ -97,6 +121,7 @@ public sealed class DocumentManager
         Documents.Remove(doc);
         if (ReferenceEquals(Active, doc))
             Active = null;
+        Closed?.Invoke(doc);
         return true;
     }
 

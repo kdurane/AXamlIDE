@@ -20,5 +20,11 @@ public abstract class PageDockable : Document, IDisposable
         internal set => SetProperty(ref field, value);
     }
 
+    /// <summary>
+    /// The file this page edits, if any (a diff's right side once it's the file's own text): File > Save saves it
+    /// while the page is in front. Raises PropertyChanged when it changes.
+    /// </summary>
+    public virtual Models.OpenDocument? EditedDocument => null;
+
     public abstract void Dispose();
 }
