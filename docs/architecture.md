@@ -345,7 +345,11 @@ release comes out:
    `Microsoft.CodeAnalysis.Extensions`, reference it instead of the tool's store (with `ExcludeAssets="runtime"`, as
    the MSBuild host does), so building no longer needs the server installed. Take `RSEXPERIMENTAL008` out of the
    `NoWarn` and build: if nothing complains, the API is no longer experimental and the `NoWarn` can stay out.
-4. **Is it still needed?** Roslyn's own `workspace/diagnostic` may have got faster. Time a full pass on a large
+4. **Its runtime.** The extension targets the runtime the server is built for (`RoslynExtensionTargetFramework` in
+   `AXamlIDE.csproj`, `TargetFramework` in the extension's project; now `net10.0`). If the server moves to a newer
+   .NET, change both. The IDE starts the server on the newest runtime installed anyway (`DOTNET_ROLL_FORWARD` in
+   `LspServers.Roslyn`), so the SDK's source generators load.
+5. **Is it still needed?** Roslyn's own `workspace/diagnostic` may have got faster. Time a full pass on a large
    solution with and without the extension (delete `roslynextension/` from the output to force the fallback). If
    they're close, the fallback alone may do.
 

@@ -39,12 +39,17 @@ A desktop IDE for Avalonia and .NET projects, built with Avalonia.
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download). The IDE runs on .NET 11; the projects you open can target any
+  .NET version the installed SDKs support (the SDK is picked the way `dotnet build` picks it: by `global.json`, else
+  the newest).
 - Roslyn language server, for C# features:
   `dotnet tool install --global roslyn-language-server --prerelease`.
   It's needed to build, too: `Projects/AXamlIDE.RoslynExtension` compiles against its assemblies. Without it the
   build warns, and solution-wide analysis uses Roslyn's slower `workspace/diagnostic` instead. After updating it,
   see [what to check](docs/architecture.md#when-roslyn-language-server-updates).
+  The server is built for .NET 10, but the IDE starts it on the newest runtime installed (`DOTNET_ROLL_FORWARD=
+  LatestMajor`): the SDK's source generators (`[GeneratedRegex]`, `[JsonSerializable]`) are built for the SDK's own
+  runtime, and on an older one they fail to load without a word, so their methods show up as errors (CS8795).
 - `git` on `PATH`, for the Git features
 - Git credential manager, for cloning and pushing over HTTPS:
   `dotnet tool update -g git-credential-manager --version 3.0.1`
@@ -56,9 +61,9 @@ The debuggers need no install. Both are pinned to one version in `AXamlIDE.cspro
 
 - **SharpDbg** is the main one. It has DebuggerDisplay and type proxies, takes lambdas and string interpolation in
   watches, and runs the program in the IDE's terminal so a console program can read input. It comes from NuGet with
-  the normal restore and is copied to `sharpdbg/` beside the app. It runs on .NET 11, so it can only be used when a
-  final (not preview) .NET 11 runtime is installed. (Before 0.1.20 it failed Locals in async methods and lambdas,
-  "Object is in a zombie state"; if that comes back, stop inside an async method and check Locals.)
+  the normal restore and is copied to `sharpdbg/` beside the app. It runs on .NET 11, like the IDE, and needs a final
+  (not preview) runtime. (Before 0.1.20 it failed Locals in async methods and lambdas, "Object is in a zombie state";
+  if that comes back, stop inside an async method and check Locals.)
 - **netcoredbg** is the fallback: it runs anywhere, but a console program can't read input. The Windows build is
   committed in `Projects/netcoredbg/`. On Linux and macOS the first build downloads the official release into `obj/` (set `NetCoreDbgDownload=false` to stop that and
   put your own copy in `Projects/netcoredbg/`).
@@ -66,8 +71,8 @@ The debuggers need no install. Both are pinned to one version in `AXamlIDE.cspro
 Settings > Debugging > Debugger picks one. Automatic, the default, uses SharpDbg when it can run and netcoredbg
 otherwise. If a stop can't read its locals, the IDE still shows the stop, the call stack and the source line.
 
-To try SharpDbg on a preview runtime, start the IDE with `AXAMLIDE_SHARPDBG_FX` set to that runtime's exact version
-(as `dotnet --list-runtimes` shows it), for example
+To try SharpDbg on a preview runtime (for a SharpDbg update that needs one), start the IDE with
+`AXAMLIDE_SHARPDBG_FX` set to that runtime's exact version (as `dotnet --list-runtimes` shows it), for example
 `AXAMLIDE_SHARPDBG_FX=11.0.0-rc.3.26522.148 ./AXamlIDE`. Remove it once the final runtime is installed: it pins
 SharpDbg to that one runtime, and it won't start once it's gone.
 
