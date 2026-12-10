@@ -181,8 +181,10 @@ public sealed partial class LspClient : ILspSender, IDisposable
     }
 
     /// <param name="settings">Answers the server's workspace/configuration questions (it may ask straight after initialize).</param>
+    /// <param name="environment">Extra environment variables for the server's process.</param>
     public static async Task<LspClient> StartAsync(
-        string command, IEnumerable<string> args, string rootPath, Func<string, object?>? settings = null, CancellationToken ct = default)
+        string command, IEnumerable<string> args, string rootPath, Func<string, object?>? settings = null,
+        IReadOnlyDictionary<string, string>? environment = null, CancellationToken ct = default)
     {
         var psi = new ProcessStartInfo(command)
         {
@@ -194,6 +196,7 @@ public sealed partial class LspClient : ILspSender, IDisposable
             WorkingDirectory = rootPath
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
+        foreach (var (name, value) in environment ?? new Dictionary<string, string>()) psi.Environment[name] = value;
 
         var process = Process.Start(psi)
             ?? throw new InvalidOperationException($"Couldn't start '{command}'.");

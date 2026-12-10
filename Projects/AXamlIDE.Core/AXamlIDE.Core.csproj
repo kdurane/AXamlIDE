@@ -7,7 +7,7 @@
     doesn't change any code.
     -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <Nullable>enable</Nullable>
         <RootNamespace>AXamlIDE</RootNamespace>
     </PropertyGroup>
@@ -17,7 +17,7 @@
         <PackageReference Include="dnlib" Version="4.5.0" />
         <PackageReference Include="ICSharpCode.Decompiler" Version="11.2.0.10050" />
         <PackageReference Include="Microsoft.Diagnostics.Runtime" Version="4.2.751201" />
-        <PackageReference Include="TextMateSharp.Grammars" Version="2.0.5" />
+        <PackageReference Include="TextMateSharp.Grammars" Version="3.0.1" />
         <!-- Parser toolkit; the vendored XAML Styler uses it to parse markup extensions. -->
         <PackageReference Include="Irony" Version="1.5.3" />
     </ItemGroup>

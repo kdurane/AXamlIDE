@@ -172,7 +172,7 @@ public sealed class LspManager : IDisposable
         try
         {
             var args = config.BuildArgs?.Invoke(workspace) ?? [];
-            var client = await LspClient.StartAsync(command, args, workspace.RootPath, config.Settings);
+            var client = await LspClient.StartAsync(command, args, workspace.RootPath, config.Settings, config.Environment);
             PerfTimeline.Mark(PerfTimeline.Open, $"{config.Id}-started");
 
             if (generation != Generation)   // workspace changed while we were starting

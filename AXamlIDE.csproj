@@ -1,10 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <ApplicationIcon>AxamlIdeIcon.ico</ApplicationIcon>
+        <!-- The Roslyn extension runs inside roslyn-language-server, so it targets that server's runtime, not ours. -->
+        <RoslynExtensionTargetFramework>net10.0</RoslynExtensionTargetFramework>
     </PropertyGroup>
 
     <ItemGroup>
@@ -76,7 +78,7 @@
     </Target>
     <Target Name="CopyRoslynExtension" AfterTargets="Build">
         <ItemGroup>
-            <RoslynExtensionFiles Include="Projects/AXamlIDE.RoslynExtension/bin/$(Configuration)/$(TargetFramework)/*.*" />
+            <RoslynExtensionFiles Include="Projects/AXamlIDE.RoslynExtension/bin/$(Configuration)/$(RoslynExtensionTargetFramework)/*.*" />
         </ItemGroup>
         <Copy SourceFiles="@(RoslynExtensionFiles)" DestinationFolder="$(OutDir)roslynextension" SkipUnchangedFiles="true" />
     </Target>
@@ -161,7 +163,7 @@
                 <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
                 <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
             </ResolvedFileToPublish>
-            <_RoslynExtensionPublishFile Include="Projects/AXamlIDE.RoslynExtension/bin/$(Configuration)/$(TargetFramework)/*.*" />
+            <_RoslynExtensionPublishFile Include="Projects/AXamlIDE.RoslynExtension/bin/$(Configuration)/$(RoslynExtensionTargetFramework)/*.*" />
             <ResolvedFileToPublish Include="@(_RoslynExtensionPublishFile)">
                 <RelativePath>roslynextension/%(_RoslynExtensionPublishFile.Filename)%(_RoslynExtensionPublishFile.Extension)</RelativePath>
                 <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>

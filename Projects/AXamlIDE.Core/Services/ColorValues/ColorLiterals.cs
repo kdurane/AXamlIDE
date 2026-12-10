@@ -45,11 +45,12 @@ public sealed record ColorLiteral(int Start, int Length, ArgbColor Color, ColorL
 public static partial class ColorLiterals
 {
     // Attributes whose values are text, not colours: Text="Red" is the word red.
-    private static readonly HashSet<string> TextAttributes = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> TextAttributes =
+    [
+        with(StringComparer.Ordinal),
         "Text", "Content", "Header", "Title", "Tag", "ToolTip.Tip", "PlaceholderText", "Watermark", "Name",
         "x:Name", "x:Key", "x:Uid", "AutomationProperties.Name", "AutomationProperties.HelpText", "Classes", "InputGesture"
-    };
+    ];
 
     [GeneratedRegex(@"(?<![\w#&])#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3,4})(?!\w)")]
     private static partial Regex HexPattern();
@@ -142,9 +143,9 @@ public static partial class ColorLiterals
     /// </summary>
     private static bool IsXamlText(string line, List<(string Name, int Start, int End)> attributes, int start, int length)
     {
-        foreach (var attribute in attributes)
-            if (start >= attribute.Start && start < attribute.End)
-                return TextAttributes.Contains(attribute.Name);
+        foreach (var (Name, Start, End) in attributes)
+            if (start >= Start && start < End)
+                return TextAttributes.Contains(Name);
 
         // Outside attribute values: the colour has to be all there is between the tags around it.
         var contentStart = line.LastIndexOf('>', start) + 1;
@@ -197,8 +198,10 @@ public static partial class ColorLiterals
             found.Add(new ColorLiteral(name.Index, name.Length, color, kind, name.Value));
     }
 
-    private static IReadOnlyList<ColorLiteral> Sorted(List<ColorLiteral> found)
-        => found.Count < 2 ? found : found.OrderBy(literal => literal.Start).ToList();
+    private static List<ColorLiteral> Sorted(List<ColorLiteral> found)
+    {
+        return found.Count < 2 ? found : [.. found.OrderBy(literal => literal.Start)];
+    }
 
     /// <summary>#RGB, #ARGB, #RRGGBB, #AARRGGBB (Avalonia's order: alpha first).</summary>
     public static bool TryParseHex(string text, out ArgbColor color)

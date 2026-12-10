@@ -30,6 +30,7 @@ public sealed record LspWorkspace(string RootPath, string? SolutionPath, IReadOn
 /// sends workspace/projectInitializationComplete.</param>
 /// <param name="Settings">Answers the server's workspace/configuration questions, by section name; null (or no
 /// function) leaves the server's default.</param>
+/// <param name="Environment">Extra environment variables for the server's process.</param>
 public sealed record LspServerConfig(
     string Id,
     IReadOnlyList<string> LanguageIds,
@@ -38,7 +39,8 @@ public sealed record LspServerConfig(
     Func<LspWorkspace, IReadOnlyList<string>>? BuildArgs = null,
     Func<LspClient, LspWorkspace, Task>? AfterInitialize = null,
     bool WaitsForProjectInitialization = false,
-    Func<string, object?>? Settings = null);
+    Func<string, object?>? Settings = null,
+    IReadOnlyDictionary<string, string>? Environment = null);
 
 public static class LspServers
 {
@@ -69,7 +71,12 @@ public static class LspServers
         InstallHint: "dotnet tool install -g roslyn-language-server --prerelease, or set AXAMLIDE_ROSLYN",
         BuildArgs: _ => ["--stdio", "--logLevel", "Information", "--telemetryLevel", "off"],
         AfterInitialize: OpenRoslynWorkspace,
-        WaitsForProjectInitialization: true);
+        WaitsForProjectInitialization: true,
+        // The server is built for .NET 10 but loads the SDK's source generators, which are built for the SDK's own
+        // runtime: the .NET 11 SDK's regex and JSON generators need System.Collections.Immutable 11 and fail to
+        // load, without a word, on .NET 10 ([GeneratedRegex] methods then show CS8795). On the newest installed
+        // runtime they load; with only .NET 10 installed this changes nothing.
+        Environment: new Dictionary<string, string> { ["DOTNET_ROLL_FORWARD"] = "LatestMajor" });
 
     /// <summary>
     /// Community alternative that pushes diagnostics and needs no extra handshake:
