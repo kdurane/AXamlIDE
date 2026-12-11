@@ -255,6 +255,22 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
         DeletedOnDisk = false;
     }
 
+    /// <summary>
+    /// How this file is indented: from .editorconfig, the file itself or the settings (Services/Documents/
+    /// DocumentIndentation sets it). The editor's Tab and new lines, the status bar and the language server's
+    /// formatting all go by it.
+    /// </summary>
+    public Services.Indentation.IndentOptions Indentation
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            Raise();
+        }
+    } = Services.Indentation.IndentOptions.Default;
+
     /// <summary>Save with Encoding: the next save writes the text in <paramref name="encoding"/>.</summary>
     public void SetEncoding(Encoding encoding)
     {

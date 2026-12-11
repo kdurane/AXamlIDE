@@ -107,6 +107,20 @@
                             <CheckBox Content="Make namespaces file-scoped on ;" IsChecked="{Binding FileScopedNamespaceOnSemicolon, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Typing ; after namespace X removes the namespace's braces and indentation (Ctrl+Z undoes it)." />
 
+                            <TextBlock Classes="SettingsHeading" Text="Indentation" />
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Indent size" />
+                                <ComboBox
+                                    ItemsSource="{Binding AvailableIndentSizes}"
+                                    MinWidth="100"
+                                    SelectedItem="{Binding IndentSize, Mode=TwoWay}" />
+                            </StackPanel>
+                            <TextBlock Classes="SettingHint" Text="Spaces per level, and how wide a tab shows." />
+                            <CheckBox Content="Indent with tabs" IsChecked="{Binding IndentWithTabs, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Tab and new lines put in tabs rather than spaces." />
+                            <CheckBox Content="Detect indentation from the file" IsChecked="{Binding DetectIndentation, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="A file that's already indented keeps its own tabs or spaces and size. A project's .editorconfig (indent_style, indent_size) wins over all of these." />
+
                             <TextBlock Classes="SettingsHeading" Text="Formatting" />
                             <CheckBox Content="Automatically format completed block on }" IsChecked="{Binding FormatBlockOnBrace, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Only the block, not the file, as the project's formatting rules (.editorconfig) say. C#; Ctrl+Z undoes it." />

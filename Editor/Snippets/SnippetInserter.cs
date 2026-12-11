@@ -29,7 +29,7 @@ public static class SnippetInserter
         }
         if (filePath?.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) == true)
             definition = WithoutTypedModifiers(definition, textArea.Document, start);
-        Build(definition, filePath, IndentUnit.Detect(textArea.Document.Text)).Insert(textArea);
+        Build(definition, filePath, textArea.Options.IndentationString).Insert(textArea);
     }
 
     private static readonly HashSet<string> Modifiers =

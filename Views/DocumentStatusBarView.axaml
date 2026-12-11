@@ -141,7 +141,7 @@
                 Classes="editorBarText"
                 DockPanel.Dock="Right"
                 Text="{Binding IndentText}"
-                ToolTip.Tip="Indentation" />
+                ToolTip.Tip="{Binding IndentTip}" />
             <Border Classes="separator" DockPanel.Dock="Right" />
             <Button
                 shell:KeyMap.CommandId="Edit.GoToLine"

@@ -175,22 +175,3 @@ public static class SnippetBody
     private static bool IsNameStart(char c) => char.IsAsciiLetter(c) || c == '_';
     private static bool IsNameChar(char c) => char.IsAsciiLetterOrDigit(c) || c == '_';
 }
-
-/// <summary>How a file indents, so a snippet's \t matches it (VS Code's "detect indentation", for snippets).</summary>
-public static class IndentUnit
-{
-    /// <summary>"\t" if lines start with tabs; else the smallest step of leading spaces (2-8); else four spaces.</summary>
-    public static string Detect(string text)
-    {
-        var smallest = int.MaxValue;
-        foreach (var line in text.Split('\n'))
-        {
-            if (line.StartsWith('\t'))
-                return "\t";
-            var spaces = line.Length - line.TrimStart(' ').Length;
-            if (spaces >= 2 && spaces < smallest && spaces < line.TrimEnd('\r').Length)   // not a blank line of spaces
-                smallest = spaces;
-        }
-        return new string(' ', smallest is >= 2 and <= 8 ? smallest : 4);
-    }
-}

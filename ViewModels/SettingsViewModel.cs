@@ -251,6 +251,24 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
     /// <summary>The choices for <see cref="XamlIndentSize"/> (what VS offers is 1 and up; nobody indents XAML by more than 8).</summary>
     public IReadOnlyList<int> AvailableIndentSizes { get; } = [.. Enumerable.Range(1, 8)];
 
+    public int IndentSize
+    {
+        get => Features.IndentSize;
+        set => SetFeatures(Features with { IndentSize = value });
+    }
+
+    public bool IndentWithTabs
+    {
+        get => Features.IndentWithTabs;
+        set => SetFeatures(Features with { IndentWithTabs = value });
+    }
+
+    public bool DetectIndentation
+    {
+        get => Features.DetectIndentation;
+        set => SetFeatures(Features with { DetectIndentation = value });
+    }
+
     public int XamlIndentSize
     {
         get => Features.XamlIndentSize;

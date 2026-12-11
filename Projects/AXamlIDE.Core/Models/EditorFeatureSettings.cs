@@ -28,6 +28,17 @@ public sealed record EditorFeatureSettings
     /// <summary>Typing ; after "namespace X" makes the namespace file-scoped.</summary>
     public bool FileScopedNamespaceOnSemicolon { get; init; } = true;
 
+    // ---- Indentation (an .editorconfig's indent_style / indent_size win over these)
+
+    /// <summary>Spaces per indent level, and how wide a tab shows. VS: "Indent size" / "Tab size"; VS Code: editor.tabSize.</summary>
+    public int IndentSize { get; init; } = 4;
+
+    /// <summary>Tab and new lines indent with tabs rather than spaces. VS: "Keep tabs"; VS Code: !editor.insertSpaces.</summary>
+    public bool IndentWithTabs { get; init; }
+
+    /// <summary>A file that's already indented keeps its own tabs-or-spaces and size. VS Code: editor.detectIndentation; VS: "Adaptive formatting".</summary>
+    public bool DetectIndentation { get; init; } = true;
+
     // ---- Formatting
 
     /// <summary>Typing } formats the block it closes (the language server's on-type formatting). VS: "Automatically format completed block on }".</summary>

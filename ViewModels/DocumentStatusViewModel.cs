@@ -6,7 +6,6 @@ using AXamlIDE.Commands;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
-using AXamlIDE.Services.Indentation;
 using AXamlIDE.Services.Lsp;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -23,14 +22,10 @@ namespace AXamlIDE.ViewModels;
 public sealed partial class DocumentStatusViewModel : ObservableObject,
     IRecipient<EditorStateChangedMessage>, IRecipient<DiagnosticsChangedMessage>
 {
-    /// <summary>The editor's indent width: AvaloniaEdit's default, which the editor doesn't change.</summary>
-    private const int IndentationSize = 4;
-
     private readonly OpenDocument _document;
     private readonly DocumentCommands _commands;
     private readonly DocumentManager _documents;
     private readonly IMessenger _messenger;
-    private bool _usesTabs;
 
     public DocumentStatusViewModel(OpenDocument document, DocumentCommands commands, DocumentManager documents, IMessenger messenger)
     {
@@ -41,7 +36,7 @@ public sealed partial class DocumentStatusViewModel : ObservableObject,
         document.PropertyChanged += OnDocumentPropertyChanged;
         messenger.RegisterAll(this);   // weak: goes with the tab
 
-        DetectIndentation();
+        UpdateIndentation();
         UpdateProblems();
         UpdatePosition();
     }
@@ -56,12 +51,11 @@ public sealed partial class DocumentStatusViewModel : ObservableObject,
 
     [ObservableProperty] public partial string ProblemsTip { get; private set; } = "";
 
-    /// <summary>The diagnostics were re-read (after edits settle): new counts, and the indentation looked at again.</summary>
+    /// <summary>The diagnostics were re-read (after edits settle): new counts.</summary>
     public void Receive(DiagnosticsChangedMessage message)
     {
         if (!ReferenceEquals(message.Document, _document))
             return;
-        DetectIndentation();
         UpdateProblems();
     }
 
@@ -114,6 +108,7 @@ public sealed partial class DocumentStatusViewModel : ObservableObject,
 
     [ObservableProperty] public partial string CaretText { get; private set; } = "";
     [ObservableProperty] public partial string IndentText { get; private set; } = "";
+    [ObservableProperty] public partial string IndentTip { get; private set; } = "";
     [ObservableProperty] public partial string LineEndingText { get; private set; } = "";
     [ObservableProperty] public partial string EncodingText { get; private set; } = "";
 
@@ -124,6 +119,8 @@ public sealed partial class DocumentStatusViewModel : ObservableObject,
     {
         if (e.PropertyName == nameof(OpenDocument.Encoding))
             UpdatePosition();
+        else if (e.PropertyName == nameof(OpenDocument.Indentation))
+            UpdateIndentation();
     }
 
     /// <summary>Ln/Col clicked: Go To Line (Ctrl+G), as Visual Studio's. Only the front tab's editor takes editor actions,
@@ -143,16 +140,15 @@ public sealed partial class DocumentStatusViewModel : ObservableObject,
         var text = _document.Document;
         var caret = text.GetLocation(Math.Min(_document.CaretOffset, text.TextLength));
         CaretText = $"Ln {caret.Line}, Col {caret.Column}";
-        IndentText = _usesTabs ? "Tabs" : $"{IndentationSize} spaces";
         LineEndingText = LineEnding();
         EncodingText = FileEncodings.Name(_document.Encoding);
     }
 
-    /// <summary>Tabs or spaces, the same way the editor picks them. It reads the whole text, so not on every caret move.</summary>
-    private void DetectIndentation()
+    /// <summary>The indentation the editor uses for this file, and where it came from (.editorconfig, the file, Settings).</summary>
+    private void UpdateIndentation()
     {
-        _usesTabs = IndentDetection.UsesTabs(_document.Document.Text);
-        IndentText = _usesTabs ? "Tabs" : $"{IndentationSize} spaces";
+        IndentText = _document.Indentation.Text;
+        IndentTip = _document.Indentation.Tip;
     }
 
     /// <summary>The first line's ending: "LF" (Linux, macOS), "CRLF" (Windows) or "CR". A one-line file has none yet,

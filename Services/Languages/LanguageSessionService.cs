@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
+using AXamlIDE.Services.Indentation;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Snippets;
 using AXamlIDE.Services.Settings;
@@ -317,7 +318,7 @@ public sealed partial class LanguageSessionService
         try
         {
             sync.Flush();
-            var edits = await client.FormattingAsync(document.Uri, tabSize: 4, insertSpaces: true);
+            var edits = await client.FormattingAsync(document.Uri, tabSize: document.Indentation.Size, insertSpaces: !document.Indentation.UseTabs);
             if (edits.Count == 0)
             {
                 if (reportUnchanged)
@@ -356,7 +357,7 @@ public sealed partial class LanguageSessionService
         try
         {
             var edits = await client.OnTypeFormattingAsync(
-                document.Uri, location.Line - 1, location.Column - 1, character, tabSize: 4, insertSpaces: true);
+                document.Uri, location.Line - 1, location.Column - 1, character, tabSize: document.Indentation.Size, insertSpaces: !document.Indentation.UseTabs);
 
             // Typed on in the meantime: the edits are for the older text.
             if (edits.Count == 0 || sync.HasPendingChanges || sync.Version != version)
@@ -383,7 +384,7 @@ public sealed partial class LanguageSessionService
         var location = document.Document.GetLocation(caret);
         try
         {
-            if (await client.OnAutoInsertAsync(document.Uri, location.Line - 1, location.Column - 1, "/", tabSize: 4, insertSpaces: true)
+            if (await client.OnAutoInsertAsync(document.Uri, location.Line - 1, location.Column - 1, "/", tabSize: document.Indentation.Size, insertSpaces: !document.Indentation.UseTabs)
                     is not { } insert
                 || sync.HasPendingChanges || sync.Version != version)
                 return null;
@@ -401,6 +402,16 @@ public sealed partial class LanguageSessionService
         }
     }
 
+    /// <summary>
+    /// AXAML's indent size: an .editorconfig's for the file, else Settings' AXAML indent size. Tabs only when the
+    /// .editorconfig says so (what the file had is the styler's to tidy). A Settings.XamlStyler beats both.
+    /// </summary>
+    private int XamlIndentSize(OpenDocument document)
+        => document.Indentation.Source == IndentSource.EditorConfig ? document.Indentation.Size : _settings.Features.XamlIndentSize;
+
+    private static bool XamlUsesTabs(OpenDocument document)
+        => document.Indentation is { Source: IndentSource.EditorConfig, UseTabs: true };
+
     /// <summary>XAML Styler formatting (no language server involved), applied as line edits in one undo step.</summary>
     private bool FormatXaml(OpenDocument document, bool reportUnchanged)
     {
@@ -414,7 +425,7 @@ public sealed partial class LanguageSessionService
         try
         {
             var text = document.Document.Text;
-            var formatted = XamlFormatter.Format(text, document.Path, _workspaceRoot, _settings.Features.XamlIndentSize);
+            var formatted = XamlFormatter.Format(text, document.Path, _workspaceRoot, XamlIndentSize(document), XamlUsesTabs(document));
             if (formatted == text)
             {
                 if (reportUnchanged)

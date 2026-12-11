@@ -28,13 +28,16 @@ public static class XamlFormatter
     /// <param name="filePath">The file being formatted: the settings search starts in its folder.</param>
     /// <param name="workspaceRoot">Where the search stops (the solution folder); null searches up to the drive root.</param>
     /// <param name="indentSize">The IDE's indent size, used unless the settings file sets "IndentSize".</param>
-    public static string Format(string text, string filePath, string? workspaceRoot, int indentSize = 4)
+    /// <param name="useTabs">The IDE's tabs-or-spaces, used unless the settings file sets "IndentWithTabs".</param>
+    public static string Format(string text, string filePath, string? workspaceRoot, int indentSize = 4, bool useTabs = false)
     {
         var settingsPath = FindSettings(filePath, workspaceRoot);
         var options = settingsPath is null ? new StylerOptions() : new StylerOptions(config: settingsPath);
         // As in the VS extension: the editor's indent size applies unless the settings file has its own.
         if (options.UseVisualStudioIndentSize)
             options.IndentSize = Math.Clamp(indentSize, 1, 16);
+        if (options.UseVisualStudioIndentWithTabs)
+            options.IndentWithTabs = useTabs;
         var formatted = new StylerService(options, new XamlLanguageOptions { IsFormatable = true }).StyleDocument(text);
 
         // The styler writes Environment.NewLine everywhere and drops the final newline: keep the file's own.

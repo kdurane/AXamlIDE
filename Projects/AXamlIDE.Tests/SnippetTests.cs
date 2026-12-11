@@ -83,14 +83,6 @@ public sealed class SnippetTests : IDisposable
 
 public sealed class IndentUnitTests
 {
-    [Theory]
-    [InlineData("class A\n{\n    int x;\n        int y;\n}", "    ")]
-    [InlineData("<a>\n  <b/>\n</a>", "  ")]
-    [InlineData("class A\n{\n\tint x;\n}", "\t")]
-    [InlineData("no indent at all", "    ")]
-    [InlineData("a\n    \nb", "    ")]    // a line of only spaces says nothing
-    public void Detects_the_files_indent(string text, string unit) => Assert.Equal(unit, IndentUnit.Detect(text));
-
     [Fact]
     public void Flatten_puts_the_caret_at_the_end_marker()
     {
