@@ -89,6 +89,10 @@ public sealed partial class GitViewModel : ObservableObject
           + (status.Ahead > 0 ? $"  ↑{status.Ahead}" : "")
           + (status.Behind > 0 ? $"  ↓{status.Behind}" : "");
 
+    /// <summary>How many files differ from the last commit (staged, changed or new): the status bar's pencil count,
+    /// as Visual Studio's.</summary>
+    public int ChangedFileCount => _tracker.Current?.Changes.Count ?? 0;
+
     public string StagedHeader => $"Staged Changes ({Staged.Count})";
 
     /// <summary>"Push", or "Publish Branch" when the branch isn't on a remote yet.</summary>
@@ -167,6 +171,7 @@ public sealed partial class GitViewModel : ObservableObject
 
         OnPropertyChanged(nameof(IsRepository));
         OnPropertyChanged(nameof(BranchText));
+        OnPropertyChanged(nameof(ChangedFileCount));
         OnPropertyChanged(nameof(StagedHeader));
         OnPropertyChanged(nameof(ChangesHeader));
         OnPropertyChanged(nameof(PushHeader));

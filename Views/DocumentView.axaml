@@ -10,6 +10,7 @@
     xmlns:design="using:AXamlIDE.SampleData"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:AXamlIDE.Models"
+    xmlns:views="using:AXamlIDE.Views"
     xmlns:vm="using:AXamlIDE.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!--
@@ -101,7 +102,11 @@
 
         <!--  Rows or columns are set in code-behind from the tab's PreviewMode / PreviewSplit.  -->
         <Grid Name="Surface">
-            <ContentControl Name="EditorHost" />
+            <!--  The editor, with its bar along the bottom (Visual Studio's: the file's problems, Format, Ln/Col...).  -->
+            <DockPanel Name="EditorHost">
+                <views:DocumentStatusBarView DataContext="{Binding Status}" DockPanel.Dock="Bottom" />
+                <ContentControl Name="EditorContent" />
+            </DockPanel>
             <GridSplitter
                 Background="{DynamicResource EditorSplitterBrush}"
                 Name="Splitter"

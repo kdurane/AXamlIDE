@@ -104,7 +104,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
         _documents = documents;
         _commands = commands;
         _settings = settings;
-        _tabActions = new TabActions(commands, clipboard, dialogs);
+        _tabActions = new TabActions(commands, clipboard, dialogs, messenger, documents);
 
         _factory = new DockFactory(new WelcomeViewModel(workspace));
         Root = _factory.CreateLayout(settings.SolutionExplorerOnRight);

@@ -4,14 +4,17 @@ using System.Threading.Tasks;
 using AXamlIDE.Commands;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Dialogs;
+using AXamlIDE.Services.Documents;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Dock.Model.Mvvm.Controls;
 
 namespace AXamlIDE.ViewModels;
 
 /// <summary>What a document tab's right-click menu needs (shared by every tab; made by DockLayoutViewModel).</summary>
-public sealed record TabActions(DocumentCommands Documents, IClipboardService Clipboard, IDialogService Dialogs);
+public sealed record TabActions(DocumentCommands Documents, IClipboardService Clipboard, IDialogService Dialogs, IMessenger Messenger,
+    DocumentManager OpenDocuments);
 
 /// <summary>
 /// One document tab in the dock layout, for one <see cref="OpenDocument"/>. Its view (Views/DocumentView:
@@ -34,6 +37,7 @@ public sealed partial class DocumentDockable : Document
         PreviewSplit = split;
         PreviewFirst = previewFirst;
         document.PropertyChanged += OnDocumentPropertyChanged;
+        Status = new DocumentStatusViewModel(document, actions.Documents, actions.OpenDocuments, actions.Messenger);
 
         SetPreviewModeCommand = new RelayCommand<PreviewMode>(value => PreviewMode = value);
         TogglePreviewSplitCommand = new RelayCommand(() =>
@@ -44,6 +48,9 @@ public sealed partial class DocumentDockable : Document
     }
 
     public OpenDocument Document { get; }
+
+    /// <summary>The bar along the bottom of the tab's editor: the file's problems, Ln/Col, line endings, encoding...</summary>
+    public DocumentStatusViewModel Status { get; }
 
     /// <summary>For the tab menu's bindings: a file tab (a page tab, like NuGet or a diff, isn't one).</summary>
     public bool IsFileTab => true;

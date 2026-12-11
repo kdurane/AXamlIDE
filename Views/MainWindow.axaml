@@ -828,11 +828,12 @@
             TextElement.Foreground="{DynamicResource AppStatusBarForegroundBrush}">
             <!--
                 The status bar (StatusBarViewModel), laid out like Rider's: the message on the left; on the right
-                solution-wide analysis, the active document's errors, Ln/Col, line endings, encoding and indentation,
-                the language server, and the Git branch. No vertical padding: the clickable items stretch to the bar's full
-                height, so a mouse pushed against the bottom of the screen still lands on them.
+                solution-wide analysis, the language server, the Git changes count and the Git branch. The active file's
+                problems, Ln/Col, encoding... are in the bar under its editor (DocumentStatusBarView), as in Visual Studio.
+                No vertical padding: the clickable items stretch to the bar's full height, so a mouse pushed against the
+                bottom of the screen still lands on them.
             -->
-            <Grid ColumnDefinitions="*,Auto">
+            <Grid ColumnDefinitions="*,Auto,Auto">
                 <DockPanel DataContext="{Binding StatusBar}" LastChildFill="True">
                     <DockPanel.Styles>
                         <Style Selector="DockPanel &gt; :is(Control)">
@@ -870,29 +871,6 @@
                             Text="{Binding LanguageServerText}"
                             TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-
-                    <TextBlock
-                        IsVisible="{Binding HasDocument}"
-                        Text="{Binding IndentText}"
-                        ToolTip.Tip="Indentation" />
-                    <!--  Click to reopen as, or save in, another encoding (VS Code's and Rider's).  -->
-                    <Button
-                        VerticalAlignment="Stretch"
-                        shell:KeyMap.ShortcutTip="File encoding: click to reopen as, or save in, another encoding"
-                        AutomationProperties.Name="File encoding"
-                        Classes="statusBarItem"
-                        Command="{Binding #StatusBar.((vm:MainWindowViewModel)DataContext).DocumentCommands.ChangeEncodingCommand}"
-                        Content="{Binding EncodingText}"
-                        IsVisible="{Binding HasDocument}" />
-                    <TextBlock
-                        IsVisible="{Binding HasDocument}"
-                        Text="{Binding LineEndingText}"
-                        ToolTip.Tip="Line endings" />
-                    <TextBlock IsVisible="{Binding HasDocument}" Text="{Binding CaretText}" />
-                    <TextBlock
-                        IsVisible="{Binding HasDocument}"
-                        Text="{Binding DocumentProblemsText}"
-                        ToolTip.Tip="Errors and warnings in this file" />
 
                     <!--  Solution-wide analysis (Rider's "4 errors in 3 files"): click for its menu.  -->
                     <Button
@@ -934,17 +912,37 @@
                         ToolTip.Tip="{Binding MessageHistory}" />
                 </DockPanel>
 
-                <!--  The branch: click (or Git > Branch > Switch Branch) for the branch picker, as Visual Studio's.  -->
+                <!--  Files changed since the last commit (Visual Studio's pencil and count): click for the Git panel.  -->
                 <Button
-                    Name="BranchButton"
                     Grid.Column="1"
                     Margin="8,0,0,0"
                     VerticalAlignment="Stretch"
+                    shell:KeyMap.ShortcutTip="Files changed since the last commit: click to open the Git panel"
+                    AutomationProperties.Name="Git changes"
+                    Classes="statusBarItem"
+                    Command="{Binding ShowToolCommand}"
+                    CommandParameter="{x:Static msg:ToolTab.Git}"
+                    IsVisible="{Binding Git.IsRepository}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <PathIcon
+                            Width="12"
+                            Height="12"
+                            Data="{StaticResource Icon.Edit}" />
+                        <TextBlock Text="{Binding Git.ChangedFileCount}" />
+                    </StackPanel>
+                </Button>
+
+                <!--  The branch: click (or Git > Branch > Switch Branch) for the branch picker, as Visual Studio's.  -->
+                <Button
+                    Name="BranchButton"
+                    Grid.Column="2"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Stretch"
+                    shell:KeyMap.CommandId="Git.SwitchBranch"
+                    shell:KeyMap.ShortcutTip="Current Git branch: click to switch branches"
                     AutomationProperties.Name="Current Git branch"
                     Classes="statusBarItem"
-                    IsVisible="{Binding Git.IsRepository}"
-                    shell:KeyMap.CommandId="Git.SwitchBranch"
-                    shell:KeyMap.ShortcutTip="Current Git branch: click to switch branches">
+                    IsVisible="{Binding Git.IsRepository}">
                     <Button.Flyout>
                         <Flyout Placement="TopEdgeAlignedRight">
                             <views:BranchPickerView DataContext="{Binding Git}" />

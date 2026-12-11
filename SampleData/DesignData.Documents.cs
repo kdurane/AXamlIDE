@@ -48,7 +48,10 @@ public static partial class DesignData
     public static DocumentDockable Document => LazyDocument.Value;
 
     private static readonly Lazy<DocumentDockable> LazyDocument = new(() => new DocumentDockable(LazyXamlDocument.Value,
-        new TabActions(Get<DocumentCommands>(), Get<IClipboardService>(), Get<IDialogService>()), PreviewMode.Split, PreviewSplit.SideBySide, previewFirst: false));
+        new TabActions(Get<DocumentCommands>(), Get<IClipboardService>(), Get<IDialogService>(), Get<IMessenger>(), Get<DocumentManager>()), PreviewMode.Split, PreviewSplit.SideBySide, previewFirst: false));
+
+    /// <summary>The bar under the sample AXAML tab's editor.</summary>
+    public static DocumentStatusViewModel DocumentStatus => Document.Status;
 
     public static PreviewPaneViewModel PreviewPane => LazyPreviewPane.Value;
 
@@ -212,6 +215,7 @@ public static partial class DesignData
     {
         _ = Solution;
         _ = Problems;
+        _ = Git;   // a repository with changes, so the status bar shows the changes count and the branch
         var main = Get<MainWindowViewModel>();
         // A couple of tabs, so the document strip shows in the preview.
         var documents = Get<DocumentManager>();

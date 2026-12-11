@@ -7,7 +7,6 @@ using Avalonia.Threading;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
-using AXamlIDE.Services.Indentation;
 using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Lsp;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -21,12 +20,10 @@ namespace AXamlIDE.ViewModels;
 ///  - the last message (<see cref="StatusMessage"/>), which goes back to "Ready" after a while, as in Visual Studio;
 ///    its tooltip lists the recent ones, so a message that went by too fast can still be read;
 ///  - solution-wide analysis: "4 errors in 3 files" (Rider), or that it's off; click for its menu;
-///  - the active document: its errors and warnings, Ln/Col, line endings, encoding and indentation;
 ///  - the language server: an icon while it's running, what it's doing while it's busy, why it stopped if it did.
 /// </summary>
 public sealed partial class StatusBarViewModel : ObservableObject,
-    IRecipient<StatusMessage>, IRecipient<EditorStateChangedMessage>,
-    IRecipient<DiagnosticsChangedMessage>, IRecipient<SolutionDiagnosticsChangedMessage>
+    IRecipient<StatusMessage>, IRecipient<DiagnosticsChangedMessage>, IRecipient<SolutionDiagnosticsChangedMessage>
 {
     private const string ReadyText = "Ready";
 
@@ -36,9 +33,6 @@ public sealed partial class StatusBarViewModel : ObservableObject,
     /// <summary>How many messages the tooltip keeps.</summary>
     private const int HistoryLength = 15;
 
-    /// <summary>The editor's indent width: AvaloniaEdit's default, which the editor doesn't change.</summary>
-    private const int IndentationSize = 4;
-
     private readonly DocumentManager _documents;
     private readonly LspManager _servers;
     private readonly SolutionAnalysisService _solutionAnalysis;
@@ -47,7 +41,6 @@ public sealed partial class StatusBarViewModel : ObservableObject,
     private readonly IMessenger _messenger;
     private readonly DispatcherTimer _messageTimer;
     private readonly List<(DateTime Time, string Text)> _history = [];
-    private bool _activeUsesTabs;
 
     public StatusBarViewModel(DocumentManager documents, LspManager servers, SolutionAnalysisService solutionAnalysis,
         SettingsViewModel settings, ProblemsViewModel problems, IMessenger messenger)
@@ -103,56 +96,9 @@ public sealed partial class StatusBarViewModel : ObservableObject,
 
     // ---------------------------------------------------------------- the active document
 
-    [ObservableProperty] public partial bool HasDocument { get; private set; }
-    [ObservableProperty] public partial string DocumentProblemsText { get; private set; } = "";
-    [ObservableProperty] public partial string CaretText { get; private set; } = "";
-    [ObservableProperty] public partial string LineEndingText { get; private set; } = "";
-    [ObservableProperty] public partial string EncodingText { get; private set; } = "";
-    [ObservableProperty] public partial string IndentText { get; private set; } = "";
-
-    /// <summary>Caret moved or diagnostics changed in the editor.</summary>
-    public void Receive(EditorStateChangedMessage message) => UpdateDocument();
-
-    private void OnActiveDocumentChanged(OpenDocument? document)
-    {
-        // Worked out once per tab switch (it reads the whole text), the same way the editor picks tabs or spaces.
-        _activeUsesTabs = document is not null && IndentDetection.UsesTabs(document.Document.Text);
-        UpdateDocument();
-        UpdateSolutionAnalysis();   // the active file's errors count too
-    }
-
-    private void UpdateDocument()
-    {
-        if (_documents.Active is not { } document)
-        {
-            HasDocument = false;
-            DocumentProblemsText = CaretText = LineEndingText = EncodingText = IndentText = "";
-            return;
-        }
-
-        var text = document.Document;
-        var caret = text.GetLocation(Math.Min(document.CaretOffset, text.TextLength));
-        HasDocument = true;
-        CaretText = $"Ln {caret.Line}, Col {caret.Column}";
-        DocumentProblemsText = $"{Count(document.ErrorCount, "error")}, {Count(document.WarningCount, "warning")}";
-        LineEndingText = LineEnding(document);
-        EncodingText = FileEncodings.Name(document.Encoding);
-        IndentText = _activeUsesTabs ? "Tabs" : $"{IndentationSize} spaces";
-    }
-
-    /// <summary>The first line's ending: "LF" (Linux, macOS), "CRLF" (Windows) or "CR". A one-line file has none yet,
-    /// so it gets this machine's.</summary>
-    private static string LineEnding(OpenDocument document)
-    {
-        var text = document.Document;
-        var first = text.GetLineByNumber(1);
-        return first.DelimiterLength switch
-        {
-            2 => "CRLF",
-            1 => text.GetCharAt(first.EndOffset) == '\r' ? "CR" : "LF",
-            _ => Environment.NewLine == "\r\n" ? "CRLF" : "LF"
-        };
-    }
+    /// <summary>The active file's errors count towards the solution's. (Its own problems, Ln/Col, encoding... are in the
+    /// bar under its editor: DocumentStatusViewModel.)</summary>
+    private void OnActiveDocumentChanged(OpenDocument? document) => UpdateSolutionAnalysis();
 
     // ---------------------------------------------------------------- solution-wide analysis
 

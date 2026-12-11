@@ -38,7 +38,7 @@ public partial class DocumentView : UserControl
         Editor = new EditorPaneView();
         Editor.Initialize(services);
         Editor.SetDocument(tab.Document);
-        EditorHost.Content = Editor;
+        EditorContent.Content = Editor;
 
         PreviewHost.Content = preview;
 

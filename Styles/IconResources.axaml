@@ -1,5 +1,8 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <!--  https://pictogrammers.com/library/mdi/icon/broom/ (Format Document, as Visual Studio's Code Cleanup brush)  -->
+    <StreamGeometry x:Key="Icon.Broom">M19.36 2.72l1.42 1.42-5.72 5.71c1.07 1.54 1.22 3.39.32 4.59L9.06 8.12c1.2-.9 3.05-.75 4.59.32zM5.93 17.57c-2.01-2.01-3.24-4.41-3.58-6.65l4.88-2.09 7.44 7.44-2.09 4.88c-2.24-.34-4.64-1.57-6.65-3.58</StreamGeometry>
+
     <!--  https://pictogrammers.com/library/mdi/icon/warehouse/  -->
     <StreamGeometry x:Key="Icon.Warehouse">M6 19h2v2H6zm6-16L2 8v13h2v-8h16v8h2V8zm-4 8H4V9h4zm6 0h-4V9h4zm6 0h-4V9h4zM6 15h2v2H6zm4 0h2v2h-2zm0 4h2v2h-2zm4 0h2v2h-2z</StreamGeometry>
 
@@ -627,5 +630,9 @@
     <StreamGeometry x:Key="Icon.Symbol.Operator">M7 4.5a.5.5 0 0 1-.5.5H5v1.5a.5.5 0 0 1-1 0V5H2.5a.5.5 0 0 1 0-1H4V2.5a.5.5 0 0 1 1 0V4h1.5a.5.5 0 0 1 .5.5m2.5.5h4a.5.5 0 0 0 0-1h-4a.5.5 0 0 0 0 1M6.854 9.146a.5.5 0 0 0-.707 0l-1.646 1.646-1.646-1.646a.5.5 0 0 0-.707.707l1.646 1.646-1.646 1.646a.5.5 0 0 0 .707.707l1.646-1.646 1.646 1.646a.5.5 0 0 0 .707-.707l-1.646-1.646 1.646-1.646a.5.5 0 0 0 0-.707m3.896.354a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0M13.5 11h-4a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1m-2 1.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5</StreamGeometry>
     <!--  https://github.com/microsoft/vscode-codicons symbol-misc (CC BY 4.0)  -->
     <StreamGeometry x:Key="Icon.Symbol.Misc">M12 3c-1.86 0-3.43 1.27-3.87 3h1.05A3 3 0 0 1 12 4c1.65 0 3 1.35 3 3a3 3 0 0 1-2 2.82v1.05A3.999 3.999 0 0 0 12 3m-1.5 12h-5c-.827 0-1.5-.673-1.5-1.5v-5C4 7.673 4.673 7 5.5 7h5c.827 0 1.5.673 1.5 1.5v5c0 .827-.673 1.5-1.5 1.5m-5-7a.5.5 0 0 0-.5.5v5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 .5-.5v-5a.5.5 0 0 0-.5-.5zM4.43 2.25c-.18-.31-.68-.31-.86 0l-3.47 6c-.09.15-.09.35 0 .5S.36 9 .54 9H3v-.5c0-.17.02-.34.05-.5H1.4L4 3.5 5.45 6H6.6z</StreamGeometry>
+    <!--  https://github.com/microsoft/vscode-codicons symbol-misc (CC BY 4.0)  -->
+    <StreamGeometry x:Key="Icon.Symbol.Save">m14.414 3.207-1.621-1.621A2 2 0 0 0 11.379 1H3c-1.103 0-2 .897-2 2v10c0 1.103.897 2 2 2h10c1.103 0 2-.897 2-2V4.621a2 2 0 0 0-.586-1.414M9 2v1.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5V2zM5 14V9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5V14zm9-1c0 .551-.449 1-1 1h-1V9.5c0-.827-.673-1.5-1.5-1.5h-5C4.673 8 4 8.673 4 9.5V14H3c-.551 0-1-.449-1-1V3c0-.551.449-1 1-1h2v1.5C5 4.327 5.673 5 6.5 5h2c.827 0 1.5-.673 1.5-1.5V2h1.379c.263 0 .521.107.707.293l1.621 1.621c.186.186.293.444.293.707z</StreamGeometry>
+    <!--  https://github.com/microsoft/vscode-codicons symbol-misc (CC BY 4.0)  -->
+    <StreamGeometry x:Key="Icon.Symbol.SaveAll">M15 6.12V11c0 1.06-.42 2.08-1.17 2.83S12.06 15 11 15H5c-.09 0-.18-.01-.26-.02s-.16-.02-.24-.05a1.7 1.7 0 0 1-.5-.2c-.08-.05-.15-.09-.22-.15q-.21-.15-.36-.36c-.06-.07-.1-.14-.15-.22H11c.35 0 .69-.06 1-.18.42-.14.8-.38 1.12-.7.56-.56.88-1.32.88-2.12V4.3l.41.41c.38.37.59.89.59 1.41M11 13H3c-1.103 0-2-.897-2-2V3c0-1.103.897-2 2-2h6.879a2 2 0 0 1 1.414.586l1.121 1.121c.373.372.586.888.586 1.414V11c0 1.103-.897 2-2 2M5.999 3H8V2H5.999zM9 8H5v4h4zm1 0v4h1c.551 0 1-.449 1-1V4.121c0-.263-.107-.521-.293-.707l-1.121-1.121A1 1 0 0 0 9.879 2H9v1c0 .551-.449 1-1 1H6c-.551 0-1-.449-1-1V2H3c-.551 0-1 .449-1 1v8c0 .551.449 1 1 1h1V8c0-.551.449-1 1-1h4c.551 0 1 .449 1 1</StreamGeometry>
 
 </ResourceDictionary>
