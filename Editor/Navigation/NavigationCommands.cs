@@ -23,7 +23,7 @@ namespace AXamlIDE.Editor.Navigation;
 /// ctx.Documents (IDocumentHost), ctx.Status (a message) and the dialog service.
 /// </summary>
 public sealed partial class NavigationCommands(EditorContext ctx, IDialogService dialogs, WorkspaceEditService edits,
-    NavigationService navigator)
+    NavigationService navigator, Services.Workspace.WorkspaceModel workspace)
 {
     // ------------------------------------------------------------ quick open
 
@@ -113,6 +113,8 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
         {
             var (line, character) = CurrentLspPosition();
             var locations = await client.DefinitionAsync(document.Uri, line, character);
+            if (!ctx.Settings.Features.NavigateToGeneratedCode)
+                locations = await WrittenDefinitionsAsync(client, document, locations);
             await NavigateToLocationsAsync(client, "Go to Definition", locations);
         }
         catch (Exception ex)
@@ -211,7 +213,9 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
         {
             var (line, character) = CurrentLspPosition();
             var locations = await client.ReferencesAsync(document.Uri, line, character);
-            await NavigateToLocationsAsync(client, "Find All References", locations);
+            if (document.LanguageId == LanguageIds.CSharp)
+                locations = [.. locations, .. await XamlUsesOfCSharpSymbolAsync(client, document, line, character)];
+            await NavigateToLocationsAsync(client, "Find All References", WithoutGeneratedCode(locations));
         }
         catch (Exception ex)
         {
@@ -229,9 +233,41 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
 
         var selected = locations.Count == 1
             ? locations[0]
-            : await dialogs.PickLocationAsync(title, locations, FormatLocation);
+            : await dialogs.PickLocationAsync(title, locations, location => FormatLocation(location, workspace.RootDirectory));
         if (selected is not null)
             await GoToAsync(client, selected);
+    }
+
+    /// <summary>
+    /// The references a person wrote: generated code goes, unless that's all there is or Settings > Text Editor >
+    /// "Go to source-generated code" is on.
+    /// </summary>
+    private IReadOnlyList<LspLocation> WithoutGeneratedCode(IReadOnlyList<LspLocation> locations)
+    {
+        if (ctx.Settings.Features.NavigateToGeneratedCode)
+            return locations;
+        var written = locations.Where(location => !IsGeneratedCode(location.Uri)).ToList();
+        return written.Count > 0 ? written : locations;
+    }
+
+    /// <summary>
+    /// F12's targets without generated code: the written ones when there are some (a partial member's own half);
+    /// when it was all generated, what it was generated from (GeneratedCodeSource); else the generated code after all.
+    /// </summary>
+    private async Task<IReadOnlyList<LspLocation>> WrittenDefinitionsAsync(LspClient client, OpenDocument document, IReadOnlyList<LspLocation> locations)
+    {
+        var written = locations.Where(location => !IsGeneratedCode(location.Uri)).ToList();
+        if (written.Count > 0 || locations.Count == 0)
+            return written.Count > 0 ? written : locations;
+        try
+        {
+            var source = await GeneratedCodeSource.WrittenSourceAsync(client, locations[0], IdentifierAtCaret(document));
+            return source.Count > 0 ? source : locations;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return locations;
+        }
     }
 
     /// <summary>A file location, or source-generated code (its text asked of the server that reported it).</summary>

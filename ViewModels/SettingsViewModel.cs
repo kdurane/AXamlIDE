@@ -263,6 +263,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { IndentWithTabs = value });
     }
 
+    public bool NavigateToGeneratedCode
+    {
+        get => Features.NavigateToGeneratedCode;
+        set => SetFeatures(Features with { NavigateToGeneratedCode = value });
+    }
+
     public bool DetectIndentation
     {
         get => Features.DetectIndentation;

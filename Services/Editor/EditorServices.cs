@@ -4,6 +4,7 @@ using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Settings;
 using AXamlIDE.Services.Snippets;
+using AXamlIDE.Services.Workspace;
 using AXamlIDE.Services.Xaml;
 using CommunityToolkit.Mvvm.Messaging;
 using AXamlIDE.Editor.Highlighting;
@@ -26,4 +27,5 @@ public sealed record EditorServices(
     SnippetLibrary Snippets,
     GitService Git,
     GitStatusTracker GitStatus,
+    WorkspaceModel Workspace,
     IMessenger Messenger);

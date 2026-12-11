@@ -145,6 +145,10 @@
                                     SelectedItem="{Binding XamlIndentSize, Mode=TwoWay}" />
                             </StackPanel>
                             <TextBlock Classes="SettingHint" Text="Spaces per level. A Settings.XamlStyler file in the project overrides this, as in Visual Studio and Rider." />
+
+                            <TextBlock Classes="SettingsHeading" Text="Navigation" />
+                            <CheckBox Content="Go to source-generated code" IsChecked="{Binding NavigateToGeneratedCode, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Off: Go to Definition takes you to the code that was written (a [RelayCommand] method, an [ObservableProperty] field) and Find All References leaves generated code out. On: generated code is listed too, as in Visual Studio." />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

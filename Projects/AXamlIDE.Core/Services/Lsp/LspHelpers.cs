@@ -56,13 +56,48 @@ public static class LspHelpers
     public static string DiagnosticText(string message, string code)
         => code.Length > 0 && message.StartsWith(code + ": ", StringComparison.Ordinal) ? message[(code.Length + 2)..] : message;
 
-    public static string FormatLocation(LspLocation location)
+    /// <summary>
+    /// A location for a results list: "MainViewModel.cs  (line 12)  —  ViewModels". The folder is from
+    /// <paramref name="workspaceRoot"/> when the file is inside it (nothing for the top folder), else with the home
+    /// folder as ~ (Linux and macOS, as a terminal shows it).
+    /// </summary>
+    public static string FormatLocation(LspLocation location, string? workspaceRoot = null)
     {
         if (IsSourceGenerated(location.Uri))
             return $"{SourceGeneratedName(location.Uri)}  (line {location.Range.StartLine + 1})  —  source generated";
         var path = FileUris.ToPath(location.Uri) ?? location.Uri;
-        return $"{Path.GetFileName(path)}  (line {location.Range.StartLine + 1})  —  {path}";
+        var folder = ShortFolder(Path.GetDirectoryName(path) ?? "", workspaceRoot);
+        var name = $"{Path.GetFileName(path)}  (line {location.Range.StartLine + 1})";
+        return folder.Length > 0 ? $"{name}  —  {folder}" : name;
     }
+
+    /// <summary>A folder as short as it can be said: from the workspace when inside it, else with ~ for home.</summary>
+    public static string ShortFolder(string folder, string? workspaceRoot)
+    {
+        if (workspaceRoot is { Length: > 0 })
+        {
+            var root = Path.TrimEndingDirectorySeparator(workspaceRoot);
+            if (string.Equals(folder, root, StringComparison.Ordinal))
+                return "";
+            if (folder.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                return folder[(root.Length + 1)..];
+        }
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (!OperatingSystem.IsWindows() && home.Length > 1
+            && (folder == home || folder.StartsWith(home + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
+            return "~" + folder[home.Length..];
+        return folder;
+    }
+
+    /// <summary>
+    /// Code a source generator wrote (Roslyn's generated documents, or a .g.cs file under obj/): Find All
+    /// References leaves it out when there's anything else, as Rider does, since [RelayCommand]'s and
+    /// [ObservableProperty]'s plumbing isn't where anyone wants to go.
+    /// </summary>
+    public static bool IsGeneratedCode(string uri)
+        => IsSourceGenerated(uri)
+           || uri.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase)
+           || uri.Contains("/obj/", StringComparison.Ordinal);
 
     /// <summary>
     /// Roslyn's URI for a source generator's output (roslyn-source-generated://{project}/{hint}.g.cs?documentId=...):

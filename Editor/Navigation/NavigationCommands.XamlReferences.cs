@@ -11,10 +11,10 @@ using AXamlIDE.Services.Xaml;
 namespace AXamlIDE.Editor.Navigation;
 
 /// <summary>
-/// Find All References started in AXAML, as Rider does it. On a binding path: the bound property's uses in C#
+/// Find All References into AXAML, as Rider does it. Started in AXAML, on a binding path: the bound property's uses in C#
 /// (asked of the C# server) and the bindings to it in the workspace's .axaml files (each one resolved, so another
 /// type's property of the same name isn't counted). On a type (x:DataType="vm:Main", &lt;local:MyControl&gt;): its
-/// references in C#.
+/// references in C#. Started in C# on a property: its C# references and the bindings to it (XamlUsesOfCSharpSymbolAsync).
 /// </summary>
 public sealed partial class NavigationCommands
 {
@@ -35,8 +35,9 @@ public sealed partial class NavigationCommands
                     client = found;
                     locations.AddRange(await ReferencesAtAsync(found, declarations));
                 }
-                locations.AddRange(await XamlBindingUsesAsync(binding));
-                await NavigateToLocationsAsync(client, FindReferencesTitle, Distinct(locations));
+                locations.AddRange(await XamlBindingUsesAsync(
+                    binding.Property, found => found.DeclaringFullName == binding.DeclaringFullName));
+                await NavigateToLocationsAsync(client, FindReferencesTitle, WithoutGeneratedCode(Distinct(locations)));
                 return;
             }
 
@@ -48,7 +49,7 @@ public sealed partial class NavigationCommands
                     ctx.Status($"Couldn't find {type.FullName} in the workspace's C#.");
                     return;
                 }
-                await NavigateToLocationsAsync(client, FindReferencesTitle, Distinct(await ReferencesAtAsync(client, [declarations[0]])));
+                await NavigateToLocationsAsync(client, FindReferencesTitle, WithoutGeneratedCode(Distinct(await ReferencesAtAsync(client, [declarations[0]]))));
                 return;
             }
 
@@ -81,10 +82,13 @@ public sealed partial class NavigationCommands
     }
 
     /// <summary>
-    /// The bindings in the workspace's .axaml files (open ones as edited) that name the same property: each
-    /// place the name appears inside a binding path, resolved as F12 would resolve it.
+    /// The bindings in the workspace's .axaml files (open ones as edited) to a property named
+    /// <paramref name="property"/>: each place the name appears inside a binding path, resolved as F12 would resolve
+    /// it, and kept when <paramref name="isTheProperty"/> says it's the one (declared by the same type, so another
+    /// class's property of the same name isn't counted).
     /// </summary>
-    private async Task<List<LspLocation>> XamlBindingUsesAsync(XamlCompletionService.BindingTarget target)
+    private async Task<List<LspLocation>> XamlBindingUsesAsync(
+        string property, Func<XamlCompletionService.BindingTarget, bool> isTheProperty)
     {
         var uses = new List<LspLocation>();
         var files = (await ctx.Documents.GetWorkspaceFilesAsync())
@@ -94,18 +98,45 @@ public sealed partial class NavigationCommands
             var text = ctx.Documents.Find(path)?.Document.Text ?? (File.Exists(path) ? await File.ReadAllTextAsync(path) : null);
             if (text is null)
                 continue;
-            for (var at = text.IndexOf(target.Property, StringComparison.Ordinal); at >= 0;
-                 at = text.IndexOf(target.Property, at + target.Property.Length, StringComparison.Ordinal))
+            for (var at = text.IndexOf(property, StringComparison.Ordinal); at >= 0;
+                 at = text.IndexOf(property, at + property.Length, StringComparison.Ordinal))
             {
-                if (!IsWholeName(text, at, target.Property.Length)
+                if (!IsWholeName(text, at, property.Length)
                     || BindingPathLocator.Find(text, at) is not { } binding || binding.SegmentStart != at
                     || await ctx.Xaml.GetBindingTargetAsync(path, text, at) is not { } found
-                    || found.OwnerFullName != target.OwnerFullName || found.Property != target.Property)
+                    || found.Property != property || !isTheProperty(found))
                     continue;
-                uses.Add(new LspLocation(FileUris.FromPath(path), RangeOf(text, at, target.Property.Length)));
+                uses.Add(new LspLocation(FileUris.FromPath(path), RangeOf(text, at, property.Length)));
             }
         }
         return uses;
+    }
+
+    /// <summary>
+    /// Find All References started in C#, on a property (or an [ObservableProperty] field): the bindings to it in
+    /// the workspace's AXAML, as Visual Studio and Rider list them with the C# uses. Empty for anything else, or
+    /// when the C# server can't say where the symbol is declared.
+    /// </summary>
+    private async Task<List<LspLocation>> XamlUsesOfCSharpSymbolAsync(LspClient client, OpenDocument document, int line, int character)
+    {
+        try
+        {
+            foreach (var definition in await client.DefinitionAsync(document.Uri, line, character))
+            {
+                if (FileUris.ToPath(definition.Uri) is not { } path || !path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var text = ctx.Documents.Find(path)?.Document.Text ?? (File.Exists(path) ? await File.ReadAllTextAsync(path) : null);
+                if (text is null)
+                    continue;
+                if (CSharpBindingSource.At(text, await client.DocumentSymbolsAsync(definition.Uri), definition.Range) is { } source)
+                    return await XamlBindingUsesAsync(source.Property, found => source.IsDeclaredBy(found.DeclaringFullName));
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // No definition, or the server can't say: the C# references still show.
+        }
+        return [];
     }
 
     private static bool IsWholeName(string text, int at, int length)

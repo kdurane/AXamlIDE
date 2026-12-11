@@ -32,7 +32,10 @@ public sealed class XamlCompletionService
     /// <param name="OwnerFullName">Its full name, for matching symbols and documentation.</param>
     /// <param name="PropertyType">The property's type, for display ("ObservableCollection&lt;StartupProjectItem&gt;").</param>
     /// <param name="Compiled">Where the type is compiled, for showing decompiled source when it isn't in the workspace.</param>
-    public sealed record BindingTarget(string Owner, string OwnerFullName, string Property, string? PropertyType, NavigationTarget? Compiled);
+    /// <param name="DeclaringFullName">The type that declares the property: Owner's, or a base class's (IsBusy on a
+    /// ViewModelBase). Two bindings name the same property when this and Property match.</param>
+    public sealed record BindingTarget(
+        string Owner, string OwnerFullName, string Property, string? PropertyType, NavigationTarget? Compiled, string DeclaringFullName);
     /// <summary>What hovering in AXAML shows, from one lookup.</summary>
     /// <param name="Binding">On a binding path: the bound property, so the caller can ask the C# server for its richer
     /// hover first. Null elsewhere.</param>
@@ -288,7 +291,8 @@ public sealed class XamlCompletionService
             return new BindingTarget(
                 DisplayName(owner), ownerFullName, property.Name,
                 property.Type is null ? null : DisplayName(property.Type),
-                CompiledLocation(bundle, owner));
+                CompiledLocation(bundle, owner),
+                property.DeclaringType is { FullName.Length: > 0 } declaring ? declaring.FullName : ownerFullName);
         }
     }
 

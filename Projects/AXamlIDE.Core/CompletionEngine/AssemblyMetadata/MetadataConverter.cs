@@ -222,6 +222,7 @@ public static class MetadataConverter
             typesByFullName.TryAdd(type.FullName.Length > 0 ? type.FullName : type.Name, type);
 
         var avaloniaPropertiesByType = new Dictionary<string, HashSet<string>>();
+        var declaringOnlyTypes = new Dictionary<string, MetadataType>();
         var at = types.Values.ToArray();
         foreach (var type in at)
         {
@@ -254,7 +255,15 @@ public static class MetadataConverter
                     pseudoclasses.Add(pc);
                 }
 
-                var currentType = CollectionExtensions.GetValueOrDefault(types, typeDef.AssemblyQualifiedName);
+                // A base class XAML can't name (abstract, say) still declares its properties: a bare type for that,
+                // so Find All References from C# can tell a base class's property from a derived one's.
+                var declaringDef = typeDef;
+                var currentType = CollectionExtensions.GetValueOrDefault(types, typeDef.AssemblyQualifiedName)
+                                  ?? declaringOnlyTypes.GetOrCreate(typeDef.AssemblyQualifiedName, _ => new MetadataType(declaringDef.Name)
+                                  {
+                                      FullName = declaringDef.FullName,
+                                      AssemblyQualifiedName = declaringDef.AssemblyQualifiedName
+                                  });
                 // Per declaring type, not per level: every control shares the base classes' fields
                 var levelType = typeDef;
                 var avaloniaProperties = avaloniaPropertiesByType.GetOrCreate(typeDef.AssemblyQualifiedName,

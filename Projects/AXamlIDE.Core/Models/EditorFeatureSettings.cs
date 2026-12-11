@@ -53,6 +53,16 @@ public sealed record EditorFeatureSettings
     /// <summary>Spaces per indent level when formatting AXAML. A project's Settings.XamlStyler "IndentSize" wins over it.</summary>
     public int XamlIndentSize { get; init; } = 4;
 
+    // ---- Navigation
+
+    /// <summary>
+    /// Go to Definition and Find All References include code a source generator wrote (CommunityToolkit.Mvvm's
+    /// commands and properties, Regex, JSON contexts). Off: F12 goes to what was written instead (the [RelayCommand]
+    /// method, the [ObservableProperty] field, your half of a partial member) and the generated code is left out of
+    /// Find All References; it's only shown when there's nothing else. On: as Visual Studio, which asks which one.
+    /// </summary>
+    public bool NavigateToGeneratedCode { get; init; }
+
     // ---- IntelliSense
 
     /// <summary>The completion list opens as a name is typed (else: Ctrl+Space, or after a '.'). VS: "Show completion list after a character is typed".</summary>

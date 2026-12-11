@@ -147,18 +147,25 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
     private static async Task<int?> PickIndexAsync(string title, string prompt, IReadOnlyList<string> items)
     {
         int? selected = null;
+        // A line too long for the window ends in "..." and shows whole in its tooltip; the window can be widened.
         var list = new ListBox
         {
-            MinWidth = 560,
             MaxHeight = 420,
-            ItemsSource = items
+            ItemsSource = items,
+            ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((item, _) =>
+            {
+                var line = new TextBlock { Text = item, TextTrimming = TextTrimming.CharacterEllipsis };
+                ToolTip.SetTip(line, item);
+                return line;
+            })
         };
         var window = new Window
         {
             Title = title,
-            Width = 620,
+            Width = 820,
+            MinWidth = 400,
             SizeToContent = SizeToContent.Height,
-            CanResize = false,
+            CanResize = true,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = new StackPanel
             {

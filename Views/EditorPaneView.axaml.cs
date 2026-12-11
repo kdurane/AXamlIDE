@@ -193,7 +193,7 @@ public partial class EditorPaneView : UserControl,
         _ = new TypingController(_ctx, _hover, _completion, _signatureHelp, ghostText);
         _debugValues = new DebugValuesController(_ctx, services.DebugSnapshots, _breakpointMargin);
         _ = new ExceptionHelperController(_ctx, services.DebugSnapshots, EditorOverlay, services.Messenger, services.Clipboard, services.Dialogs);
-        _navigation = new NavigationCommands(_ctx, services.Dialogs, services.WorkspaceEdits, services.Navigation);
+        _navigation = new NavigationCommands(_ctx, services.Dialogs, services.WorkspaceEdits, services.Navigation, services.Workspace);
         // The hover card's link: Go to Definition works from the caret, so the caret goes to the hovered word first.
         _hover.GoToDefinition = offset =>
         {

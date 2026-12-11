@@ -213,15 +213,38 @@ public class XamlCompletionEngineTests(AvaloniaMetadataFixture fixture) : IClass
     }
 
     [Fact]
+    public void Binding_target_knows_the_class_that_declares_the_property()
+    {
+        // Find All References from C# matches bindings by the declaring class, so a base class's property counts.
+        var text = Root + "<TextBlock x:DataType=\"local:BindingPathTestViewModel\" Text=\"{Binding IsBusy}\"/>";
+        var engine = new Engine();
+        var offset = text.IndexOf("IsBusy", System.StringComparison.Ordinal) + 2;
+        engine.GetCompletions(fixture.Metadata, text, offset, "AXamlIDE.Tests");
+        var parser = AXamlIDE.CompletionEngine.Parsing.XmlParser.Parse(text.AsMemory(0, offset));
+
+        var resolved = engine.ResolveBindingPathSegment(parser, "IsBusy", 0);
+
+        Assert.NotNull(resolved);
+        Assert.Equal("AXamlIDE.Tests.BindingPathTestViewModel", resolved.Value.Owner.FullName);
+        Assert.Equal("AXamlIDE.Tests.BindingPathTestViewModelBase", resolved.Value.Property.DeclaringType?.FullName);
+    }
+
+    [Fact]
     public void Class_directive_only_on_the_root()
         => Assert.DoesNotContain("x:Class", Complete("<Button x:C").Items);
 }
 
 /// <summary>A view model for binding path tests: a generic collection whose item type the path follows.</summary>
-public sealed class BindingPathTestViewModel
+public sealed class BindingPathTestViewModel : BindingPathTestViewModelBase
 {
     public List<BindingPathTestRow> Rows { get; } = [];
     public System.Collections.ObjectModel.ObservableCollection<BindingPathTestRow>? NullableRows { get; set; }
+}
+
+/// <summary>A base class: a binding to IsBusy through BindingPathTestViewModel is declared here.</summary>
+public abstract class BindingPathTestViewModelBase
+{
+    public bool IsBusy { get; set; }
 }
 
 public sealed class BindingPathTestRow

@@ -30,11 +30,34 @@ public static partial class BindingSymbols
         if (properties.Count == 0)
             return null;
 
-        var written = properties.Where(symbol => !IsGenerated(symbol.Uri)).ToList();
-        if (written.Count == 0)
-            written = [.. symbols.Where(symbol => IsBackingField(symbol.Name, target.Property) && !IsGenerated(symbol.Uri))];
+        var written = await WrittenDeclarationsAsync(client, target, symbols, properties);
         return (client, written.Count > 0 ? written : properties);
     }
+
+    /// <summary>
+    /// Where a person wrote the property: its declaration when that isn't generated; for CommunityToolkit.Mvvm's
+    /// generated ones, the [ObservableProperty] field (_title for Title) or the [RelayCommand] method (Save or
+    /// SaveAsync for SaveCommand). Empty when there's nothing but generated code.
+    /// </summary>
+    private static async Task<List<LspLocation>> WrittenDeclarationsAsync(
+        LspClient client, XamlCompletionService.BindingTarget target, List<LspLocation> symbols, List<LspLocation> properties)
+    {
+        var written = properties.Where(symbol => !IsGenerated(symbol.Uri)).ToList();
+        if (written.Count > 0)
+            return written;
+        written = [.. symbols.Where(symbol => IsBackingField(symbol.Name, target.Property) && !IsGenerated(symbol.Uri))];
+        if (written.Count > 0 || !target.Property.EndsWith("Command", StringComparison.Ordinal) || target.Property == "Command")
+            return written;
+
+        var method = target.Property[..^"Command".Length];
+        return [.. (await client.WorkspaceSymbolsAsync(method))
+            .Where(symbol => symbol.Kind == LspSymbolKind.Method && IsOn(symbol.ContainerName, target) && !IsGenerated(symbol.Uri)
+                             && MethodName(symbol.Name) is var name && (name == method || name == method + "Async"))];
+    }
+
+    /// <summary>A workspace symbol's method name without any parameter list: "Save(int)" gives "Save".</summary>
+    private static string MethodName(string? name)
+        => name is null ? "" : name.IndexOf('(') is var paren and > 0 ? name[..paren] : name;
 
     /// <summary>
     /// Every declaration of the property itself (generated ones included, for [ObservableProperty]): where to ask
@@ -53,8 +76,16 @@ public static partial class BindingSymbols
     public static async Task<LspHover?> HoverAsync(
         LanguageSessionService languages, XamlCompletionService.BindingTarget target, CancellationToken cancellationToken)
     {
-        if (await SymbolsAsync(languages, target) is not var (client, symbols)
-            || symbols.FirstOrDefault(symbol => symbol.Name == target.Property) is not { } declaration)
+        if (await SymbolsAsync(languages, target) is not var (client, symbols))
+            return null;
+        // A [RelayCommand]'s generated property hovers as the generator's plumbing: the method that was written
+        // says what the command does. ([ObservableProperty]'s generated property reads fine: "string Title".)
+        var properties = symbols.Where(symbol => symbol.Name == target.Property).ToList();
+        var written = await WrittenDeclarationsAsync(client, target, symbols, properties);
+        var declaration = written.FirstOrDefault(symbol => symbol.Kind == LspSymbolKind.Method)
+                          ?? properties.FirstOrDefault(symbol => !IsGenerated(symbol.Uri))
+                          ?? properties.FirstOrDefault();
+        if (declaration is null)
             return null;
         return await client.HoverAsync(declaration.Uri, declaration.Range.StartLine, declaration.Range.StartChar, cancellationToken);
     }
