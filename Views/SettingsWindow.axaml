@@ -89,6 +89,7 @@
                             <CheckBox Content="Semantic highlighting" IsChecked="{Binding SemanticHighlighting, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Colour names by what they are (class, parameter, local...), not only by syntax. C#." />
                             <CheckBox Content="Highlight other occurrences of the selection" IsChecked="{Binding HighlightSelectionOccurrences, Mode=TwoWay}" />
+                            <CheckBox Content="Highlight other uses of the symbol at the caret (C#)" IsChecked="{Binding HighlightSymbolUses, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Wherever the selected text appears in the file." />
                             <CheckBox Content="Colour swatches" IsChecked="{Binding ColorSwatches, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="A swatch beside colour values; click it to pick a colour." />

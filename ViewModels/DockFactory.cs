@@ -71,9 +71,10 @@ public sealed class DockFactory(WelcomeViewModel welcome) : Factory
         var run = new ToolDockable(ToolTab.Run, "Run") { CanClose = true };   // joins when a program is run
         var tests = new ToolDockable(ToolTab.Tests, "Tests") { CanClose = true };
         var search = new ToolDockable(ToolTab.Search, "Search");
+        var hierarchy = new ToolDockable(ToolTab.Hierarchy, "Hierarchy") { CanClose = true };   // joins when first used
         // In the side bar while debugging (DockLayoutViewModel adds and removes it).
         var debug = new ToolDockable(ToolTab.Debug, "Debug") { CanDrag = false, CanFloat = false, CanDockAsDocument = false };
-        Tools = new[] { explorer, git, debug, properties, problems, output, console, terminal, run, tests, search }
+        Tools = new[] { explorer, git, debug, properties, problems, output, console, terminal, run, tests, search, hierarchy }
             .ToDictionary(tool => tool.Id);
 
         MainDocuments = new DocumentDock
@@ -108,7 +109,7 @@ public sealed class DockFactory(WelcomeViewModel welcome) : Factory
         _homes[git.Id] = new ToolHome(explorerDock, ExplorerColumn, AtStart: true);
         _homes[debug.Id] = new ToolHome(explorerDock, ExplorerColumn, AtStart: true);
         _homes[properties.Id] = new ToolHome(propertiesDock, ExplorerColumn, AtStart: false);
-        foreach (var tool in new[] { problems, output, console, terminal, run, tests })
+        foreach (var tool in new[] { problems, output, console, terminal, run, tests, hierarchy })
             _homes[tool.Id] = new ToolHome(bottomDock, centre, AtStart: false);
 
         _defaultSizes.Clear();

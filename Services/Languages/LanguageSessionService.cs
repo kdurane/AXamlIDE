@@ -340,6 +340,58 @@ public sealed partial class LanguageSessionService
     }
 
     /// <summary>
+    /// Format Selection (Ctrl+K, Ctrl+F): the whole lines from <paramref name="start"/> to <paramref name="end"/>
+    /// (offsets), through the language server, in one undo step.
+    /// </summary>
+    public async Task FormatRangeAsync(OpenDocument document, int start, int end)
+    {
+        if (document.IsReadOnly)
+            return;
+        if (document.LanguageId == LanguageIds.Axaml)
+        {
+            Status("Format Selection works in C#; Format Document formats AXAML.");
+            return;
+        }
+        if (ConnectionFor(document) is not { Client: var client, Sync: var sync })
+        {
+            Status("Open a document with an active language server to format it.");
+            return;
+        }
+        if (!client.SupportsRangeFormatting)
+        {
+            Status("The active language server does not support Format Selection.");
+            return;
+        }
+
+        var text = document.Document;
+        var firstLine = text.GetLineByOffset(Math.Clamp(start, 0, text.TextLength));
+        var lastLine = text.GetLineByOffset(Math.Clamp(end, 0, text.TextLength));
+        // A selection ending at the start of a line (whole lines selected) doesn't take that line in.
+        if (end > start && lastLine.Offset == end && lastLine.LineNumber > firstLine.LineNumber)
+            lastLine = lastLine.PreviousLine;
+        var range = new LspRange(firstLine.LineNumber - 1, 0, lastLine.LineNumber - 1, lastLine.Length);
+
+        try
+        {
+            sync.Flush();
+            var version = sync.Version;
+            var edits = await client.RangeFormattingAsync(document.Uri, range, document.Indentation.Size, !document.Indentation.UseTabs);
+            if (sync.HasPendingChanges || sync.Version != version)
+                return;   // typed on meanwhile: the edits are for the older text
+            if (edits.Count == 0)
+            {
+                Status("Nothing to format in the selection.");
+                return;
+            }
+            ApplyTextEdits(document, edits.Select(edit => (edit.Range, edit.NewText)));
+        }
+        catch (Exception ex)
+        {
+            Status($"Format Selection failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>
     /// <paramref name="character"/> was just typed, leaving the caret at <paramref name="caret"/>: let the language
     /// server format what it completed ('}' its block, ';' its statement), as Visual Studio does, in one undo step
     /// of its own (so Ctrl+Z takes the formatting back and leaves the character). Quiet: nothing happens when the

@@ -367,6 +367,8 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="LightBulbBrush" Color="{DynamicResource editorLightBulb.foreground}" />
     <SolidColorBrush x:Key="InlineValueForegroundBrush" Color="{DynamicResource editor.inlineValuesForeground}" />
     <SolidColorBrush x:Key="WordHighlightBrush" Color="{DynamicResource editor.wordHighlightBackground}" />
+    <!--  Where the symbol at the caret is written to (assigned): VS Code's strong word highlight  -->
+    <SolidColorBrush x:Key="WordHighlightStrongBrush" Color="{DynamicResource editor.wordHighlightStrongBackground}" />
     <SolidColorBrush x:Key="EditorSplitterBrush" Color="{DynamicResource editorGroup.border}" />
     <SolidColorBrush x:Key="EditorLinkBrush" Color="{DynamicResource editorLink.activeForeground}" />
     <SolidColorBrush x:Key="CodeLensForegroundBrush" Color="{DynamicResource editorCodeLens.foreground}" />

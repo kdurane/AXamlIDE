@@ -325,6 +325,24 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
             return;
         }
 
+        // Nothing renameable here (a keyword, a literal, a framework type): say so before asking for a name.
+        if (client.SupportsPrepareRename)
+        {
+            try
+            {
+                var (prepareLine, prepareCharacter) = CurrentLspPosition();
+                if (await client.PrepareRenameAsync(document.Uri, prepareLine, prepareCharacter) is null)
+                {
+                    ctx.Status("There's nothing to rename at the caret.");
+                    return;
+                }
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                // The server couldn't say: ask for a name anyway, and let rename itself report it.
+            }
+        }
+
         var current = IdentifierAtCaret(document);
         var newName = await dialogs.PromptForTextAsync(
             current.Length > 0 ? $"Rename '{current}'" : "Rename Symbol", "Enter the new symbol name...", "Rename", current);

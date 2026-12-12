@@ -106,6 +106,9 @@ public sealed record EditorFeatureSettings
     /// <summary>Other places the selected text appears are highlighted.</summary>
     public bool HighlightSelectionOccurrences { get; init; } = true;
 
+    /// <summary>The other uses of the C# symbol at the caret are highlighted (the language server finds them; writes stand out).</summary>
+    public bool HighlightSymbolUses { get; init; } = true;
+
     /// <summary>A swatch beside colour values, which opens a colour picker.</summary>
     public bool ColorSwatches { get; init; } = true;
 

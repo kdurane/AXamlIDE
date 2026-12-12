@@ -61,6 +61,7 @@
     <Color x:Key="editorLightBulb.foreground">#DDB100</Color>   <!-- default -->
     <Color x:Key="editor.inlineValuesForeground">#7F7F7F</Color>   <!-- default -->
     <Color x:Key="editor.wordHighlightBackground">#40575757</Color>   <!-- default -->
+    <Color x:Key="editor.wordHighlightStrongBackground">#400E639C</Color>   <!-- default -->
     <Color x:Key="editorGroup.border">#E7E7E7</Color>   <!-- default -->
     <Color x:Key="editorWidget.background">#F3F3F3</Color>   <!-- default -->
     <Color x:Key="editorWidget.foreground">#000000</Color>   <!-- default -->

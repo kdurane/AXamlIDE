@@ -35,6 +35,38 @@
                         Header="Paste"
                         InputGesture="ctrl+V" />
                     <MenuItem Header="-" />
+                    <!--  Symbol navigation, as VS's menu has it. Definition and references in C# and AXAML; the rest C# only (OnContextMenuOpening)  -->
+                    <MenuItem
+                        Click="OnGoToDefinitionClick"
+                        Header="Go to Definition"
+                        Name="GoToDefinitionMenuItem"
+                        shell:KeyMap.CommandId="Navigate.GoToDefinition" />
+                    <MenuItem
+                        Click="OnGoToImplementationClick"
+                        Header="Go to Implementation"
+                        Name="GoToImplementationMenuItem"
+                        shell:KeyMap.CommandId="Navigate.GoToImplementation" />
+                    <MenuItem
+                        Click="OnGoToTypeDefinitionClick"
+                        Header="Go to Type Definition"
+                        Name="GoToTypeDefinitionMenuItem"
+                        shell:KeyMap.CommandId="Navigate.GoToTypeDefinition" />
+                    <MenuItem
+                        Click="OnFindReferencesClick"
+                        Header="Find All References"
+                        Name="FindReferencesMenuItem"
+                        shell:KeyMap.CommandId="Navigate.FindAllReferences" />
+                    <MenuItem
+                        Click="OnCallHierarchyClick"
+                        Header="View Call Hierarchy"
+                        Name="CallHierarchyMenuItem"
+                        shell:KeyMap.CommandId="Navigate.CallHierarchy" />
+                    <MenuItem
+                        Click="OnTypeHierarchyClick"
+                        Header="View Type Hierarchy"
+                        Name="TypeHierarchyMenuItem"
+                        shell:KeyMap.CommandId="Navigate.TypeHierarchy" />
+                    <MenuItem Header="-" Name="NavigationSeparator" />
                     <!--  C# only (shown by OnContextMenuOpening): renames the symbol and every reference to it  -->
                     <MenuItem
                         Click="OnRenameClick"
@@ -49,6 +81,12 @@
                         Click="OnFormatClick"
                         Header="Format Document"
                         shell:KeyMap.CommandId="Edit.FormatDocument" />
+                    <!--  C# with a selection (shown by OnContextMenuOpening)  -->
+                    <MenuItem
+                        Click="OnFormatSelectionClick"
+                        Header="Format Selection"
+                        Name="FormatSelectionMenuItem"
+                        shell:KeyMap.CommandId="Edit.FormatSelection" />
                     <MenuItem
                         Click="OnToggleCommentClick"
                         Header="Toggle Comment"

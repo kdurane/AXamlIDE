@@ -13,6 +13,16 @@ public sealed class EditorCommands(IMessenger messenger)
 {
     public IRelayCommand GoToDefinition { get; } = Make(messenger, EditorAction.GoToDefinition);
     public IRelayCommand FindReferences { get; } = Make(messenger, EditorAction.FindReferences);
+    public IRelayCommand GoToImplementation { get; } = Make(messenger, EditorAction.GoToImplementation);
+    public IRelayCommand GoToTypeDefinition { get; } = Make(messenger, EditorAction.GoToTypeDefinition);
+    /// <summary>Callers and callees of the method at the caret, in the Hierarchy panel.</summary>
+    public IRelayCommand CallHierarchy { get; } = Make(messenger, EditorAction.CallHierarchy);
+    /// <summary>Base and derived types of the type at the caret, in the Hierarchy panel.</summary>
+    public IRelayCommand TypeHierarchy { get; } = Make(messenger, EditorAction.TypeHierarchy);
+    public IRelayCommand FormatSelection { get; } = Make(messenger, EditorAction.FormatSelection);
+    /// <summary>Grow the selection to the next enclosing piece of syntax (word, expression, statement, block...).</summary>
+    public IRelayCommand ExpandSelection { get; } = Make(messenger, EditorAction.ExpandSelection);
+    public IRelayCommand ShrinkSelection { get; } = Make(messenger, EditorAction.ShrinkSelection);
     public IRelayCommand RenameSymbol { get; } = Make(messenger, EditorAction.RenameSymbol);
     public IRelayCommand QuickOpen { get; } = Make(messenger, EditorAction.QuickOpen);
     public IRelayCommand WorkspaceSymbols { get; } = Make(messenger, EditorAction.WorkspaceSymbols);

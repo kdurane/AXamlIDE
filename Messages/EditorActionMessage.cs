@@ -5,6 +5,13 @@ public enum EditorAction
 {
     GoToDefinition,
     FindReferences,
+    GoToImplementation,
+    GoToTypeDefinition,
+    CallHierarchy,
+    TypeHierarchy,
+    FormatSelection,
+    ExpandSelection,
+    ShrinkSelection,
     RenameSymbol,
     QuickOpen,
     WorkspaceSymbols,

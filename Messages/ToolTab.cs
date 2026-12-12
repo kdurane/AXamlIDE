@@ -19,6 +19,9 @@ public static class ToolTab
     public const string Tests = "tests";
     public const string Search = "search";
 
+    /// <summary>Call and type hierarchy (View Call Hierarchy, View Type Hierarchy): HierarchyViewModel.</summary>
+    public const string Hierarchy = "hierarchy";
+
     /// <summary>VS Code's Run and Debug view: a side bar tab while debugging (DebugSideBarViewModel).</summary>
     public const string Debug = "debug";
 

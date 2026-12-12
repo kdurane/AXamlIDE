@@ -31,6 +31,26 @@ public static class SymbolIcons
         _ => null
     });
 
+    /// <summary>For an LSP SymbolKind (document symbols, call and type hierarchy items); null for unknown kinds.</summary>
+    public static string? ForSymbolKind(int kind) => Key(kind switch
+    {
+        3 or 4 => "Namespace",              // namespace, package
+        5 => "Class",
+        6 or 9 or 12 => "Method",           // method, constructor, function
+        7 => "Property",
+        8 => "Field",
+        10 => "Enum",
+        11 => "Interface",
+        13 => "Variable",
+        14 => "Constant",
+        22 => "EnumMember",
+        23 => "Struct",
+        24 => "Event",
+        25 => "Operator",
+        26 => "Parameter",                  // type parameter
+        _ => null
+    });
+
     /// <summary>For the AXAML completion engine's kinds (flags: the first that applies wins).</summary>
     public static string? ForXamlKind(CompletionKind kind)
     {

@@ -114,6 +114,7 @@ public static class AppServices
         services.AddSingleton<RunTerminalViewModel>();    // the Run panel: the program the IDE ran, in a terminal
         services.AddSingleton<TerminalViewModel>();       // the Terminal panel's shell
         services.AddSingleton<TestExplorerViewModel>();   // the Tests panel (Test Explorer)
+        services.AddSingleton<HierarchyViewModel>();      // the Hierarchy panel (call and type hierarchy)
         services.AddSingleton<AgentChatViewModel>();      // the Claude panel (claude-agent-acp over ACP)
         services.AddSingleton(new RecentWorkspaces());      // recent.json: the start window's "Open recent"
         services.AddSingleton(_ =>                         // trusted.json: folders whose code may run (Trust and Open)

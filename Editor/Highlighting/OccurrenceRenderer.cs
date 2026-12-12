@@ -7,11 +7,16 @@ using AXamlIDE.Views;
 
 namespace AXamlIDE.Editor.Highlighting;
 
+/// <summary>
+/// Draws the occurrences: of the selected word (found here, by text), or of the symbol at the caret (found by the
+/// language server, <see cref="SetSymbolUses"/>), where the writes get the stronger colour, as in VS Code.
+/// </summary>
 public sealed class OccurrenceRenderer : IBackgroundRenderer
 {
     private readonly List<TextSegment> _segments = [];
+    private readonly HashSet<TextSegment> _writes = [];
 
-    /// <summary>The occurrences found by the last <see cref="Update"/> (the overview ruler marks them too).</summary>
+    /// <summary>The occurrences found by the last <see cref="Update"/> or <see cref="SetSymbolUses"/> (the overview ruler marks them too).</summary>
     public IReadOnlyList<TextSegment> Segments => _segments;
 
     public KnownLayer Layer => KnownLayer.Selection;
@@ -19,6 +24,7 @@ public sealed class OccurrenceRenderer : IBackgroundRenderer
     public void Update(TextDocument? document, string? word)
     {
         _segments.Clear();
+        _writes.Clear();
         if (document is null || string.IsNullOrEmpty(word) || !IsIdentifier(word))
             return;
 
@@ -37,6 +43,20 @@ public sealed class OccurrenceRenderer : IBackgroundRenderer
         }
     }
 
+    /// <summary>The symbol's uses, as offsets in the document now; <c>Write</c> for an assignment.</summary>
+    public void SetSymbolUses(IEnumerable<(int Start, int End, bool Write)> uses)
+    {
+        _segments.Clear();
+        _writes.Clear();
+        foreach (var (start, end, write) in uses.OrderBy(use => use.Start))
+        {
+            var segment = new TextSegment { StartOffset = start, Length = end - start };
+            _segments.Add(segment);
+            if (write)
+                _writes.Add(segment);
+        }
+    }
+
     public void Draw(TextView textView, DrawingContext drawingContext)
     {
         if (_segments.Count == 0 || !textView.VisualLinesValid || textView.VisualLines.Count == 0)
@@ -48,14 +68,16 @@ public sealed class OccurrenceRenderer : IBackgroundRenderer
 
         if (ThemeBrushes.Get("WordHighlightBrush") is not { } brush)
             return;
+        var strong = ThemeBrushes.Get("WordHighlightStrongBrush") ?? brush;
 
         foreach (var segment in _segments)
         {
             if (segment.EndOffset <= firstOffset || segment.StartOffset >= firstOffset + viewLength)
                 continue;
 
+            var fill = _writes.Contains(segment) ? strong : brush;
             foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, segment))
-                drawingContext.FillRectangle(brush, LineBands.Trim(textView, rect));
+                drawingContext.FillRectangle(fill, LineBands.Trim(textView, rect));
         }
     }
 

@@ -121,6 +121,9 @@
                             <MenuItem Command="{Binding EditorCommands.RenameSymbol}" Header="Re_name Symbol..." />
                             <MenuItem Command="{Binding EditorCommands.QuickActions}" Header="_Quick Actions..." />
                             <MenuItem Command="{Binding DocumentCommands.FormatDocumentCommand}" Header="F_ormat Document" />
+                            <MenuItem Command="{Binding EditorCommands.FormatSelection}" Header="Format Selection" />
+                            <MenuItem Command="{Binding EditorCommands.ExpandSelection}" Header="E_xpand Selection" />
+                            <MenuItem Command="{Binding EditorCommands.ShrinkSelection}" Header="Shrin_k Selection" />
                             <MenuItem Command="{Binding EditorCommands.Completion}" Header="Co_mplete Word" />
                             <MenuItem Command="{Binding EditorCommands.SignatureHelp}" Header="Parameter _Info" />
                             <MenuItem Command="{Binding EditorCommands.InsertSnippet}" Header="Insert Sn_ippet..." />
@@ -161,6 +164,10 @@
                                 CommandParameter="{x:Static msg:ToolTab.Tests}"
                                 Header="Test E_xplorer" />
                             <MenuItem Command="{Binding ShowFindInFilesCommand}" Header="_Search" />
+                            <MenuItem
+                                Command="{Binding ShowToolCommand}"
+                                CommandParameter="{x:Static msg:ToolTab.Hierarchy}"
+                                Header="H_ierarchy" />
                             <Separator />
                             <MenuItem Command="{Binding ShowClaudeCommand}" Header="C_laude" />
                             <MenuItem Command="{Binding NewClaudeChatCommand}" Header="New Claude C_hat" />
@@ -259,7 +266,11 @@
                             <MenuItem Command="{Binding EditorCommands.WorkspaceSymbols}" Header="Go to _Symbol..." />
                             <Separator />
                             <MenuItem Command="{Binding EditorCommands.GoToDefinition}" Header="Go to _Definition" />
+                            <MenuItem Command="{Binding EditorCommands.GoToImplementation}" Header="Go to _Implementation" />
+                            <MenuItem Command="{Binding EditorCommands.GoToTypeDefinition}" Header="Go to _Type Definition" />
                             <MenuItem Command="{Binding EditorCommands.FindReferences}" Header="Find All _References" />
+                            <MenuItem Command="{Binding EditorCommands.CallHierarchy}" Header="View _Call Hierarchy" />
+                            <MenuItem Command="{Binding EditorCommands.TypeHierarchy}" Header="View T_ype Hierarchy" />
                             <Separator />
                             <MenuItem
                                 Command="{Binding Problems.NavigateDiagnosticCommand}"

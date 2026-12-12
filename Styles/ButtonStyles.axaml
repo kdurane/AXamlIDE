@@ -129,6 +129,33 @@ App-wide button looks, picked with a class (Classes="icon"). Colours come from S
         <Setter Property="Data" Value="M 0,2 L 8,2 L 4,6 Z" />
     </Style>
 
+    <!--  A toolbar's either/or choice as tabs (the Hierarchy panel's Callers / Callees): flat, the chosen one underlined, as ListBox.tabs.  -->
+    <Style Selector="ToggleButton.tab">
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Opacity" Value="0.75" />
+    </Style>
+    <Style Selector="ToggleButton.tab /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,2" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ToggleButton.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ListBoxItemBackgroundPointerOver}" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.tab:checked">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ToggleButton.tab:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DockTabActiveIndicatorBrush}" />
+    </Style>
+
     <!--
     startAction: one of the start window's "Get started" choices, Visual Studio style: a large tile with an icon, a
     title and a line about it.

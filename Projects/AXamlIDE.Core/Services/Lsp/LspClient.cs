@@ -89,6 +89,17 @@ public sealed partial class LspClient : ILspSender, IDisposable
     /// <summary>True if the server wants diagnostics pulled (textDocument/diagnostic) rather than pushing them.</summary>
     public bool SupportsPullDiagnostics { get; private set; }
 
+    // Static capabilities only: Roslyn (checked 2026-12-12, 5.13) announces these in its initialize answer.
+    public bool SupportsImplementation { get; private set; }
+    public bool SupportsTypeDefinition { get; private set; }
+    public bool SupportsDocumentHighlight { get; private set; }
+    public bool SupportsRangeFormatting { get; private set; }
+    public bool SupportsSelectionRange { get; private set; }
+    public bool SupportsCallHierarchy { get; private set; }
+    public bool SupportsTypeHierarchy { get; private set; }
+    /// <summary>textDocument/prepareRename: whether the caret is on something renameable, before asking for a name.</summary>
+    public bool SupportsPrepareRename { get; private set; }
+
     // Pull-diagnostic identifiers: the one in the static capability plus any registered dynamically.
     // Locked on itself; usually empty or one entry.
     private readonly List<string> _diagnosticIdentifiers = [];
@@ -312,6 +323,14 @@ public sealed partial class LspClient : ILspSender, IDisposable
                         augmentsSyntaxTokens = true
                     },
                     inlayHint = new { },
+                    implementation = new { linkSupport = true },
+                    typeDefinition = new { linkSupport = true },
+                    documentHighlight = new { },
+                    rangeFormatting = new { },
+                    selectionRange = new { },
+                    callHierarchy = new { },
+                    typeHierarchy = new { },
+                    rename = new { prepareSupport = true },
                     signatureHelp = new
                     {
                         dynamicRegistration = false,
@@ -388,6 +407,17 @@ public sealed partial class LspClient : ILspSender, IDisposable
                                        && resolveProvider.ValueKind == JsonValueKind.True;
             _staticDocumentFormatting = HasProvider(caps, "documentFormattingProvider");
             _staticCodeLens = HasProvider(caps, "codeLensProvider");
+            SupportsImplementation = HasProvider(caps, "implementationProvider");
+            SupportsTypeDefinition = HasProvider(caps, "typeDefinitionProvider");
+            SupportsDocumentHighlight = HasProvider(caps, "documentHighlightProvider");
+            SupportsRangeFormatting = HasProvider(caps, "documentRangeFormattingProvider");
+            SupportsSelectionRange = HasProvider(caps, "selectionRangeProvider");
+            SupportsCallHierarchy = HasProvider(caps, "callHierarchyProvider");
+            SupportsTypeHierarchy = HasProvider(caps, "typeHierarchyProvider");
+            SupportsPrepareRename = caps.TryGetProperty("renameProvider", out var renameProvider)
+                                    && renameProvider.ValueKind == JsonValueKind.Object
+                                    && renameProvider.TryGetProperty("prepareProvider", out var prepare)
+                                    && prepare.ValueKind == JsonValueKind.True;
             OnTypeFormattingTriggerCharacters = OnTypeFormattingTriggers(caps);
             SupportsDefinition = _staticDefinition || _dynamicCapabilities.Contains("textDocument/definition");
             SupportsReferences = _staticReferences || _dynamicCapabilities.Contains("textDocument/references");

@@ -403,6 +403,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
             new("Enable font ligatures", "Text Editor", () => s.FontLigatures, v => s.FontLigatures = v),
             new("Semantic highlighting", "Text Editor", () => s.SemanticHighlighting, v => s.SemanticHighlighting = v),
             new("Highlight other occurrences of the selection", "Text Editor", () => s.HighlightSelectionOccurrences, v => s.HighlightSelectionOccurrences = v),
+            new("Highlight other uses of the symbol at the caret", "Text Editor", () => s.HighlightSymbolUses, v => s.HighlightSymbolUses = v),
             new("Colour swatches", "Text Editor", () => s.ColorSwatches, v => s.ColorSwatches = v),
             new("Automatic brace completion", "Text Editor", () => s.AutoCloseBraces, v => s.AutoCloseBraces = v),
             new("Surround the selection with quotes and brackets", "Text Editor", () => s.SurroundSelection, v => s.SurroundSelection = v),

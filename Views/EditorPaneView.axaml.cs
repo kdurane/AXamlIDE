@@ -99,6 +99,7 @@ public partial class EditorPaneView : UserControl,
     private CompletionController _completion = null!;
     private SnippetController _snippets = null!;
     private CommentController _comments = null!;
+    private SelectionRangeController _selectionRanges = null!;
 
     // ------------------------------------------------------------- initialise
 
@@ -201,6 +202,7 @@ public partial class EditorPaneView : UserControl,
             Editor.CaretOffset = offset;
             _navigation.GoToDefinitionAsync().Forget();
         };
+        _selectionRanges = new SelectionRangeController(_ctx);
         _folding = new FoldingController(_ctx);
         _ = new IndentationController(_ctx);
         _ = new WhitespaceSelectionController(_ctx);
@@ -399,6 +401,16 @@ public partial class EditorPaneView : UserControl,
         {
             case EditorAction.GoToDefinition: _navigation.GoToDefinitionAsync().Forget(); break;
             case EditorAction.FindReferences: _navigation.FindReferencesAsync().Forget(); break;
+            case EditorAction.GoToImplementation: _navigation.GoToImplementationAsync().Forget(); break;
+            case EditorAction.GoToTypeDefinition: _navigation.GoToTypeDefinitionAsync().Forget(); break;
+            case EditorAction.CallHierarchy: _navigation.ShowHierarchyAsync(HierarchyKind.Callers).Forget(); break;
+            case EditorAction.TypeHierarchy: _navigation.ShowHierarchyAsync(HierarchyKind.DerivedTypes).Forget(); break;
+            case EditorAction.ExpandSelection: _selectionRanges.ExpandAsync().Forget(); break;
+            case EditorAction.ShrinkSelection: _selectionRanges.Shrink(); break;
+            case EditorAction.FormatSelection:
+                if (_ctx.Active is { } formatDocument)
+                    _services.Languages.FormatRangeAsync(formatDocument, Editor.SelectionStart, Editor.SelectionStart + Editor.SelectionLength).Forget();
+                break;
             case EditorAction.RenameSymbol: _navigation.RenameSymbolAsync().Forget(); break;
             case EditorAction.QuickOpen: _navigation.QuickOpenAsync().Forget(); break;
             case EditorAction.WorkspaceSymbols: _navigation.SearchWorkspaceSymbolsAsync().Forget(); break;
@@ -535,6 +547,11 @@ public partial class EditorPaneView : UserControl,
         var language = _ctx?.Active?.LanguageId;
         var csharp = language == LanguageIds.CSharp;
         RenameMenuItem.IsVisible = csharp;
+        var navigates = language is LanguageIds.CSharp or LanguageIds.Axaml;
+        GoToDefinitionMenuItem.IsVisible = FindReferencesMenuItem.IsVisible = NavigationSeparator.IsVisible = navigates;
+        GoToImplementationMenuItem.IsVisible = GoToTypeDefinitionMenuItem.IsVisible = csharp;
+        CallHierarchyMenuItem.IsVisible = TypeHierarchyMenuItem.IsVisible = csharp;
+        FormatSelectionMenuItem.IsVisible = csharp && Editor.SelectionLength > 0;
         ToggleCommentMenuItem.IsVisible = language is LanguageIds.CSharp or LanguageIds.Axaml or LanguageIds.Xml;
         AddWatchMenuItem.IsVisible = csharp && _services.DebugSnapshots.Current is not null;
         RunToCursorMenuItem.IsVisible = ForceRunToCursorMenuItem.IsVisible = csharp;
@@ -590,6 +607,24 @@ public partial class EditorPaneView : UserControl,
     }
 
     private void OnRenameClick(object? sender, RoutedEventArgs e) => _navigation.RenameSymbolAsync().Forget();
+
+    private void OnGoToDefinitionClick(object? sender, RoutedEventArgs e) => _navigation.GoToDefinitionAsync().Forget();
+
+    private void OnGoToImplementationClick(object? sender, RoutedEventArgs e) => _navigation.GoToImplementationAsync().Forget();
+
+    private void OnGoToTypeDefinitionClick(object? sender, RoutedEventArgs e) => _navigation.GoToTypeDefinitionAsync().Forget();
+
+    private void OnFindReferencesClick(object? sender, RoutedEventArgs e) => _navigation.FindReferencesAsync().Forget();
+
+    private void OnCallHierarchyClick(object? sender, RoutedEventArgs e) => _navigation.ShowHierarchyAsync(HierarchyKind.Callers).Forget();
+
+    private void OnTypeHierarchyClick(object? sender, RoutedEventArgs e) => _navigation.ShowHierarchyAsync(HierarchyKind.DerivedTypes).Forget();
+
+    private void OnFormatSelectionClick(object? sender, RoutedEventArgs e)
+    {
+        if (_ctx.Active is { } document)
+            _services.Languages.FormatRangeAsync(document, Editor.SelectionStart, Editor.SelectionStart + Editor.SelectionLength).Forget();
+    }
 
     private async void OnCodeActionsClick(object? sender, RoutedEventArgs e)
         => await _codeActions.ShowCodeActionsAsync();

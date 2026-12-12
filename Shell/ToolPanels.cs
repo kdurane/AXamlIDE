@@ -28,6 +28,7 @@ public sealed class ToolPanels
         RunTerminalViewModel runTerminal,
         TestExplorerViewModel tests,
         SearchViewModel search,
+        HierarchyViewModel hierarchy,
         DebugSideBarViewModel debug)
     {
         _create = new()
@@ -42,6 +43,7 @@ public sealed class ToolPanels
             [ToolTab.Run] = () => new RunTerminalView { DataContext = runTerminal },
             [ToolTab.Tests] = () => new TestExplorerView { DataContext = tests },
             [ToolTab.Search] = () => new SearchView { DataContext = search },
+            [ToolTab.Hierarchy] = () => new HierarchyView { DataContext = hierarchy },
             [ToolTab.Debug] = () => new DebugSideBarView { DataContext = debug },
         };
     }

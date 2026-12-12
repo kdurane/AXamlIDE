@@ -1,0 +1,169 @@
+<UserControl
+    x:Class="AXamlIDE.Views.HierarchyView"
+    x:DataType="vm:HierarchyViewModel"
+    Design.DataContext="{x:Static design:DesignData.Hierarchy}"
+    d:DesignWidth="760"
+    d:DesignHeight="300"
+    mc:Ignorable="d"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:msg="using:AXamlIDE.Messages"
+    xmlns:views="using:AXamlIDE.Views"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+    The Hierarchy panel (DataContext: HierarchyViewModel): Visual Studio's Call Hierarchy and Rider's Type Hierarchy.
+    A toolbar to switch direction, the tree, and the selected caller's call sites beside it (VS's Call Sites list).
+    -->
+    <Grid RowDefinitions="Auto,*">
+
+        <DockPanel Grid.Row="0" Margin="4,2">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+                <!--  Calls: who calls it / what it calls  -->
+                <ToggleButton
+                    Classes="tab"
+                    Command="{Binding ShowCommand}"
+                    CommandParameter="{x:Static msg:HierarchyKind.Callers}"
+                    Content="Callers"
+                    IsChecked="{Binding ShowsCallers, Mode=OneWay}"
+                    IsVisible="{Binding IsCalls}"
+                    ToolTip.Tip="Calls to it (who calls it)" />
+                <ToggleButton
+                    Classes="tab"
+                    Command="{Binding ShowCommand}"
+                    CommandParameter="{x:Static msg:HierarchyKind.Callees}"
+                    Content="Callees"
+                    IsChecked="{Binding ShowsCallees, Mode=OneWay}"
+                    IsVisible="{Binding IsCalls}"
+                    ToolTip.Tip="Calls from it (what it calls)" />
+                <!--  Types: up to the bases / down to the derived  -->
+                <ToggleButton
+                    Classes="tab"
+                    Command="{Binding ShowCommand}"
+                    CommandParameter="{x:Static msg:HierarchyKind.DerivedTypes}"
+                    Content="Derived Types"
+                    IsChecked="{Binding ShowsDerivedTypes, Mode=OneWay}"
+                    IsVisible="{Binding IsTypes}"
+                    ToolTip.Tip="The types that derive from or implement it" />
+                <ToggleButton
+                    Classes="tab"
+                    Command="{Binding ShowCommand}"
+                    CommandParameter="{x:Static msg:HierarchyKind.BaseTypes}"
+                    Content="Base Types"
+                    IsChecked="{Binding ShowsBaseTypes, Mode=OneWay}"
+                    IsVisible="{Binding IsTypes}"
+                    ToolTip.Tip="Its base class and interfaces" />
+                <Button
+                    AutomationProperties.Name="Refresh"
+                    Classes="icon"
+                    Command="{Binding RefreshCommand}"
+                    Margin="6,0,0,0"
+                    ToolTip.Tip="Ask again (after edits)">
+                    <PathIcon Data="{StaticResource Icon.Sync}" />
+                </Button>
+                <Button
+                    AutomationProperties.Name="Clear"
+                    Classes="icon"
+                    Command="{Binding ClearCommand}"
+                    ToolTip.Tip="Clear">
+                    <PathIcon Data="{StaticResource Icon.Close}" />
+                </Button>
+            </StackPanel>
+            <TextBlock
+                Margin="12,0,0,0"
+                Opacity="0.8"
+                Text="{Binding Heading}"
+                TextTrimming="CharacterEllipsis"
+                VerticalAlignment="Center" />
+        </DockPanel>
+
+        <TextBlock
+            Grid.Row="1"
+            IsVisible="{Binding IsEmpty}"
+            Margin="8"
+            Opacity="0.7"
+            Text="Put the caret on a C# method or type and choose View Call Hierarchy or View Type Hierarchy (editor right-click menu, or Navigate)."
+            TextWrapping="Wrap" />
+
+        <Grid
+            ColumnDefinitions="3*,4,2*"
+            Grid.Row="1"
+            IsVisible="{Binding !IsEmpty}">
+            <TreeView
+                Classes="compact"
+                DoubleTapped="OnTreeDoubleTapped"
+                ItemsSource="{Binding Roots}"
+                KeyDown="OnTreeKeyDown"
+                Name="Tree"
+                SelectedItem="{Binding SelectedNode, Mode=TwoWay}">
+                <TreeView.Styles>
+                    <Style Selector="TreeViewItem" x:DataType="vm:HierarchyNode">
+                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                    </Style>
+                </TreeView.Styles>
+                <TreeView.ItemTemplate>
+                    <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:HierarchyNode">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Image
+                                Height="14"
+                                IsVisible="{Binding !IsPlaceholder}"
+                                Source="{Binding IconKey, Converter={x:Static views:HierarchyConverters.SymbolIcon}}"
+                                Width="14" />
+                            <TextBlock FontStyle="{Binding IsPlaceholder, Converter={x:Static views:HierarchyConverters.PlaceholderStyle}}" Text="{Binding Name}" />
+                            <TextBlock Opacity="0.6" Text="{Binding Detail}" />
+                            <TextBlock Opacity="0.6" Text="{Binding CallCountText}" />
+                        </StackPanel>
+                    </TreeDataTemplate>
+                </TreeView.ItemTemplate>
+                <TreeView.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem
+                            Command="{Binding OpenCommand}"
+                            CommandParameter="{Binding SelectedNode}"
+                            Header="_Go to Call" />
+                        <MenuItem
+                            Command="{Binding GoToDeclarationCommand}"
+                            CommandParameter="{Binding SelectedNode}"
+                            Header="Go to _Definition" />
+                    </ContextMenu>
+                </TreeView.ContextMenu>
+            </TreeView>
+
+            <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+            <!--  The selected node's call sites (VS's Call Sites): the line of each call; a click goes there.  -->
+            <Panel Grid.Column="2">
+                <TextBlock
+                    IsVisible="{Binding !HasCallSites}"
+                    Margin="8,4"
+                    Opacity="0.7"
+                    Text="Select a caller to see where it makes the calls. Double-click a row to go there."
+                    TextWrapping="Wrap" />
+                <ListBox
+                    Classes="compact"
+                    IsVisible="{Binding HasCallSites}"
+                    ItemsSource="{Binding SelectedNode.CallSites, FallbackValue={x:Null}}"
+                    Name="CallSites"
+                    SelectionChanged="OnCallSiteSelected">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HierarchyCallSite">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <TextBlock
+                                    MinWidth="36"
+                                    Opacity="0.6"
+                                    Text="{Binding LineNumber}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Text="{Binding LineText}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Panel>
+        </Grid>
+    </Grid>
+</UserControl>

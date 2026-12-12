@@ -19,6 +19,16 @@ public sealed class SymbolIconsTests
     public void Lsp_kinds(int kind, string? expected) => Assert.Equal(expected, SymbolIcons.ForCompletionKind(kind));
 
     [Theory]
+    [InlineData(5, "Icon.Symbol.Class")]
+    [InlineData(6, "Icon.Symbol.Method")]
+    [InlineData(9, "Icon.Symbol.Method")]
+    [InlineData(7, "Icon.Symbol.Property")]
+    [InlineData(11, "Icon.Symbol.Interface")]
+    [InlineData(23, "Icon.Symbol.Struct")]
+    [InlineData(1, null)]
+    public void Symbol_kinds(int kind, string? expected) => Assert.Equal(expected, SymbolIcons.ForSymbolKind(kind));
+
+    [Theory]
     [InlineData(CompletionKind.Class, "Icon.Symbol.Class")]
     [InlineData(CompletionKind.Class | CompletionKind.Enum, "Icon.Symbol.Class")]
     [InlineData(CompletionKind.AttachedProperty, "Icon.Symbol.Property")]

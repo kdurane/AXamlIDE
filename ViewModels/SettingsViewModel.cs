@@ -377,6 +377,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { HighlightSelectionOccurrences = value });
     }
 
+    public bool HighlightSymbolUses
+    {
+        get => Features.HighlightSymbolUses;
+        set => SetFeatures(Features with { HighlightSymbolUses = value });
+    }
+
     public bool ColorSwatches
     {
         get => Features.ColorSwatches;
