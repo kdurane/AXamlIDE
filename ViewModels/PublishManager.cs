@@ -1,5 +1,3 @@
-using System;
-using System.IO;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Dialogs;
@@ -36,17 +34,7 @@ public sealed partial class PublishManager(
     [RelayCommand]
     private void PublishCurrentProject()
     {
-        string? project;
-        try
-        {
-            project = explorer.SelectedNode is { } node ? workspace.ResolveProjectPath(node) : null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-        {
-            project = null;
-        }
-
-        if ((project ?? run.StartupProjectPath) is { } path)
+        if ((explorer.SelectedProjectPath() ?? run.StartupProjectPath) is { } path)
             Open(path);
         else
             messenger.Send(new StatusMessage("Select a project in the explorer (or choose a startup project) to publish it."));

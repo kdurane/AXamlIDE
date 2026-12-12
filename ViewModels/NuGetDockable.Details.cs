@@ -9,6 +9,7 @@ using AXamlIDE.Services.NuGet;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -88,10 +89,10 @@ public sealed partial class NuGetDockable
         OnPropertyChanged(nameof(PrimaryActionText));
         UninstallSelectedCommand.NotifyCanExecuteChanged();
         ActionError = null;
-        _ = LoadVersionsAsync(value);
+        LoadVersionsAsync(value).Forget();
     }
 
-    partial void OnSelectedVersionChanged(string? value) => _ = LoadDetailsAsync(SelectedPackage, value);
+    partial void OnSelectedVersionChanged(string? value) => LoadDetailsAsync(SelectedPackage, value).Forget();
 
     // ---------------------------------------------------------------- loading
 

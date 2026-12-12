@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Snippets;
 using AXamlIDE.Services.Snippets;
+using AXamlIDE.Services.Workspace;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Editor.Snippets;
 
@@ -28,10 +30,10 @@ public static class SnippetInserter
             textArea.Document.Remove(start, caret - start);
             textArea.Caret.Offset = start;
         }
-        if (filePath?.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) == true)
+        if (FileKinds.IsCSharp(filePath))
             definition = WithoutTypedModifiers(definition, textArea.Document, start);
         if (definition.Body.Contains("CLIPBOARD", StringComparison.Ordinal))
-            _ = InsertWithClipboardAsync(textArea, definition, filePath);
+            InsertWithClipboardAsync(textArea, definition, filePath).Forget();
         else
             Build(definition, filePath, textArea.Options.IndentationString, clipboard: null).Insert(textArea);
     }

@@ -11,6 +11,7 @@ using AXamlIDE.Services.Settings;
 using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -67,12 +68,12 @@ public sealed partial class ExplorerViewModel
         _edits = edits;
 
         // The editor's Rename renamed a type, and the file named after it follows.
-        messenger.Register<ExplorerViewModel, RenameFileMessage>(this, (explorer, message) => _ = explorer.RenameFileAsync(message.Path, message.NewName));
+        messenger.Register<ExplorerViewModel, RenameFileMessage>(this, (explorer, message) => explorer.RenameFileAsync(message.Path, message.NewName).Forget());
 
         openDocuments.ActiveChanged += document =>
         {
             if (settings.Features.TrackActiveItem)
-                _ = TrackActiveAsync(document);
+                TrackActiveAsync(document).Forget();
         };
     }
 

@@ -9,6 +9,7 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Git;
 using CommunityToolkit.Mvvm.Input;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -79,7 +80,7 @@ public sealed class DiffDockable : PageDockable
         }
         tracker.Changed += OnStatusChanged;
         if (!Avalonia.Controls.Design.IsDesignMode)   // the designer's sample (SampleData/DesignData) calls ShowSample instead
-            _ = ReloadAsync();
+            ReloadAsync().Forget();
     }
 
     /// <summary>What <paramref name="commit"/> changed in <paramref name="file"/> (a file under a commit in the Git graph).</summary>
@@ -92,7 +93,7 @@ public sealed class DiffDockable : PageDockable
         Id = $"diff:{commit.Hash}:{FilePath}";
         LeftTitle = _parent is null ? "(no parent)" : _parent[..Math.Min(7, _parent.Length)];
         RightTitle = commit.ShortHash;
-        _ = ReloadAsync();
+        ReloadAsync().Forget();
     }
 
     private DiffDockable(GitService git, IDocumentHost documents, string repositoryRoot, string relativePath,
@@ -114,7 +115,7 @@ public sealed class DiffDockable : PageDockable
         _rediffTimer.Tick += (_, _) =>
         {
             _rediffTimer.Stop();
-            _ = RediffAsync();
+            RediffAsync().Forget();
         };
         OpenFileCommand = new RelayCommand(OpenFile, () => File.Exists(FilePath));
     }
@@ -248,7 +249,7 @@ public sealed class DiffDockable : PageDockable
         RightDocument = new TextDocument();
         OnPropertyChanged(nameof(EditedDocument));
         UpdateTitle();
-        _ = ReloadAsync();
+        ReloadAsync().Forget();
     }
 
     /// <summary>The first edit to our copy of the disk's text: make it the file's own document (before the edit lands).</summary>

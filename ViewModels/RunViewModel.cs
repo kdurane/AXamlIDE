@@ -16,6 +16,7 @@ using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -314,7 +315,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
     {
         if (_debugSession is { } session)
         {
-            _ = StopDebugSessionAsync(session);
+            StopDebugSessionAsync(session).Forget();
             return;
         }
 

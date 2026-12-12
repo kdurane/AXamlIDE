@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Preview;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -111,7 +112,7 @@ public sealed partial class PreviewPaneViewModel
             SetHover(null);
             return;
         }
-        _ = AskHoverAsync();
+        AskHoverAsync().Forget();
     }
 
     private void SetHover(Rect? bounds)
@@ -169,9 +170,9 @@ public sealed partial class PreviewPaneViewModel
             _outlineTimer.Tick += (_, _) =>
             {
                 _outlineTimer.Stop();
-                _ = AskSelectedAsync();
+                AskSelectedAsync().Forget();
                 if (_hoverPoint is not null)
-                    _ = AskHoverAsync();
+                    AskHoverAsync().Forget();
             };
         }
         if (!_outlineTimer.IsEnabled)

@@ -7,6 +7,7 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Git;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -44,13 +45,13 @@ public sealed partial class GitViewModel
     partial void OnIsGraphExpandedChanged(bool value)
     {
         if (value)
-            _ = LoadGraphAsync();
+            LoadGraphAsync().Forget();
     }
 
     partial void OnShowAllBranchesChanged(bool value)
     {
         _graphCount = GraphPageSize;
-        _ = LoadGraphAsync();
+        LoadGraphAsync().Forget();
     }
 
     /// <summary>View > Git Graph: show the Git tab with the Graph section open.</summary>

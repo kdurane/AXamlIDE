@@ -15,6 +15,7 @@ using Avalonia.Remote.Protocol.Input;
 using Avalonia.Remote.Protocol.Viewport;
 using AXamlIDE.Models;
 using SkiaSharp;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Services.Preview;
 
@@ -260,7 +261,7 @@ public sealed class AvaloniaPreviewProcess : IDisposable
     }
 
     private void OnConnectionMessage(IAvaloniaRemoteTransportConnection connection, object message)
-        => _ = ProcessMessageAsync(connection, message);
+        => ProcessMessageAsync(connection, message).Forget();
 
     private async Task ProcessMessageAsync(IAvaloniaRemoteTransportConnection connection, object message)
     {

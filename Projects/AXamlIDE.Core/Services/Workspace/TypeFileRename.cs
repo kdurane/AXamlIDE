@@ -32,8 +32,8 @@ public static class TypeFileRename
 
     /// <summary>The C# file that declares the type a file is named after: itself for a .cs, the code-behind for an .axaml (null without one).</summary>
     public static string? CodeFileOf(string path)
-        => path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) ? path
-            : path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) && File.Exists(path + ".cs") ? path + ".cs"
+        => FileKinds.IsCSharp(path) ? path
+            : FileKinds.IsAxaml(path) && File.Exists(path + ".cs") ? path + ".cs"
             : null;
 
     /// <summary><paramref name="path"/>'s name with the type part changed: Foo.axaml.cs and Bar give Bar.axaml.cs.</summary>

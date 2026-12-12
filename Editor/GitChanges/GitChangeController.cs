@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Git;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Editor.GitChanges;
 
@@ -41,7 +42,7 @@ public sealed class GitChangeController : IDisposable
         _timer.Tick += (_, _) =>
         {
             _timer.Stop();
-            _ = CompareAsync();
+            CompareAsync().Forget();
         };
 
         ctx.Attached += OnAttached;
@@ -77,13 +78,13 @@ public sealed class GitChangeController : IDisposable
         ++_compareVersion;
         Show([]);
         if (document is not null)
-            _ = LoadBaseAsync(document);
+            LoadBaseAsync(document).Forget();
     }
 
     private void OnStatusChanged()
     {
         if (_ctx.Active is { } document && !Equals(BaseKey(document), _baseKey))
-            _ = LoadBaseAsync(document);
+            LoadBaseAsync(document).Forget();
     }
 
     /// <summary>
@@ -187,7 +188,7 @@ public sealed class GitChangeController : IDisposable
         if (edit.Offset + edit.Length > text.Length)
             return false;
         document.Document.Replace(edit.Offset, edit.Length, edit.Text);
-        _ = CompareAsync();
+        CompareAsync().Forget();
         return true;
     }
 

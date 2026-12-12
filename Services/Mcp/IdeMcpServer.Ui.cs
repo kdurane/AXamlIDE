@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using AXamlIDE.Services.Preview;
+using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.Services.Mcp;
 
@@ -82,7 +83,7 @@ public sealed partial class IdeMcpServer
 
     private async Task<McpToolResult> UiOpenAsync(JsonElement arguments, CancellationToken ct)
     {
-        if (ResolvePath(McpArguments.String(arguments, "path")) is not { } path || !path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+        if (ResolvePath(McpArguments.String(arguments, "path")) is not { } path || !FileKinds.IsAxaml(path))
             return McpToolResult.Error("Give the path of the view's .axaml file.");
         if (await TextOfAsync(path, ct) is not { } text)
             return McpToolResult.Error($"{Relative(path)} doesn't exist.");

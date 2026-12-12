@@ -16,6 +16,7 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Git;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Editor.CodeLens;
 
@@ -69,11 +70,11 @@ public sealed class CodeLensController : IDisposable
         _fetchTimer.Tick += (_, _) =>
         {
             _fetchTimer.Stop();
-            _ = FetchAsync();
+            FetchAsync().Forget();
         };
 
         ctx.Attached += _ => OnDocumentShown();
-        ctx.FeaturesChanged += () => _ = FetchAsync();
+        ctx.FeaturesChanged += () => FetchAsync().Forget();
         ctx.TextChanged += _ => ScheduleFetch();
         ctx.Languages.ClientAttached += OnClientAttached;
         // Reference counts depend on other files, and Roslyn doesn't send codeLens/refresh for edits to files the IDE
@@ -91,20 +92,20 @@ public sealed class CodeLensController : IDisposable
     private void OnClientAttached(OpenDocument document)
     {
         if (ReferenceEquals(document, _ctx.Active))
-            _ = FetchAsync();
+            FetchAsync().Forget();
     }
 
     private void OnDocumentShown()
     {
         _retries = 0;
         SetItems([]);
-        _ = FetchAsync();
+        FetchAsync().Forget();
     }
 
     private void OnEditorShown(object? sender, VisualTreeAttachmentEventArgs e)
     {
         if (_ctx.Active is not null)
-            _ = FetchAsync();
+            FetchAsync().Forget();
     }
 
     private void OnOtherDocumentSaved(OpenDocument saved)

@@ -9,6 +9,7 @@ using AXamlIDE.Services.Editor;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -28,8 +29,8 @@ public sealed partial class WatchViewModel : ObservableObject, IRecipient<AddWat
         _debug = debug;
         _messenger = messenger;
         Tree = new DebugValueTree(messenger, clipboard);
-        debug.Changed += () => _ = RefreshAsync();
-        debug.ValuesEdited += () => _ = RefreshAsync();
+        debug.Changed += () => RefreshAsync().Forget();
+        debug.ValuesEdited += () => RefreshAsync().Forget();
         messenger.RegisterAll(this);
     }
 
@@ -60,7 +61,7 @@ public sealed partial class WatchViewModel : ObservableObject, IRecipient<AddWat
         if (expression.Length == 0 || Expressions.Contains(expression))
             return;
         Expressions.Add(expression);
-        _ = RefreshAsync();
+        RefreshAsync().Forget();
     }
 
     /// <summary>Delete a watch (its root row; Delete key or the row's menu).</summary>
@@ -69,14 +70,14 @@ public sealed partial class WatchViewModel : ObservableObject, IRecipient<AddWat
     {
         if (node is not { Level: 0 } || !Expressions.Remove(node.Name))
             return;
-        _ = RefreshAsync();
+        RefreshAsync().Forget();
     }
 
     [RelayCommand]
     private void RemoveAll()
     {
         Expressions.Clear();
-        _ = RefreshAsync();
+        RefreshAsync().Forget();
     }
 
     private async Task RefreshAsync()

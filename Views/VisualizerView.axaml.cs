@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Threading;
 using AXamlIDE.ViewModels;
 
 namespace AXamlIDE.Views;
@@ -15,6 +16,8 @@ namespace AXamlIDE.Views;
 /// </summary>
 public partial class VisualizerView : UserControl
 {
+    private VisualizerDockable? _page;
+
     public VisualizerView()
     {
         InitializeComponent();
@@ -23,12 +26,32 @@ public partial class VisualizerView : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (DataContext is not VisualizerDockable page)
+        if (_page is not null)
+        {
+            _page.PropertyChanged -= OnPagePropertyChanged;
+            _page.FocusRequested -= FocusContent;
+        }
+        _page = DataContext as VisualizerDockable;
+        if (_page is not { } page)
             return;
         page.PropertyChanged += OnPagePropertyChanged;
+        page.FocusRequested += FocusContent;
         BuildColumns(page);
         TextView.Text = page.Text;
+        if (page.TakePendingFocusRequest())
+            FocusContent();
     }
+
+    /// <summary>The keyboard goes to the table or the text (whichever is shown), once the tab is on screen.</summary>
+    private void FocusContent() => Dispatcher.UIThread.Post(() =>
+    {
+        if (Table.IsEffectivelyVisible)
+            Table.Focus();
+        else if (TextView.IsEffectivelyVisible)
+            TextView.TextArea.Focus();
+        else
+            Focus();   // still loading: the tab itself, so the keyboard has left Locals / the DataTip
+    }, DispatcherPriority.Loaded);
 
     private void OnPagePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

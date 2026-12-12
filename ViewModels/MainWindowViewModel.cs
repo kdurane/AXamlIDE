@@ -16,6 +16,7 @@ using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -94,7 +95,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
         Search = search;
         SearchEverywhere = searchEverywhere;
         searchEverywhere.FindInFiles = FindInFiles;
-        searchEverywhere.OpenSettingsAt = (page, option) => _ = _dialogs.ShowSettingsAsync(page, option);
+        searchEverywhere.OpenSettingsAt = (page, option) => _dialogs.ShowSettingsAsync(page, option).Forget();
         Problems = problems;
         Run = run;
         Terminal = terminal;

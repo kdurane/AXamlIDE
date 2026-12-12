@@ -15,6 +15,7 @@ using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Settings;
 using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Services.Languages;
 
@@ -147,7 +148,7 @@ public sealed class SolutionAnalysisService
             // LanguageSessionService tells the server about the new scope; Roslyn then asks for a refresh too.
             Publish();   // "Analysing..." until the first answer
             if (!IsRunningCodeAnalysis)
-                _ = StartAsync();
+                StartAsync().Forget();
         }
         else
         {
@@ -354,7 +355,7 @@ public sealed class SolutionAnalysisService
         var open = _documents.Documents.Select(document => document.Path).ToHashSet(GitStatus.PathComparer);
         foreach (var project in _workspace.Projects)
         {
-            if (!project.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) || AClosedSourceFile(project, open) is not { } path)
+            if (!FileKinds.IsProject(project) || AClosedSourceFile(project, open) is not { } path)
                 continue;
             string text;
             try
@@ -415,7 +416,7 @@ public sealed class SolutionAnalysisService
     {
         Stop();
         var polling = _polling = new CancellationTokenSource();
-        _ = LiveAsync(client, polling.Token);
+        LiveAsync(client, polling.Token).Forget();
     }
 
     private async Task LiveAsync(LspClient client, CancellationToken ct)
@@ -463,7 +464,7 @@ public sealed class SolutionAnalysisService
             ClearLive();
         _usingExtension = false;
         foreach (var identifier in client.WorkspaceDiagnosticIdentifiers)
-            _ = PollAsync(client, identifier, ct);
+            PollAsync(client, identifier, ct).Forget();
     }
 
     // ---------------------------------------------------------------- the live analysis, through the extension

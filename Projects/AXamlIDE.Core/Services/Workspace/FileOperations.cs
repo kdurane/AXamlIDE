@@ -36,7 +36,7 @@ public static class FileOperations
             return path;
         if (Exists(target))
             throw new IOException($"'{newName}' already exists here.");
-        var codeBehind = newName.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) ? CodeBehindOf(path) : null;
+        var codeBehind = FileKinds.IsAxaml(newName) ? CodeBehindOf(path) : null;
         if (codeBehind is not null && Exists(target + ".cs"))
             throw new IOException($"'{newName}.cs' already exists here.");
 
@@ -166,7 +166,7 @@ public static class FileOperations
     /// Null when the path isn't an .axaml file or has no code-behind.
     /// </summary>
     public static string? CodeBehindOf(string path)
-        => path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) && File.Exists(path + ".cs")
+        => FileKinds.IsAxaml(path) && File.Exists(path + ".cs")
             ? path + ".cs"
             : null;
 

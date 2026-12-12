@@ -16,6 +16,7 @@ using AXamlIDE.Services.Snippets;
 using AXamlIDE.Services.Settings;
 using AXamlIDE.Services.Xaml;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Services.Languages;
 
@@ -81,7 +82,7 @@ public sealed partial class LanguageSessionService
             if (_othersEdited is { } edited && ConnectionFor(edited) is { } source)
                 foreach (var (document, connection) in _connections.ToArray())
                     if (document != edited && ReferenceEquals(connection.Client, source.Client))
-                        _ = PullDiagnosticsAsync(document);
+                        PullDiagnosticsAsync(document).Forget();
             _othersEdited = null;
         };
         _generatorRefresh.Tick += (_, _) =>
@@ -147,11 +148,11 @@ public sealed partial class LanguageSessionService
                 continue;
             document.ClearDiagnostics();
             _messenger.Send(new DiagnosticsChangedMessage(document));
-            _ = AttachAsync(document);
+            AttachAsync(document).Forget();
         }
         foreach (var document in _documents.Documents)
             if (IsXamlInput(document))
-                _ = AttachXamlInputAsync(document);
+                AttachXamlInputAsync(document).Forget();
     }
 
     // ---------------------------------------------------------- document lifecycle
@@ -159,9 +160,9 @@ public sealed partial class LanguageSessionService
     private void OnDocumentOpened(OpenDocument document)
     {
         if (!document.IsReadOnly && _servers.Handles(document.LanguageId))
-            _ = AttachAsync(document);
+            AttachAsync(document).Forget();
         if (IsXamlInput(document))
-            _ = AttachXamlInputAsync(document);
+            AttachXamlInputAsync(document).Forget();
     }
 
     private async Task AttachAsync(OpenDocument document)
@@ -180,7 +181,7 @@ public sealed partial class LanguageSessionService
         {
             if (client.SupportsPullDiagnostics)
             {
-                _ = PullDiagnosticsAsync(document);
+                PullDiagnosticsAsync(document).Forget();
                 _othersEdited = document;
                 _othersRefresh.Stop();
                 _othersRefresh.Start();   // restart: once typing pauses
@@ -194,7 +195,7 @@ public sealed partial class LanguageSessionService
         };
 
         if (client.SupportsPullDiagnostics)
-            _ = PullDiagnosticsAsync(document);
+            PullDiagnosticsAsync(document).Forget();
     }
 
     private void OnDocumentClosing(OpenDocument document)
@@ -227,7 +228,7 @@ public sealed partial class LanguageSessionService
     {
         foreach (var (document, connection) in _connections.ToArray())
             if (ReferenceEquals(connection.Client, client))
-                _ = PullDiagnosticsAsync(document);
+                PullDiagnosticsAsync(document).Forget();
     }
 
     private async Task PullDiagnosticsAsync(OpenDocument document)

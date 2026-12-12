@@ -5,6 +5,7 @@ using AXamlIDE.Services.Dialogs;
 using AXamlIDE.Services.Editor;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -23,8 +24,8 @@ public sealed partial class LocalsViewModel : ObservableObject
     {
         _debug = debug;
         Tree = new DebugValueTree(messenger, clipboard);
-        debug.Changed += () => _ = RefreshAsync();
-        debug.ValuesEdited += () => _ = RefreshAsync();
+        debug.Changed += () => RefreshAsync().Forget();
+        debug.ValuesEdited += () => RefreshAsync().Forget();
     }
 
     public DebugValueTree Tree { get; }

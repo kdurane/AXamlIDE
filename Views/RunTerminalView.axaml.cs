@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using AXamlIDE.ViewModels;
 using Iciclecreek.Terminal;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Views;
 
@@ -119,9 +120,9 @@ public partial class RunTerminalView : UserControl
 
     private void OnClearClick(object? sender, RoutedEventArgs e) => Terminal.ClearScreen();
 
-    private void OnCopyClick(object? sender, RoutedEventArgs e) => _ = Terminal.CopyAsync();
+    private void OnCopyClick(object? sender, RoutedEventArgs e) => Terminal.CopyAsync().Forget();
 
-    private void OnPasteClick(object? sender, RoutedEventArgs e) => _ = Terminal.PasteAsync();
+    private void OnPasteClick(object? sender, RoutedEventArgs e) => Terminal.PasteAsync().Forget();
 
     private void OnSelectAllClick(object? sender, RoutedEventArgs e)
     {

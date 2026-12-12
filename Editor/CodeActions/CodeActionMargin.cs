@@ -9,6 +9,7 @@ using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using AXamlIDE.Models;
 using AXamlIDE.Views;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Editor.CodeActions;
 
@@ -51,7 +52,7 @@ internal sealed class CodeActionMargin : AbstractMargin
         var line = GetLineNumber(e);
         if (_document is not null && _isEnabled() && line > 0 && LineHasDiagnostic(line))
         {
-            _ = _showActions(line, this);
+            _showActions(line, this).Forget();
             e.Handled = true;
         }
 

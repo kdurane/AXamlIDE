@@ -10,6 +10,7 @@ using AXamlIDE.Services.NuGet;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -54,7 +55,7 @@ public sealed partial class NuGetDockable : PageDockable
         Title = $"NuGet: {ProjectName}";
         CanPin = false;
         if (!Avalonia.Controls.Design.IsDesignMode)   // the designer's sample (SampleData/DesignData) fills it instead
-            _ = InitializeAsync();
+            InitializeAsync().Forget();
     }
 
     public static string IdFor(string projectPath) => "nuget:" + projectPath;
@@ -112,12 +113,12 @@ public sealed partial class NuGetDockable : PageDockable
         OnPropertyChanged(nameof(TabIndex));
         OnPropertyChanged(nameof(IsUpdatesTab));
         OnChecksChanged();
-        _ = ReloadListAsync(delay: false);
+        ReloadListAsync(delay: false).Forget();
     }
 
-    partial void OnSearchTextChanged(string value) => _ = ReloadListAsync(delay: true);
-    partial void OnSelectedSourceChanged(NuGetSourceChoice? value) => _ = RefreshAsync();
-    partial void OnIncludePrereleaseChanged(bool value) => _ = RefreshAsync();
+    partial void OnSearchTextChanged(string value) => ReloadListAsync(delay: true).Forget();
+    partial void OnSelectedSourceChanged(NuGetSourceChoice? value) => RefreshAsync().Forget();
+    partial void OnIncludePrereleaseChanged(bool value) => RefreshAsync().Forget();
 
     // ---------------------------------------------------------------- loading
 
@@ -244,7 +245,7 @@ public sealed partial class NuGetDockable : PageDockable
                               ?? Packages.FirstOrDefault(row => !row.IsHeader);
 
             foreach (var row in rows.Where(row => !row.IsHeader))
-                _ = LoadRowExtrasAsync(row, ct);
+                LoadRowExtrasAsync(row, ct).Forget();
         }
         catch (OperationCanceledException)
         {

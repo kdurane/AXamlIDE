@@ -58,6 +58,17 @@ public sealed partial record XamlTypeReference(string Prefix, string Name, strin
         return names;
     }
 
+    /// <summary>A compiled type's full name ("NideaAvalonia.Behaviors.DataGridClickBehavior", "Ns.Outer+Inner", "Ns.List`1") as a reference.</summary>
+    public static XamlTypeReference FromFullName(string fullName, bool inTag)
+    {
+        var name = fullName.Split('+')[0];        // a nested type: its outer type's file
+        var tick = name.IndexOf('`');
+        if (tick >= 0)
+            name = name[..tick];
+        var dot = name.LastIndexOf('.');
+        return new XamlTypeReference("", name[(dot + 1)..], dot < 0 ? "" : name[..dot], inTag);
+    }
+
     /// <summary>The CLR namespace an xmlns prefix stands for in the document; null for URL namespaces.</summary>
     public static string? ClrNamespaceOf(string text, string prefix)
     {

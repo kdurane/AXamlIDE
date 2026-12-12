@@ -12,6 +12,8 @@ using AXamlIDE.Services.Lsp;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Services.Workspace;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -354,8 +356,8 @@ public partial class RunViewModel
     /// <summary>A file's breakpoints changed outside its open document (it closed or opened, or the list changed them).</summary>
     private void OnFileBreakpointsChanged(string path)
     {
-        if (_debugSession is { } session && IsCSharpFile(path))
-            _ = UpdateDebugBreakpointsAsync(session, path, BreakpointsFor(path));
+        if (_debugSession is { } session && FileKinds.IsCSharp(path))
+            UpdateDebugBreakpointsAsync(session, path, BreakpointsFor(path)).Forget();
     }
 
     /// <summary>What the debugger should have for a file: its open document's enabled breakpoints, else its closed ones.</summary>
@@ -371,18 +373,16 @@ public partial class RunViewModel
             .Where(document => document is { LanguageId: LanguageIds.CSharp, BreakpointLines.Count: > 0 })
             .ToDictionary(document => document.Path, document => document.DebuggerBreakpoints, PathComparer);
         foreach (var (path, _) in _closedBreakpoints.All)
-            if (IsCSharpFile(path) && !breakpoints.ContainsKey(path) && BreakpointsFor(path) is { Count: > 0 } closed)
+            if (FileKinds.IsCSharp(path) && !breakpoints.ContainsKey(path) && BreakpointsFor(path) is { Count: > 0 } closed)
                 breakpoints[path] = closed;
         return breakpoints;
     }
-
-    private static bool IsCSharpFile(string path) => path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase);
 
     private void OnDocumentBreakpointsChanged(OpenDocument document)
     {
         if (_debugSession is not { } session || document.LanguageId != LanguageIds.CSharp)
             return;
-        _ = UpdateDebugBreakpointsAsync(session, document.Path, document.DebuggerBreakpoints);
+        UpdateDebugBreakpointsAsync(session, document.Path, document.DebuggerBreakpoints).Forget();
     }
 
     private async Task UpdateDebugBreakpointsAsync(DebugSession session, string path, IReadOnlyList<SourceBreakpoint> breakpoints)
@@ -413,7 +413,7 @@ public partial class RunViewModel
         if (filters.SequenceEqual(_sentExceptionFilters))
             return;
         _sentExceptionFilters = filters;
-        _ = UpdateExceptionFiltersAsync(session, filters);
+        UpdateExceptionFiltersAsync(session, filters).Forget();
     }
 
     private string[] _sentExceptionFilters = [];

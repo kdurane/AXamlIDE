@@ -67,6 +67,26 @@ public sealed partial class VisualizerDockable : PageDockable
     /// <summary>The debuggee has run since these values were read.</summary>
     [ObservableProperty] public partial bool IsStale { get; set; }
 
+    private bool _focusPending;
+
+    /// <summary>The view should take the keyboard focus (the tab was just opened or brought back).</summary>
+    public event Action? FocusRequested;
+
+    public void RequestFocus()
+    {
+        if (FocusRequested is null)
+            _focusPending = true;   // no view yet: it asks when it gets this page
+        else
+            FocusRequested.Invoke();
+    }
+
+    public bool TakePendingFocusRequest()
+    {
+        var pending = _focusPending;
+        _focusPending = false;
+        return pending;
+    }
+
     // ---------------------------------------------------------------- table
 
     /// <summary>Column headers (Views/VisualizerView builds the grid's columns from them).</summary>

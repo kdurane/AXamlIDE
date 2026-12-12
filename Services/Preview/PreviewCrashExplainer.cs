@@ -46,7 +46,7 @@ public sealed class PreviewCrashExplainer
             };
         }
 
-        if (_lastBuildErrors.OrderByDescending(e => e.Path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase)).FirstOrDefault() is { } error)
+        if (_lastBuildErrors.OrderByDescending(e => FileKinds.IsAxaml(e.Path)).FirstOrDefault() is { } error)
             return crash with
             {
                 Message = $"The preview crashed because the last build failed: {error.Message}{Environment.NewLine}{crash.Message}",
@@ -66,15 +66,15 @@ public sealed class PreviewCrashExplainer
         try
         {
             var files = (await _documents.GetWorkspaceFilesAsync())
-                .Where(path => path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+                .Where(path => FileKinds.IsCode(path))
                 .Select(path => (Path: path, Open: _documents.Find(path)?.Document.Text))   // documents are read on the UI thread
                 .ToList();
             return await Task.Run(() =>
             {
                 var texts = files.Select(file => (file.Path, Text: file.Open ?? Read(file.Path))).Where(file => file.Text is not null).ToList();
                 return XamlMissingTypes.Find(
-                    texts.Where(f => f.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).Select(f => (f.Path, f.Text!)),
-                    texts.Where(f => f.Path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase)).Select(f => (f.Path, f.Text!)));
+                    texts.Where(f => FileKinds.IsCSharp(f.Path)).Select(f => (f.Path, f.Text!)),
+                    texts.Where(f => FileKinds.IsAxaml(f.Path)).Select(f => (f.Path, f.Text!)));
             });
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)

@@ -122,7 +122,7 @@ public sealed class WorkspaceEditService
     {
         var edits = new Dictionary<string, List<(LspRange Range, string NewText)>>(StringComparer.OrdinalIgnoreCase);
         var views = ns is null ? [] : (await _documents.GetWorkspaceFilesAsync())
-            .Where(path => path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase));
+            .Where(FileKinds.IsAxaml);
         if (view is not null)
             views = views.Append(view);
         foreach (var path in views.Distinct(StringComparer.OrdinalIgnoreCase))

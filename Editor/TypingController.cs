@@ -14,6 +14,7 @@ using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Typing;
 using AXamlIDE.Services.Xaml;
 using static AXamlIDE.Editor.NameChars;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Editor;
 
@@ -91,7 +92,7 @@ public sealed class TypingController
                 TryMakeNamespaceFileScoped(doc.Document);
                 break;
             case LanguageIds.CSharp when e.Text == "/" && IsDocCommentStart(doc.Document):
-                _ = InsertDocCommentAsync(doc);
+                InsertDocCommentAsync(doc).Forget();
                 return;
         }
         FormatOnType(doc, e.Text);
@@ -102,7 +103,7 @@ public sealed class TypingController
         if (CommentAtCaret(doc) is not CommentKind.None and var comment)
         {
             if (comment == CommentKind.Doc && e.Text == "<" && client is not null)
-                _ = _completion.ShowCompletionAsync(doc, client.CompletionTriggerCharacters.Contains("<") ? "<" : null);
+                _completion.ShowCompletionAsync(doc, client.CompletionTriggerCharacters.Contains("<") ? "<" : null).Forget();
             return;
         }
 
@@ -112,12 +113,12 @@ public sealed class TypingController
 
         if (doc.LanguageId == LanguageIds.Axaml && !_completion.IsOpen
             && (xamlTrigger || client?.CompletionTriggerCharacters.Contains(e.Text) == true))
-            _ = _completion.ShowCompletionAsync(doc, triggerChar: e.Text);
+            _completion.ShowCompletionAsync(doc, triggerChar: e.Text).Forget();
         else if (client is not null
                  && client.CompletionTriggerCharacters.Contains(e.Text))
-            _ = _completion.ShowCompletionAsync(doc, triggerChar: e.Text);
+            _completion.ShowCompletionAsync(doc, triggerChar: e.Text).Forget();
         else if (client is not null && ShouldAskForCompletion(e.Text[0]))
-            _ = _completion.ShowCompletionAsync(doc, triggerChar: null);
+            _completion.ShowCompletionAsync(doc, triggerChar: null).Forget();
 
         if (client is null)
             return;
@@ -128,25 +129,25 @@ public sealed class TypingController
 
         if (client.SignatureHelpTriggerCharacters.Contains(e.Text))
         {
-            _ = _signature.RequestAsync(doc, e.Text);
+            _signature.RequestAsync(doc, e.Text).Forget();
         }
         else if (client.SignatureHelpRetriggerCharacters.Contains(e.Text))
         {
-            _ = _signature.RequestAsync(doc, e.Text, isRetrigger: true);
+            _signature.RequestAsync(doc, e.Text, isRetrigger: true).Forget();
         }
         else switch (e.Text)
             {
                 case "(":
-                    _ = _signature.RequestAsync(doc, triggerCharacter: null);
+                    _signature.RequestAsync(doc, triggerCharacter: null).Forget();
                     break;
                 case "," when _signature.IsVisible:
-                    _ = _signature.RequestAsync(doc, e.Text, isRetrigger: true);
+                    _signature.RequestAsync(doc, e.Text, isRetrigger: true).Forget();
                     break;
                 default:
                     {
                         if (_signature.IsVisible)
                         {
-                            _ = _signature.RequestAsync(doc, triggerCharacter: null, isRetrigger: true);
+                            _signature.RequestAsync(doc, triggerCharacter: null, isRetrigger: true).Forget();
                         }
 
                         break;
@@ -204,7 +205,7 @@ public sealed class TypingController
         var features = _ctx.Settings.Features;
         if (doc.LanguageId == LanguageIds.CSharp
             && ((text == "}" && features.FormatBlockOnBrace) || (text == ";" && features.FormatStatementOnSemicolon)))
-            _ = _ctx.Languages.FormatOnTypeAsync(doc, _ctx.Editor.CaretOffset, text);
+            _ctx.Languages.FormatOnTypeAsync(doc, _ctx.Editor.CaretOffset, text).Forget();
     }
 
     private void OnTextEntering(object? sender, TextInputEventArgs e)

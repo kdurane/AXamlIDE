@@ -14,6 +14,7 @@ using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -58,7 +59,7 @@ public sealed partial class PublishDockable : PageDockable
         Title = $"Publish: {ProjectName}";
         CanPin = false;
         if (!Avalonia.Controls.Design.IsDesignMode)   // the designer's sample (SampleData/DesignData) fills it instead
-            _ = InitializeAsync();
+            InitializeAsync().Forget();
     }
 
     public static string IdFor(string projectPath) => "publish:" + projectPath;

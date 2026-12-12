@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Editor.SignatureHelp;
 
@@ -30,7 +31,7 @@ public sealed class SignatureHelpController
         ctx.Editor.TextArea.Caret.PositionChanged += (_, _) =>
         {
             if (_insightWindow?.IsOpen == true && _ctx.Active is { } doc)
-                _ = RequestAsync(doc, triggerCharacter: null, isRetrigger: true);
+                RequestAsync(doc, triggerCharacter: null, isRetrigger: true).Forget();
         };
 
         ctx.Detaching += _ => Close();

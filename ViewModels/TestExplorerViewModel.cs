@@ -16,6 +16,7 @@ using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -107,7 +108,7 @@ public sealed partial class TestExplorerViewModel : ObservableObject
             return;
         _shown = true;
         if (_workspace.RootDirectory is not null && _projects.Count == 0)
-            _ = ShowTestsAsync();
+            ShowTestsAsync().Forget();
     }
 
     /// <summary>Refresh: find the test projects again and list their tests.</summary>
@@ -167,7 +168,7 @@ public sealed partial class TestExplorerViewModel : ObservableObject
     {
         Reset();
         if (_shown)
-            _ = ShowTestsAsync();
+            ShowTestsAsync().Forget();
     }
 
     private void Reset()
@@ -351,7 +352,7 @@ public sealed partial class TestExplorerViewModel : ObservableObject
         if (_scanAgain)
         {
             _scanAgain = false;
-            _ = ScanAsync();   // a save came while the data was in use
+            ScanAsync().Forget();   // a save came while the data was in use
         }
     }
 
@@ -469,7 +470,7 @@ public sealed partial class TestExplorerViewModel : ObservableObject
     private async Task<string?> ChooseProjectUnderTestAsync()
     {
         var candidates = _workspace.Projects.Where(path => !TestProjectDetector.IsTestProjectFile(path)).ToList();
-        if (_workspace.ResolveProjectPath(_explorer.SelectedNode) is { } selected && candidates.Contains(selected))
+        if (_explorer.SelectedProjectPath() is { } selected && candidates.Contains(selected))
             return selected;
         if (_run.StartupProjectPath is { } startup && candidates.Contains(startup))
             return startup;

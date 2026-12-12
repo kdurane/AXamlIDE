@@ -13,6 +13,7 @@ using Avalonia.Threading;
 using AXamlIDE.Models;
 using AXamlIDE.ViewModels;
 using RemoteInput = Avalonia.Remote.Protocol.Input;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Views;
 
@@ -50,7 +51,7 @@ public partial class PreviewPaneView : UserControl
         _zoomApplyTimer.Tick += (_, _) =>
         {
             _zoomApplyTimer.Stop();
-            _ = ApplyZoomAsync();
+            ApplyZoomAsync().Forget();
         };
         PreviewZoomComboBox.SelectionChanged += OnPreviewZoomSelectionChanged;
         PreviewZoomComboBox.KeyDown += OnPreviewZoomKeyDown;
@@ -72,14 +73,14 @@ public partial class PreviewPaneView : UserControl
             if (e.KeyModifiers == KeyModifiers.Control || _viewModel is null || PreviewImage.Source is null)
                 return;   // zoom: left to OnPointerWheelChanged on the viewport
             var p = ToPagePoint(e);
-            _ = _viewModel.SendInputAsync(new RemoteInput.ScrollEventMessage
+            _viewModel.SendInputAsync(new RemoteInput.ScrollEventMessage
             {
                 X = p.X,
                 Y = p.Y,
                 DeltaX = e.Delta.X,
                 DeltaY = e.Delta.Y,
                 Modifiers = ToRemoteModifiers(e.KeyModifiers, e.GetCurrentPoint(PreviewImage).Properties),
-            });
+            }).Forget();
             e.Handled = true;   // so the outer ScrollViewer doesn't move the picture too
         };
 
@@ -150,7 +151,7 @@ public partial class PreviewPaneView : UserControl
         {
             _selectPress = true;
             e.Handled = true;
-            _ = _viewModel.SelectAtAsync(ToPagePoint(e));
+            _viewModel.SelectAtAsync(ToPagePoint(e)).Forget();
             return;
         }
         SendPointer(e, new RemoteInput.PointerPressedEventMessage { Button = ToRemoteButton(properties.PointerUpdateKind) });
@@ -170,7 +171,7 @@ public partial class PreviewPaneView : UserControl
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(PreviewPaneViewModel.IsSelectMode) && _viewModel is { IsSelectMode: true })
-            _ = _viewModel.SendInputAsync(new RemoteInput.PointerMovedEventMessage { X = -1, Y = -1 });   // the page's hover ends
+            _viewModel.SendInputAsync(new RemoteInput.PointerMovedEventMessage { X = -1, Y = -1 }).Forget();   // the page's hover ends
         if (e.PropertyName is nameof(PreviewPaneViewModel.SelectedBounds) or nameof(PreviewPaneViewModel.HoverBounds)
             or nameof(PreviewPaneViewModel.IsSelectMode))
             UpdateOutlines();
@@ -204,7 +205,7 @@ public partial class PreviewPaneView : UserControl
         message.X = p.X;
         message.Y = p.Y;
         message.Modifiers = ToRemoteModifiers(e.KeyModifiers, e.GetCurrentPoint(PreviewImage).Properties);
-        _ = _viewModel.SendInputAsync(message);
+        _viewModel.SendInputAsync(message).Forget();
     }
 
     private Point ToPagePoint(PointerEventArgs e)
@@ -234,7 +235,7 @@ public partial class PreviewPaneView : UserControl
             OnFrameChanged(_viewModel.CurrentFrame);
             SetZoom(_viewModel.Zoom ?? DefaultZoom, remember: false);
             _zoomApplyTimer.Stop();
-            _ = ApplyZoomAsync();
+            ApplyZoomAsync().Forget();
         }
     }
 
@@ -289,7 +290,7 @@ public partial class PreviewPaneView : UserControl
 
         SetZoom(choice);
         _zoomApplyTimer.Stop();
-        _ = ApplyZoomAsync();
+        ApplyZoomAsync().Forget();
     }
 
     private void OnPreviewZoomKeyDown(object? sender, KeyEventArgs e)
@@ -313,7 +314,7 @@ public partial class PreviewPaneView : UserControl
 
         SetZoom(FormatPercent(Math.Clamp(percent, MinZoomPercent, MaxZoomPercent)));
         _zoomApplyTimer.Stop();
-        _ = ApplyZoomAsync();
+        ApplyZoomAsync().Forget();
     }
 
     /// <summary>Show a zoom choice in the box (selecting the preset if it is one) and remember it for the file.</summary>
@@ -400,7 +401,7 @@ public partial class PreviewPaneView : UserControl
     {
         _previewFitTimer.Stop();
         if (IsFitZoom(_zoom))
-            _ = ApplyZoomAsync();
+            ApplyZoomAsync().Forget();
     }
 
     // --------------------------------------------------------------- theme

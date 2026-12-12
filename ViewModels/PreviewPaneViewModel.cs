@@ -11,6 +11,8 @@ using AXamlIDE.Services.Preview;
 using AXamlIDE.Services.Xaml;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Services.Workspace;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -73,7 +75,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         _previewUpdateTimer.Tick += OnPreviewUpdateTimer;
         messenger.Register<PreviewPaneViewModel, EditorStateChangedMessage>(this, (preview, _) => preview.OnEditorStateChanged());
         if (!Avalonia.Controls.Design.IsDesignMode)   // no designer host inside the designer
-            _ = UpdatePreviewAsync();
+            UpdatePreviewAsync().Forget();
     }
 
     /// <summary>The AXAML file this previews.</summary>
@@ -113,7 +115,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         set
         {
             if (SetProperty(ref _selectedTheme, value))
-                _ = UpdatePreviewAsync();
+                UpdatePreviewAsync().Forget();
         }
     }
 
@@ -121,7 +123,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     public double Scaling => _process.Scaling;
 
     public static bool IsPreviewable(OpenDocument? document)
-        => document?.Path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) == true;
+        => FileKinds.IsAxaml(document?.Path);
 
     public async Task SetScalingAsync(double scaling)
     {
@@ -156,7 +158,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
             return;
         _isPausedForBuild = false;
         IsMessageVisible = CurrentFrame is null;
-        _ = UpdatePreviewAsync();
+        UpdatePreviewAsync().Forget();
     }
 
 
@@ -173,7 +175,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
         _process.Stop();
         _target = null;
         _sentXaml = null;
-        _ = UpdatePreviewAsync();
+        UpdatePreviewAsync().Forget();
     }
 
     /// <summary>The tab closed (or the app is exiting): its designer host goes with it.</summary>
@@ -200,7 +202,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
     private void OnPreviewUpdateTimer(object? sender, EventArgs e)
     {
         _previewUpdateTimer.Stop();
-        _ = UpdatePreviewAsync();
+        UpdatePreviewAsync().Forget();
     }
 
     /// <summary>
@@ -252,7 +254,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
             _sentXaml = xaml;
             Sent(source, textVersion);
             if (++_updates >= RecycleAfterUpdates)
-                _ = RecycleAsync();
+                RecycleAsync().Forget();
         }
         catch (Exception ex)
         {
@@ -325,7 +327,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
             _sentXaml = xaml;
             _updates = 1;
             old.Dispose();
-            _ = UpdatePreviewAsync();   // edits made while it started go to the new host
+            UpdatePreviewAsync().Forget();   // edits made while it started go to the new host
         }
         catch (Exception ex)
         {

@@ -68,6 +68,7 @@ public static class AppServices
         services.AddSingleton<DocumentSaveService>();
         services.AddSingleton<EditorConfigService>();   // each open file's indentation, and .editorconfig's rules on save
         services.AddSingleton<ClosedFileBreakpoints>(); // breakpoints of files that aren't open (WorkspaceSession fills it)
+        services.AddSingleton<WorkspaceFileWatcher>();  // the one recursive watcher over the workspace (or its repository)
         services.AddSingleton<FileChangeWatcher>();     // tells open tabs when their file changes on disk
         services.AddSingleton<DocumentCommands>();
         services.AddSingleton<IDocumentHost, DocumentHost>();

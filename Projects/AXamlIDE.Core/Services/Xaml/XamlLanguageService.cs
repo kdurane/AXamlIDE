@@ -51,7 +51,7 @@ public sealed class XamlLanguageService
     /// </summary>
     public void OnFileChanged(string path)
     {
-        if (path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+        if (FileKinds.IsAxaml(path))
             _xamlCompletion.ForgetProjectXaml(path);
     }
 
@@ -84,7 +84,8 @@ public sealed class XamlLanguageService
             project.ProjectPath, project.AssemblyName, text, project.OutputPath, project.AssetsPath);
     }
 
-    private async Task<XamlCompletionService.NavigationTarget?> GetNavigationTargetAsync(
+    /// <summary>The compiled type at the offset (an element, or a prefixed type with any kind of xmlns, URL ones included).</summary>
+    public async Task<XamlCompletionService.NavigationTarget?> GetNavigationTargetAsync(
         string documentPath, string text, int offset)
     {
         var project = await GetProjectAsync(documentPath);
@@ -104,13 +105,6 @@ public sealed class XamlLanguageService
     public async Task<DecompiledSource?> DecompileAsync(XamlCompletionService.NavigationTarget target)
         => await _xamlDecompilation.DecompileTypeAsync(target.AssemblyPath, target.TypeFullName, target.DocumentationPath);
 
-    public async Task<DecompiledSource?> DecompileTypeAsync(string documentPath, string text, int offset)
-    {
-        var target = await GetNavigationTargetAsync(documentPath, text, offset);
-        return target is null
-            ? null
-            : await _xamlDecompilation.DecompileTypeAsync(target.AssemblyPath, target.TypeFullName, target.DocumentationPath);
-    }
 
     public Task<XamlPreviewTarget> GetPreviewTargetAsync(string documentPath)
     {

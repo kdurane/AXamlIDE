@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.Services.Mcp;
 
@@ -121,9 +122,9 @@ public sealed partial class IdeMcpServer
         var path = ResolvePath(McpArguments.String(arguments, "path")) ?? _documents.Active?.Path;
         if (path is null)
             return McpToolResult.Error("Give the path of a .cs file.");
-        if (!path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+        if (!FileKinds.IsCSharp(path))
             return McpToolResult.Error($"check_file reads C# files; for {Relative(path)} use get_problems" +
-                                       (path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) ? " or render_xaml." : "."));
+                                       (FileKinds.IsAxaml(path) ? " or render_xaml." : "."));
         if (!File.Exists(path) && FindOpen(path) is null)
             return McpToolResult.Error($"{Relative(path)} doesn't exist.");
         if (await CSharpClientAsync() is not { SupportsPullDiagnostics: true } client)

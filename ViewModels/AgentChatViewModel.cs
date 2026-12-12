@@ -14,6 +14,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -205,7 +206,7 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
         if (_sessionFolder is not null && _sessionFolder != WorkspaceFolder)
             NewChat();
         else if (_session is null && State == AgentChatState.Ready)
-            _ = EnsureSessionAsync();   // a folder opened after the panel: its drop-downs
+            EnsureSessionAsync().Forget();   // a folder opened after the panel: its drop-downs
     }
 
     // ------------------------------------------------------------- starting
@@ -214,7 +215,7 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
     public void EnsureStarted()
     {
         if (State is AgentChatState.Idle)
-            _ = StartAsync();
+            StartAsync().Forget();
     }
 
     private async Task StartAsync()
@@ -244,7 +245,7 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
             State = AgentChatState.Ready;
             if (client.AuthState is { } auth)
                 OnAuthStateChanged(auth);
-            _ = EnsureSessionAsync();   // so the Mode and Model drop-downs show straight away
+            EnsureSessionAsync().Forget();   // so the Mode and Model drop-downs show straight away
         }
         catch (Exception ex) when (ex is AcpException or InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
         {

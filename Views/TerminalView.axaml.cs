@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using AXamlIDE.Shell;
 using AXamlIDE.ViewModels;
 using Iciclecreek.Terminal;
 
@@ -16,6 +17,7 @@ public partial class TerminalView : UserControl
 {
     private TerminalViewModel? _viewModel;
     private bool _templateApplied;
+    private string? _launchWhenReady;   // a start asked for before the template was applied (LaunchProcess throws until then)
 
     public TerminalView()
     {
@@ -34,6 +36,11 @@ public partial class TerminalView : UserControl
             // The control stops its shell when it leaves the logical tree, which happens whenever Dock moves the panel
             // to another tab strip or a floating window. Keep it running; Restart and closing the app stop it (Stop).
             Terminal.BeginReparent();
+            if (_launchWhenReady is { } folder)
+            {
+                _launchWhenReady = null;
+                Launch(folder);
+            }
         };
         Terminal.ActualThemeVariantChanged += (_, _) => ApplyPalette();
 
@@ -73,12 +80,17 @@ public partial class TerminalView : UserControl
     {
         if (_viewModel is null)
             return;
+        if (!_templateApplied)
+        {
+            _launchWhenReady = folder;
+            return;
+        }
         Stop();
         Terminal.ClearScreen();
         var shell = _viewModel.Shell;
         Terminal.EnvironmentVariables ??= new System.Collections.Generic.Dictionary<string, string>();
         Terminal.EnvironmentVariables["TERM_PROGRAM"] = "AXamlIDE";   // VS Code sets "vscode", so scripts can tell
-        _ = Terminal.LaunchProcess(folder, shell.Path, [.. shell.Arguments]);
+        Terminal.LaunchProcess(folder, shell.Path, [.. shell.Arguments]).Forget();
     }
 
     private void ApplyPalette()
@@ -115,9 +127,9 @@ public partial class TerminalView : UserControl
     // After layout: the panel may have only just been switched to (or created).
     private void FocusTerminal() => Dispatcher.UIThread.Post(() => Terminal.Focus(), DispatcherPriority.Loaded);
 
-    private void OnCopyClick(object? sender, RoutedEventArgs e) => _ = Terminal.CopyAsync();
+    private void OnCopyClick(object? sender, RoutedEventArgs e) => Terminal.CopyAsync().Forget();
 
-    private void OnPasteClick(object? sender, RoutedEventArgs e) => _ = Terminal.PasteAsync();
+    private void OnPasteClick(object? sender, RoutedEventArgs e) => Terminal.PasteAsync().Forget();
 
     private void OnSelectAllClick(object? sender, RoutedEventArgs e)
     {

@@ -83,7 +83,7 @@ public static class NamespaceMove
                           && !leftBehind.Keys.Any(ns => ns == move.OldNamespace || ns.StartsWith(move.OldNamespace + ".", StringComparison.Ordinal));
             foreach (var file in files.Values)
             {
-                if (file.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+                if (FileKinds.IsCSharp(file.Path))
                     UpdateCSharpReferences(file, move, oldGone);
                 else
                     UpdateXamlReferences(file, move, oldGone);
@@ -140,7 +140,7 @@ public static class NamespaceMove
     private static List<MovedNamespace> MovedFileChanges(List<FileText> moving, Dictionary<string, HashSet<string>> leftBehind)
     {
         var moves = new List<MovedNamespace>();
-        foreach (var file in moving.Where(f => f.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)))
+        foreach (var file in moving.Where(f => FileKinds.IsCSharp(f.Path)))
         {
             if (Namespaces(file) is not var (oldNamespace, newNamespace))
                 continue;
@@ -167,7 +167,7 @@ public static class NamespaceMove
             move.Types.UnionWith(types);
         }
 
-        foreach (var file in moving.Where(f => !f.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)))
+        foreach (var file in moving.Where(f => !FileKinds.IsCSharp(f.Path)))
         {
             if (Namespaces(file) is not var (oldNamespace, newNamespace))
                 continue;
@@ -201,7 +201,7 @@ public static class NamespaceMove
             return;   // nothing left behind, or the new namespace is inside the old one and sees it anyway
         foreach (var file in moving)
         {
-            if (!file.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)
+            if (!FileKinds.IsCSharp(file.Path)
                 || !file.NamespaceChanged
                 || CSharpText.Namespace(file.Text)?.Name != move.OldNamespace
                 || CSharpText.HasUsing(file.Text, move.OldNamespace)
@@ -279,7 +279,7 @@ public static class NamespaceMove
     private static Dictionary<string, HashSet<string>> DeclaredTypes(IEnumerable<FileText> files)
     {
         var byNamespace = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-        foreach (var file in files.Where(f => f.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)))
+        foreach (var file in files.Where(f => FileKinds.IsCSharp(f.Path)))
         {
             // A file with several namespaces counts its types in each: too many is safe (a using kept), too few isn't.
             foreach (var ns in CSharpText.Namespaces(file.Text).Select(n => n.Name).Distinct())
@@ -323,7 +323,7 @@ public static class NamespaceMove
     }
 
     private static bool IsCodeFile(string path)
-        => path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase);
+        => FileKinds.IsCode(path);
 
     private static string? Read(string path, IReadOnlyDictionary<string, string> openTexts)
     {

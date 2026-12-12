@@ -11,6 +11,7 @@ using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Preview;
 using AXamlIDE.Services.Xaml;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Services.Languages;
 
@@ -64,7 +65,7 @@ public sealed class XamlAnalysisService
         messenger.Register<XamlAnalysisService, BuildFinishedMessage>(this, (service, message) =>
         {
             foreach (var document in service._watched.Keys.ToList())
-                _ = service.AnalyseAsync(document);
+                service.AnalyseAsync(document).Forget();
         });
 
         messenger.Register<XamlAnalysisService, PreviewProblemMessage>(this, (service, message) =>
@@ -80,7 +81,7 @@ public sealed class XamlAnalysisService
         timer.Tick += (_, _) =>
         {
             timer.Stop();
-            _ = AnalyseAsync(document);
+            AnalyseAsync(document).Forget();
         };
         Watch? watch = null;
         EventHandler onTextChanged = (_, _) =>
@@ -93,7 +94,7 @@ public sealed class XamlAnalysisService
         document.Document.TextChanged += onTextChanged;
         _watched[document] = watch;
 
-        _ = AnalyseAsync(document);
+        AnalyseAsync(document).Forget();
     }
 
     private void Stop(OpenDocument document)

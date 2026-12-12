@@ -13,6 +13,7 @@ using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Lsp;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -94,7 +95,7 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
     {
         _timer.Stop();
         if (_documents.Active is { } document)
-            _ = UpdateAsync(document);
+            UpdateAsync(document).Forget();
         else
             Clear();
     }

@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using AXamlIDE.Services.Preview;
+using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.Services.Mcp;
 
@@ -36,7 +37,7 @@ public sealed partial class IdeMcpServer
     {
         if (ResolvePath(McpArguments.String(arguments, "path")) is not { } path)
             return McpToolResult.Error("Give the path of an .axaml file.");
-        if (!path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+        if (!FileKinds.IsAxaml(path))
             return McpToolResult.Error($"{Relative(path)} isn't an .axaml file.");
 
         var open = FindOpen(path);

@@ -54,7 +54,7 @@ public static class SolutionLoader
 
         void AddProject(string name, string relativePath)
         {
-            if (!relativePath.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
+            if (!FileKinds.IsProject(relativePath))
                 return;
 
             // .sln files (written on Windows) separate folders with '\', which isn't a separator on Linux/macOS.
@@ -80,7 +80,7 @@ public static class SolutionLoader
             foreach (var referencePath in references)
             {
                 var fullPath = Path.GetFullPath(referencePath);
-                if (!fullPath.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
+                if (!FileKinds.IsProject(fullPath)
                     || !File.Exists(fullPath)
                     || !projectPaths.Add(fullPath))
                     continue;

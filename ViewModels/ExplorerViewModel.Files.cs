@@ -366,7 +366,7 @@ public sealed partial class ExplorerViewModel
 
         Reopen(reopen, path, renamed);
         await UpdateProjectPathsAsync(path, renamed);
-        if (File.Exists(renamed + ".cs") && !File.Exists(path + ".cs") && renamed.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+        if (File.Exists(renamed + ".cs") && !File.Exists(path + ".cs") && FileKinds.IsAxaml(renamed))
             await UpdateProjectPathsAsync(path + ".cs", renamed + ".cs");   // the code-behind went with it
         if (node is not null)
             await ReloadAsync(node, select: renamed);
@@ -415,7 +415,7 @@ public sealed partial class ExplorerViewModel
             var start = type.SelectionRange;
             var replacements = LspHelpers.ParseWorkspaceEdit(
                 await client.RenameAsync(FileUris.FromPath(codeFile), start.StartLine, start.StartChar, newType));
-            foreach (var path in replacements.Keys.Where(path => !path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).ToList())
+            foreach (var path in replacements.Keys.Where(path => !FileKinds.IsCSharp(path)).ToList())
                 replacements.Remove(path);   // C# files only, as the editor's Rename
             var view = TypeFileRename.FileToRename(codeFile);
             foreach (var (path, xamlEdits) in await _edits.XamlTypeRenameEditsAsync(view != codeFile ? view : null, ns, oldType, newType))

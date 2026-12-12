@@ -58,6 +58,10 @@ public sealed class GitStatus
     public static readonly StringComparer PathComparer =
         OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
 
+    /// <summary><see cref="PathComparer"/> for StartsWith and the like.</summary>
+    public static readonly StringComparison PathComparison =
+        OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
     private readonly Dictionary<string, GitChange> _byPath;
     private readonly Dictionary<string, GitFileState> _folders;
     private readonly HashSet<string> _ignored;

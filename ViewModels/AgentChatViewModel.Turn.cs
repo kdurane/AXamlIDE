@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using AXamlIDE.Services.Agents;
 using CommunityToolkit.Mvvm.Input;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -68,7 +69,7 @@ public sealed partial class AgentChatViewModel
         if (IsTurnRunning || State != AgentChatState.Ready || !_queued.TryDequeue(out var next))
             return;
         next.Delivery = null;
-        _ = RunTurnAsync(next);
+        RunTurnAsync(next).Forget();
     }
 
     /// <summary>The agent stopped: what was queued for it isn't going to be sent (it's back in the box to send again).</summary>
@@ -237,7 +238,7 @@ public sealed partial class AgentChatViewModel
     {
         ClearConversation();
         if (State == AgentChatState.Ready)
-            _ = EnsureSessionAsync();   // the drop-downs for the new chat
+            EnsureSessionAsync().Forget();   // the drop-downs for the new chat
     }
 
     /// <summary>Close the session (it stays in the history) and empty the conversation.</summary>

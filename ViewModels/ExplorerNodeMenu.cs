@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.ViewModels;
 
@@ -23,7 +24,7 @@ public sealed class ExplorerNodeMenu
         // A project node in a solution; in an opened folder, projects are plain .csproj files.
         IsProject = NuGetManager.IsProject(node);
         CanBuild = IsProject
-                   || IsFile && node.FullPath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase);
+                   || IsFile && FileKinds.IsCSharp(node.FullPath);
 
         // Git acts on the file or folder; a project acts on its folder.
         GitPath = node.Kind switch

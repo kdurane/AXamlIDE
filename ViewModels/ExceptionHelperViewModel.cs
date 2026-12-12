@@ -8,6 +8,7 @@ using AXamlIDE.Services.Dialogs;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -68,7 +69,7 @@ public sealed partial class ExceptionHelperViewModel(
 
     /// <summary>Exception Settings: when the debugger breaks on exceptions (Settings > Debugging).</summary>
     [RelayCommand]
-    private void OpenExceptionSettings() => _ = dialogs.ShowSettingsAsync("Debugging", "Break when any exception is thrown");
+    private void OpenExceptionSettings() => dialogs.ShowSettingsAsync("Debugging", "Break when any exception is thrown").Forget();
 
     [RelayCommand]
     private void Close() => close();

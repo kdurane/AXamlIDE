@@ -1,11 +1,17 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
+using AXamlIDE.Messages;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Shell;
 using AXamlIDE.ViewModels;
 using Dock.Avalonia.Controls;
+using CommunityToolkit.Mvvm.Messaging;
 using Dock.Model.Core;
 
 namespace AXamlIDE.Views;
@@ -21,6 +27,7 @@ public partial class MainWindow : Window
     private SearchEverywhereWindow? _searchEverywhere;   // made on first use, then hidden and shown again
     private bool _exitConfirmed;    // the exit questions were answered: the next close goes through
     private bool _confirmingExit;   // they're being asked now
+    private WindowState _shownState = WindowState.Normal;   // what un-minimising goes back to (maximised stays maximised)
 
     /// <summary>
     /// For the XAML designer/previewer only: shows the layout with no services behind it.
@@ -33,7 +40,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Created by the DI container (see AppServices).</summary>
-    public MainWindow(MainWindowViewModel viewModel, KeyMap keyMap, FileChangeWatcher fileWatcher)
+    public MainWindow(MainWindowViewModel viewModel, KeyMap keyMap, FileChangeWatcher fileWatcher, IMessenger messenger)
     {
         InitializeComponent();
         _keyMap = keyMap;
@@ -101,6 +108,33 @@ public partial class MainWindow : Window
             viewModel.Run.SetWindowActive(true);
         };
         Deactivated += (_, _) => viewModel.Run.SetWindowActive(false);
+
+        PropertyChanged += (_, e) =>
+        {
+            if (e.Property == WindowStateProperty && WindowState != WindowState.Minimized)
+                _shownState = WindowState;
+        };
+        // The debugger stopped while you were in another program (often the one being debugged): come forward, as VS does.
+        messenger.Register<MainWindow, DebugSnapshotChangedMessage>(this, (window, message) =>
+        {
+            if (message.Snapshot is not null)
+                window.BringForward();
+        });
+    }
+
+    /// <summary>
+    /// Show the IDE over whatever is in front, unless one of its windows already has the focus: restore it if it's
+    /// minimised, then the platform's own Activate. No tricks on top: where the window manager refuses (KWin on
+    /// Wayland, through XWayland, today) it stays behind, and it starts working when the platform allows it.
+    /// </summary>
+    private void BringForward()
+    {
+        var windows = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows ?? [this];
+        if (windows.Any(window => window.IsActive))
+            return;
+        if (WindowState == WindowState.Minimized)
+            WindowState = _shownState;
+        Activate();
     }
 
     private void UpdateBoundsForDocking(DockLayoutViewModel docking)

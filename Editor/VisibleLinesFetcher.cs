@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Editor;
 
@@ -71,7 +72,7 @@ public sealed class VisibleLinesFetcher : IDisposable
         _timer.Tick += (_, _) =>
         {
             _timer.Stop();
-            _ = FetchAsync();
+            FetchAsync().Forget();
         };
 
         ctx.Attached += _ => Refresh();

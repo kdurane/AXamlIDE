@@ -15,6 +15,7 @@ using AXamlIDE.Editor.Snippets;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Snippets;
 using AXamlIDE.Views;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Editor.CodeCompletion;
 
@@ -172,7 +173,7 @@ public sealed class LspCompletionData(LspCompletionItem item, int editStartOffse
         }
 
         Insert(textArea, item, start, end);
-        _ = FinishAsync(textArea, before, start, end);
+        FinishAsync(textArea, before, start, end).Forget();
     }
 
     /// <summary>Picked before the server had filled the item in: add its other edits and run its command once it has.</summary>
@@ -246,7 +247,7 @@ public sealed class LspCompletionData(LspCompletionItem item, int editStartOffse
         if (RoslynCompletion.ComplexEdit(command) is { } complexEdit)
             ApplyComplexEdit(textArea, complexEdit);
         else if (RoslynCompletion.CommandName(command) is { } name)
-            _ = ExecuteAsync(name, RoslynCompletion.CommandArguments(command));
+            ExecuteAsync(name, RoslynCompletion.CommandArguments(command)).Forget();
     }
 
     private async Task ExecuteAsync(string name, JsonElement? arguments)

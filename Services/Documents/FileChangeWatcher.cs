@@ -19,10 +19,10 @@ public enum FileChange
 /// a formatter...), so an open tab can reload or warn. Subscribe with <see cref="Watch"/> and dispose the result
 /// when done; callbacks run on the UI thread.
 ///
-/// One non-recursive watcher per folder that holds a watched file (not one for the whole workspace, which on Linux
-/// costs an inotify watch for every bin/obj/.git folder too). Events are debounced, and a file is only reported
-/// when its size or write time really differs from what we last knew, so the several events one save fires
-/// become one, and our own saves (DocumentManager.Saved) aren't reported at all.
+/// Files inside the workspace are heard from <see cref="WorkspaceFileWatcher"/>; only a file outside it (opened from
+/// elsewhere) gets a watcher of its own: one non-recursive watcher per folder holding such files. Events are
+/// debounced, and a file is only reported when its size or write time really differs from what we last knew, so the
+/// several events one save fires become one, and our own saves (DocumentManager.Saved) aren't reported at all.
 /// </summary>
 public sealed class FileChangeWatcher : IDisposable
 {
@@ -32,9 +32,11 @@ public sealed class FileChangeWatcher : IDisposable
     private readonly Dictionary<string, FileSystemWatcher> _folders = new(GitStatus.PathComparer);
     private readonly HashSet<string> _pending = new(GitStatus.PathComparer);
     private readonly DispatcherTimer _timer;
+    private readonly WorkspaceFileWatcher _workspace;
 
-    public FileChangeWatcher(DocumentManager documents)
+    public FileChangeWatcher(DocumentManager documents, WorkspaceFileWatcher workspace)
     {
+        _workspace = workspace;
         _timer = new DispatcherTimer { Interval = Debounce };
         _timer.Tick += (_, _) =>
         {
@@ -44,6 +46,17 @@ public sealed class FileChangeWatcher : IDisposable
 
         // What we just wrote is the new "known" state, so the events our own save fires are ignored.
         documents.Saved += document => Accept(document.Path);
+
+        workspace.AnyChanged += (path, _) => Queue(path);
+        workspace.EventsMissed += CheckAll;
+        // The workspace's watcher stops and starts with the workspace: folders it now covers (or no longer does) swap
+        // their own watchers, and anything changed while nothing watched is caught up.
+        workspace.WorkspaceChanging += UpdateFolderWatchers;
+        workspace.RootFound += _ =>
+        {
+            UpdateFolderWatchers();
+            CheckAll();
+        };
     }
 
     /// <summary>
@@ -92,16 +105,32 @@ public sealed class FileChangeWatcher : IDisposable
         _files.Remove(path);
         _pending.Remove(path);
         var folder = Path.GetDirectoryName(path)!;
-        if (!_files.Keys.Any(other => GitStatus.PathComparer.Equals(Path.GetDirectoryName(other), folder))
-            && _folders.Remove(folder, out var watcher))
+        if (!_files.Keys.Any(other => GitStatus.PathComparer.Equals(Path.GetDirectoryName(other), folder)))
+            UnwatchFolder(folder);
+    }
+
+    // ------------------------------------------------------------- the folder watchers (files outside the workspace)
+
+    /// <summary>Give each watched file's folder its own watcher exactly when the workspace's watcher doesn't cover it.</summary>
+    private void UpdateFolderWatchers()
+    {
+        var folders = _files.Keys.Select(path => Path.GetDirectoryName(path)!).ToHashSet(GitStatus.PathComparer);
+        foreach (var folder in _folders.Keys.ToList())
+            if (_workspace.Covers(folder))
+                UnwatchFolder(folder);
+        foreach (var folder in folders)
+            WatchFolder(folder);
+    }
+
+    private void UnwatchFolder(string folder)
+    {
+        if (_folders.Remove(folder, out var watcher))
             watcher.Dispose();
     }
 
-    // ------------------------------------------------------------- the folder watchers
-
     private void WatchFolder(string folder)
     {
-        if (_folders.ContainsKey(folder) || !Directory.Exists(folder))
+        if (_folders.ContainsKey(folder) || !Directory.Exists(folder) || _workspace.Covers(folder))
             return;
 
         try
@@ -133,14 +162,17 @@ public sealed class FileChangeWatcher : IDisposable
     // Raised on a thread-pool thread.
     private void OnFileEvent(object sender, FileSystemEventArgs e) => Post(e.FullPath);
 
-    private void Post(string path) => Dispatcher.UIThread.Post(() =>
+    private void Post(string path) => Dispatcher.UIThread.Post(() => Queue(path));
+
+    /// <summary>Check the path shortly, if it's watched (the watchers report every file in their folders). UI thread.</summary>
+    private void Queue(string path)
     {
         if (!_files.ContainsKey(path))
-            return;   // another file in the same folder
+            return;
         _pending.Add(path);
         _timer.Stop();
         _timer.Start();
-    });
+    }
 
     private void RecheckFolder(string folder)
     {

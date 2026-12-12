@@ -8,6 +8,7 @@ using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -77,7 +78,7 @@ public sealed partial class TemplateUpdatesViewModel : ObservableObject
         if (_checkedAtStartup || !_settings.CheckTemplateUpdates)
             return;
         _checkedAtStartup = true;
-        _ = CheckLaterAsync();
+        CheckLaterAsync().Forget();
     }
 
     // A few seconds in, so dotnet and NuGet don't compete with opening the solution and starting the language server.

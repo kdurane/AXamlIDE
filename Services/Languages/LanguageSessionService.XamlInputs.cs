@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Services.Languages;
 
@@ -72,6 +73,6 @@ public sealed partial class LanguageSessionService
         _xamlChanged.Stop();
         foreach (var (document, connection) in _connections.ToArray())
             if (document.LanguageId == LanguageIds.CSharp && connection.Client.SupportsPullDiagnostics)
-                _ = PullDiagnosticsAsync(document);
+                PullDiagnosticsAsync(document).Forget();
     }
 }

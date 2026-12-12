@@ -89,9 +89,9 @@ public class ProjectTreeNode : INotifyPropertyChanged
     /// <summary>The icon (path data) for a file by its extension; also used by Add New Item's template list.</summary>
     public static string FileIcon(string path) => path switch
     {
-        _ when path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) => "Icon.AxamlFile",
+        _ when FileKinds.IsAxaml(path) => "Icon.AxamlFile",
         _ when path.EndsWith(".json", StringComparison.OrdinalIgnoreCase) => "Icon.CodeJson",
-        _ when path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) => "Icon.CSharp",
+        _ when FileKinds.IsCSharp(path) => "Icon.CSharp",
         _ when path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) => "Icon.FileDocumentOutline",
         _ when path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) => "Icon.CodeXml",
         _ => "Icon.FileOutline"
@@ -192,7 +192,7 @@ public class ProjectTreeNode : INotifyPropertyChanged
             .ToList();
         var byPath = files.ToDictionary(node => node.FullPath, StringComparer.OrdinalIgnoreCase);
         var codeBehindPaths = files
-            .Where(node => node.FullPath.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+            .Where(node => FileKinds.IsAxaml(node.FullPath))
             .Select(node => node.FullPath + ".cs")
             .Where(byPath.ContainsKey)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -203,7 +203,7 @@ public class ProjectTreeNode : INotifyPropertyChanged
                 continue;
 
             if (node.Kind == NodeKind.File
-                && node.FullPath.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase)
+                && FileKinds.IsAxaml(node.FullPath)
                 && byPath.TryGetValue(node.FullPath + ".cs", out var codeBehind))
                 node.Children.Add(codeBehind);
 

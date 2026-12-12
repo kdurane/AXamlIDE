@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Xaml;
+using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.Services.Mcp;
 
@@ -100,14 +101,14 @@ public sealed partial class IdeMcpServer
         if (point is null)
             return McpToolResult.Error(error!);
 
-        return point.Path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase)
+        return FileKinds.IsAxaml(point.Path)
             ? await InspectXamlAsync(point, ct)
             : await InspectCSharpAsync(point, ct);
     }
 
     private async Task<McpToolResult> InspectCSharpAsync(CodePoint point, CancellationToken ct)
     {
-        if (!point.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+        if (!FileKinds.IsCSharp(point.Path))
             return McpToolResult.Error("inspect_symbol reads .cs and .axaml files.");
         if (await CSharpClientAsync() is not { } client)
             return McpToolResult.Error(NoCSharpServer());
@@ -208,7 +209,7 @@ public sealed partial class IdeMcpServer
         var (point, error) = await PointAsync(arguments, ct);
         if (point is null)
             return McpToolResult.Error(error!);
-        if (!point.Path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+        if (!FileKinds.IsCSharp(point.Path))
             return McpToolResult.Error("find_references works from a .cs file (for a view-model property, point at its C# declaration).");
         if (await CSharpClientAsync() is not { SupportsReferences: true } client)
             return McpToolResult.Error(NoCSharpServer());

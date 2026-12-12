@@ -37,6 +37,7 @@ using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Settings;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Views;
 
@@ -170,7 +171,7 @@ public partial class EditorPaneView : UserControl,
 
 
         _breakpointMargin = new BreakpointMargin();
-        _breakpointMargin.SettingsRequested += (line, actions, inserted) => _ = EditBreakpointSettingsAsync(line, actions, inserted);
+        _breakpointMargin.SettingsRequested += (line, actions, inserted) => EditBreakpointSettingsAsync(line, actions, inserted).Forget();
         Editor.TextArea.LeftMargins.Insert(0, _breakpointMargin);
 
         _codeActions = new CodeActionController(_ctx, services.WorkspaceEdits); // inserts its margin at index 1
@@ -198,7 +199,7 @@ public partial class EditorPaneView : UserControl,
         _hover.GoToDefinition = offset =>
         {
             Editor.CaretOffset = offset;
-            _ = _navigation.GoToDefinitionAsync();
+            _navigation.GoToDefinitionAsync().Forget();
         };
         _folding = new FoldingController(_ctx);
         _ = new IndentationController(_ctx);
@@ -396,19 +397,19 @@ public partial class EditorPaneView : UserControl,
 
         switch (message.Action)
         {
-            case EditorAction.GoToDefinition: _ = _navigation.GoToDefinitionAsync(); break;
-            case EditorAction.FindReferences: _ = _navigation.FindReferencesAsync(); break;
-            case EditorAction.RenameSymbol: _ = _navigation.RenameSymbolAsync(); break;
-            case EditorAction.QuickOpen: _ = _navigation.QuickOpenAsync(); break;
-            case EditorAction.WorkspaceSymbols: _ = _navigation.SearchWorkspaceSymbolsAsync(); break;
-            case EditorAction.QuickActions: _ = _codeActions.ShowCodeActionsAsync(); break;
+            case EditorAction.GoToDefinition: _navigation.GoToDefinitionAsync().Forget(); break;
+            case EditorAction.FindReferences: _navigation.FindReferencesAsync().Forget(); break;
+            case EditorAction.RenameSymbol: _navigation.RenameSymbolAsync().Forget(); break;
+            case EditorAction.QuickOpen: _navigation.QuickOpenAsync().Forget(); break;
+            case EditorAction.WorkspaceSymbols: _navigation.SearchWorkspaceSymbolsAsync().Forget(); break;
+            case EditorAction.QuickActions: _codeActions.ShowCodeActionsAsync().Forget(); break;
             case EditorAction.SignatureHelp:
                 if (_ctx.Active is { } document)
-                    _ = _signatureHelp.RequestAsync(document, triggerCharacter: null);
+                    _signatureHelp.RequestAsync(document, triggerCharacter: null).Forget();
                 break;
             case EditorAction.Completion:
                 if (_ctx.Active is { } completionDocument && _ctx.Languages.ConnectionFor(completionDocument) is not null)
-                    _ = _completion.ShowCompletionAsync(completionDocument, triggerChar: null);
+                    _completion.ShowCompletionAsync(completionDocument, triggerChar: null).Forget();
                 break;
             case EditorAction.Undo: Editor.Undo(); break;
             case EditorAction.Redo: Editor.Redo(); break;
@@ -417,13 +418,13 @@ public partial class EditorPaneView : UserControl,
             case EditorAction.Paste: Editor.Paste(); break;
             case EditorAction.SelectAll: Editor.SelectAll(); break;
             case EditorAction.AddWatch: AddWatchAtCaret(); break;
-            case EditorAction.InsertSnippet: _ = _snippets.InsertFromListAsync(); break;
+            case EditorAction.InsertSnippet: _snippets.InsertFromListAsync().Forget(); break;
             case EditorAction.ToggleComment: _comments.Run(CommentMode.Toggle); break;
             case EditorAction.CommentSelection: _comments.Run(CommentMode.Comment); break;
             case EditorAction.UncommentSelection: _comments.Run(CommentMode.Uncomment); break;
             case EditorAction.Find: OpenSearchPanel(replace: false); break;
             case EditorAction.Replace: OpenSearchPanel(replace: true); break;
-            case EditorAction.GoToLine: _ = GoToLineAsync(); break;
+            case EditorAction.GoToLine: GoToLineAsync().Forget(); break;
             case EditorAction.NextChange: _gitPeek.Move(next: true); break;
             case EditorAction.PreviousChange: _gitPeek.Move(next: false); break;
             case EditorAction.RevertChange: _gitPeek.RevertAtCaret(); break;
@@ -562,7 +563,7 @@ public partial class EditorPaneView : UserControl,
 
     private void OnSetNextStatementClick(object? sender, RoutedEventArgs e) => _ctx.Messenger.Send(new SetNextStatementMessage());
 
-    private void OnInsertSnippetClick(object? sender, RoutedEventArgs e) => _ = _snippets.InsertFromListAsync();
+    private void OnInsertSnippetClick(object? sender, RoutedEventArgs e) => _snippets.InsertFromListAsync().Forget();
 
     private void OnToggleCommentClick(object? sender, RoutedEventArgs e) => _comments.Run(CommentMode.Toggle);
 
@@ -588,7 +589,7 @@ public partial class EditorPaneView : UserControl,
             _ctx.Messenger.Send(new AddWatchMessage(expression));
     }
 
-    private void OnRenameClick(object? sender, RoutedEventArgs e) => _ = _navigation.RenameSymbolAsync();
+    private void OnRenameClick(object? sender, RoutedEventArgs e) => _navigation.RenameSymbolAsync().Forget();
 
     private async void OnCodeActionsClick(object? sender, RoutedEventArgs e)
         => await _codeActions.ShowCodeActionsAsync();
@@ -596,7 +597,7 @@ public partial class EditorPaneView : UserControl,
     private void OnFormatClick(object? sender, RoutedEventArgs e)
     {
         if (_ctx.Active is { } document)
-            _ = _services.Languages.FormatDocumentAsync(document, reportUnchanged: true);
+            _services.Languages.FormatDocumentAsync(document, reportUnchanged: true).Forget();
     }
 
     // Pure view concerns, fine to stay in code-behind.

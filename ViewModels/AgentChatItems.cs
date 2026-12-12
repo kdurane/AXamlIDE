@@ -9,6 +9,7 @@ using AXamlIDE.Services.Git;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -462,6 +463,6 @@ public sealed partial class AgentSettingItem : ObservableObject
     partial void OnSelectedChanged(AcpChoice? value)
     {
         if (!_updating && value is not null)
-            _ = _owner.SetSettingAsync(Id, value.Value);
+            _owner.SetSettingAsync(Id, value.Value).Forget();
     }
 }

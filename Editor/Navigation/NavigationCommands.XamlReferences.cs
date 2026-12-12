@@ -7,6 +7,7 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Xaml;
+using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.Editor.Navigation;
 
@@ -92,7 +93,7 @@ public sealed partial class NavigationCommands
     {
         var uses = new List<LspLocation>();
         var files = (await ctx.Documents.GetWorkspaceFilesAsync())
-            .Where(path => path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase));
+            .Where(FileKinds.IsAxaml);
         foreach (var path in files)
         {
             var text = ctx.Documents.Find(path)?.Document.Text ?? (File.Exists(path) ? await File.ReadAllTextAsync(path) : null);
@@ -123,7 +124,7 @@ public sealed partial class NavigationCommands
         {
             foreach (var definition in await client.DefinitionAsync(document.Uri, line, character))
             {
-                if (FileUris.ToPath(definition.Uri) is not { } path || !path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+                if (FileUris.ToPath(definition.Uri) is not { } path || !FileKinds.IsCSharp(path))
                     continue;
                 var text = ctx.Documents.Find(path)?.Document.Text ?? (File.Exists(path) ? await File.ReadAllTextAsync(path) : null);
                 if (text is null)

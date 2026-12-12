@@ -14,6 +14,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Model.Core.Events;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -567,7 +568,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
 
         e.Cancel = true;
         var window = e.Window;
-        Dispatcher.UIThread.Post(() => _ = CloseWindowTabsAsync(window, layout));
+        Dispatcher.UIThread.Post(() => CloseWindowTabsAsync(window, layout).Forget());
     }
 
     private async Task CloseWindowTabsAsync(IDockWindow window, IRootDock layout)

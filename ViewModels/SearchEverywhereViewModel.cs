@@ -13,6 +13,7 @@ using AXamlIDE.Services.Search;
 using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -92,7 +93,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
         if (!IsOpen)
         {
             IsOpen = true;
-            _ = LoadFilesAsync();
+            LoadFilesAsync().Forget();
             Rebuild();
         }
         ShowRequested?.Invoke();
@@ -170,7 +171,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
     {
         _update?.Cancel();
         var cancellation = _update = new CancellationTokenSource();
-        _ = UpdateAsync(Query.Trim(), cancellation.Token);
+        UpdateAsync(Query.Trim(), cancellation.Token).Forget();
     }
 
     private async Task UpdateAsync(string query, CancellationToken ct)
@@ -305,7 +306,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
                 Icon = types ? "Icon.CodeBraces" : "Icon.CSharp",
                 Section = types ? "Types" : "Symbols",
                 Score = match.score,
-                Run = () => _ = GoToSymbolAsync(match.symbol)
+                Run = () => GoToSymbolAsync(match.symbol).Forget()
             });
     }
 

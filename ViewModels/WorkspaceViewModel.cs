@@ -9,6 +9,7 @@ using System.Xml;
 using Avalonia.Threading;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Git;
 using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Lsp;
@@ -39,14 +40,14 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     private bool _applyingDiskChanges;
 
     public WorkspaceViewModel(WorkspaceModel workspace, XamlLanguageService xaml, LanguageSessionService languages,
-        IMessenger messenger, GitStatusTracker git)
+        IMessenger messenger, WorkspaceFileWatcher disk)
     {
         _workspace = workspace;
         _xaml = xaml;
         _languages = languages;
         _messenger = messenger;
         messenger.RegisterAll(this);
-        git.FileAddedOrRemoved += OnFileAddedOrRemoved;
+        disk.FileAddedOrRemoved += OnFileAddedOrRemoved;
         _diskTimer.Tick += OnDiskTimerTick;
     }
 
@@ -54,6 +55,19 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     public ObservableCollection<ProjectTreeNode> Roots => _workspace.WorkspaceRoots;
 
     [ObservableProperty] public partial ProjectTreeNode? SelectedNode { get; set; }
+
+    /// <summary>The project of the explorer selection (or of the file selected), null when there isn't one or it can't be told.</summary>
+    public string? SelectedProjectPath()
+    {
+        try
+        {
+            return SelectedNode is { } node ? _workspace.ResolveProjectPath(node) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>True while a folder or solution is open.</summary>
     public bool IsOpen => Roots.Count > 0;
@@ -85,9 +99,9 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         PerfTimeline.Begin(PerfTimeline.Open, Path.GetFileName(Path.TrimEndingDirectorySeparator(path)));
         try
         {
-            if (RecentWorkspace.IsSolutionPath(path) && File.Exists(path))
+            if (FileKinds.IsSolution(path) && File.Exists(path))
                 await OpenSolutionAsync(path);
-            else if (RecentWorkspace.IsProjectPath(path) && File.Exists(path))
+            else if (FileKinds.IsProject(path) && File.Exists(path))
                 await OpenProjectAsync(path);
             else if (Directory.Exists(path))
                 OpenFolder(path);

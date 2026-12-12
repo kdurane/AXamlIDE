@@ -7,6 +7,7 @@ using AXamlIDE.Services.Debugging;
 using AXamlIDE.Services.Lsp;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -36,7 +37,7 @@ public partial class RunViewModel : IRecipient<RunToCursorMessage>
     {
         var command = message.Force ? ForceRunToCursorCommand : RunToCursorCommand;
         if (command.CanExecute(null))
-            _ = command.ExecuteAsync(null);
+            command.ExecuteAsync(null).Forget();
     }
 
     private async Task GoToCursorAsync(bool force)
@@ -90,6 +91,6 @@ public partial class RunViewModel : IRecipient<RunToCursorMessage>
             return;
         var paths = AllBreakpoints().Keys.Append(target.Path).Distinct(PathComparer);
         foreach (var path in paths)
-            _ = UpdateDebugBreakpointsAsync(session, path, BreakpointsFor(path));
+            UpdateDebugBreakpointsAsync(session, path, BreakpointsFor(path)).Forget();
     }
 }

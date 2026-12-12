@@ -8,6 +8,7 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -168,7 +169,7 @@ public sealed class WorkspaceSession
             ? state.Breakpoints.Select(b => (b.Path, new BreakpointInfo(b.Line, b.IsEnabled, b.Condition, b.HitCondition, b.LogMessage)))
             : []);
         _docking.ApplyLayout(state.Layout);
-        _ = _tree.RestoreExpandedAsync(state.ExpandedNodes);
+        _tree.RestoreExpandedAsync(state.ExpandedNodes).Forget();
         _run.RestoreStartup(state.StartupProject, state.Configuration);
 
         OpenDocument? active = null;

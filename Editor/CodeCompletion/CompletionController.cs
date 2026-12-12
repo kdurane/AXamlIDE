@@ -13,6 +13,7 @@ using AXamlIDE.Editor.Snippets;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Lsp;
 using static AXamlIDE.Editor.NameChars;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Editor.CodeCompletion;
 
@@ -105,7 +106,7 @@ public sealed class CompletionController
                             ? () => Dispatcher.UIThread.Post(() =>
                             {
                                 if (ReferenceEquals(doc, _ctx.Active))
-                                    _ = ShowCompletionAsync(doc, triggerChar: null);
+                                    ShowCompletionAsync(doc, triggerChar: null).Forget();
                             })
                             : null;
                         engineWindow.CompletionList.CompletionData.Add(

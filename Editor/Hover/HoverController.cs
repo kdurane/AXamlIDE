@@ -15,6 +15,7 @@ using AXamlIDE.Editor.CodeActions;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Editor.Hover;
 
@@ -369,7 +370,7 @@ public sealed class HoverController
             {
                 var header = string.Join(Environment.NewLine, content.Diagnostics.Select(diagnostic => diagnostic.Message));
                 Hide(resetOffset: true);
-                _ = _codeActions.ShowCodeActionsAsync(line, header);
+                _codeActions.ShowCodeActionsAsync(line, header).Forget();
             }
         : null;
 

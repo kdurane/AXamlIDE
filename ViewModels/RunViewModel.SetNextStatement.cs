@@ -4,6 +4,7 @@ using AXamlIDE.Messages;
 using AXamlIDE.Services.Lsp;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -45,6 +46,6 @@ public partial class RunViewModel : IRecipient<SetNextStatementMessage>
     public void Receive(SetNextStatementMessage message)
     {
         if (SetNextStatementCommand.CanExecute(null))
-            _ = SetNextStatementCommand.ExecuteAsync(null);
+            SetNextStatementCommand.ExecuteAsync(null).Forget();
     }
 }

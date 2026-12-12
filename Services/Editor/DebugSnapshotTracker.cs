@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using AXamlIDE.Messages;
 using AXamlIDE.Services.Debugging;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Services.Editor;
 
@@ -48,7 +49,7 @@ public sealed class DebugSnapshotTracker : IRecipient<DebugSnapshotChangedMessag
     public void Receive(DebugValuesEditedMessage message)
     {
         ValuesEdited?.Invoke();
-        _ = RefreshInlineValuesAsync();
+        RefreshInlineValuesAsync().Forget();
     }
 
     /// <summary>After an edit: the top frame's simple locals again (the stop's own list is what they were).</summary>

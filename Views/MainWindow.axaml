@@ -438,7 +438,7 @@
                             AutomationProperties.Name="Build"
                             Background="Transparent"
                             Command="{Binding Run.BuildCommand}"
-                            ToolTip.Tip="Build (Ctrl+Shift+B)">
+                            shell:KeyMap.ShortcutTip="Build">
                             <PathIcon
                                 Width="16"
                                 Height="16"

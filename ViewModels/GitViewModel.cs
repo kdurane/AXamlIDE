@@ -13,6 +13,7 @@ using AXamlIDE.Services.Git;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -181,7 +182,7 @@ public sealed partial class GitViewModel : ObservableObject
         CommitCommand.NotifyCanExecuteChanged();
         PrimaryActionCommand.NotifyCanExecuteChanged();
         GenerateCommitMessageCommand.NotifyCanExecuteChanged();
-        _ = LoadGraphAsync();
+        LoadGraphAsync().Forget();
     }
 
     /// <summary>Show the new list, unless it's the same as before (so a refresh that changed nothing keeps the selection).</summary>

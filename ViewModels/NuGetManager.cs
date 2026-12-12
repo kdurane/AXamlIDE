@@ -1,11 +1,10 @@
 using System;
-using System.IO;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.NuGet;
-using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.ViewModels;
 
@@ -16,7 +15,6 @@ namespace AXamlIDE.ViewModels;
 public sealed partial class NuGetManager(
     NuGetService nuget,
     DockLayoutViewModel docking,
-    WorkspaceModel workspace,
     WorkspaceViewModel explorer,
     RunViewModel run,
     IMessenger messenger)
@@ -33,17 +31,7 @@ public sealed partial class NuGetManager(
     [RelayCommand]
     private void ManagePackagesForCurrentProject()
     {
-        string? project;
-        try
-        {
-            project = explorer.SelectedNode is { } node ? workspace.ResolveProjectPath(node) : null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-        {
-            project = null;
-        }
-
-        if ((project ?? run.StartupProjectPath) is { } path)
+        if ((explorer.SelectedProjectPath() ?? run.StartupProjectPath) is { } path)
             Open(path);
         else
             messenger.Send(new StatusMessage("Select a project in the explorer (or choose a startup project) to manage its NuGet packages."));
@@ -57,5 +45,5 @@ public sealed partial class NuGetManager(
 
     public static bool IsProject(ProjectTreeNode node)
         => node.Kind == NodeKind.Project
-           || node.Kind == NodeKind.File && node.FullPath.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase);
+           || node.Kind == NodeKind.File && FileKinds.IsProject(node.FullPath);
 }

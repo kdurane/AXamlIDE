@@ -8,6 +8,7 @@ using AXamlIDE.Models;
 using AXamlIDE.RoslynExtension;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -102,7 +103,7 @@ public sealed partial class TestExplorerViewModel
             {
                 _scanAgain = false;
                 if (!IsBusy)
-                    _ = ScanAsync();
+                    ScanAsync().Forget();
             }
         }
     }
@@ -136,7 +137,7 @@ public sealed partial class TestExplorerViewModel
         if (_scanWhenLoaded && _servers.HasLoadedProjects(LanguageIds.CSharp))
         {
             _scanWhenLoaded = false;
-            _ = ShowTestsAsync();
+            ShowTestsAsync().Forget();
         }
     }
 
@@ -144,7 +145,7 @@ public sealed partial class TestExplorerViewModel
     private void OnDocumentSaved(OpenDocument document)
     {
         if (_shown && Path.GetExtension(document.Path).Equals(".cs", StringComparison.OrdinalIgnoreCase))
-            _ = ScanAsync();
+            ScanAsync().Forget();
     }
 
     /// <summary>Where the code says a test method is (file, 1-based line, 0-based column), if it was read from it.</summary>

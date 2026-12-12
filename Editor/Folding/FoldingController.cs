@@ -4,6 +4,7 @@ using System.Linq;
 using Avalonia.Threading;
 using AvaloniaEdit.Folding;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.Editor.Folding;
 
@@ -97,7 +98,7 @@ public sealed class FoldingController : IDisposable
         if (!ReferenceEquals(doc, _ctx.Active) || _foldingManager is null)
             return;
 
-        if (doc.Path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+        if (FileKinds.IsAxaml(doc.Path))
         {
             new XmlFoldingStrategy().UpdateFoldings(_foldingManager, doc.Document);
         }
@@ -153,6 +154,5 @@ public sealed class FoldingController : IDisposable
     }
 
     private static bool IsFoldableFile(string path)
-        => path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase)
-           || path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase);
+        => FileKinds.IsCode(path);
 }

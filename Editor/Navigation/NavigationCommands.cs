@@ -95,7 +95,7 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
     public async Task GoToDefinitionAsync()
     {
         if (ctx.Active is { } active
-            && active.Path.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase))
+            && FileKinds.IsAxaml(active.Path))
         {
             await GoToXamlDefinitionAsync(active);
             return;
@@ -164,10 +164,27 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
                 }
             }
 
-            var source = await ctx.Xaml.DecompileTypeAsync(document.Path, text, offset);
-            if (source is null)
+            // A URL xmlns (xmlns:nidea="https://...", mapped by [XmlnsDefinition]) or an element without a prefix: the
+            // compiled metadata says which type it is. Its source when the workspace has it, else decompiled.
+            if (await ctx.Xaml.GetNavigationTargetAsync(document.Path, text, offset) is not { } target)
             {
                 ctx.Status("No resolvable AXAML type at the caret.");
+                return;
+            }
+            var targetType = XamlTypeReference.FromFullName(target.TypeFullName, inTag: true);
+            if (targetType.ClrNamespace.Length > 0)
+            {
+                var (sourceClient, sources) = await XamlTypeSymbols.FindAsync(ctx.Languages, targetType, ctx.Documents.GetWorkspaceFilesAsync);
+                if (sources.Count > 0)
+                {
+                    await NavigateToLocationsAsync(sourceClient, "Go to Definition", sources);
+                    return;
+                }
+            }
+
+            if (await ctx.Xaml.DecompileAsync(target) is not { } source)
+            {
+                ctx.Status($"Couldn't decompile {target.TypeFullName}.");
                 return;
             }
 
@@ -320,7 +337,7 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
             var (line, character) = CurrentLspPosition();
             var edit = await client.RenameAsync(document.Uri, line, character, newName);
             var replacements = ParseWorkspaceEdit(edit);
-            foreach (var uri in replacements.Keys.Where(uri => !uri.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).ToList())
+            foreach (var uri in replacements.Keys.Where(uri => !FileKinds.IsCSharp(uri)).ToList())
                 replacements.Remove(uri);   // C# files only
             if (replacements.Count == 0)
             {
@@ -370,7 +387,7 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
         {
             foreach (var definition in await client.DefinitionAsync(document.Uri, line, character))
             {
-                if (FileUris.ToPath(definition.Uri) is not { } path || !path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+                if (FileUris.ToPath(definition.Uri) is not { } path || !FileKinds.IsCSharp(path))
                     continue;
                 var text = ctx.Documents.Find(path)?.Document.Text ?? (File.Exists(path) ? await File.ReadAllTextAsync(path) : null);
                 if (text is null)

@@ -11,6 +11,7 @@ using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -36,7 +37,7 @@ public sealed partial class PropertyRow(string name, string value, string descri
     partial void OnValueChanged(string value)
     {
         if (_constructed && _apply is not null)
-            _ = _apply(value);
+            _apply(value).Forget();
     }
 }
 

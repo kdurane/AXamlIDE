@@ -41,4 +41,17 @@ public sealed class XamlTypeReferenceTests
     [InlineData("""<TextBlock Text="Time: 1|0" />""")]      // a colon in plain text
     [InlineData("""<TextBlock Text="{Binding Na|me}" />""")]
     public void Ignores_what_is_not_a_CLR_type(string body) => Assert.Null(At(body));
+
+    [Theory]
+    [InlineData("NideaAvalonia.Behaviors.DataGridClickBehavior", "NideaAvalonia.Behaviors", "DataGridClickBehavior")]
+    [InlineData("Ns.Outer+Inner", "Ns", "Outer")]   // a nested type lives in its outer type's file
+    [InlineData("Ns.Items`1", "Ns", "Items")]
+    [InlineData("Global", "", "Global")]
+    public void A_compiled_full_name_becomes_a_reference(string fullName, string ns, string name)
+    {
+        var reference = XamlTypeReference.FromFullName(fullName, inTag: true);
+
+        Assert.Equal(ns, reference.ClrNamespace);
+        Assert.Equal(name, reference.Name);
+    }
 }

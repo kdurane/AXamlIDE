@@ -10,6 +10,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using AXamlIDE.ViewModels;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Views;
 
@@ -54,7 +55,7 @@ public partial class AgentChatView : UserControl
         if (IsPasteGesture(e))
         {
             e.Handled = true;   // the clipboard is read asynchronously; plain text is pasted after (PasteAsync)
-            _ = PasteAsync();
+            PasteAsync().Forget();
             return;
         }
 

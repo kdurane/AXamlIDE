@@ -11,6 +11,7 @@ using AXamlIDE.Services.Debugging;
 using AXamlIDE.Services.Running;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -78,7 +79,7 @@ public partial class RunViewModel
             if (_devicePolling is null)
             {
                 _devicePolling = new CancellationTokenSource();
-                _ = PollAndroidDevicesAsync(_devicePolling.Token);
+                PollAndroidDevicesAsync(_devicePolling.Token).Forget();
             }
             return;
         }
@@ -98,7 +99,7 @@ public partial class RunViewModel
         if (_ownedAdbServer is null || _devicePolling is not null || _androidSessions > 0)
             return;
         _adbShutdown = new CancellationTokenSource();
-        _ = ShutDownAdbAsync(IsAndroidStartup ? AdbIdleShutdownDelay : TimeSpan.Zero, _adbShutdown.Token);
+        ShutDownAdbAsync(IsAndroidStartup ? AdbIdleShutdownDelay : TimeSpan.Zero, _adbShutdown.Token).Forget();
     }
 
     private void CancelAdbShutdown()

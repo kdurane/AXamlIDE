@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using AXamlIDE.Shell;
 
 namespace AXamlIDE.Services.Preview;
 
@@ -32,7 +33,7 @@ public sealed class PreviewHookChannel : IDisposable
     public PreviewHookChannel()
     {
         _listener.Start(1);
-        _ = AcceptAsync();
+        AcceptAsync().Forget();
     }
 
     /// <summary>"port token", for the host's environment.</summary>
