@@ -279,6 +279,8 @@ public sealed class SolutionAnalysisService
             foreach (var report in answers.SelectMany(reports => reports))
                 if (report.Diagnostics.Count > 0 && FileUris.ToPath(report.Uri) is { } path)
                     found[path] = found.TryGetValue(path, out var earlier) ? [.. earlier, .. report.Diagnostics] : report.Diagnostics;
+            foreach (var (path, diagnostics) in await UnusedSymbolsAsync(client, ct))
+                found[path] = found.TryGetValue(path, out var earlier) ? [.. earlier, .. diagnostics] : diagnostics;
             finished = true;
         }
         catch (OperationCanceledException)
@@ -310,6 +312,26 @@ public sealed class SolutionAnalysisService
         if (_enabled && !ct.IsCancellationRequested)
             Poll(client);
         Publish();
+    }
+
+    /// <summary>
+    /// The run's unused public and internal code (<see cref="UnusedSymbolFindings"/>), from our extension in the server;
+    /// nothing when it isn't loaded. Names the workspace's XAML uses are dropped (Roslyn doesn't see XAML).
+    /// </summary>
+    private async Task<Dictionary<string, IReadOnlyList<LspDiagnostic>>> UnusedSymbolsAsync(LspClient client, CancellationToken ct)
+    {
+        var (extension, reason) = await RoslynExtensionClient.ForAsync(client);
+        if (extension is not { SupportsUnusedSymbols: true })
+        {
+            Debug.WriteLine($"[code analysis] no unused-code pass: {reason ?? "the extension is older"}");
+            return [];
+        }
+        Status("Running code analysis on the solution… looking for unused code");
+        var roots = _workspace.SearchRoots.ToList();   // the workspace folder and projects outside it
+        var xamlWords = Task.Run(() => UnusedSymbolFindings.XamlWords(roots), ct);
+        var response = await extension.UnusedSymbolsAsync(ct);
+        Debug.WriteLine($"[code analysis] unused code: {response.Files.Sum(f => f.Symbols.Count)} in {response.Checked} files, {response.Milliseconds} ms");
+        return UnusedSymbolFindings.ToDiagnostics(response, await xamlWords);
     }
 
     /// <summary>
@@ -401,7 +423,9 @@ public sealed class SolutionAnalysisService
         var errors = all.Count(diagnostic => diagnostic.Severity == LspDiagnosticSeverity.Error);
         var warnings = all.Count(diagnostic => diagnostic.Severity == LspDiagnosticSeverity.Warning);
         var messages = all.Count(diagnostic => diagnostic.Severity == LspDiagnosticSeverity.Information);
-        return $"Code analysis finished: {Count(errors, "error")}, {Count(warnings, "warning")} and {Count(messages, "message")} in files that aren't open.";
+        var unused = all.Count(diagnostic => LspHelpers.DiagnosticCode(diagnostic.Raw) == UnusedSymbolFindings.Code);
+        return $"Code analysis finished: {Count(errors, "error")}, {Count(warnings, "warning")} and {Count(messages, "message")} "
+               + $"({unused} unused {(unused == 1 ? "symbol" : "symbols")}) in files that aren't open.";
     }
 
     private static string Count(int count, string what) => $"{count} {what}{(count == 1 ? "" : "s")}";

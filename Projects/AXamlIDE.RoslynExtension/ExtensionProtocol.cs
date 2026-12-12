@@ -15,6 +15,7 @@ public static class ExtensionMessages
     public const string ProjectDiagnostics = "AXamlIDE.RoslynExtension.ProjectDiagnosticsHandler";
     public const string ProjectCompilationDiagnostics = "AXamlIDE.RoslynExtension.ProjectCompilationDiagnosticsHandler";
     public const string ProjectTests = "AXamlIDE.RoslynExtension.ProjectTestsHandler";
+    public const string UnusedSymbols = "AXamlIDE.RoslynExtension.UnusedSymbolsHandler";
 }
 
 /// <summary>
@@ -113,3 +114,32 @@ public sealed record TestMethodEntry(
     [property: JsonPropertyName("path")] string? Path,
     [property: JsonPropertyName("line")] int Line,
     [property: JsonPropertyName("column")] int Column);
+
+/// <summary>
+/// Ask for the solution's public and internal types and members that nothing in the solution uses (Roslyn's own
+/// IDE0051 covers private ones). Part of Analyze > Run Code Analysis on Solution: one pass over every file.
+/// <see cref="Projects"/> limits it to those project ids; empty for every project.
+/// </summary>
+public sealed record UnusedSymbolsRequest(
+    [property: JsonPropertyName("projects")] IReadOnlyList<string> Projects);
+
+/// <summary>The unused symbols by file; <see cref="Checked"/> files were read, in <see cref="Milliseconds"/>.</summary>
+public sealed record UnusedSymbolsResponse(
+    [property: JsonPropertyName("files")] IReadOnlyList<UnusedSymbolFile> Files,
+    [property: JsonPropertyName("checked")] int Checked,
+    [property: JsonPropertyName("milliseconds")] long Milliseconds);
+
+public sealed record UnusedSymbolFile(
+    [property: JsonPropertyName("path")] string Path,
+    [property: JsonPropertyName("symbols")] IReadOnlyList<UnusedSymbol> Symbols);
+
+/// <summary>
+/// One unused symbol: its <see cref="Name"/> as written, what it is (<see cref="Kind"/>: "class", "method",
+/// "property"...), how visible (<see cref="Accessibility"/>: "public", "internal"...), and where its name is.
+/// </summary>
+public sealed record UnusedSymbol(
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("accessibility")] string Accessibility,
+    [property: JsonPropertyName("containingType")] string? ContainingType,
+    [property: JsonPropertyName("range")] ExtensionRange Range);

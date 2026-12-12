@@ -29,14 +29,18 @@ public sealed class RoslynExtensionClient
     // Each server's loading of it, shared by everything that uses it (it's loaded into a server once).
     private static readonly ConditionalWeakTable<LspClient, Task<(RoslynExtensionClient? Extension, string? Reason)>> Loaded = new();
 
-    private RoslynExtensionClient(LspClient client, bool supportsTests)
+    private RoslynExtensionClient(LspClient client, bool supportsTests, bool supportsUnusedSymbols)
     {
         _client = client;
         SupportsTests = supportsTests;
+        SupportsUnusedSymbols = supportsUnusedSymbols;
     }
 
     /// <summary>It answers <see cref="TestsAsync"/> (an extension built before that was added doesn't).</summary>
     public bool SupportsTests { get; }
+
+    /// <summary>It answers <see cref="UnusedSymbolsAsync"/>.</summary>
+    public bool SupportsUnusedSymbols { get; }
 
     /// <summary>The extension in this server: loaded the first time it's asked for, then the same answer for everyone.</summary>
     public static Task<(RoslynExtensionClient? Extension, string? Reason)> ForAsync(LspClient client)
@@ -65,7 +69,8 @@ public sealed class RoslynExtensionClient
         string[] needed = [ExtensionMessages.Projects, ExtensionMessages.ProjectDiagnostics, ExtensionMessages.ProjectCompilationDiagnostics];
         var missing = needed.Except(handlers).ToList();
         return missing.Count == 0
-            ? (new RoslynExtensionClient(client, handlers.Contains(ExtensionMessages.ProjectTests)), null)
+            ? (new RoslynExtensionClient(client, handlers.Contains(ExtensionMessages.ProjectTests),
+                handlers.Contains(ExtensionMessages.UnusedSymbols)), null)
             : (null, $"the server didn't register {string.Join(", ", missing)} (built empty, or its extension API changed)");
     }
 
@@ -91,6 +96,14 @@ public sealed class RoslynExtensionClient
         var json = await _client.DispatchExtensionMessageAsync(ExtensionMessages.ProjectTests,
             JsonSerializer.Serialize(new ProjectTestsRequest(projectId)), ct);
         return JsonSerializer.Deserialize<ProjectTestsResponse>(json) is { Found: true } response ? response : null;
+    }
+
+    /// <summary>The solution's public and internal types and members nothing in it uses (one pass over every file).</summary>
+    public async Task<UnusedSymbolsResponse> UnusedSymbolsAsync(CancellationToken ct)
+    {
+        var json = await _client.DispatchExtensionMessageAsync(ExtensionMessages.UnusedSymbols,
+            JsonSerializer.Serialize(new UnusedSymbolsRequest([])), ct);
+        return JsonSerializer.Deserialize<UnusedSymbolsResponse>(json) ?? new UnusedSymbolsResponse([], 0, 0);
     }
 
     private async Task<RoslynProjectDiagnostics?> DiagnosticsAsync(string message, string projectId, CancellationToken ct)
