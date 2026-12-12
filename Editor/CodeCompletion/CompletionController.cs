@@ -57,6 +57,15 @@ public sealed class CompletionController
         if (_completionWindow is not { } window || string.IsNullOrEmpty(e.Text) || IsNameChar(e.Text[0]) || e.Text == "}")
             return;
 
+        // Nothing typed into the list (it opened on a trigger, or what was typed was deleted again): a character
+        // that isn't part of a name is just typed, as in VS Code. Otherwise "p", Backspace, "{" would put in the
+        // first "p" item, and "</" straight after the "<" list would put in its first element.
+        if (_ctx.Editor.CaretOffset <= window.StartOffset)
+        {
+            window.Close();
+            return;
+        }
+
         // A snippet only goes in with Tab or Enter, as in Visual Studio: typing anything else just carries on typing.
         if (window.CompletionList.SelectedItem is SnippetCompletionData)
             window.Close();

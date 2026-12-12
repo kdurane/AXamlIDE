@@ -53,7 +53,9 @@ public sealed class SnippetLibrary(string userFolder)
                 // Your {{languageId}} snippets, in VS Code's format (snippets copied from VS Code work as they are).
                 // Type the prefix and press Tab, or pick it from the completion list. In the body: $1, $2... are the
                 // fields Tab moves through, ${1:name} gives one a default, the same number twice types in both
-                // places, $0 is where the caret ends, $TM_SELECTED_TEXT is the selection (Insert Snippet, Ctrl+J).
+                // places, $0 is where the caret ends, $TM_SELECTED_TEXT is the selection (Insert Snippet, Ctrl+J),
+                // $CLIPBOARD the clipboard's text. ${2/(.*)/${1:/capitalize}/} is field 2 changed as it's typed
+                // (also /upcase, /downcase, /camelcase, /pascalcase; ${1:+if set} ${1:-if not}).
                 // A snippet here replaces a built-in one with the same prefix.
                 //
                 // "Notify property": {

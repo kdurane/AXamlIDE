@@ -229,6 +229,61 @@ public class XamlCompletionEngineTests(AvaloniaMetadataFixture fixture) : IClass
         Assert.Equal("AXamlIDE.Tests.BindingPathTestViewModelBase", resolved.Value.Property.DeclaringType?.FullName);
     }
 
+    // The ancestor's x:DataType is BindingPathTestViewModel (Rows); the element's own is BindingPathTestRow (Title).
+    private const string AncestorBody =
+        "<StackPanel x:DataType=\"local:BindingPathTestViewModel\"><TextBlock x:DataType=\"local:BindingPathTestRow\" Text=\"{Binding DataContext.|, RelativeSource={RelativeSource AncestorType=StackPanel}}\"/></StackPanel>";
+
+    [Fact]
+    public void Relative_source_ancestor_completes_from_the_ancestors_data_type()
+    {
+        var text = Root + AncestorBody.Replace("|", "");
+        var caret = Root.Length + AncestorBody.IndexOf('|');
+        var items = new Engine().GetCompletions(fixture.Metadata, text, caret, "AXamlIDE.Tests")?.Completions.Select(c => c.DisplayText).ToList() ?? [];
+
+        Assert.Contains("Rows", items);
+        Assert.DoesNotContain("Title", items);
+    }
+
+    [Fact]
+    public void Relative_source_self_completes_the_elements_own_properties()
+    {
+        const string body = "<TextBlock Text=\"{Binding Fo|, RelativeSource={RelativeSource Self}}\"/>";
+        var text = Root + body.Replace("|", "");
+        var caret = Root.Length + body.IndexOf('|');
+        var items = new Engine().GetCompletions(fixture.Metadata, text, caret, "AXamlIDE.Tests")?.Completions.Select(c => c.DisplayText).ToList() ?? [];
+
+        Assert.Contains("FontSize", items);
+    }
+
+    [Fact]
+    public void Relative_source_ancestor_resolves_a_data_context_property()
+    {
+        var body = AncestorBody.Replace("DataContext.|", "DataContext.Rows");
+        var text = Root + body;
+        var offset = text.IndexOf("Rows", System.StringComparison.Ordinal) + 1;
+        var engine = new Engine();
+        engine.GetCompletions(fixture.Metadata, text, offset, "AXamlIDE.Tests");
+        var parser = AXamlIDE.CompletionEngine.Parsing.XmlParser.Parse(text.AsMemory(0, offset));
+
+        var resolved = engine.ResolveBindingPathSegment(parser, "$parent[StackPanel].DataContext.Rows", 2);
+
+        Assert.NotNull(resolved);
+        Assert.Equal("AXamlIDE.Tests.BindingPathTestViewModel", resolved.Value.Owner.FullName);
+    }
+
+    [Theory]
+    [InlineData("<Button><PathIcon Foreground=\"{Binding Fo|, RelativeSource={RelativeSource AncestorType=Button}}\" /></Button>", "Foreground")]
+    [InlineData("<Button><PathIcon Foreground=\"{Binding Foreground, RelativeSource={RelativeSource AncestorType=Butt|}}\" /></Button>", "Button")]
+    [InlineData("<Button><PathIcon Foreground=\"{Binding Foreground, RelativeSource={RelativeSource Mode=|}}\" /></Button>", "FindAncestor")]
+    public void Relative_source_completes_its_path_and_arguments(string body, string expected)
+    {
+        var text = Root + body.Replace("|", "");
+        var caret = Root.Length + body.IndexOf('|');
+        var items = new Engine().GetCompletions(fixture.Metadata, text, caret, "AXamlIDE.Tests")?.Completions.Select(c => c.DisplayText).ToList() ?? [];
+
+        Assert.Contains(expected, items);
+    }
+
     [Fact]
     public void Class_directive_only_on_the_root()
         => Assert.DoesNotContain("x:Class", Complete("<Button x:C").Items);

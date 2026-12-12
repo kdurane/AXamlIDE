@@ -187,7 +187,9 @@ public sealed class XamlCompletionService
         {
             if (ResolveBinding(targetAssembly, bundle, text, binding) is not { } target)
                 return null;
-            bundle.Documentation.TryGetValue($"P:{target.OwnerFullName}.{target.Property}", out var bindingSummary);
+            // The documentation is on the class that declares the property (Foreground: TemplatedControl, not Button).
+            if (!bundle.Documentation.TryGetValue($"P:{target.DeclaringFullName}.{target.Property}", out var bindingSummary))
+                bundle.Documentation.TryGetValue($"P:{target.OwnerFullName}.{target.Property}", out bindingSummary);
             var bindingSignature = target.PropertyType is null
                 ? $"{target.Owner}.{target.Property}"
                 : $"{target.Owner}.{target.Property} : {target.PropertyType}";

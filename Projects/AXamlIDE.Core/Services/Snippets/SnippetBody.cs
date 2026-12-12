@@ -12,19 +12,26 @@ public sealed record SnippetText(string Text) : SnippetPart;
 
 /// <summary>
 /// A tab stop: $1, ${1:default}, ${1|one,two|} (the first choice). Every occurrence of one index is the same field:
-/// the first is typed in, the others follow it.
+/// the first is typed in, the others follow it; ${1/pattern/format/} follows it changed by <see cref="Transform"/>.
 /// </summary>
-public sealed record SnippetField(int Index, string Default) : SnippetPart;
+public sealed record SnippetField(int Index, string Default, SnippetTransform? Transform = null) : SnippetPart;
 
 /// <summary>$0: where the caret ends up when the fields are done.</summary>
 public sealed record SnippetEnd : SnippetPart;
 
-/// <summary>A variable such as $TM_SELECTED_TEXT or ${TM_FILENAME_BASE:default}, filled in when inserted.</summary>
-public sealed record SnippetVariable(string Name, string Default) : SnippetPart;
+/// <summary>
+/// A variable such as $TM_SELECTED_TEXT or ${TM_FILENAME_BASE:default}, filled in when inserted; with
+/// ${TM_FILENAME/pattern/format/} its value changed by <see cref="Transform"/>.
+/// </summary>
+public sealed record SnippetVariable(string Name, string Default, SnippetTransform? Transform = null) : SnippetPart
+{
+    /// <summary>The variable's text: its value (else the default), transformed when it has a transform.</summary>
+    public string Text(string? value) => Transform is { } transform ? transform.Apply(value ?? Default) : value ?? Default;
+}
 
 /// <summary>
 /// Parses a snippet body in VS Code's syntax (the LSP snippet grammar): $1, ${1:text}, ${1|a,b|}, $0, $NAME,
-/// ${NAME:default}; \$, \} and \\ escape. A placeholder inside a placeholder becomes part of the outer default.
+/// ${NAME:default}, transforms ${1/pattern/format/options} and ${NAME/pattern/format/options}; \$, \} and \\ escape. A placeholder inside a placeholder becomes part of the outer default.
 /// </summary>
 public static class SnippetBody
 {
@@ -78,7 +85,7 @@ public static class SnippetBody
             {
                 case SnippetText plain: text.Append(plain.Text); break;
                 case SnippetField field: firstField ??= text.Length; text.Append(field.Default); break;
-                case SnippetVariable variable: text.Append(variable.Default); break;
+                case SnippetVariable variable: text.Append(variable.Text(null)); break;
                 case SnippetEnd: end ??= text.Length; break;
             }
         return (text.ToString(), end ?? firstField);
@@ -93,7 +100,7 @@ public static class SnippetBody
             {
                 SnippetText text => text.Text,
                 SnippetField field => field.Default,
-                SnippetVariable variable => variables?.Invoke(variable.Name) ?? variable.Default,
+                SnippetVariable variable => variable.Text(variables?.Invoke(variable.Name)),
                 _ => ""
             });
         return preview.ToString();
@@ -145,14 +152,20 @@ public static class SnippetBody
                 return Stop(index, Preview(rest[1..], variables));
             if (rest[0] == '|' && rest.EndsWith('|'))
                 return Stop(index, rest[1..^1].Split(',')[0]);
+            if (index > 0 && SnippetTransform.Parse(rest) is { } transform)
+                return new SnippetField(index, "", transform);
             return Stop(index, "");
         }
 
         while (nameEnd < inner.Length && IsNameChar(inner[nameEnd]))
             nameEnd++;
         var name = inner[..nameEnd];
+        if (name.Length == 0)
+            return null;
+        if (nameEnd < inner.Length && inner[nameEnd] == '/')
+            return new SnippetVariable(name, "", SnippetTransform.Parse(inner[nameEnd..]));
         var fallback = nameEnd < inner.Length && inner[nameEnd] == ':' ? Preview(inner[(nameEnd + 1)..], variables) : "";
-        return name.Length == 0 ? null : new SnippetVariable(name, fallback);
+        return new SnippetVariable(name, fallback);
     }
 
     private static SnippetPart Stop(int index, string text) => index == 0 ? new SnippetEnd() : new SnippetField(index, text);

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using AXamlIDE.CompletionEngine.Completion;
 using AXamlIDE.Services.Xaml;
@@ -120,7 +121,35 @@ public sealed class BindingPathLocatorSyntaxTests
         var found = At("""Text="{Binding Te|xt, ElementName=Search}" """);
 
         Assert.NotNull(found);
-        Assert.Equal("Search", found.ElementName);
+        Assert.Equal("#Search", found.Source);
         Assert.Equal(("#Search.Text", 1), found.Resolvable);
+    }
+
+    [Theory]
+    [InlineData("{Binding Da|taContext.Save, RelativeSource={RelativeSource AncestorType=Window}}", "$parent[Window].DataContext.Save")]
+    [InlineData("{Binding Da|taContext.Save, RelativeSource={RelativeSource AncestorType={x:Type vm:Shell}}}", "$parent[vm:Shell].DataContext.Save")]
+    [InlineData("{Binding Da|taContext, RelativeSource={RelativeSource FindAncestor, AncestorType=Border, AncestorLevel=2}}", "$parent[Border;1].DataContext")]
+    [InlineData("{Binding Bo|unds, RelativeSource={RelativeSource Self}}", "$self.Bounds")]
+    [InlineData("{Binding Bo|unds, RelativeSource={RelativeSource Mode=Self}}", "$self.Bounds")]
+    [InlineData("{Binding Ba|ckground, RelativeSource={RelativeSource TemplatedParent}}", "$templatedParent.Background")]
+    [InlineData("{Binding Va|lue, RelativeSource={RelativeSource PreviousData}}", "$none.Value")]
+    [InlineData("{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=Ti|tle}", "$parent[Window].Title")]
+    public void Relative_source_starts_the_path_where_it_says(string binding, string resolvable)
+    {
+        var found = At($"Text=\"{binding}\" ");
+
+        Assert.NotNull(found);
+        Assert.Equal(resolvable, found.Resolvable.Path);
+    }
+
+    [Theory]
+    [InlineData("Text=\"{Binding Da", null)]
+    [InlineData("Text=\"{Binding Da, RelativeSource={RelativeSource AncestorType=Window}}\"", "$parent[Window]")]
+    [InlineData("Text=\"{Binding , ElementName=box}\"", "#box")]
+    [InlineData("Text=\"{StaticResource Da, ElementName=box}\"", null)]
+    public void Source_at_the_caret_for_completion(string text, string? source)
+    {
+        var caret = text.IndexOf("Da", StringComparison.Ordinal) is var at and >= 0 ? at + 2 : text.IndexOf(" ,", StringComparison.Ordinal);
+        Assert.Equal(source, AXamlIDE.CompletionEngine.Completion.BindingSourceSyntax.SourceAt(text, caret));
     }
 }

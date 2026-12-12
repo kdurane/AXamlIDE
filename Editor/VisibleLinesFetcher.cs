@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -30,7 +31,10 @@ public readonly record struct LineSpan(int First, int Last)
 ///   - when scrolling shows lines outside the ones last asked about;
 ///   - when the server says its answers changed (<see cref="Refresh"/>), or has finished loading its projects (until
 ///     then it answers with nothing).
-/// An answer is thrown away if the text changed or another request started while it was on its way.
+/// Typing doesn't throw away an answer on its way: when it arrives it's shown moved through the edits made since it
+/// was asked (the edits are handed to the show action, which moves each item with TextChangeHistory.Map and drops
+/// the ones an edit touched), as diagnostics are, and a fresh request follows once typing stops. An answer is thrown
+/// away when a newer request has started, or the edits since are too many to follow.
 /// </summary>
 public sealed class VisibleLinesFetcher : IDisposable
 {
@@ -38,7 +42,7 @@ public sealed class VisibleLinesFetcher : IDisposable
 
     private readonly EditorContext _ctx;
     private readonly Func<LspClient, bool> _supported;
-    private readonly Func<LspClient, OpenDocument, LspRange, CancellationToken, Task<Action?>> _fetch;
+    private readonly Func<LspClient, OpenDocument, LspRange, CancellationToken, Task<Action<IReadOnlyList<ContentChange>>?>> _fetch;
     private readonly DispatcherTimer _timer;
     private readonly TimeSpan _typingDelay;
     private CancellationTokenSource _cts = new();
@@ -48,14 +52,15 @@ public sealed class VisibleLinesFetcher : IDisposable
 
     /// <param name="supported">Whether a server can answer (its capability).</param>
     /// <param name="fetch">
-    /// Asks the server about the lines and returns how to show the answer (or null for nothing to show). It runs only
-    /// if the answer is still current when it arrives.
+    /// Asks the server about the lines and returns how to show the answer (or null for nothing to show). Showing gets
+    /// the edits made since the server was asked, oldest first (none when the answer is current), to move its
+    /// positions through (TextChangeHistory.Map).
     /// </param>
     public VisibleLinesFetcher(
         EditorContext ctx,
         TimeSpan typingDelay,
         Func<LspClient, bool> supported,
-        Func<LspClient, OpenDocument, LspRange, CancellationToken, Task<Action?>> fetch)
+        Func<LspClient, OpenDocument, LspRange, CancellationToken, Task<Action<IReadOnlyList<ContentChange>>?>> fetch)
     {
         _ctx = ctx;
         _typingDelay = typingDelay;
@@ -73,7 +78,8 @@ public sealed class VisibleLinesFetcher : IDisposable
         ctx.Detaching += _ => Cancel();
         ctx.TextChanged += _ =>
         {
-            Cancel();
+            // A request on its way still comes in (moved through the edits); ask afresh once typing stops.
+            _covered = null;
             Schedule(_typingDelay);
         };
         ctx.Languages.ClientAttached += OnClientAttached;
@@ -135,8 +141,8 @@ public sealed class VisibleLinesFetcher : IDisposable
 
         WatchProjectLoading(client);
         sync.Flush();   // the server has to see what's on screen
-        var version = document.Document.Version;
-        Action? show;
+        var sentVersion = sync.Version;   // what the server answers about
+        Action<IReadOnlyList<ContentChange>>? show;
         _fetching = true;
         try
         {
@@ -158,11 +164,13 @@ public sealed class VisibleLinesFetcher : IDisposable
         }
 
         if (ct.IsCancellationRequested || !ReferenceEquals(document, _ctx.Active)
-            || document.Document.Version is not { } now || !now.BelongsToSameDocumentAs(version) || now.CompareAge(version) != 0)
-            return;   // out of date: the next request is on its way
+            || !ReferenceEquals(_ctx.Languages.ConnectionFor(document)?.Sync, sync)
+            || sync.History.ChangesSince(sentVersion) is not { } changes)
+            return;   // a newer request has started, or the edits since can't be followed
 
-        show?.Invoke();
-        _covered = wanted;
+        show?.Invoke(changes);
+        if (changes.Count == 0)
+            _covered = wanted;   // current: no need to ask again until scrolling or typing
     }
 
     private void WatchProjectLoading(LspClient client)

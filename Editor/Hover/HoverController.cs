@@ -291,6 +291,8 @@ public sealed class HoverController
             var location = document.Document.GetLocation(offset);
             if (await client.HoverAsync(document.Uri, location.Line - 1, location.Column - 1, cancellationToken) is not { } hover)
                 return (null, null, null, null);
+            if (await WrittenCommandHoverAsync(client, document, offset, location.Line - 1, location.Column - 1, cancellationToken) is { } written)
+                hover = written with { Range = hover.Range };
 
             var (codeSignature, docs, codeLanguage) = Read(hover.IsMarkdown, hover.Text);
             (int, int)? range = hover.Range is { } r
@@ -307,6 +309,38 @@ public sealed class HoverController
             Debug.WriteLine($"[{document.LanguageId} hover] {ex}");
             return (null, null, null, null);
         }
+    }
+
+    /// <summary>
+    /// On a CommunityToolkit.Mvvm command (SaveCommand), which only exists in generated code: the hover of the
+    /// [RelayCommand] method it was made from, which says what it does. Not with Settings > Text Editor > "Go to
+    /// source-generated code" on, and not for anything else (an [ObservableProperty]'s generated property hovers fine).
+    /// </summary>
+    private async System.Threading.Tasks.Task<LspHover?> WrittenCommandHoverAsync(
+        LspClient client, OpenDocument document, int offset, int line, int character, CancellationToken cancellationToken)
+    {
+        if (_ctx.Settings.Features.NavigateToGeneratedCode)
+            return null;
+        var name = WordAt(document.Document.Text, offset);
+        if (!name.EndsWith("Command", StringComparison.Ordinal) || name == "Command")
+            return null;
+        var definitions = await client.DefinitionAsync(document.Uri, line, character);
+        if (definitions.Count == 0 || !definitions.All(definition => LspHelpers.IsGeneratedCode(definition.Uri)))
+            return null;
+        if ((await GeneratedCodeSource.WrittenSourceAsync(client, definitions[0], name)).FirstOrDefault() is not { } method)
+            return null;
+        return await client.HoverAsync(method.Uri, method.Range.StartLine, method.Range.StartChar, cancellationToken);
+    }
+
+    private static string WordAt(string text, int offset)
+    {
+        var start = Math.Clamp(offset, 0, text.Length);
+        var end = start;
+        while (start > 0 && (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] == '_'))
+            start--;
+        while (end < text.Length && (char.IsLetterOrDigit(text[end]) || text[end] == '_'))
+            end++;
+        return text[start..end];
     }
 
     private static (string? Signature, IReadOnlyList<DocRun>? Documentation, string? Language) Read(bool isMarkdown, string text)

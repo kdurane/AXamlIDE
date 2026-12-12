@@ -14,7 +14,8 @@ namespace AXamlIDE.Editor.Highlighting;
 /// is a class or that count is a parameter; the language server can (textDocument/semanticTokens).
 ///
 /// Only the lines on screen are asked about, a moment after typing stops (see <see cref="VisibleLinesFetcher"/>);
-/// until the answer comes, edited text keeps TextMate's colours.
+/// an answer that arrives after more typing is moved through the edits, and names an edit touched keep TextMate's
+/// colours until the next answer.
 /// </summary>
 public sealed class SemanticHighlightController : IDisposable
 {
@@ -57,11 +58,27 @@ public sealed class SemanticHighlightController : IDisposable
         _fetcher.Refresh();
     }
 
-    private async Task<Action?> FetchAsync(LspClient client, OpenDocument document, LspRange range, CancellationToken ct)
+    private async Task<Action<IReadOnlyList<ContentChange>>?> FetchAsync(LspClient client, OpenDocument document, LspRange range, CancellationToken ct)
     {
         WatchRefresh(client);
         var tokens = await client.SemanticTokensAsync(document.Uri, range, ct);
-        return () => Show(document, tokens);
+        return changes => Show(document, MoveThrough(tokens, changes));
+    }
+
+    /// <summary>Tokens worked out before <paramref name="changes"/>, moved through them; ones an edit touched go.</summary>
+    private static IReadOnlyList<LspSemanticToken> MoveThrough(IReadOnlyList<LspSemanticToken> tokens, IReadOnlyList<ContentChange> changes)
+    {
+        if (changes.Count == 0)
+            return tokens;
+        var moved = new List<LspSemanticToken>(tokens.Count);
+        foreach (var token in tokens)
+        {
+            // A token is on one line, so its end is Length further along it.
+            if (TextChangeHistory.Map((token.Line, token.Character, token.Line, token.Character + token.Length), changes)
+                is { } range && range.StartLine == range.EndLine)
+                moved.Add(token with { Line = range.StartLine, Character = range.StartChar });
+        }
+        return moved;
     }
 
     private void Show(OpenDocument document, IReadOnlyList<LspSemanticToken> tokens)

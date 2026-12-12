@@ -176,6 +176,7 @@ public class CompletionEngine
 
     // The document and project of the current GetCompletions call (the engine isn't thread-safe: callers lock).
     private string _fullText = "";
+    private int _caret;   // where GetCompletions was asked (a binding's ElementName= / RelativeSource= is found around it)
     private XamlProjectInfo _project = XamlProjectInfo.Empty;
 
     private static readonly string[] DataTypeAttributes = ["x:DataType", "DataType"];
@@ -224,6 +225,7 @@ public class CompletionEngine
     public CompletionSet? GetCompletions(Metadata metadata, string fullText, int pos, string? currentAssemblyName = null, XamlProjectInfo? project = null)
     {
         _fullText = fullText;
+        _caret = pos;
         _project = project ?? XamlProjectInfo.Empty;
         var textToCursor = fullText[..pos];
         Helper.SetMetadata(metadata, textToCursor, currentAssemblyName);
@@ -918,6 +920,10 @@ public class CompletionEngine
         IEnumerable<Completion> forProperties(string? filterType, string? filter, Func<string, string>? fmtInsertText = null)
                 => ForPropertiesFromType(Helper.LookupType(filterType ?? ""), filter, fmtInsertText);
 
+        // ElementName= / RelativeSource= on the binding: the path starts there, as if written "#box." / "$parent[Window].".
+        if (BindingSourceSyntax.SourceAt(fullText ?? _fullText, _caret) is { } source)
+            entered = $"{source}.{entered}";
+
         if (string.IsNullOrEmpty(entered))
             return forProperties(DataTypeName(state), entered);
 
@@ -995,6 +1001,9 @@ public class CompletionEngine
         string? type;
         int i;
         var first = segments[0].Name;
+        // The element the path starts at, as levels up from the current one ($self 0, $parent 1...): its x:DataType
+        // (or an ancestor's) is what a DataContext segment holds. Null: the current element's.
+        int? sourceLevel = null;
 
         if (first.StartsWith('$'))
         {
@@ -1005,15 +1014,29 @@ public class CompletionEngine
                 //current control type
                 case "$self":
                     type = state.GetParentTagName(0);
+                    sourceLevel = 0;
                     break;
                 //parent control in the xaml
                 case "$parent":
                     type = state.GetParentTagName(1) ?? "Control";
+                    sourceLevel = 1;
+                    break;
+                // RelativeSource TemplatedParent: the control the template is for (ControlTemplate's or ControlTheme's TargetType)
+                case "$templatedParent":
+                    type = TypeNameFromAttribute(state.FindParentAttributeValue("TargetType"));
+                    break;
+                // A RelativeSource that can't be followed (BindingSourceSyntax.Unknown)
+                case BindingSourceSyntax.Unknown:
+                    type = null;
                     break;
                 default:
                     {
                         if (first.StartsWith("$parent[") && first.EndsWith(']')) //extract parent type ($parent[Type] or $parent[Type;level])
-                            type = first["$parent[".Length..^1].Split(';')[0].Trim();
+                        {
+                            var parts = first["$parent[".Length..^1].Split(';');
+                            type = parts[0].Trim();
+                            sourceLevel = AncestorLevel(state, type, parts.Length > 1 && int.TryParse(parts[1], out var skip) ? skip : 0);
+                        }
                         break;
                     }
             }
@@ -1035,7 +1058,7 @@ public class CompletionEngine
 
         while (mdType != null && i < upTo && !string.IsNullOrEmpty(segments[i].Name))
         {
-            mdType = SegmentValueType(mdType, segments[i], i, state);
+            mdType = SegmentValueType(mdType, segments[i], i, state, sourceLevel);
             i++;
         }
 
@@ -1047,7 +1070,7 @@ public class CompletionEngine
     /// The type of one segment's value on <paramref name="owner"/>: the property's type, then the cast's type if
     /// there's one, then the item type for each indexer. Null when it can't be worked out.
     /// </summary>
-    private MetadataType? SegmentValueType(MetadataType owner, BindingPathSegment segment, int index, XmlParser state)
+    private MetadataType? SegmentValueType(MetadataType owner, BindingPathSegment segment, int index, XmlParser state, int? sourceLevel = null)
     {
         MetadataType? type;
         string? typeFullName;
@@ -1058,8 +1081,12 @@ public class CompletionEngine
         }
         else if (index <= 1 && segment.Name == "DataContext" && segment.CastType is null)
         {
-            //assume parent.datacontext is x:datatype so we have some intellisense
-            type = DataTypeName(state) is { } dataType ? Helper.LookupType(dataType) : null;
+            // The data context of the element the path started at: its x:DataType, or the nearest one above it
+            // (with no source element known, the current element's). An assumption, but the usual case.
+            var dataType = sourceLevel is { } level
+                ? TypeNameFromAttribute(state.FindParentAttributeValue(DataTypeAttributes, level))
+                : DataTypeName(state);
+            type = dataType is null ? null : Helper.LookupType(dataType);
             typeFullName = type?.FullName;
         }
         else
@@ -1082,6 +1109,21 @@ public class CompletionEngine
             typeFullName = itemName;
         }
         return type;
+    }
+
+    /// <summary>
+    /// How many levels up the ancestor $parent[Type;skip] names is: the (skip + 1)th parent element whose tag is
+    /// <paramref name="type"/> (prefix and all, or the same name without one). Null when there isn't one in the text.
+    /// </summary>
+    private static int? AncestorLevel(XmlParser state, string type, int skip)
+    {
+        var bare = type[(type.IndexOf(':') + 1)..];
+        for (var level = 1; state.GetParentTagName(level) is { } tag; level++)
+        {
+            if ((tag == type || tag[(tag.IndexOf(':') + 1)..] == bare) && skip-- == 0)
+                return level;
+        }
+        return null;
     }
 
     /// <summary>A property by name, including inherited ones (as the metadata lists them).</summary>
@@ -1284,6 +1326,15 @@ public class CompletionEngine
                     {
                         var start = data[ext.CurrentValueStart..];
                         completions.AddRange(GetHintCompletions(prop.Type, start, currentAssemblyName, fullText, state));
+                    }
+                    else if ((prop?.TypeFullName ?? prop?.Type?.FullName) == "System.Type")
+                    {
+                        // AncestorType=Win (RelativeSource), and any other argument that takes a type: the types in scope,
+                        // as $parent[ and {x:Type } offer them. ({x:Type ...} written as the value is its own extension.)
+                        var typed = data[ext.CurrentValueStart..].Trim();
+                        completions.AddRange(Helper.FilterTypes(typed)
+                            .Where(type => type.Value is { IsStatic: false, IsEnum: false, IsMarkupExtension: false })
+                            .Select(type => new Completion(type.Key, type.Key, type.Key, CompletionKind.Class)));
                     }
                     else if (ext.AttributeName == "ResourceKey" && Helper.LookupType(transformedName) is { HintsResourceKeys: true } resourceExtension)
                     {

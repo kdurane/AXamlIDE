@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Snippets;
 using AXamlIDE.Services.Snippets;
@@ -29,7 +30,26 @@ public static class SnippetInserter
         }
         if (filePath?.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) == true)
             definition = WithoutTypedModifiers(definition, textArea.Document, start);
-        Build(definition, filePath, textArea.Options.IndentationString).Insert(textArea);
+        if (definition.Body.Contains("CLIPBOARD", StringComparison.Ordinal))
+            _ = InsertWithClipboardAsync(textArea, definition, filePath);
+        else
+            Build(definition, filePath, textArea.Options.IndentationString, clipboard: null).Insert(textArea);
+    }
+
+    /// <summary>$CLIPBOARD: the clipboard's text is read first (it can only be read asynchronously), then the snippet goes in.</summary>
+    private static async Task InsertWithClipboardAsync(TextArea textArea, SnippetDefinition definition, string? filePath)
+    {
+        string? clipboard = null;
+        try
+        {
+            if (Avalonia.Controls.TopLevel.GetTopLevel(textArea)?.Clipboard is { } board)
+                clipboard = await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(board);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // No clipboard text: the variable's default is used.
+        }
+        Build(definition, filePath, textArea.Options.IndentationString, clipboard).Insert(textArea);
     }
 
     private static readonly HashSet<string> Modifiers =
@@ -62,10 +82,23 @@ public static class SnippetInserter
         return definition with { Body = body };
     }
 
-    private static Snippet Build(SnippetDefinition definition, string? filePath, string indent)
+    private static Snippet Build(SnippetDefinition definition, string? filePath, string indent, string? clipboard)
     {
-        var parts = SnippetBody.Parse(definition.Body, name => Variable(name, filePath));
+        var parts = SnippetBody.Parse(definition.Body, name => Variable(name, filePath, clipboard));
+
+        // One field per index, typed in where it first appears untransformed; its default may come from a later
+        // occurrence ($1 ... ${1:name}), as in VS Code. Other occurrences follow it (changed, if they have a transform).
         var fields = new Dictionary<int, SnippetFieldElement>();
+        var typedAt = new Dictionary<int, SnippetField>();
+        foreach (var field in parts.OfType<SnippetField>())
+        {
+            if (field.Transform is not null || typedAt.ContainsKey(field.Index))
+                continue;
+            typedAt[field.Index] = field;
+            var text = parts.OfType<SnippetField>().FirstOrDefault(f => f.Index == field.Index && f.Default.Length > 0)?.Default ?? "";
+            fields[field.Index] = new SnippetFieldElement { Text = text };
+        }
+
         var snippet = new Snippet();
         var lastText = "";
         foreach (var part in parts)
@@ -76,14 +109,14 @@ public static class SnippetInserter
                     snippet.Elements.Add(new SnippetTextElement { Text = text.Text.Replace("\t", indent) });
                     lastText = text.Text;
                     continue;
-                case SnippetField field when fields.TryGetValue(field.Index, out var first):
-                    snippet.Elements.Add(new SnippetBoundElement { TargetElement = first });
-                    break;
-                case SnippetField field:
-                    // The default may come from a later occurrence ($1 ... ${1:name}), as in VS Code.
-                    var text1 = parts.OfType<SnippetField>().FirstOrDefault(f => f.Index == field.Index && f.Default.Length > 0)?.Default ?? "";
-                    fields[field.Index] = new SnippetFieldElement { Text = text1 };
+                case SnippetField field when ReferenceEquals(typedAt.GetValueOrDefault(field.Index), field):
                     snippet.Elements.Add(fields[field.Index]);
+                    break;
+                case SnippetField { Transform: { } transform } field when fields.TryGetValue(field.Index, out var target):
+                    snippet.Elements.Add(new TransformedElement(transform) { TargetElement = target });
+                    break;
+                case SnippetField field when fields.TryGetValue(field.Index, out var target):
+                    snippet.Elements.Add(new SnippetBoundElement { TargetElement = target });
                     break;
                 case SnippetEnd:
                     snippet.Elements.Add(new SnippetCaretElement());
@@ -94,12 +127,18 @@ public static class SnippetInserter
                     snippet.Elements.Add(new SelectionElement(line.All(c => c == '\t') ? string.Concat(Enumerable.Repeat(indent, line.Length)) : ""));
                     break;
                 case SnippetVariable variable:
-                    snippet.Elements.Add(new SnippetTextElement { Text = Variable(variable.Name, filePath) ?? variable.Default });
+                    snippet.Elements.Add(new SnippetTextElement { Text = variable.Text(Variable(variable.Name, filePath, clipboard)) });
                     break;
             }
             lastText = "";
         }
         return snippet;
+    }
+
+    /// <summary>${1/pattern/format/}: field 1's text as it's typed, changed by the transform.</summary>
+    private sealed class TransformedElement(SnippetTransform transform) : SnippetBoundElement
+    {
+        public override string ConvertText(string input) => transform.Apply(input);
     }
 
     /// <summary>
@@ -117,7 +156,7 @@ public static class SnippetInserter
     }
 
     /// <summary>VS Code's snippet variables that make sense here; null for the rest (the default is used).</summary>
-    private static string? Variable(string name, string? filePath)
+    private static string? Variable(string name, string? filePath, string? clipboard)
     {
         var fileName = filePath is null ? null : Path.GetFileName(filePath);
         return name switch
@@ -131,6 +170,7 @@ public static class SnippetInserter
             "CURRENT_MONTH" => DateTime.Now.ToString("MM"),
             "CURRENT_DATE" => DateTime.Now.ToString("dd"),
             "UUID" => Guid.NewGuid().ToString(),
+            "CLIPBOARD" => clipboard,
             _ => null
         };
     }
