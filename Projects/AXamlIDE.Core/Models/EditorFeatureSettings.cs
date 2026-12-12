@@ -121,6 +121,12 @@ public sealed record EditorFeatureSettings
     /// </summary>
     public bool SolutionWideAnalysis { get; init; }
 
+    /// <summary>
+    /// Run Code Analysis on Solution also lists public and internal code nothing in the solution uses (AX0001). Off by
+    /// default: it can't see what XAML, reflection or report templates use, so some of what it lists is used.
+    /// </summary>
+    public bool FindUnusedCode { get; init; }
+
     // ---- Solution Explorer
 
     /// <summary>

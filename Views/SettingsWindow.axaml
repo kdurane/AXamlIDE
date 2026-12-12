@@ -3,11 +3,11 @@
     Classes="customChrome"
     CanMinimize="False"
     Foreground="{DynamicResource AppForegroundBrush}"
-    Height="560"
-    MinHeight="380"
-    MinWidth="560"
+    Height="600"
+    MinHeight="400"
+    MinWidth="600"
     Title="Settings"
-    Width="820"
+    Width="880"
     WindowStartupLocation="CenterOwner"
     x:Class="AXamlIDE.Views.SettingsWindow"
     x:DataType="vm:SettingsViewModel"
@@ -25,24 +25,58 @@
     xmlns:vm="using:AXamlIDE.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <!--
+    Visual Studio's Tools > Options and VS Code's Settings: a page per area on the left, and a search box over them
+    that lists every setting whose name or description has the words (SettingsWindow.axaml.cs reads them off the
+    pages, so a new setting is found without listing it anywhere). Picking one opens its page at it.
+    Each setting is a CheckBox (its text is its name), or a label TextBlock over a ComboBox; a SettingHint TextBlock
+    after it describes it, and the SettingsHeading above it groups it.
+    -->
+    <Window.Styles>
+        <!--  The setting search took you to: lit for a moment.  -->
+        <Style Selector="CheckBox.found, ComboBox.found">
+            <Setter Property="Background" Value="{DynamicResource WordHighlightBrush}" />
+        </Style>
+    </Window.Styles>
+
     <DockPanel>
         <views:WindowTitleBar DockPanel.Dock="Top" />
-        <Grid Margin="20" RowDefinitions="Auto,*">
-            <TextBlock
-                FontSize="18"
-                FontWeight="SemiBold"
-                Margin="0,0,0,16"
-                Text="Settings" />
+        <Grid Margin="20,12,20,20" RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+                <TextBlock
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Margin="0,0,24,0"
+                    Text="Settings"
+                    VerticalAlignment="Center" />
+                <TextBox
+                    Classes="SearchBox"
+                    Grid.Column="1"
+                    KeyDown="OnSearchKeyDown"
+                    MaxWidth="420"
+                    HorizontalAlignment="Left"
+                    MinWidth="300"
+                    Name="SearchBox"
+                    PlaceholderText="Search settings"
+                    TextChanged="OnSearchChanged" />
+            </Grid>
 
             <TabControl
                 Grid.Row="1"
                 Name="Pages"
                 TabStripPlacement="Left">
-                <!--  The editor: how it looks, and what it does as you type (VS: Text Editor > General)  -->
-                <TabItem FontSize="16" Header="Text Editor">
+                <TabControl.Styles>
+                    <Style Selector="TabItem">
+                        <Setter Property="FontSize" Value="15" />
+                        <Setter Property="MinHeight" Value="34" />
+                    </Style>
+                </TabControl.Styles>
+
+                <!--  How the editor looks (VS: Environment > Fonts and Colors, Text Editor > General)  -->
+                <TabItem Header="Appearance">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
-                            <TextBlock Classes="SettingsHeading" Text="Appearance" />
+                            <TextBlock Classes="SettingsHeading" Text="Theme" />
                             <StackPanel Spacing="6">
                                 <TextBlock Text="Color theme" />
                                 <ComboBox
@@ -57,6 +91,7 @@
                                 </ComboBox>
                             </StackPanel>
 
+                            <TextBlock Classes="SettingsHeading" Text="Font" />
                             <StackPanel Spacing="6">
                                 <TextBlock Text="Font family" />
                                 <ComboBox
@@ -70,10 +105,7 @@
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
-                                <CheckBox Content="Enable font ligatures" IsChecked="{Binding FontLigatures, Mode=TwoWay}" />
-
                             </StackPanel>
-
                             <StackPanel Spacing="6">
                                 <TextBlock Text="Font size" />
                                 <ComboBox
@@ -81,33 +113,64 @@
                                     MinWidth="100"
                                     SelectedItem="{Binding EditorFontSize, Mode=TwoWay}" />
                             </StackPanel>
+                            <CheckBox Content="Enable font ligatures" IsChecked="{Binding FontLigatures, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="=&gt; and != drawn as one symbol, with a font that has them (Cascadia Code, Fira Code, JetBrains Mono)." />
 
+                            <TextBlock Classes="SettingsHeading" Text="Editor" />
                             <CheckBox Content="Show line numbers" IsChecked="{Binding ShowLineNumbers, Mode=TwoWay}" />
                             <CheckBox Content="Highlight current line" IsChecked="{Binding HighlightCurrentLine, Mode=TwoWay}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
 
-                            <TextBlock Classes="SettingsHeading" Text="Highlighting" />
+                <!--  What the editor colours and marks in the code  -->
+                <TabItem Header="Highlighting">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20,12" Spacing="10">
+                            <TextBlock Classes="SettingsHeading" Text="Colours" />
                             <CheckBox Content="Semantic highlighting" IsChecked="{Binding SemanticHighlighting, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Colour names by what they are (class, parameter, local...), not only by syntax. C#." />
-                            <CheckBox Content="Highlight other occurrences of the selection" IsChecked="{Binding HighlightSelectionOccurrences, Mode=TwoWay}" />
-                            <CheckBox Content="Highlight other uses of the symbol at the caret (C#)" IsChecked="{Binding HighlightSymbolUses, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="Wherever the selected text appears in the file." />
                             <CheckBox Content="Colour swatches" IsChecked="{Binding ColorSwatches, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="A swatch beside colour values; click it to pick a colour." />
 
-                            <TextBlock Classes="SettingsHeading" Text="Typing" />
+                            <TextBlock Classes="SettingsHeading" Text="Occurrences" />
+                            <CheckBox Content="Highlight other occurrences of the selection" IsChecked="{Binding HighlightSelectionOccurrences, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Wherever the selected text appears in the file." />
+                            <CheckBox Content="Highlight other uses of the symbol at the caret" IsChecked="{Binding HighlightSymbolUses, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="With nothing selected, the language server marks where the name under the caret is used in the file (not other things with the same name); where it's assigned stands out. C#." />
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!--  What happens as you type (VS: Text Editor > C# > Advanced, and the brace/tag options)  -->
+                <TabItem Header="Typing">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20,12" Spacing="10">
+                            <TextBlock Classes="SettingsHeading" Text="Brackets and quotes" />
                             <CheckBox Content="Automatic brace completion" IsChecked="{Binding AutoCloseBraces, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Typing { adds the matching }." />
                             <CheckBox Content="Surround the selection with quotes and brackets" IsChecked="{Binding SurroundSelection, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="With text selected, typing &quot; ' ` ( [ or { puts the pair around it instead of replacing it." />
+
+                            <TextBlock Classes="SettingsHeading" Text="AXAML" />
                             <CheckBox Content="Close AXAML tags" IsChecked="{Binding AutoCloseXamlTags, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Typing the &gt; of a start tag adds its end tag." />
                             <CheckBox Content="Edit AXAML start and end tag names together" IsChecked="{Binding LinkedXamlTagEditing, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Changing &lt;TextBlock&gt; to &lt;SelectableTextBlock&gt; changes its &lt;/TextBlock&gt; as you type, and the other way round." />
+
+                            <TextBlock Classes="SettingsHeading" Text="C#" />
                             <CheckBox Content="Suggest get; set; after a property's name" IsChecked="{Binding SuggestPropertyAccessors, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="Typing { after public int Id shows { get; set; } faded; Tab takes it, carrying on typing ignores it. C#." />
+                            <TextBlock Classes="SettingHint" Text="Typing { after public int Id shows { get; set; } faded; Tab takes it, carrying on typing ignores it." />
                             <CheckBox Content="Make namespaces file-scoped on ;" IsChecked="{Binding FileScopedNamespaceOnSemicolon, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Typing ; after namespace X removes the namespace's braces and indentation (Ctrl+Z undoes it)." />
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
 
+                <!--  Indentation and the formatter (VS: Text Editor > C# > Tabs, Code Style > Formatting)  -->
+                <TabItem Header="Formatting">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20,12" Spacing="10">
                             <TextBlock Classes="SettingsHeading" Text="Indentation" />
                             <StackPanel Spacing="6">
                                 <TextBlock Text="Indent size" />
@@ -122,11 +185,13 @@
                             <CheckBox Content="Detect indentation from the file" IsChecked="{Binding DetectIndentation, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="A file that's already indented keeps its own tabs or spaces and size. A project's .editorconfig (indent_style, indent_size) wins over all of these." />
 
-                            <TextBlock Classes="SettingsHeading" Text="Formatting" />
+                            <TextBlock Classes="SettingsHeading" Text="As you type (C#)" />
                             <CheckBox Content="Automatically format completed block on }" IsChecked="{Binding FormatBlockOnBrace, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="Only the block, not the file, as the project's formatting rules (.editorconfig) say. C#; Ctrl+Z undoes it." />
+                            <TextBlock Classes="SettingHint" Text="Only the block, not the file, as the project's formatting rules (.editorconfig) say. Ctrl+Z undoes it." />
                             <CheckBox Content="Automatically format completed statement on ;" IsChecked="{Binding FormatStatementOnSemicolon, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Only the statement just ended." />
+
+                            <TextBlock Classes="SettingsHeading" Text="On save" />
                             <CheckBox Content="Format documents on save when supported" IsChecked="{Binding FormatOnSave, Mode=TwoWay}" />
                             <CheckBox
                                 Margin="24,0,0,0"
@@ -138,6 +203,7 @@
                                 Classes="SettingHint"
                                 Text="Off: AXAML is only formatted when you run Format Document." />
 
+                            <TextBlock Classes="SettingsHeading" Text="AXAML" />
                             <StackPanel Spacing="6">
                                 <TextBlock Text="AXAML indent size" />
                                 <ComboBox
@@ -146,42 +212,51 @@
                                     SelectedItem="{Binding XamlIndentSize, Mode=TwoWay}" />
                             </StackPanel>
                             <TextBlock Classes="SettingHint" Text="Spaces per level. A Settings.XamlStyler file in the project overrides this, as in Visual Studio and Rider." />
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
 
-                            <TextBlock Classes="SettingsHeading" Text="Navigation" />
+                <!--  Go to Definition, Find All References  -->
+                <TabItem Header="Navigation">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20,12" Spacing="10">
+                            <TextBlock Classes="SettingsHeading" Text="Generated code" />
                             <CheckBox Content="Go to source-generated code" IsChecked="{Binding NavigateToGeneratedCode, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Off: Go to Definition takes you to the code that was written (a [RelayCommand] method, an [ObservableProperty] field) and Find All References leaves generated code out. On: generated code is listed too, as in Visual Studio." />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
+
                 <!--  What pops up as you type or point (VS: Text Editor > C# > IntelliSense)  -->
-                <TabItem FontSize="16" Header="IntelliSense">
+                <TabItem Header="IntelliSense">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
-                            <TextBlock Classes="SettingsHeading" Text="IntelliSense" />
+                            <TextBlock Classes="SettingsHeading" Text="Completion" />
                             <CheckBox Content="Show the completion list while typing" IsChecked="{Binding CompletionWhileTyping, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Off: it opens with Ctrl+Space, or after a character such as . or &lt;." />
                             <CheckBox Content="Show items from namespaces that aren't imported" IsChecked="{Binding CompletionFromUnimportedNamespaces, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Picking one adds the using. C#." />
-                            <CheckBox Content="Show parameter info while typing" IsChecked="{Binding ParameterInfoWhileTyping, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="On ( and , in a call. Off: Ctrl+Shift+Space shows it." />
+
+                            <TextBlock Classes="SettingsHeading" Text="Snippets" />
                             <CheckBox Content="Show snippets in the completion list" IsChecked="{Binding SnippetsInCompletion, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="class, prop, ctor... below the other items. Off: Edit &gt; Insert Snippet (Ctrl+J) still lists them." />
                             <CheckBox Content="Expand a snippet with Tab after its shortcut" IsChecked="{Binding TabExpandsSnippets, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Type prop, press Tab." />
+
+                            <TextBlock Classes="SettingsHeading" Text="Information" />
+                            <CheckBox Content="Show parameter info while typing" IsChecked="{Binding ParameterInfoWhileTyping, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="On ( and , in a call. Off: Ctrl+Shift+Space shows it." />
                             <CheckBox Content="Show Quick Info on hover" IsChecked="{Binding QuickInfoOnHover, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="What the name under the pointer is, and its documentation. Errors and warnings under the pointer always show." />
-
-                            <TextBlock Classes="SettingsHeading" Text="Code analysis (C#)" />
-                            <CheckBox Content="Analyse the entire solution" IsChecked="{Binding SolutionWideAnalysis, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="Errors in files that aren't open show in the Problems list and the status bar. Uses more memory and CPU on a big solution." />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
+
                 <!--  Text shown in the code that isn't in the file (VS: C# > Advanced > Inline Hints, and CodeLens)  -->
-                <TabItem FontSize="16" Header="Inline Hints">
+                <TabItem Header="Inline Hints">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
-                            <TextBlock Classes="SettingsHeading" Text="Inline hints (C#)" />
+                            <TextBlock Classes="SettingsHeading" Text="Inlay hints (C#)" />
                             <CheckBox Content="Parameter names" IsChecked="{Binding InlayParameterHints, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Before literal arguments: Process(force: true)." />
                             <CheckBox Content="Types" IsChecked="{Binding InlayTypeHints, Mode=TwoWay}" />
@@ -195,8 +270,24 @@
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
+
+                <!--  Errors in closed files, and Analyze > Run Code Analysis on Solution (VS: Text Editor > C# > Advanced > Analysis)  -->
+                <TabItem Header="Code Analysis">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20,12" Spacing="10">
+                            <TextBlock Classes="SettingsHeading" Text="Live (C#)" />
+                            <CheckBox Content="Analyse the entire solution" IsChecked="{Binding SolutionWideAnalysis, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Errors in files that aren't open show in the Problems list and the status bar. Uses more memory and CPU on a big solution." />
+
+                            <TextBlock Classes="SettingsHeading" Text="Run Code Analysis on Solution" />
+                            <CheckBox Content="Find unused public and internal code" IsChecked="{Binding FindUnusedCode, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Also lists the types and members nothing in the solution uses (AX0001; unused private ones are always found, as IDE0051). Some will be used where the code doesn't show it: by name in XAML that wasn't recognised, by reflection (Dapper, auto-generated DataGrid columns), or by report templates. Check before deleting." />
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
                 <!--  VS: Debugging > General  -->
-                <TabItem FontSize="16" Header="Debugging">
+                <TabItem Header="Debugging">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
                             <TextBlock Classes="SettingsHeading" Text="Debugger" />
@@ -230,44 +321,52 @@
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
-                <TabItem FontSize="16" Header="Environment">
-                    <StackPanel Margin="20,12" Spacing="16">
-                        <TextBlock Classes="SettingsHeading" Text="Window layout" />
-                        <CheckBox Content="Show Solution Explorer on the right" IsChecked="{Binding SolutionExplorerOnRight, Mode=TwoWay}" />
-                        <StackPanel Spacing="4">
+
+                <!--  The IDE around the editor (VS: Environment > General, Startup)  -->
+                <TabItem Header="Environment">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20,12" Spacing="10">
+                            <TextBlock Classes="SettingsHeading" Text="Window layout" />
+                            <CheckBox Content="Show Solution Explorer on the right" IsChecked="{Binding SolutionExplorerOnRight, Mode=TwoWay}" />
                             <CheckBox Content="Track active item in Solution Explorer" IsChecked="{Binding TrackActiveItem, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Switching tabs selects that file in the explorer. Off: the explorer's Sync with Active Document button does it when you ask." />
-                        </StackPanel>
-                        <TextBlock Classes="SettingsHeading" Text="Claude" />
-                        <StackPanel Spacing="4">
-                            <CheckBox Content="Let Claude use the IDE's tools" IsChecked="{Binding ClaudeIdeTools, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="The Claude panel can render previews, read the Problems list and see what's open in the editor. Also the IDE button under the panel's message box. Applies at once." />
-                        </StackPanel>
-                        <TextBlock Classes="SettingsHeading" Text="Startup" />
-                        <StackPanel Spacing="4">
+
+                            <TextBlock Classes="SettingsHeading" Text="Startup" />
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="On startup, open" />
+                                <ComboBox
+                                    ItemsSource="{Binding StartupChoices}"
+                                    MinWidth="220"
+                                    SelectedItem="{Binding SelectedStartup, Mode=TwoWay}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:StartupChoice">
+                                            <TextBlock Text="{Binding Text}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
                             <CheckBox Content="Check for project template updates" IsChecked="{Binding CheckTemplateUpdates, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="At startup, asks NuGet whether the dotnet new templates (Avalonia's...) have a newer version and offers to update them. Tools &gt; Check for Template Updates does it any time." />
                         </StackPanel>
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="On startup, open" />
-                            <ComboBox
-                                ItemsSource="{Binding StartupChoices}"
-                                MinWidth="220"
-                                SelectedItem="{Binding SelectedStartup, Mode=TwoWay}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:StartupChoice">
-                                        <TextBlock Text="{Binding Text}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                        </StackPanel>
-                    </StackPanel>
+                    </ScrollViewer>
                 </TabItem>
+
+                <!--  The Claude panel  -->
+                <TabItem Header="Claude">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20,12" Spacing="10">
+                            <TextBlock Classes="SettingsHeading" Text="IDE tools" />
+                            <CheckBox Content="Let Claude use the IDE's tools" IsChecked="{Binding ClaudeIdeTools, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="The Claude panel can render previews, read the Problems list and see what's open in the editor. Also the IDE button under the panel's message box. Applies at once." />
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
                 <!--
                 Visual Studio's Tools > Options > Environment > Keyboard: the mapping scheme, then every command
                 with its keys. The schemes are Services/Keymaps/*.json in AXamlIDE.Core.
                 -->
-                <TabItem FontSize="16" Header="Keyboard">
+                <TabItem Header="Keyboard">
                     <DockPanel Margin="20,12">
                         <StackPanel
                             DockPanel.Dock="Top"
@@ -289,6 +388,7 @@
                             </StackPanel>
                             <TextBox
                                 Classes="SearchBox"
+                                Name="ShortcutFilterBox"
                                 PlaceholderText="Show commands containing (name or keys, e.g. comment or Ctrl+K)"
                                 Text="{Binding ShortcutFilter}" />
                         </StackPanel>
@@ -343,6 +443,44 @@
                     </DockPanel>
                 </TabItem>
             </TabControl>
+
+            <!--  While searching: the matching settings in place of the pages; Enter or a click opens one.  -->
+            <Border
+                Background="{DynamicResource AppWindowBackgroundBrush}"
+                Grid.Row="1"
+                IsVisible="False"
+                Name="SearchResults">
+                <Panel>
+                    <TextBlock
+                        IsVisible="False"
+                        Margin="4,8"
+                        Name="NoResults"
+                        Opacity="0.7"
+                        Text="No settings match." />
+                    <ListBox
+                        KeyDown="OnResultsKeyDown"
+                        Name="ResultsList"
+                        Tapped="OnResultTapped">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="views:SettingSearchResult">
+                                <StackPanel Margin="2,4" Spacing="2">
+                                    <TextBlock FontSize="14" Text="{Binding Name}" />
+                                    <TextBlock
+                                        FontSize="12"
+                                        Opacity="0.65"
+                                        Text="{Binding Where}" />
+                                    <TextBlock
+                                        FontSize="12"
+                                        IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                        Opacity="0.8"
+                                        Text="{Binding Hint}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Panel>
+            </Border>
         </Grid>
     </DockPanel>
 </Window>

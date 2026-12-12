@@ -389,6 +389,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { ColorSwatches = value });
     }
 
+    public bool FindUnusedCode
+    {
+        get => Features.FindUnusedCode;
+        set => SetFeatures(Features with { FindUnusedCode = value });
+    }
+
     public bool SolutionWideAnalysis
     {
         get => Features.SolutionWideAnalysis;

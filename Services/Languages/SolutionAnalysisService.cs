@@ -316,10 +316,12 @@ public sealed class SolutionAnalysisService
 
     /// <summary>
     /// The run's unused public and internal code (<see cref="UnusedSymbolFindings"/>), from our extension in the server;
-    /// nothing when it isn't loaded. Names the workspace's XAML uses are dropped (Roslyn doesn't see XAML).
+    /// nothing when it's switched off (Features.FindUnusedCode) or the extension isn't loaded. Names the workspace's XAML uses are dropped (Roslyn doesn't see XAML).
     /// </summary>
     private async Task<Dictionary<string, IReadOnlyList<LspDiagnostic>>> UnusedSymbolsAsync(LspClient client, CancellationToken ct)
     {
+        if (!_settings.Features.FindUnusedCode)
+            return [];   // Settings > Code Analysis: off by default (it has false positives)
         var (extension, reason) = await RoslynExtensionClient.ForAsync(client);
         if (extension is not { SupportsUnusedSymbols: true })
         {
@@ -424,8 +426,8 @@ public sealed class SolutionAnalysisService
         var warnings = all.Count(diagnostic => diagnostic.Severity == LspDiagnosticSeverity.Warning);
         var messages = all.Count(diagnostic => diagnostic.Severity == LspDiagnosticSeverity.Information);
         var unused = all.Count(diagnostic => LspHelpers.DiagnosticCode(diagnostic.Raw) == UnusedSymbolFindings.Code);
-        return $"Code analysis finished: {Count(errors, "error")}, {Count(warnings, "warning")} and {Count(messages, "message")} "
-               + $"({unused} unused {(unused == 1 ? "symbol" : "symbols")}) in files that aren't open.";
+        var unusedNote = unused > 0 ? $" ({unused} unused {(unused == 1 ? "symbol" : "symbols")})" : "";
+        return $"Code analysis finished: {Count(errors, "error")}, {Count(warnings, "warning")} and {Count(messages, "message")}{unusedNote} in files that aren't open.";
     }
 
     private static string Count(int count, string what) => $"{count} {what}{(count == 1 ? "" : "s")}";
