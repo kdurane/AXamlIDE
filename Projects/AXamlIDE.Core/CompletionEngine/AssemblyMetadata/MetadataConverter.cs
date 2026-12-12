@@ -847,7 +847,7 @@ public static class MetadataConverter
         {
             FullName = "{BindingPath}",
             HasHintValues = true,
-            HintValues = ["$parent", "$parent[", "$self"],
+            HintValues = ["$parent", "$parent["],   // $self and $parent[Ancestor] come from the path completion (CompletionEngine), with the "." after them
         };
 
         //bindings related hints

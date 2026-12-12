@@ -284,6 +284,44 @@ public class XamlCompletionEngineTests(AvaloniaMetadataFixture fixture) : IClass
         Assert.Contains(expected, items);
     }
 
+    private List<AXamlIDE.CompletionEngine.Completion.Completion> CompleteAt(string bodyWithCaret)
+    {
+        var text = Root + bodyWithCaret.Replace("|", "");
+        var caret = Root.Length + bodyWithCaret.IndexOf('|');
+        return new Engine().GetCompletions(fixture.Metadata, text, caret, "AXamlIDE.Tests")?.Completions.ToList() ?? [];
+    }
+
+    [Theory]
+    [InlineData("<Button><StackPanel><PathIcon Foreground=\"{Binding f|}\" /></StackPanel></Button>")]
+    [InlineData("<Button><StackPanel><PathIcon Foreground=\"{Binding |}\" /></StackPanel></Button>")]
+    public void A_path_offers_the_ancestors_as_parent(string body)
+    {
+        var items = CompleteAt(body);
+        var button = Assert.Single(items, c => c.DisplayText == "$parent[Button]");
+        Assert.Equal("$parent[Button].", button.InsertText);
+        Assert.True(button.TriggerCompletionAfterInsert);
+        Assert.Contains(items, c => c.DisplayText == "$parent[StackPanel]");
+        Assert.DoesNotContain(items, c => c.DisplayText == "$parent[PathIcon]");   // itself is $self
+    }
+
+    [Fact]
+    public void Parent_bracket_lists_the_ancestors_first()
+    {
+        var items = CompleteAt("<Button><StackPanel><PathIcon Foreground=\"{Binding $parent[Bu|}\" /></StackPanel></Button>");
+        var button = Assert.Single(items, c => c.DisplayText == "Button");
+        Assert.Equal("$parent[Button].", button.InsertText);
+        Assert.Equal(1, button.Priority);
+    }
+
+    [Fact]
+    public void Relative_source_value_is_offered_whole()
+    {
+        var items = CompleteAt("<Button><StackPanel><PathIcon Foreground=\"{Binding Foreground, RelativeSource=|}\" /></StackPanel></Button>").Select(c => c.InsertText).ToList();
+        Assert.Contains("{RelativeSource AncestorType=Button}", items);
+        Assert.Contains("{RelativeSource AncestorType=StackPanel}", items);
+        Assert.Contains("{RelativeSource Self}", items);
+    }
+
     [Fact]
     public void Class_directive_only_on_the_root()
         => Assert.DoesNotContain("x:Class", Complete("<Button x:C").Items);

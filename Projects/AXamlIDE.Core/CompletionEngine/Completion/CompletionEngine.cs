@@ -925,7 +925,13 @@ public class CompletionEngine
             entered = $"{source}.{entered}";
 
         if (string.IsNullOrEmpty(entered))
-            return forProperties(DataTypeName(state), entered);
+            return
+            [
+                .. forProperties(DataTypeName(state), entered),
+                .. AncestorTags(state).Select(tag => new Completion(
+                    $"$parent[{tag}]", $"$parent[{tag}].", $"Bind to a property of the {tag} this element is in", CompletionKind.Class)
+                    { TriggerCompletionAfterInsert = true })
+            ];
 
         var segments = BindingPathSyntax.Split(entered);
 
@@ -933,15 +939,31 @@ public class CompletionEngine
         {
             if (entered.StartsWith("$parent["))
             {
-                return Helper.FilterTypes(entered["$parent[".Length..])
-                    .Select(v => new Completion(v.Key, $"$parent[{v.Key}].", v.Key, CompletionKind.Class));
+                // The ancestors in this file first (the ones that can be meant), then every type.
+                var typed = entered["$parent[".Length..];
+                var ancestors = AncestorTags(state).Where(tag => tag.StartsWith(typed, StringComparison.OrdinalIgnoreCase)).ToList();
+                return
+                [
+                    .. ancestors.Select(tag => new Completion(tag, $"$parent[{tag}].", $"The {tag} this element is in", CompletionKind.Class, Priority: 1) { TriggerCompletionAfterInsert = true }),
+                    .. Helper.FilterTypes(typed).Where(v => !ancestors.Contains(v.Key))
+                        .Select(v => new Completion(v.Key, $"$parent[{v.Key}].", v.Key, CompletionKind.Class) { TriggerCompletionAfterInsert = true })
+                ];
             }
             else if (entered.StartsWith('#'))
             {
                 return [.. XamlTagScanner.NamedElements(fullText ?? _fullText).Select(e => new Completion(e.Name, $"#{e.Name}", e.Name, CompletionKind.Class))];
             }
 
-            return forProperties(DataTypeName(state), entered);
+            // The elements this one is in, as Avalonia's $parent[Type] (what it recommends over RelativeSource): picking one
+            // puts in "$parent[Button]." and lists that control's properties.
+            return
+            [
+                .. forProperties(DataTypeName(state), entered),
+                .. AncestorTags(state).Select(tag => new Completion(
+                    $"$parent[{tag}]", $"$parent[{tag}].", $"Bind to a property of the {tag} this element is in", CompletionKind.Class)
+                    { TriggerCompletionAfterInsert = true }),
+                new Completion("$self", "$self.", "Bind to another property of this element", CompletionKind.Class) { TriggerCompletionAfterInsert = true }
+            ];
         }
 
         var mdType = WalkBindingPath(segments, state, segments.Count - 1, out var i);
@@ -1109,6 +1131,23 @@ public class CompletionEngine
             typeFullName = itemName;
         }
         return type;
+    }
+
+    /// <summary>
+    /// The elements around the current one, nearest first, once each: what $parent[Type] and RelativeSource
+    /// AncestorType can name. Property elements (&lt;Grid.RowDefinitions&gt;) and templates' own tags are left out.
+    /// </summary>
+    private static List<string> AncestorTags(XmlParser state)
+    {
+        var tags = new List<string>();
+        for (var level = 1; state.GetParentTagName(level) is { } tag; level++)
+        {
+            if (tag.Contains('.') || tag is "DataTemplate" or "ControlTemplate" or "ItemsPanelTemplate" or "TreeDataTemplate"
+                    or "Style" or "Styles" or "ControlTheme" or "Setter" or "ResourceDictionary" || tags.Contains(tag))
+                continue;
+            tags.Add(tag);
+        }
+        return tags;
     }
 
     /// <summary>
@@ -1322,6 +1361,17 @@ public class CompletionEngine
                         prop = Helper.LookupProperty(transformedName, ext.AttributeName);
                     }
 
+                    if (ext.AttributeName == "RelativeSource" && data[ext.CurrentValueStart..].Trim() is var typedSource && !typedSource.StartsWith('{'))
+                    {
+                        // The whole value, ready-made: an ancestor of this element, itself, or the templated control.
+                        // (Avalonia suggests {Binding $parent[Button].Foreground} instead; that's offered in the path.)
+                        completions.AddRange(AncestorTags(state).Select(tag => new Completion(
+                            $"{{RelativeSource AncestorType={tag}}}", $"{{RelativeSource AncestorType={tag}}}",
+                            $"The {tag} this element is in", CompletionKind.Class)));
+                        completions.Add(new Completion("{RelativeSource Self}", "{RelativeSource Self}", "This element", CompletionKind.Class));
+                        completions.Add(new Completion("{RelativeSource TemplatedParent}", "{RelativeSource TemplatedParent}",
+                            "The control a template is for", CompletionKind.Class));
+                    }
                     if (prop?.Type?.HasHintValues == true)
                     {
                         var start = data[ext.CurrentValueStart..];
