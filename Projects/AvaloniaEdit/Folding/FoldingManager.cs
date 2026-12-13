@@ -366,6 +366,8 @@ namespace AvaloniaEdit.Folding
             public void Uninstall()
             {
                 Clear();
+                // Stop following edits now, not when the GC gets to it (the handler is weak).
+                TextDocumentWeakEventManager.Changed.RemoveHandler(Document, OnDocumentChanged);
                 if (_textArea != null)
                 {
                     _textArea.Caret.PositionChanged -= TextArea_Caret_PositionChanged;

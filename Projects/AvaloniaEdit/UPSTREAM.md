@@ -49,5 +49,10 @@ a port of SharpDevelop's AvalonEdit. We change it directly here instead of worki
     (`BackgroundGeometryBuilder` draws nothing while the lines are invalid), #587 (`GenericLineTransformer` span
     length), #575 (`StringTextSource.LastIndexOf` with an empty range), #644 (no "No matches found" for an empty
     search).
+  - Review fixes (2026-12-13): `SearchPanel` moves its results with each edit (`UpdateOffsets`) and searches again
+    300 ms after typing stops, instead of searching the whole document on every edit (50-200 ms a keystroke in a
+    20,000-line file with the panel open); `FoldingManager` uninstall stops following document edits.
+  - `SearchPanel` match counter: a new search said "24 of 24" on the first match (it set the last index); it now
+    counts the match selected, and keeps "n of m" when it searches again after an edit.
 - Syncing with upstream: diff upstream's `src/AvaloniaEdit` and `src/AvaloniaEdit.TextMate` against the commit above
   and pick what we want; we don't track upstream closely. Update the list above with each change made here.

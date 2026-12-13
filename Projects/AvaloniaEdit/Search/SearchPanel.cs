@@ -24,6 +24,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -213,7 +214,7 @@ namespace AvaloniaEdit.Search
             Close();
             _textArea.DocumentChanged -= TextArea_DocumentChanged;
             if (_currentDocument != null)
-                _currentDocument.TextChanged -= TextArea_Document_TextChanged;
+                _currentDocument.Changed -= TextArea_Document_Changed;
             _textArea.DefaultInputHandler.NestedInputHandlers.Remove(_handler);
         }
 
@@ -225,7 +226,7 @@ namespace AvaloniaEdit.Search
             _renderer = new SearchResultBackgroundRenderer(textEditor.SearchResultsBrush);
             _currentDocument = _textArea.Document;
             if (_currentDocument != null)
-                _currentDocument.TextChanged += TextArea_Document_TextChanged;
+                _currentDocument.Changed += TextArea_Document_Changed;
             _textArea.DocumentChanged += TextArea_DocumentChanged;
             KeyDown += SearchLayerKeyDown;
 
@@ -254,18 +255,37 @@ namespace AvaloniaEdit.Search
         private void TextArea_DocumentChanged(object sender, EventArgs e)
         {
             if (_currentDocument != null)
-                _currentDocument.TextChanged -= TextArea_Document_TextChanged;
+                _currentDocument.Changed -= TextArea_Document_Changed;
             _currentDocument = _textArea.Document;
             if (_currentDocument != null)
             {
-                _currentDocument.TextChanged += TextArea_Document_TextChanged;
+                _currentDocument.Changed += TextArea_Document_Changed;
                 DoSearch(false);
             }
         }
 
-        private void TextArea_Document_TextChanged(object sender, EventArgs e)
+        // Searching the whole document again on every edit cost 50-200 ms a keystroke in a 20,000-line file with the
+        // panel open. Instead the results move with each edit at once, and the search runs again once typing pauses
+        // (as VS Code does).
+        private static readonly TimeSpan ResearchDelay = TimeSpan.FromMilliseconds(300);
+        private DispatcherTimer _researchTimer;
+
+        private void TextArea_Document_Changed(object sender, DocumentChangeEventArgs e)
         {
-            DoSearch(false);
+            if (IsClosed)
+                return;
+            _renderer.CurrentResults.UpdateOffsets(e);
+            if (_researchTimer == null)
+            {
+                _researchTimer = new DispatcherTimer { Interval = ResearchDelay };
+                _researchTimer.Tick += (_, _) =>
+                {
+                    _researchTimer.Stop();
+                    DoSearch(false);
+                };
+            }
+            _researchTimer.Stop();
+            _researchTimer.Start();
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -440,6 +460,7 @@ namespace AvaloniaEdit.Search
 
         private void DoSearch(bool changeSelection)
         {
+            _researchTimer?.Stop();   // this search supersedes a pending one
             if (IsClosed)
                 return;
 
@@ -468,9 +489,20 @@ namespace AvaloniaEdit.Search
                                  _renderer.CurrentResults.FirstSegment;
 
                     if (result != null)
+                    {
                         SelectResult(result);
-
-                    _currentSearchResultIndex = _renderer.CurrentResults.Count - 1;
+                        // The match selected, not the last one: upstream set Count - 1, so the label said
+                        // "24 of 24" on the first match.
+                        _currentSearchResultIndex = GetSearchResultIndex(_renderer.CurrentResults, result);
+                    }
+                }
+                else if (!_textArea.Selection.IsEmpty)
+                {
+                    // Searching again after an edit: keep "n of m" if a match is still selected.
+                    var selected = _textArea.Selection.SurroundingSegment;
+                    var match = _renderer.CurrentResults.FindFirstSegmentWithStartAfter(selected.Offset);
+                    if (match != null && match.StartOffset == selected.Offset && match.Length == selected.Length)
+                        _currentSearchResultIndex = GetSearchResultIndex(_renderer.CurrentResults, match);
                 }
             }
 
