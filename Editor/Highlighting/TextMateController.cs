@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using AvaloniaEdit.TextMate;
 using AXamlIDE.Editor.Debugging;
 
@@ -20,22 +21,21 @@ public sealed class TextMateController
     private readonly EditorGrammars _grammars;
     private readonly BreakpointMargin? _breakpointMargin;
     private readonly SelectionRenderer _selection;
-    private readonly CurrentLineRenderer _currentLine;
+    private static readonly IBrush DefaultCurrentLineBackground = new ImmutableSolidColorBrush(Color.FromArgb(22, 20, 220, 224));
+    private static readonly IPen DefaultCurrentLineBorder = new ImmutablePen(new ImmutableSolidColorBrush(Color.FromArgb(52, 0, 255, 110)));
 
     public TextMateController(
         EditorContext ctx,
         TextMate.Installation textMate,
         EditorGrammars grammars,
         BreakpointMargin? breakpointMargin,
-        SelectionRenderer selection,
-        CurrentLineRenderer currentLine)
+        SelectionRenderer selection)
     {
         _ctx = ctx;
         _textMate = textMate;
         _grammars = grammars;
         _breakpointMargin = breakpointMargin;
         _selection = selection;
-        _currentLine = currentLine;
 
         _textMate.AppliedTheme += OnAppliedTheme;
     }
@@ -69,12 +69,14 @@ public sealed class TextMateController
         if (!ApplyBrushAction(e, "editor.lineHighlightBackground",
          brush =>
          {
-             _currentLine.Background = brush;
-             _currentLine.Border = new Pen(brush);
+             editor.TextArea.TextView.CurrentLineBackground = brush;
+             editor.TextArea.TextView.CurrentLineBorder = new Pen(brush);
              // VS Code has no current-line border; use the same colour so it doesn't show.
          }))
         {
-            _currentLine.SetDefaultColors();
+            // AvaloniaEdit's defaults, for themes without "editor.lineHighlightBackground".
+            editor.TextArea.TextView.CurrentLineBackground = DefaultCurrentLineBackground;
+            editor.TextArea.TextView.CurrentLineBorder = DefaultCurrentLineBorder;
         }
 
         // TODO: highlight the current line number in the margin too.

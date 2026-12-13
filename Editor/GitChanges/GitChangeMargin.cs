@@ -116,7 +116,7 @@ public sealed class GitChangeMargin : AbstractMargin
         => textView.GetVisualTopByDocumentLine(line) - textView.VerticalOffset;
 
     private static double LensAbove(TextView textView, int line)
-        => textView.GetVisualLine(line) is { } visualLine ? LineBands.Above(visualLine) : 0;
+        => textView.GetVisualLine(line)?.SpaceAbove ?? 0;
 
     private static double LineHeight(TextView textView, int line)
         => textView.GetVisualLine(line)?.Height ?? textView.DefaultLineHeight;

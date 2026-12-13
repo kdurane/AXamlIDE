@@ -44,7 +44,7 @@ public sealed class CodeLensController : IDisposable
     private readonly Popup _popup;
     private readonly TreeView _tree;
     private readonly TextBlock _title;
-    private readonly CodeLensGenerator _generator;
+    private readonly CodeLensBandProvider _lenses;
     private readonly DispatcherTimer _fetchTimer;
     private CancellationTokenSource _fetchCts = new();
     private LspClient? _refreshSource;
@@ -62,9 +62,9 @@ public sealed class CodeLensController : IDisposable
         _title = title;
 
         var textView = ctx.Editor.TextArea.TextView;
-        _generator = new CodeLensGenerator(item =>
+        _lenses = new CodeLensBandProvider(item =>
             new CodeLensControl(item, textView, ctx.Editor.FontFamily, ctx.Editor.FontSize, ShowReferences));
-        textView.ElementGenerators.Add(_generator);
+        textView.LineBandProviders.Add(_lenses);
 
         _fetchTimer = new DispatcherTimer { Interval = FetchDelay };
         _fetchTimer.Tick += (_, _) =>
@@ -229,9 +229,9 @@ public sealed class CodeLensController : IDisposable
 
     private void SetItems(IReadOnlyList<CodeLensItem> items)
     {
-        if (items.Count == 0 && _generator.Items.Count == 0)
+        if (items.Count == 0 && _lenses.Items.Count == 0)
             return;
-        _generator.Items = items;
+        _lenses.Items = items;
         _ctx.Editor.TextArea.TextView.Redraw();
     }
 

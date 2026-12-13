@@ -250,13 +250,13 @@ public partial class DiffView : UserControl, IRecipient<EditorActionMessage>
 
     /// <summary>
     /// One side: its editor, TextMate colouring, line backgrounds, line numbers and the spaces opposite the other
-    /// side's lines, with our own caret and selection (AvaloniaEdit's would cover the spaces too: LineBands).
+    /// side's lines (DiffSpacing's bands), with our own selection drawing (SelectionRenderer).
     /// </summary>
     private sealed class Side : IDisposable
     {
         private readonly DiffLineRenderer _renderer;
         private readonly DiffLineNumberMargin _numbers = new();
-        private readonly DiffSpacerGenerator _spacers = new();
+        private readonly DiffSpacing _spacers = new();
         private readonly SelectionRenderer _selection;
         private List<DocumentLine> _primed = [];   // lines built with a space (so the text view knows their height)
         private bool _primeQueued;
@@ -268,15 +268,13 @@ public partial class DiffView : UserControl, IRecipient<EditorActionMessage>
             var textView = editor.TextArea.TextView;
             _renderer = new DiffLineRenderer(isLeft);
             textView.BackgroundRenderers.Add(_renderer);
-            textView.ElementGenerators.Add(_spacers);
+            textView.LineBandProviders.Add(_spacers);
             editor.TextArea.LeftMargins.Insert(0, _numbers);
             textView.AddHandler(InputElement.PointerPressedEvent, OnRightPressed, RoutingStrategies.Tunnel);
 
             _selection = new SelectionRenderer(editor.TextArea);
             textView.BackgroundRenderers.Add(_selection);
             editor.TextArea.SelectionBrush = Brushes.Transparent;   // AvaloniaEdit's own selection layer draws nothing
-            textView.BackgroundRenderers.Add(new CaretRenderer(editor.TextArea));
-            editor.TextArea.Caret.CaretBrush = Brushes.Transparent;
 
             textView.DocumentChanged += (_, _) => _primed = [];   // those lines were another document's
             textView.VisualLinesChanged += (_, _) =>

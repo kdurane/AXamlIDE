@@ -64,13 +64,11 @@ public partial class EditorPaneView : UserControl,
     private EditorGrammars _grammars = null!;
     private readonly DiagnosticRenderer _diagnosticRenderer = new();
     private readonly UnnecessaryCodeColorizer _unnecessaryCode = new();
-    private readonly CurrentLineRenderer _currentLineRenderer = new();
     private BreakpointMargin? _breakpointMargin;
     private TextMateController _textMateController = null!;
     private FoldingController _folding = null!;
     private OccurrenceController _occurrences = null!;
     private SelectionRenderer _selectionRenderer = null!;
-    private CaretRenderer _caretRenderer = null!;
     private HoverController _hover = null!;
     private CodeLensController _codeLens = null!;
     private SemanticHighlightController _semanticHighlighting = null!;
@@ -115,22 +113,16 @@ public partial class EditorPaneView : UserControl,
         _ctx = new EditorContext(Editor, services.Settings, services.Xaml, services.Documents, services.Languages, services.Messenger, services.CodeHighlighter);
 
         Editor.TextArea.TextView.BackgroundRenderers.Add(_diagnosticRenderer);
-        Editor.TextArea.TextView.BackgroundRenderers.Add(_currentLineRenderer);
         _occurrences = new OccurrenceController(_ctx);
         _gitChanges = new GitChangeController(_ctx, services.Git, services.GitStatus);
         OverviewRuler.Attach(_ctx, _occurrences, _gitChanges, new FindMarksController(_ctx));
 
-        // Our own selection drawing (not over code lenses); added after the occurrences so it's drawn over them.
+        // Our own selection drawing (a selected line break is a space wide); added after the occurrences so it's drawn over them.
         _selectionRenderer = new SelectionRenderer(Editor.TextArea);
         Editor.TextArea.TextView.BackgroundRenderers.Add(_selectionRenderer);
         Editor.TextArea.SelectionBrush = Brushes.Transparent;   // AvaloniaEdit's own selection layer draws nothing
 
-        // Our own caret too (not as tall as a code lens's line), for the same reason.
-        _caretRenderer = new CaretRenderer(Editor.TextArea);
-        Editor.TextArea.TextView.BackgroundRenderers.Add(_caretRenderer);
-        Editor.TextArea.Caret.CaretBrush = Brushes.Transparent;
-
-        // More carets than AvaloniaEdit's one (Alt+click, Add Next Match...): drawn after ours, so over the same layers.
+        // More carets than AvaloniaEdit's one (Alt+click, Add Next Match...).
         _carets = new MultiCaretController(_ctx, _selectionRenderer);
 
         Editor.TextArea.Caret.PositionChanged += (_, _) =>
@@ -215,7 +207,7 @@ public partial class EditorPaneView : UserControl,
         _comments = new CommentController(_ctx);
 
         _textMate = Editor.InstallTextMate(_grammars);
-        _textMateController = new TextMateController(_ctx, _textMate, _grammars, _breakpointMargin, _selectionRenderer, _currentLineRenderer);
+        _textMateController = new TextMateController(_ctx, _textMate, _grammars, _breakpointMargin, _selectionRenderer);
         _semanticHighlighting = new SemanticHighlightController(_ctx, _grammars);   // after TextMate: drawn over its colours
         Editor.TextArea.TextView.LineTransformers.Add(_unnecessaryCode);   // last: fades the colours both of those chose
         _inlayHints = new InlayHintController(_ctx);
@@ -376,8 +368,7 @@ public partial class EditorPaneView : UserControl,
         Editor.FontFamily = new FontFamily(EditorSettings.ResolveFontFamily(_settings.EditorFontFamily, _settings.FontLigatures));
         Editor.FontSize = _settings.EditorFontSize;
         Editor.ShowLineNumbers = _settings.ShowLineNumbers;
-        Editor.Options.HighlightCurrentLine = false;   // AvaloniaEdit's own; ours (CurrentLineRenderer) skips code lenses
-        _currentLineRenderer.IsEnabled = _settings.HighlightCurrentLine;
+        Editor.Options.HighlightCurrentLine = _settings.HighlightCurrentLine;
         Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Background);   // so toggling the setting shows at once
     }
 

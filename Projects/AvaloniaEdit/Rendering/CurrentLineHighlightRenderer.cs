@@ -87,9 +87,11 @@ namespace AvaloniaEdit.Rendering
             var visualLine = _textView.GetVisualLine(_line);
             if (visualLine == null) return;
 
-            var linePosY = visualLine.VisualTop - _textView.ScrollOffset.Y;
+            // The text only, not the bands above or below it (code lenses, diff gaps).
+            var linePosY = visualLine.TextTop - _textView.ScrollOffset.Y;
+            var textHeight = visualLine.Height - visualLine.SpaceAbove - visualLine.SpaceBelow;
 
-            builder.AddRectangle(textView, new Rect(0, linePosY, textView.Bounds.Width, visualLine.Height));
+            builder.AddRectangle(textView, new Rect(0, linePosY, textView.Bounds.Width, textHeight));
 
             var geometry = builder.CreateGeometry();
             if (geometry != null) {

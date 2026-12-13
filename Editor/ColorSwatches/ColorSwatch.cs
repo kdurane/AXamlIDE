@@ -17,7 +17,6 @@ namespace AXamlIDE.Editor.ColorSwatches;
 /// </summary>
 internal sealed class ColorSwatch : Control, ICustomHitTest
 {
-    private readonly TextView _textView;
     private readonly Action<ColorSwatch> _clicked;
     private readonly double _size;
     private readonly double _lineHeight;
@@ -25,7 +24,6 @@ internal sealed class ColorSwatch : Control, ICustomHitTest
 
     public ColorSwatch(DocumentLine line, ColorLiteral color, TextView textView, double fontSize, Action<ColorSwatch> clicked)
     {
-        _textView = textView;
         Line = line;
         Color = color;
         _clicked = clicked;
@@ -36,7 +34,6 @@ internal sealed class ColorSwatch : Control, ICustomHitTest
         Cursor = new Cursor(StandardCursorType.Hand);
         ToolTip.SetTip(this, "Pick a colour");
         TextBlock.SetBaselineOffset(this, _baseline);
-        ClipToBounds = false;   // drawn lower than its bounds on a line with a code lens (see LineBands.CodeBaseline)
     }
 
     /// <summary>The line and colour it was made for (the column is <see cref="ColorLiteral.Start"/>).</summary>
@@ -45,16 +42,12 @@ internal sealed class ColorSwatch : Control, ICustomHitTest
 
     protected override Size MeasureOverride(Size availableSize) => new(_size + 4, _lineHeight);
 
-    /// <summary>Where the code is in this control: the whole of it, or below the band on a line with a code lens.</summary>
-    private double CodeTop => LineBands.CodeBaseline(_textView, this) - _baseline;
-
     /// <summary>The bottom of the code row, where the colour picker opens.</summary>
-    public double CodeBottom => CodeTop + _lineHeight;
+    public double CodeBottom => _lineHeight;
 
-    private Rect Box() => new(0, Math.Round(CodeTop + (_lineHeight - _size) / 2), _size, _size);
+    private Rect Box() => new(0, Math.Round((_lineHeight - _size) / 2), _size, _size);
 
-    /// <summary>Clicks and the hand cursor go by the code row the square is drawn in, not the lens band above it.</summary>
-    public bool HitTest(Point point) => new Rect(0, CodeTop, _size + 4, _lineHeight).Contains(point);
+    public bool HitTest(Point point) => new Rect(0, 0, _size + 4, _lineHeight).Contains(point);
 
     public override void Render(DrawingContext context)
     {

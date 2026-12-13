@@ -12,8 +12,8 @@ using AXamlIDE.Services.Git;
 namespace AXamlIDE.Editor.Diff;
 
 /// <summary>
-/// Line numbers for one side of a diff, beside the code rather than the space above it (DiffSpacer's bands, which
-/// the editor's own line numbers would sit in), and none for an empty file's one line.
+/// Line numbers for one side of a diff: none for filler lines (DiffLineKind.Filler) or an empty file's one line,
+/// and beside the code rather than the space above it (DiffSpacing's bands).
 /// </summary>
 public sealed class DiffLineNumberMargin : AbstractMargin
 {
@@ -58,7 +58,7 @@ public sealed class DiffLineNumberMargin : AbstractMargin
             if (Layout.LineAt(number)?.Kind == DiffLineKind.Filler)
                 continue;
             var text = Format(number.ToString(CultureInfo.InvariantCulture));
-            context.DrawText(text, new Point(Bounds.Width - text.Width - Padding, line.VisualTop - view.VerticalOffset + LineBands.Above(line)));
+            context.DrawText(text, new Point(Bounds.Width - text.Width - Padding, line.TextTop - view.VerticalOffset));
         }
     }
 

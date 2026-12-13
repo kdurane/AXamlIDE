@@ -58,7 +58,7 @@ namespace AvaloniaEdit.Rendering
         /// <summary>
         /// Gets the <see cref="TextView"/> to which this <see cref="VisualLine"/> belongs.
         /// </summary>
-        internal TextView TextView { get; }
+        public TextView TextView { get; }
 
         /// <summary>
         /// Gets the document to which this VisualLine belongs.
@@ -123,6 +123,21 @@ namespace AvaloniaEdit.Rendering
         /// Gets the height of the visual line in device-independent pixels.
         /// </summary>
         public double Height { get; private set; }
+
+        /// <summary>
+        /// The bands above and below this line's text (code lenses, diff gaps: see <see cref="LineBand"/>), from
+        /// <see cref="TextView.LineBandProviders"/>. Empty for most lines.
+        /// </summary>
+        public IReadOnlyList<LineBand> Bands { get; private set; } = Array.Empty<LineBand>();
+
+        /// <summary>How much of the top of <see cref="Height"/> is bands rather than text.</summary>
+        public double SpaceAbove { get; private set; }
+
+        /// <summary>How much of the bottom of <see cref="Height"/> is bands rather than text.</summary>
+        public double SpaceBelow { get; private set; }
+
+        /// <summary>Where the text starts, from the top of the document: <see cref="VisualTop"/> plus <see cref="SpaceAbove"/>.</summary>
+        public double TextTop => VisualTop + SpaceAbove;
 
         /// <summary>
         /// Gets the Y position of the line. This is measured in device-independent pixels relative to the start of the document.
@@ -302,12 +317,26 @@ namespace AvaloniaEdit.Rendering
             CalculateOffsets();
         }
 
+        internal void SetBands(List<LineBand> bands)
+        {
+            Bands = bands.Count == 0 ? Array.Empty<LineBand>() : bands.ToArray();
+            SpaceAbove = 0;
+            SpaceBelow = 0;
+            foreach (var band in bands)
+            {
+                if (band.IsBelow)
+                    SpaceBelow += band.Height;
+                else
+                    SpaceAbove += band.Height;
+            }
+        }
+
         internal void SetTextLines(List<TextLine> textLines)
         {
             double defaultLineHeight = TextView.DefaultLineHeight;
             _textLines = new ReadOnlyCollection<TextLine>(textLines);
 
-            Height = 0;
+            Height = SpaceAbove + SpaceBelow;
             foreach (var line in textLines)
                 Height += Math.Max(line.Height, defaultLineHeight);
         }
@@ -391,7 +420,7 @@ namespace AvaloniaEdit.Rendering
                 throw new ArgumentNullException(nameof(textLine));
 
             var defaultLineHeight = TextView.DefaultLineHeight;
-            var pos = VisualTop;
+            var pos = TextTop;
             foreach (var tl in TextLines)
             {
                 double textHeight = tl.Height;
@@ -444,7 +473,7 @@ namespace AvaloniaEdit.Rendering
         public TextLine GetTextLineByVisualYPosition(double visualTop)
         {
             const double epsilon = 0.0001;
-            double pos = VisualTop;
+            double pos = TextTop;   // a point in the band above goes to the first row, in the band below to the last
             double defaultLineHeight = TextView.DefaultLineHeight;
             foreach (var tl in TextLines)
             {
@@ -823,7 +852,7 @@ namespace AvaloniaEdit.Rendering
 
         public override void Render(DrawingContext context)
         {
-            double pos = 0;
+            double pos = VisualLine.SpaceAbove;
             double defaultLineHeight = VisualLine.TextView.DefaultLineHeight;
             var textLines = VisualLine.TextLines;
             for (var i = 0; i < textLines.Count; i++)

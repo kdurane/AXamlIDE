@@ -80,6 +80,7 @@ namespace AvaloniaEdit.Rendering
             _elementGenerators = new ObserveAddRemoveCollection<VisualLineElementGenerator>(ElementGenerator_Added, ElementGenerator_Removed);
             _lineTransformers = new ObserveAddRemoveCollection<IVisualLineTransformer>(LineTransformer_Added, LineTransformer_Removed);
             _backgroundRenderers = new ObserveAddRemoveCollection<IBackgroundRenderer>(BackgroundRenderer_Added, BackgroundRenderer_Removed);
+            _lineBandProviders = new ObserveAddRemoveCollection<ILineBandProvider>(_ => Redraw(), _ => Redraw());
             _currentLineHighlightRenderer = new CurrentLineHighlightRenderer(this);
             _columnRulerRenderer = new ColumnRulerRenderer(this);
             Options = new TextEditorOptions();
@@ -263,6 +264,14 @@ namespace AvaloniaEdit.Rendering
             DisconnectFromTextView(generator);
             Redraw();
         }
+
+        private readonly ObserveAddRemoveCollection<ILineBandProvider> _lineBandProviders;
+
+        /// <summary>
+        /// Gets a collection where line band providers can be registered: space above or below a line's text
+        /// (see <see cref="LineBand"/>).
+        /// </summary>
+        public IList<ILineBandProvider> LineBandProviders => _lineBandProviders;
 
         private readonly ObserveAddRemoveCollection<IVisualLineTransformer> _lineTransformers;
 
@@ -543,7 +552,74 @@ namespace AvaloniaEdit.Rendering
             }
             ior.VisualLine = null;
             if (!keepElement)
+            {
                 VisualChildren.Remove(ior.Element);
+                // AddInlineObject made the text view its logical parent; without this the element stays in the
+                // logical tree (and its resource and inheritance subscriptions) and is never collected.
+                if (ReferenceEquals(ior.Element.Parent, this))
+                    ((ISetLogicalParent)ior.Element).SetParent(null);
+            }
+        }
+        #endregion
+
+        #region Line band controls
+
+        private readonly HashSet<Control> _bandControls = new HashSet<Control>();
+
+        /// <summary>
+        /// Shows the controls of the visible lines' bands (<see cref="LineBand.Control"/>) and takes away the rest.
+        /// Called at the end of measuring, once the visible lines are known.
+        /// </summary>
+        private void UpdateBandControls()
+        {
+            var wanted = new HashSet<Control>();
+            if (_visibleVisualLines != null)
+            {
+                foreach (var visualLine in _visibleVisualLines)
+                {
+                    foreach (var band in visualLine.Bands)
+                    {
+                        if (band.Control == null || !wanted.Add(band.Control))
+                            continue;
+                        if (_bandControls.Add(band.Control))
+                        {
+                            VisualChildren.Add(band.Control);
+                            ((ISetLogicalParent)band.Control).SetParent(this);
+                        }
+                        band.Control.Measure(new Size(double.PositiveInfinity, band.Height));
+                    }
+                }
+            }
+
+            _bandControls.RemoveWhere(control =>
+            {
+                if (wanted.Contains(control))
+                    return false;
+                VisualChildren.Remove(control);
+                if (ReferenceEquals(control.Parent, this))
+                    ((ISetLogicalParent)control).SetParent(null);
+                return true;
+            });
+        }
+
+        private void ArrangeBandControls(VisualLine visualLine)
+        {
+            if (visualLine.Bands.Count == 0)
+                return;
+            var above = visualLine.VisualTop - _scrollOffset.Y;
+            var below = above + visualLine.Height - visualLine.SpaceBelow;
+            foreach (var band in visualLine.Bands)
+            {
+                var y = band.IsBelow ? below : above;
+                if (band.IsBelow)
+                    below += band.Height;
+                else
+                    above += band.Height;
+                if (band.Control == null)
+                    continue;
+                var x = visualLine.GetVisualPosition(band.VisualColumn, VisualYPosition.TextTop).X - _scrollOffset.X;
+                band.Control.Arrange(new Rect(x, y, band.Control.DesiredSize.Width, band.Height));
+            }
         }
         #endregion
 
@@ -915,6 +991,7 @@ namespace AvaloniaEdit.Rendering
 
             // remove inline objects only at the end, so that inline objects that were re-used are not removed from the editor
             RemoveInlineObjectsNow();
+            UpdateBandControls();
 
             maxWidth += AdditionalHorizontalScrollAmount;
             var heightTreeHeight = DocumentHeight;
@@ -1081,6 +1158,14 @@ namespace AvaloniaEdit.Rendering
 
             visualLine.RunTransformers(textSource, lineTransformersArray);
 
+            if (_lineBandProviders.Count > 0)
+            {
+                var bands = new List<LineBand>();
+                foreach (var provider in _lineBandProviders)
+                    bands.AddRange(provider.GetBands(visualLine));
+                visualLine.SetBands(bands);
+            }
+
             // now construct textLines:
             TextLineBreak lastLineBreak = null;
             var textOffset = 0;
@@ -1191,6 +1276,8 @@ namespace AvaloniaEdit.Rendering
                 var defaultLineHeight = _defaultLineHeight;
                 foreach (var visualLine in _visibleVisualLines)
                 {
+                    ArrangeBandControls(visualLine);
+                    pos = new Point(pos.X, pos.Y + visualLine.SpaceAbove);
                     var offset = 0;
                     foreach (var textLine in visualLine.TextLines)
                     {
@@ -1205,6 +1292,13 @@ namespace AvaloniaEdit.Rendering
                                 var desiredSize = inline.Element.DesiredSize;
                                 var x = pos.X + textLine.GetDistanceFromCharacterHit(new CharacterHit(offset));
                                 var y = pos.Y;
+                                // An element that says where its baseline is (TextBlock.BaselineOffset) goes on the
+                                // text's baseline, as the text formatter laid it out, not at the top of the row.
+                                if (!double.IsNaN(TextBlock.GetBaselineOffset(inline.Element)))
+                                {
+                                    var rowHeight = Math.Max(textLine.Height, defaultLineHeight);
+                                    y += (rowHeight - textLine.Height) / 2 + textLine.Baseline - inline.Baseline;
+                                }
                                 var width = desiredSize.Width;
                                 var height = Math.Max(desiredSize.Height, defaultLineHeight);
                                 inline.Element.Arrange(new Rect(x, y, width, height));
@@ -1216,6 +1310,7 @@ namespace AvaloniaEdit.Rendering
                         var lineHeight = Math.Max(textLine.Height, defaultLineHeight);
                         pos = new Point(pos.X, pos.Y + lineHeight);
                     }
+                    pos = new Point(pos.X, pos.Y + visualLine.SpaceBelow);
                 }
             }
 

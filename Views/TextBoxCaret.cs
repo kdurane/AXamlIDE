@@ -12,8 +12,8 @@ namespace AXamlIDE.Views;
 /// <summary>
 /// Draws every text box's caret in place of Avalonia's own, which sits about a pixel inside the last letter at the
 /// end of a line: TextPresenter.GetCaretPoints rounds the position down and then moves it a further pixel left there
-/// (so it isn't clipped at the right edge), and Render is sealed, so it can't be changed. As the editor does with
-/// CaretRenderer, Avalonia's caret is kept but given a transparent brush, and this draws the bar: in the gap after
+/// (so it isn't clipped at the right edge), and Render is sealed, so it can't be changed. Avalonia's caret is
+/// kept but given a transparent brush, and this draws the bar: in the gap after
 /// the letter, with the same blink and the same rules for when it shows (focused, no selection).
 ///
 /// It sits beside the TextPresenter in the template's panel, so it scrolls and clips with the text. A template without

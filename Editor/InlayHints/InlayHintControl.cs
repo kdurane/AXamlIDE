@@ -20,7 +20,6 @@ namespace AXamlIDE.Editor.InlayHints;
 internal sealed class InlayHintControl : Control, ICustomHitTest
 {
     private const double Padding = 3;
-    private readonly TextView _textView;
     private readonly FormattedText _text;
     private readonly double _lineHeight;
     private readonly double _baseline;
@@ -29,7 +28,6 @@ internal sealed class InlayHintControl : Control, ICustomHitTest
 
     public InlayHintControl(IReadOnlyList<LspInlayHint> hints, TextView textView, FontFamily font, double fontSize)
     {
-        _textView = textView;
         _lineHeight = textView.DefaultLineHeight;
         _baseline = textView.DefaultBaseline;
         var gap = Math.Round(fontSize / 4);
@@ -39,7 +37,6 @@ internal sealed class InlayHintControl : Control, ICustomHitTest
         _text = new FormattedText(string.Join(" ", hints.Select(hint => hint.Label)), CultureInfo.CurrentUICulture,
             FlowDirection.LeftToRight, new Typeface(font), Math.Max(9, fontSize * 0.9), null);
         TextBlock.SetBaselineOffset(this, _baseline);
-        ClipToBounds = false;   // drawn lower than its bounds on a line with a code lens (see LineBands.CodeBaseline)
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -49,12 +46,11 @@ internal sealed class InlayHintControl : Control, ICustomHitTest
 
     public override void Render(DrawingContext context)
     {
-        // Lined up with the code's baseline, wherever that is in the line.
-        var top = LineBands.CodeBaseline(_textView, this) - _baseline;
-        var background = new Rect(_left, top + 1, Padding + _text.Width + Padding, Math.Max(0, _lineHeight - 2));
+        // The text view puts this on the code's baseline (its BaselineOffset), so the top is the code row's.
+        var background = new Rect(_left, 1, Padding + _text.Width + Padding, Math.Max(0, _lineHeight - 2));
         context.DrawRectangle(ThemeBrushes.Get("InlayHintBackgroundBrush"), null, background, 3, 3);
 
         _text.SetForegroundBrush(ThemeBrushes.Get("InlayHintForegroundBrush") ?? Brushes.Gray);
-        context.DrawText(_text, new Point(_left + Padding, top + _baseline - _text.Baseline));
+        context.DrawText(_text, new Point(_left + Padding, _baseline - _text.Baseline));
     }
 }

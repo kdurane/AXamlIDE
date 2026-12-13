@@ -14,5 +14,17 @@ a port of SharpDevelop's AvalonEdit. We change it directly here instead of worki
     (Avalonia 12.2.1, TextMateSharp 3.0.1, the app's) instead of upstream's central `Directory.Packages.props`. No
     strong-name signing, SourceLink or NuGet packaging.
   - Removed `Properties/InternalsVisibleTo.cs` from both (it named upstream's signed test assembly).
+  - Line bands (2026-12-13): `Rendering/LineBand.cs` (new: `LineBand`, `ILineBandProvider`) and
+    `TextView.LineBandProviders`. A visual line gets space above and below its text (`VisualLine.Bands`,
+    `SpaceAbove`, `SpaceBelow`, `TextTop`, set in `BuildVisualLine`), included in `Height`. Every
+    `VisualYPosition`, `GetTextLineByVisualYPosition`, the text drawing (`VisualLineDrawingVisual.Render`) and inline
+    object arranging start below `SpaceAbove`, so the caret, selection and hit-testing cover only the text.
+    `TextView` shows the visible lines' band controls (`UpdateBandControls` at the end of measure,
+    `ArrangeBandControls`). `CurrentLineHighlightRenderer` covers only the text.
+  - `TextView.ArrangeOverride`: an inline object with a `TextBlock.BaselineOffset` is put on the text's baseline,
+    not at the top of its row.
+  - `TextView.RemoveInlineObjectRun`: clears the removed element's logical parent (upstream never did, so removed
+    inline objects stayed in the logical tree and were never collected).
+  - `VisualLine.TextView` is public (was internal), for band providers.
 - Syncing with upstream: diff upstream's `src/AvaloniaEdit` and `src/AvaloniaEdit.TextMate` against the commit above
   and pick what we want; we don't track upstream closely. Update the list above with each change made here.

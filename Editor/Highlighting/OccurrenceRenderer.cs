@@ -77,7 +77,7 @@ public sealed class OccurrenceRenderer : IBackgroundRenderer
 
             var fill = _writes.Contains(segment) ? strong : brush;
             foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, segment))
-                drawingContext.FillRectangle(fill, LineBands.Trim(textView, rect));
+                drawingContext.FillRectangle(fill, rect);
         }
     }
 

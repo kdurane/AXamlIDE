@@ -11,7 +11,7 @@ namespace AXamlIDE.Editor.Diff;
 
 /// <summary>
 /// Colours whole lines of one side of a diff: removed lines on the left, added lines on the right
-/// (a changed line counts as both), and the space left opposite the other side's lines (DiffSpacer's bands); in a
+/// (a changed line counts as both), and the space left opposite the other side's lines (DiffSpacing's bands); in a
 /// changed line, the words that changed get a stronger colour over that (as VS Code and Rider do). The brushes
 /// are app resources (Styles/ThemeResources.axaml), so they follow the theme.
 /// </summary>
@@ -30,8 +30,8 @@ public sealed class DiffLineRenderer(bool isLeftSide) : IBackgroundRenderer
         foreach (var line in textView.VisualLines)
         {
             var top = line.VisualTop - textView.VerticalOffset;
-            var above = LineBands.Above(line);
-            var below = LineBands.Below(line);
+            var above = line.SpaceAbove;
+            var below = line.SpaceBelow;
             if (filler is not null)
             {
                 if (above > 0)
@@ -60,7 +60,7 @@ public sealed class DiffLineRenderer(bool isLeftSide) : IBackgroundRenderer
             if (end <= start)
                 continue;
             foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, new TextSegment { StartOffset = start, EndOffset = end }))
-                drawingContext.FillRectangle(brush, LineBands.Trim(textView, rect));
+                drawingContext.FillRectangle(brush, rect);
         }
     }
 

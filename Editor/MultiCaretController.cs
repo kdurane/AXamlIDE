@@ -21,7 +21,7 @@ namespace AXamlIDE.Editor;
 /// <summary>
 /// Multiple carets, as VS Code and Visual Studio have them (AvaloniaEdit has one caret). The editor's own caret and
 /// selection stay the main one; the others are kept here as anchors in the document, so they move with edits, and
-/// drawn beside ours (<see cref="CaretRenderer"/>, <see cref="SelectionRenderer"/>).
+/// drawn beside AvaloniaEdit's caret and our <see cref="SelectionRenderer"/>.
 ///
 /// Adding them: Alt+click (VS Code; Ctrl+Alt+click as in VS works too), Add Next Match (Ctrl+D / Shift+Alt+.), Select
 /// All Matches (Ctrl+Shift+L / Shift+Alt+;), Add Caret Above/Below (Ctrl+Alt+Up/Down), Add Carets to Line Ends
@@ -563,12 +563,12 @@ public sealed class MultiCaretController : IBackgroundRenderer
         {
             var location = document.GetLocation(extra.Position.Offset);
             if (textView.GetVisualLine(location.Line) is null)
-                continue;   // off screen (building its line mid-render isn't allowed: see CaretRenderer)
+                continue;   // off screen (building its line mid-render could add an inline control, which Avalonia refuses)
             var position = new TextViewPosition(location);
             var top = textView.GetVisualPosition(position, VisualYPosition.LineTop) - textView.ScrollOffset;
             var bottom = textView.GetVisualPosition(position, VisualYPosition.LineBottom) - textView.ScrollOffset;
             var rect = new Rect(top.X, top.Y, 1, bottom.Y - top.Y);
-            drawingContext.FillRectangle(brush, PixelSnapHelpers.Round(LineBands.Trim(textView, rect), pixel));
+            drawingContext.FillRectangle(brush, PixelSnapHelpers.Round(rect, pixel));
         }
     }
 
@@ -587,7 +587,7 @@ public sealed class MultiCaretController : IBackgroundRenderer
                 var start = Math.Min(extra.Position.Offset, extra.Anchor.Offset);
                 var end = Math.Max(extra.Position.Offset, extra.Anchor.Offset);
                 foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, new TextSegment { StartOffset = start, EndOffset = end }))
-                    builder.AddRectangle(textView, LineBands.Trim(textView, rect));
+                    builder.AddRectangle(textView, rect);
             }
             if (builder.CreateGeometry() is { } geometry)
                 drawingContext.DrawGeometry(selectionBrush, null, geometry);

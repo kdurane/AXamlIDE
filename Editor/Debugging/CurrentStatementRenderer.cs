@@ -37,7 +37,7 @@ public sealed class CurrentStatementRenderer : IBackgroundRenderer
         if (SpanSegment(document, statement.Line) is { } segment)
         {
             foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, segment))
-                drawingContext.FillRectangle(brush, LineBands.Trim(textView, rect));
+                drawingContext.FillRectangle(brush, rect);
             return;
         }
 
@@ -47,9 +47,9 @@ public sealed class CurrentStatementRenderer : IBackgroundRenderer
             if (visualLine.FirstDocumentLine.LineNumber > line.LineNumber || visualLine.LastDocumentLine.LineNumber < line.LineNumber)
                 continue;
 
-            var lens = LineBands.Above(visualLine);
-            var top = visualLine.VisualTop - textView.VerticalOffset + lens;
-            drawingContext.FillRectangle(brush, new Rect(0, top, textView.Bounds.Width, visualLine.Height - lens));
+            var top = visualLine.TextTop - textView.VerticalOffset;   // the code, not a code lens above it
+            var height = visualLine.Height - visualLine.SpaceAbove - visualLine.SpaceBelow;
+            drawingContext.FillRectangle(brush, new Rect(0, top, textView.Bounds.Width, height));
         }
     }
 

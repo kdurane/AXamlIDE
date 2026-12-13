@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using AXamlIDE.Services.Lsp;
@@ -14,35 +13,44 @@ namespace AXamlIDE.Editor.CodeLens;
 internal sealed record CodeLensItem(TextAnchor Anchor, string Title, LspCodeLens Lens, string? Author = null);
 
 /// <summary>
-/// Puts each code lens (<see cref="CodeLensControl"/>) into the line it belongs above: the declaration's line, or
-/// the first of the attribute lines above it ([ObservableProperty]...), at that line's indentation, as Visual
-/// Studio does. Set <see cref="Items"/> and redraw the text view to change them.
+/// Puts each code lens (<see cref="CodeLensControl"/>) in a band above the line it belongs to: the declaration's
+/// line, or the first of the attribute lines above it ([ObservableProperty]...), from that line's indentation, as
+/// Visual Studio does. The band isn't part of the line's text, so the caret, selection and highlights stay on the
+/// code. Set <see cref="Items"/> and redraw the text view to change them.
 /// </summary>
-internal sealed class CodeLensGenerator(Func<CodeLensItem, CodeLensControl> createControl) : VisualLineElementGenerator
+internal sealed class CodeLensBandProvider(Func<CodeLensItem, CodeLensControl> createControl) : ILineBandProvider
 {
-    public IReadOnlyList<CodeLensItem> Items { get; set; } = [];
+    // One control per lens for as long as the lenses last, so rebuilding a line (every keystroke on it) reuses it.
+    private readonly Dictionary<CodeLensItem, CodeLensControl> _controls = new(ReferenceEqualityComparer.Instance);
+    private IReadOnlyList<CodeLensItem> _items = [];
 
-    public override int GetFirstInterestedOffset(int startOffset)
+    public IReadOnlyList<CodeLensItem> Items
     {
-        var document = CurrentContext.Document;
-        var best = -1;
-        foreach (var item in Items)
+        get => _items;
+        set
+        {
+            _items = value;
+            _controls.Clear();
+        }
+    }
+
+    public IEnumerable<LineBand> GetBands(VisualLine visualLine)
+    {
+        var document = visualLine.Document;
+        var line = visualLine.FirstDocumentLine;
+        // Several lenses on one line (rare): Roslyn gives one per member, so show the first.
+        foreach (var item in _items)
         {
             if (item.Anchor.IsDeleted)
                 continue;
             var offset = LensOffset(document, item);
-            if (offset >= startOffset && (best < 0 || offset < best))
-                best = offset;
+            if (offset < line.Offset || offset > line.EndOffset)
+                continue;
+            if (!_controls.TryGetValue(item, out var control))
+                _controls[item] = control = createControl(item);
+            return [new LineBand(control.LensHeight, control: control, visualColumn: visualLine.GetVisualColumn(offset - line.Offset))];
         }
-        return best;
-    }
-
-    public override VisualLineElement? ConstructElement(int offset)
-    {
-        var document = CurrentContext.Document;
-        // Several lenses on one line (rare): Roslyn gives one per member, so show the first.
-        var item = Items.FirstOrDefault(lens => !lens.Anchor.IsDeleted && LensOffset(document, lens) == offset);
-        return item is null ? null : new InlineObjectElement(0, createControl(item));
+        return [];
     }
 
     /// <summary>Where the lens goes: after the indentation of the declaration's first line (attributes included).</summary>
