@@ -46,7 +46,8 @@ namespace AvaloniaEdit.TextMate
             {
                 if ((line.Offset + startIndex + length) > line.EndOffset)
                 {
-                    length = (line.EndOffset - startIndex) - line.Offset - startIndex;
+                    // to the end of the line (upstream subtracted startIndex twice: issue #587)
+                    length = line.EndOffset - (line.Offset + startIndex);
                 }
 
                 startOffset = line.Offset + startIndex;
@@ -59,7 +60,8 @@ namespace AvaloniaEdit.TextMate
             }
 
             if (startOffset > CurrentContext.Document.TextLength ||
-                endOffset > CurrentContext.Document.TextLength)
+                endOffset > CurrentContext.Document.TextLength ||
+                endOffset < startOffset)   // a span starting past the end of the line
                 return;
 
             ChangeLinePart(

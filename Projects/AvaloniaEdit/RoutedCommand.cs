@@ -9,7 +9,11 @@ namespace AvaloniaEdit
 {
     public class RoutedCommand : ICommand
     {
-        private static IInputElement _inputElement;
+        // The last focused element, weakly: a strong static kept a closed view (and its editors and documents) alive
+        // until something else got focus (upstream issue #639).
+        private static readonly WeakReference<IInputElement> _focused = new WeakReference<IInputElement>(null);
+
+        private static IInputElement FocusedElement => _focused.TryGetTarget(out var element) ? element : null;
 
         public string Name { get; }
         public KeyGesture Gesture { get; }
@@ -50,7 +54,7 @@ namespace AvaloniaEdit
 
         private static void GotFocusEventHandler(Interactive control, FocusChangedEventArgs args)
         {
-            _inputElement = args.Source as IInputElement;
+            _focused.SetTarget(args.Source as IInputElement);
         }
 
         public static RoutedEvent<CanExecuteRoutedEventArgs> CanExecuteEvent { get; } = RoutedEvent.Register<CanExecuteRoutedEventArgs>(nameof(CanExecuteEvent), RoutingStrategies.Bubble, typeof(RoutedCommand));
@@ -67,7 +71,7 @@ namespace AvaloniaEdit
 
         bool ICommand.CanExecute(object parameter)
         {
-            return CanExecute(parameter, _inputElement);
+            return CanExecute(parameter, FocusedElement);
         }
 
         public static RoutedEvent<ExecutedRoutedEventArgs> ExecutedEvent { get; } = RoutedEvent.Register<ExecutedRoutedEventArgs>(nameof(ExecutedEvent), RoutingStrategies.Bubble, typeof(RoutedCommand));
@@ -82,7 +86,7 @@ namespace AvaloniaEdit
 
         void ICommand.Execute(object parameter)
         {
-            Execute(parameter, _inputElement);
+            Execute(parameter, FocusedElement);
         }
 
         // TODO

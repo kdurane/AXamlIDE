@@ -38,5 +38,16 @@ a port of SharpDevelop's AvalonEdit. We change it directly here instead of worki
   - `TextView` ignores `MakeVisible` while arranging (`_arranging`): upstream's clamp alone still loops at fractional
     widths. Replaces the app's old `IdeTextEditor`/`ClampedTextView`.
   - `TextEditor.ScrollToOffset(h, v)`: both offsets in one scroll change (replaces the app's `TextEditorScrolling`).
+  - Removed upstream's scroll clamp in `TextView.MakeVisible`: it used the last measure's extent, so typing at the
+    end of the longest line left the caret clipped (issue #545). `_arranging` covers the loop it was for.
+  - Open upstream PRs taken (2026-12-13): #643 (drag below the document selects to the end of the last line), #632
+    (no undo/redo when read-only), #625 (the original file state stays an undo boundary), #642 (current line and
+    selection snapped to whole pixels), #622 (TextMate: no tokenize pass on a sideways scroll).
+  - Open upstream issues fixed (2026-12-13): #640 (`FoldingMargin` releases replaced markers), #641 (only the left
+    button unfolds a folded box or toggles a margin marker), #639 (`RoutedCommand` holds the focused element
+    weakly), #628 (Ctrl+click extends from the clicked word; a word from a replaced document is ignored), #570
+    (`BackgroundGeometryBuilder` draws nothing while the lines are invalid), #587 (`GenericLineTransformer` span
+    length), #575 (`StringTextSource.LastIndexOf` with an empty range), #644 (no "No matches found" for an empty
+    search).
 - Syncing with upstream: diff upstream's `src/AvaloniaEdit` and `src/AvaloniaEdit.TextMate` against the commit above
   and pick what we want; we don't track upstream closely. Update the list above with each change made here.

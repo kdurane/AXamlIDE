@@ -166,6 +166,9 @@ namespace AvaloniaEdit.Folding
             foreach (var m in _markers)
             {
                 VisualChildren.Remove(m);
+                // SetParent below made the margin its logical parent; without this each replaced marker stays in
+                // the margin's inheritance children and is never collected (upstream issue #640).
+                ((ISetLogicalParent)m).SetParent(null);
             }
 
             _markers.Clear();

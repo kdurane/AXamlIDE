@@ -71,6 +71,13 @@ namespace AvaloniaEdit.Editing
 
         private SelectionMode _mode;
         private AnchorSegment _startWord;
+        private TextDocument _startWordDocument;   // the document _startWord's anchors are in
+
+        private void SetStartWord(ISegment word)
+        {
+            _startWord = word == null ? null : new AnchorSegment(TextArea.Document, word.Offset, word.Length);
+            _startWordDocument = TextArea.Document;
+        }
         private (Point position, PointerPressedEventArgs args)? _possibleDragStartMouseState;
         private Point _lastMousePosition;
 
@@ -501,6 +508,9 @@ namespace AvaloniaEdit.Editing
                             {
                                 TextArea.Selection = TextArea.Selection.StartSelectionOrSetEndpoint(oldPosition, TextArea.Caret.Position);
                             }
+                            // Extend from the word clicked, not the last double-click's (upstream issue #628).
+                            var ctrlWord = GetWordAtMousePosition(mousePosition);
+                            SetStartWord(ctrlWord == SimpleSegment.Invalid ? null : ctrlWord);
                         }
                         else if (pointer.Properties.IsLeftButtonPressed && e.ClickCount == 1) // e.ClickCount == 1
                         {
@@ -540,12 +550,12 @@ namespace AvaloniaEdit.Editing
                                 {
                                     TextArea.Selection = TextArea.Selection.SetEndpoint(new TextViewPosition(TextArea.Document.GetLocation(startWord.EndOffset)));
                                 }
-                                _startWord = new AnchorSegment(TextArea.Document, TextArea.Selection.SurroundingSegment);
+                                SetStartWord(TextArea.Selection.SurroundingSegment);
                             }
                             else
                             {
                                 TextArea.Selection = Selection.Create(TextArea, startWord.Offset, startWord.EndOffset);
-                                _startWord = new AnchorSegment(TextArea.Document, startWord.Offset, startWord.Length);
+                                SetStartWord(startWord);
                             }
                         }
                     }
@@ -621,12 +631,22 @@ namespace AvaloniaEdit.Editing
             if (pos.Y > textView.Bounds.Height)
                 pos = pos.WithY(textView.Bounds.Height);
             pos += textView.ScrollOffset;
+            var isBelowDocument = pos.Y >= textView.DocumentHeight
+                || (positionRelativeToTextView.Y > textView.Bounds.Height && pos.Y.IsClose(textView.DocumentHeight));
             if (pos.Y >= textView.DocumentHeight)
                 pos = pos.WithY(textView.DocumentHeight - ExtensionMethods.Epsilon);
             var line = textView.GetVisualLineFromVisualTop(pos.Y);
             if (line != null && line.TextLines != null)
             {
-                visualColumn = line.GetVisualColumn(pos, TextArea.Selection.EnableVirtualSpace, out isAtEndOfLine);
+                if (isBelowDocument)
+                {
+                    visualColumn = line.VisualLength;
+                    isAtEndOfLine = true;
+                }
+                else
+                {
+                    visualColumn = line.GetVisualColumn(pos, TextArea.Selection.EnableVirtualSpace, out isAtEndOfLine);
+                }
                 return line.GetRelativeOffset(visualColumn) + line.FirstDocumentLine.Offset;
             }
             isAtEndOfLine = false;
@@ -754,7 +774,9 @@ namespace AvaloniaEdit.Editing
             else if (_mode == SelectionMode.WholeWord || _mode == SelectionMode.WholeLine)
             {
                 var newWord = (_mode == SelectionMode.WholeLine) ? GetLineAtMousePosition(pointerPosition) : GetWordAtMousePosition(pointerPosition);
-                if (newWord != SimpleSegment.Invalid && _startWord != null)
+                // _startWord belongs to the document it was made in; after the document is replaced its offsets
+                // can be past the end (upstream issue #628).
+                if (newWord != SimpleSegment.Invalid && _startWord != null && _startWordDocument == TextArea.Document)
                 {
                     TextArea.Selection = Selection.Create(TextArea,
                                                           Math.Min(newWord.Offset, _startWord.Offset),

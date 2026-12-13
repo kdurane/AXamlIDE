@@ -1306,8 +1306,9 @@ namespace AvaloniaEdit.Rendering
         // ignores requests then: the only thing that asks to scroll at that moment is a selection drag reacting to
         // that very correction, and letting it scroll out again looped forever ("Layout cycle detected": dragging a
         // selection past the right edge on the widest line, or past the bottom with AllowScrollBelowDocument off).
-        // Clamping the request (upstream's fix, in MakeVisible) isn't enough on its own: with a fractional width, as
-        // a dock pane split by proportion gives, the measured and arranged widths differ by a fraction of a pixel.
+        // Upstream clamps the request in MakeVisible instead, which isn't enough on its own (with a fractional width, as
+        // a dock pane split by proportion gives, the measured and arranged widths differ by a fraction of a pixel) and
+        // clipped the caret while typing (see MakeVisible).
         private bool _arranging;
 
         private Size ArrangeVisualLines(Size finalSize)
@@ -1746,10 +1747,9 @@ namespace AvaloniaEdit.Rendering
             newScrollOffsetY = ValidateVisualOffset(newScrollOffsetY);
             var newScrollOffset = new Vector(newScrollOffsetX, newScrollOffsetY);
 
-            // Clamp scroll offset to valid range.
-            var (maxScrollOffsetX, maxScrollOffsetY) = _scrollExtent - _scrollViewport;
-            var maxScrollOffset = Vector.Max(Vector.Zero, new Vector(maxScrollOffsetX, maxScrollOffsetY));
-            newScrollOffset = Vector.Min(newScrollOffset, maxScrollOffset);
+            // Upstream clamps the offset to the scroll extent here, against the drag-select loop. Not here: the
+            // extent is the last measure's, so while typing at the end of the longest line the caret was scrolled to
+            // one character short and clipped (upstream issue #545). _arranging stops that loop instead.
 
             if (!_scrollOffset.IsClose(newScrollOffset))
             {

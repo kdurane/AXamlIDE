@@ -181,9 +181,12 @@ namespace AvaloniaEdit.Folding
 				return new FoldingLineTextRun(this, this.TextRunProperties, _textBrush);
 			}
 
-            //DOUBLETAP
+            // A left click unfolds (as VS Code and Rider do); other buttons go on to the text area, so a right
+            // click opens the context menu without unfolding (upstream issue #641).
             protected internal override void OnPointerPressed(PointerPressedEventArgs e)
             {
+                if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
+                    return;
                 _fs.IsFolded = false;
                 e.Handled = true;
             }

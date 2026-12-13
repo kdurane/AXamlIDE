@@ -489,6 +489,13 @@ namespace AvaloniaEdit.Search
             if (_messageView == null || _messageViewContent == null)
                 return;
 
+            // Nothing searched for: no message, rather than "No matches found" (upstream issue #644).
+            if (string.IsNullOrEmpty(SearchPattern))
+            {
+                _messageView.IsVisible = false;
+                return;
+            }
+
             _messageView.IsVisible = true;
 
             if (!_renderer.CurrentResults.Any())

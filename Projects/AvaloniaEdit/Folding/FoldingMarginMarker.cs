@@ -50,7 +50,7 @@ namespace AvaloniaEdit.Folding
         protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
             base.OnPointerPressed(e);
-            if (!e.Handled)
+            if (!e.Handled && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)   // upstream issue #641
             {
                 IsExpanded = !IsExpanded;
                 e.Handled = true;

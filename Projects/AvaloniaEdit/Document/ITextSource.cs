@@ -344,12 +344,16 @@ namespace AvaloniaEdit.Document
 		/// <inheritdoc/>
 		public int LastIndexOf(char c, int startIndex, int count)
 		{
+			if (count == 0)
+				return -1;   // an empty range finds nothing (string.LastIndexOf throws at 0: upstream issue #575)
 			return Text.LastIndexOf(c, startIndex + count - 1, count);
 		}
 		
 		/// <inheritdoc/>
 		public int LastIndexOf(string searchText, int startIndex, int count, StringComparison comparisonType)
 		{
+			if (count == 0)
+				return searchText.Length == 0 ? startIndex : -1;
 			return Text.LastIndexOf(searchText, startIndex + count - 1, count, comparisonType);
 		}
 	}
