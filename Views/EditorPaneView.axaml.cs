@@ -100,6 +100,7 @@ public partial class EditorPaneView : UserControl,
     private SnippetController _snippets = null!;
     private CommentController _comments = null!;
     private SelectionRangeController _selectionRanges = null!;
+    private MultiCaretController _carets = null!;
 
     // ------------------------------------------------------------- initialise
 
@@ -128,6 +129,9 @@ public partial class EditorPaneView : UserControl,
         _caretRenderer = new CaretRenderer(Editor.TextArea);
         Editor.TextArea.TextView.BackgroundRenderers.Add(_caretRenderer);
         Editor.TextArea.Caret.CaretBrush = Brushes.Transparent;
+
+        // More carets than AvaloniaEdit's one (Alt+click, Add Next Match...): drawn after ours, so over the same layers.
+        _carets = new MultiCaretController(_ctx, _selectionRenderer);
 
         Editor.TextArea.Caret.PositionChanged += (_, _) =>
         {
@@ -175,7 +179,7 @@ public partial class EditorPaneView : UserControl,
         _breakpointMargin.SettingsRequested += (line, actions, inserted) => EditBreakpointSettingsAsync(line, actions, inserted).Forget();
         Editor.TextArea.LeftMargins.Insert(0, _breakpointMargin);
 
-        _codeActions = new CodeActionController(_ctx, services.WorkspaceEdits); // inserts its margin at index 1
+        _codeActions = new CodeActionController(_ctx, services.WorkspaceEdits, services.XamlQuickFixes); // inserts its margin at index 1
         // After the line numbers; the folding arrows are added after it when a document is attached (as VS Code).
         var gitMargin = new GitChangeMargin(_gitChanges);
         Editor.TextArea.LeftMargins.Add(gitMargin);
@@ -407,6 +411,11 @@ public partial class EditorPaneView : UserControl,
             case EditorAction.TypeHierarchy: _navigation.ShowHierarchyAsync(HierarchyKind.DerivedTypes).Forget(); break;
             case EditorAction.ExpandSelection: _selectionRanges.ExpandAsync().Forget(); break;
             case EditorAction.ShrinkSelection: _selectionRanges.Shrink(); break;
+            case EditorAction.AddNextMatch: _carets.AddNextMatch(); break;
+            case EditorAction.SelectAllMatches: _carets.SelectAllMatches(); break;
+            case EditorAction.AddCaretAbove: _carets.AddCaret(above: true); break;
+            case EditorAction.AddCaretBelow: _carets.AddCaret(above: false); break;
+            case EditorAction.AddCaretsToLineEnds: _carets.AddCaretsToLineEnds(); break;
             case EditorAction.FormatSelection:
                 if (_ctx.Active is { } formatDocument)
                     _services.Languages.FormatRangeAsync(formatDocument, Editor.SelectionStart, Editor.SelectionStart + Editor.SelectionLength).Forget();
@@ -425,9 +434,9 @@ public partial class EditorPaneView : UserControl,
                 break;
             case EditorAction.Undo: Editor.Undo(); break;
             case EditorAction.Redo: Editor.Redo(); break;
-            case EditorAction.Cut: Editor.Cut(); break;
-            case EditorAction.Copy: Editor.Copy(); break;
-            case EditorAction.Paste: Editor.Paste(); break;
+            case EditorAction.Cut: if (!_carets.Cut()) Editor.Cut(); break;
+            case EditorAction.Copy: if (!_carets.Copy()) Editor.Copy(); break;
+            case EditorAction.Paste: if (!_carets.Paste()) Editor.Paste(); break;
             case EditorAction.SelectAll: Editor.SelectAll(); break;
             case EditorAction.AddWatch: AddWatchAtCaret(); break;
             case EditorAction.InsertSnippet: _snippets.InsertFromListAsync().Forget(); break;

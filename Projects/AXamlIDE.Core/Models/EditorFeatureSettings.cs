@@ -127,6 +127,21 @@ public sealed record EditorFeatureSettings
     /// </summary>
     public bool FindUnusedCode { get; init; }
 
+    // ---- AXAML checks (XamlLint)
+
+    /// <summary>AX1001: a {Binding} with no x:DataType above it (not compiled: a wrong path only shows at runtime).</summary>
+    public bool XamlCheckMissingDataType { get; init; } = true;
+
+    /// <summary>AX1002: a colour written into a view (Background="#2D2D30") rather than a theme resource.</summary>
+    public bool XamlCheckHardcodedColors { get; init; } = true;
+
+    /// <summary>AX1003: a button showing only an icon, with no AutomationProperties.Name for screen readers.</summary>
+    public bool XamlCheckIconButtonNames { get; init; } = true;
+
+    /// <summary>The AXAML checks as XamlLint takes them.</summary>
+    public Services.Xaml.XamlLintRules XamlLintRules()
+        => new(XamlCheckMissingDataType, XamlCheckHardcodedColors, XamlCheckIconButtonNames);
+
     // ---- Solution Explorer
 
     /// <summary>
@@ -158,6 +173,25 @@ public sealed record EditorFeatureSettings
 
     /// <summary>Which debugger to use: Automatic (SharpDbg when a .NET 11 runtime is installed, otherwise netcoredbg), or always one of them.</summary>
     public Services.Debugging.DebuggerChoice Debugger { get; init; } = Services.Debugging.DebuggerChoice.Automatic;
+
+    // ---- Avalonia tools
+
+    /// <summary>The Resources panel (View &gt; Resources): the project's x:Keys with swatches and use counts. Off, it's closed and leaves the View menu.</summary>
+    public bool ResourceBrowser { get; init; } = true;
+
+    /// <summary>
+    /// The Live Visual Tree panel (VS's, and Avalonia's DevTools): the running app's controls, read through a hook
+    /// loaded into it when it's started from the IDE. Off, nothing is added to a program the IDE runs.
+    /// </summary>
+    public bool LiveVisualTree { get; init; } = true;
+
+    // ---- Editing
+
+    /// <summary>
+    /// Multiple carets: Alt+click adds one, Ctrl+D (VS Code; Shift+Alt+. in VS) adds the next match of the selection,
+    /// Ctrl+Alt+Up/Down add one above or below, and typing goes to all of them. Escape goes back to one.
+    /// </summary>
+    public bool MultipleCarets { get; init; } = true;
 
     // ---- Environment
 

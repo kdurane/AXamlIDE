@@ -6,17 +6,24 @@ namespace AXamlIDE.PreviewHook;
 
 /// <summary>
 /// The line of text to the IDE, beside Avalonia's own connection: the IDE listens on a loopback port and passes it and
-/// a one-off token in AXAMLIDE_PREVIEW_CHANNEL ("port token"). We connect, send the token, then answer requests one
-/// at a time: "id request..." gets "id answer". Requests are answered on the UI thread, where the controls are.
+/// a one-off token in an environment variable ("port token": AXAMLIDE_PREVIEW_CHANNEL in the designer host,
+/// AXAMLIDE_LIVE_CHANNEL in an app the IDE runs). We connect, send the token, then answer requests one at a time:
+/// "id request..." gets "id answer". Requests are answered on the UI thread, where the controls are.
 /// </summary>
 internal static class PreviewChannel
 {
-    public static void Start()
+    private static Func<Dispatcher?> _dispatcher = () => null;
+    private static Func<string[], string> _answer = _ => "none";
+
+    /// <param name="dispatcher">The UI thread's dispatcher once it's safe to use (a window has loaded), else null.</param>
+    public static void Start(string variable, Func<Dispatcher?> dispatcher, Func<string[], string> answer)
     {
-        if (Environment.GetEnvironmentVariable("AXAMLIDE_PREVIEW_CHANNEL")?.Split(' ') is not [var port, var token])
+        if (Environment.GetEnvironmentVariable(variable)?.Split(' ') is not [var port, var token])
             return;
-        Environment.SetEnvironmentVariable("AXAMLIDE_PREVIEW_CHANNEL", null);   // not for anything the app starts
-        new Thread(() => Run(int.Parse(port), token)) { IsBackground = true, Name = "AXamlIDE preview channel" }.Start();
+        Environment.SetEnvironmentVariable(variable, null);   // not for anything the app starts
+        _dispatcher = dispatcher;
+        _answer = answer;
+        new Thread(() => Run(int.Parse(port), token)) { IsBackground = true, Name = "AXamlIDE channel" }.Start();
     }
 
     private static void Run(int port, string token)
@@ -48,13 +55,13 @@ internal static class PreviewChannel
         // Never Dispatcher.UIThread from here: the first thread to touch it becomes Avalonia's UI thread, and we connect
         // before the host's Main has started Avalonia. Taking it then made the host crash on its first XAML
         // ("a different thread owns it"). Until a preview window has loaded there is nothing to answer anyway.
-        if (PreviewElements.Dispatcher is not { } dispatcher)
+        if (_dispatcher() is not { } dispatcher)
             return "none";
         var answer = "none";
         var done = new ManualResetEventSlim();   // not disposed: a late answer (after the timeout) still sets it
         dispatcher.Post(() =>
         {
-            StartupHook.Guard(() => answer = PreviewElements.Answer(request));
+            StartupHook.Guard(() => answer = _answer(request));
             done.Set();
         });
         return done.Wait(TimeSpan.FromSeconds(5)) ? answer : "none";

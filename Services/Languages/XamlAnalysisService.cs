@@ -9,6 +9,7 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Preview;
+using AXamlIDE.Services.Settings;
 using AXamlIDE.Services.Xaml;
 using CommunityToolkit.Mvvm.Messaging;
 using AXamlIDE.Shell;
@@ -21,6 +22,8 @@ namespace AXamlIDE.Services.Languages;
 ///   - xmlns problems (<see cref="XamlNamespaceAnalysis"/>): from the text alone, so always there;
 ///   - uses of [Obsolete] types and properties (<see cref="XamlObsoleteAnalysis"/>): need the project's metadata,
 ///     read from its built DLL, so they appear once the project has been built (and are rechecked after each build);
+///   - the AXAML checks (<see cref="XamlLint"/>): bindings without x:DataType, hard-coded colours, unnamed icon
+///     buttons; from the text, each one switched on or off in Settings &gt; Code Analysis;
 ///   - the previewer's error (<see cref="PreviewErrorDiagnostic"/>): what Avalonia's own loader couldn't load, such
 ///     as a tag missing its "/&gt;". Problems lists it already, as the preview's row; this puts the squiggle there.
 /// Worked out when a file opens and again once typing pauses; they go out as <see cref="DiagnosticsChangedMessage"/>
@@ -35,6 +38,7 @@ public sealed class XamlAnalysisService
 
     private readonly XamlLanguageService _xaml;
     private readonly IMessenger _messenger;
+    private XamlLintRules _lintRules;
     private readonly Dictionary<OpenDocument, Watch> _watched = [];
 
     private sealed class Watch(DispatcherTimer timer, EventHandler onTextChanged)
@@ -52,10 +56,19 @@ public sealed class XamlAnalysisService
         public PreviewError? PreviewError { get; set; }
     }
 
-    public XamlAnalysisService(DocumentManager documents, XamlLanguageService xaml, IMessenger messenger)
+    public XamlAnalysisService(DocumentManager documents, XamlLanguageService xaml, IMessenger messenger, IEditorSettings settings)
     {
         _xaml = xaml;
         _messenger = messenger;
+        _lintRules = settings.Features.XamlLintRules();
+        settings.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(IEditorSettings.Features) || settings.Features.XamlLintRules() == _lintRules)
+                return;
+            _lintRules = settings.Features.XamlLintRules();
+            foreach (var document in _watched.Keys.ToList())
+                AnalyseAsync(document).Forget();
+        };
         documents.Opened += Start;
         documents.Closing += Stop;
         foreach (var document in documents.Documents)
@@ -111,13 +124,26 @@ public sealed class XamlAnalysisService
             return;
         var version = watch.Version;
         var text = document.Document.Text;
-        var namespaces = XamlNamespaceAnalysis.Find(text);
+        IReadOnlyList<LspDiagnostic> namespaces = [.. XamlNamespaceAnalysis.Find(text), .. Lint(text)];
 
         var obsolete = ObsoleteUsesAsync(document.Path, text);
         if (await Task.WhenAny(obsolete, Task.Delay(MetadataWait)) != obsolete)
             Apply(document, watch, version, namespaces);
 
         Apply(document, watch, version, [.. namespaces, .. await obsolete]);
+    }
+
+    private IReadOnlyList<LspDiagnostic> Lint(string text)
+    {
+        try
+        {
+            return XamlLint.ToDiagnostics(text, XamlLint.Find(text, _lintRules));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[xaml analysis] Lint failed: {ex.Message}");
+            return [];
+        }
     }
 
     private async Task<IReadOnlyList<LspDiagnostic>> ObsoleteUsesAsync(string path, string text)

@@ -106,7 +106,7 @@ public partial class RunViewModel
             if (note is not null)
                 ShowStatus(note);
             var programName = Path.GetFileNameWithoutExtension(programPath);
-            var session = new DebugSession(adapter);
+            var session = new DebugSession(adapter) { ProgramEnvironment = _liveTree.Prepare(projectPath, programPath) };
             if (adapter.RunsInTerminal)   // the program gets the Run panel's terminal: it can read input
                 session.RunInTerminal = launch => Dispatcher.UIThread.InvokeAsync(
                     () => StartInTerminalAsync(launch, $"{programName} ({configuration}, debugging)"));
@@ -290,6 +290,7 @@ public partial class RunViewModel
         _inspector = null;
         _messenger.Send(new DebugSnapshotChangedMessage(null));
         session.Dispose();
+        _liveTree.End();
         if (session.RunInTerminal is not null)
             _runTerminal.Stop();   // the program in the Run panel goes with the session
         OnIsDebuggingChanged();

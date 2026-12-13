@@ -118,6 +118,9 @@ public sealed partial class MainWindowViewModel : ObservableObject,
 
     // ---------------------------------------------------------------- panels
 
+    /// <summary>The settings, for menu items a setting hides (View &gt; Resources).</summary>
+    public SettingsViewModel Settings => _settings;
+
     /// <summary>The document tabs and tool panels, in every window.</summary>
     public DockLayoutViewModel Docking { get; }
 

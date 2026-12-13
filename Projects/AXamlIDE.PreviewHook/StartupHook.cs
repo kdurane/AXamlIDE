@@ -12,8 +12,10 @@ internal static class StartupHook
         }
         catch (Exception ex)
         {
-            // An Avalonia without the API we use: the preview still works, it just has none of this.
-            Console.Error.WriteLine("AXamlIDE preview hook: " + ex.Message);
+            // An Avalonia without the API we use (or, in an app, no Avalonia at all): it still works, without this.
+            // Quiet in an app: its console is the user's.
+            if (Environment.GetEnvironmentVariable(LiveTree.ChannelVariable) is null)
+                Console.Error.WriteLine("AXamlIDE preview hook: " + ex.Message);
         }
     }
 
@@ -21,9 +23,27 @@ internal static class StartupHook
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void Register()
     {
+        ForgetSelf();
+        if (Environment.GetEnvironmentVariable(LiveTree.ChannelVariable) is not null)
+        {
+            // In an app the IDE ran: only the Live Visual Tree (nothing that changes how the app behaves).
+            LiveTree.Register();
+            PreviewChannel.Start(LiveTree.ChannelVariable, () => LiveTree.Dispatcher, LiveTree.Answer);
+            return;
+        }
         PreviewState.Register();
         PreviewElements.Register();
-        PreviewChannel.Start();
+        PreviewChannel.Start("AXAMLIDE_PREVIEW_CHANNEL", () => PreviewElements.Dispatcher, PreviewElements.Answer);
+    }
+
+    /// <summary>Takes this hook out of DOTNET_STARTUP_HOOKS, so programs the app starts don't load it too.</summary>
+    private static void ForgetSelf()
+    {
+        if (Environment.GetEnvironmentVariable("DOTNET_STARTUP_HOOKS") is not { } hooks)
+            return;
+        var self = typeof(StartupHook).Assembly.Location;
+        var rest = hooks.Split(Path.PathSeparator).Where(hook => hook.Length > 0 && !string.Equals(hook, self, StringComparison.Ordinal));
+        Environment.SetEnvironmentVariable("DOTNET_STARTUP_HOOKS", string.Join(Path.PathSeparator, rest) is { Length: > 0 } left ? left : null);
     }
 
     /// <summary>Runs one of our handlers inside Avalonia's events: a bug in the hook must never break the preview.</summary>

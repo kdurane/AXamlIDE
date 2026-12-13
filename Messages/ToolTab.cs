@@ -22,6 +22,12 @@ public static class ToolTab
     /// <summary>Call and type hierarchy (View Call Hierarchy, View Type Hierarchy): HierarchyViewModel.</summary>
     public const string Hierarchy = "hierarchy";
 
+    /// <summary>The project's x:Key resources (View &gt; Resources): ResourcesViewModel. Off with Features.ResourceBrowser.</summary>
+    public const string Resources = "resources";
+
+    /// <summary>The running app's controls (View &gt; Live Visual Tree): LiveTreeViewModel. Off with Features.LiveVisualTree.</summary>
+    public const string LiveTree = "livetree";
+
     /// <summary>VS Code's Run and Debug view: a side bar tab while debugging (DebugSideBarViewModel).</summary>
     public const string Debug = "debug";
 

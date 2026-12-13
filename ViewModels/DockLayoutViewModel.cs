@@ -152,7 +152,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     {
         if (ToolTab.IsDebugSection(id))
             id = ToolTab.Debug;   // Locals, Watch... are sections of the Debug tab (DebugSideBarViewModel opens them)
-        if (!_factory.Tools.TryGetValue(id, out var tool))
+        if (!_factory.Tools.TryGetValue(id, out var tool) || !IsSwitchedOn(id))
             return;
 
         if (_factory.FloatsByDefault(tool) && !_factory.IsInLayout(tool))
@@ -313,7 +313,20 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     {
         if (e.PropertyName == nameof(SettingsViewModel.SolutionExplorerOnRight))
             _factory.SetExplorerSide(_settings.SolutionExplorerOnRight);
+
+        // A panel switched off in Settings goes (and the View menu stops offering it).
+        foreach (var (id, tool) in _factory.Tools)
+            if (!IsSwitchedOn(id) && _factory.IsInLayout(tool))
+                _factory.RemoveTool(tool);
     }
+
+    /// <summary>Panels that Settings can switch off: Resources and the Live Visual Tree.</summary>
+    private bool IsSwitchedOn(string id) => id switch
+    {
+        ToolTab.Resources => _settings.Features.ResourceBrowser,
+        ToolTab.LiveTree => _settings.Features.LiveVisualTree,
+        _ => true
+    };
 
     // ------------------------------------------------------------- documents -> tabs
 

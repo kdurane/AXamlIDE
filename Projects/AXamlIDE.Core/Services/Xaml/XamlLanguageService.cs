@@ -84,6 +84,30 @@ public sealed class XamlLanguageService
             project.ProjectPath, project.AssemblyName, text, project.OutputPath, project.AssetsPath);
     }
 
+    /// <summary>
+    /// For a binding without x:DataType: add the view model the view's x:Class suggests (MainWindow →
+    /// MainWindowViewModel), if the last build has it. Null when there's no such type or no build.
+    /// </summary>
+    public async Task<XamlQuickFix?> GuessDataTypeFixAsync(string documentPath, string text, XamlElement root)
+    {
+        if (root.Attribute("x:Class")?.Value is not { Length: > 0 } className)
+            return null;
+        try
+        {
+            var project = await GetProjectAsync(documentPath);
+            var candidates = XamlDataTypeGuess.Candidates(className);
+            var found = await _xamlCompletion.FindTypesAsync(
+                project.ProjectPath, project.AssemblyName, candidates, project.OutputPath, project.AssetsPath);
+            return XamlDataTypeGuess.Pick(className, candidates, found) is { } fullName
+                ? XamlDataTypeGuess.Fix(text, root, fullName)
+                : null;
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or InvalidOperationException)
+        {
+            return null;   // not built, or not in a project
+        }
+    }
+
     /// <summary>The compiled type at the offset (an element, or a prefixed type with any kind of xmlns, URL ones included).</summary>
     public async Task<XamlCompletionService.NavigationTarget?> GetNavigationTargetAsync(
         string documentPath, string text, int offset)

@@ -13,6 +13,8 @@ using AvaloniaEdit.Rendering;
 using AXamlIDE.Editor.Hover;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Editor;
+using AXamlIDE.Services.Languages;
+using AXamlIDE.Services.Xaml;
 using AXamlIDE.Services.Lsp;
 
 namespace AXamlIDE.Editor.CodeActions;
@@ -25,19 +27,23 @@ public sealed class CodeActionController
 {
     private readonly EditorContext _ctx;
     private readonly WorkspaceEditService _edits;
+    private readonly XamlQuickFixService _xamlFixes;
     private readonly CodeActionMargin _margin;
 
     /// <summary>Raised just before the flyout opens (HoverController hides its tooltip).</summary>
     public event Action? FlyoutOpening;
 
-    public CodeActionController(EditorContext ctx, WorkspaceEditService edits)
+    public CodeActionController(EditorContext ctx, WorkspaceEditService edits, XamlQuickFixService xamlFixes)
     {
         _ctx = ctx;
         _edits = edits;
+        _xamlFixes = xamlFixes;
 
+        // AXAML has no language server: the lightbulb shows where our own checks have something to offer.
         _margin = new CodeActionMargin(
             (line, anchor) => ShowCodeActionsAsync(line),
-            () => _ctx.Languages.ClientFor(_ctx.Active)?.SupportsCodeActions == true);
+            () => IsAxaml(_ctx.Active) || _ctx.Languages.ClientFor(_ctx.Active)?.SupportsCodeActions == true,
+            segment => !IsAxaml(_ctx.Active) || XamlQuickFixService.IsLintDiagnostic(segment));
         _ctx.Editor.TextArea.LeftMargins.Insert(1, _margin);
 
         _ctx.Attached += doc => _margin.SetDocument(doc);
@@ -49,6 +55,9 @@ public sealed class CodeActionController
     public async Task<bool> ShowCodeActionsAsync(int? requestedLine = null, string? diagnosticHeader = null)
     {
         var editor = _ctx.Editor;
+
+        if (IsAxaml(_ctx.Active))
+            return await ShowXamlFixesAsync(_ctx.Active!, requestedLine);
 
         if (_ctx.Active is not { } document
             || _ctx.Languages.ConnectionFor(document) is not { Client: var client, Sync: var sync })
@@ -114,6 +123,81 @@ public sealed class CodeActionController
             _ctx.Status($"Quick action failed: {ex.Message}");
             return false;
         }
+    }
+
+    private static bool IsAxaml(OpenDocument? document) => document?.LanguageId == LanguageIds.Axaml;
+
+    /// <summary>The AXAML checks' fixes for the caret's line, the selection, or the lightbulb's line (XamlQuickFixService).</summary>
+    private async Task<bool> ShowXamlFixesAsync(OpenDocument document, int? requestedLine)
+    {
+        var editor = _ctx.Editor;
+        var text = document.Document;
+        int start, end;
+        if (editor.SelectionLength > 0)
+            (start, end) = (editor.SelectionStart, editor.SelectionStart + editor.SelectionLength);
+        else
+        {
+            var line = requestedLine is { } number ? text.GetLineByNumber(number) : text.GetLineByOffset(editor.CaretOffset);
+            (start, end) = (line.Offset, line.EndOffset);
+        }
+
+        var (fixes, messages) = await _xamlFixes.GetAsync(document, start, end);
+        if (!ReferenceEquals(document, _ctx.Active))
+            return false;
+        if (fixes.Count == 0)
+        {
+            _ctx.Status(messages.Count > 0 ? "No quick fixes are available for this problem." : "No quick actions are available at the caret or selection.");
+            return false;
+        }
+
+        var flyout = new MenuFlyout();
+        if (messages.Count > 0)
+        {
+            flyout.Items.Add(new MenuItem
+            {
+                IsEnabled = false,
+                Header = new TextBlock
+                {
+                    Text = string.Join(Environment.NewLine, messages),
+                    Foreground = HoverCard.DiagnosticBrush(LspDiagnosticSeverity.Warning),
+                    TextWrapping = TextWrapping.Wrap,
+                    MaxWidth = 360
+                }
+            });
+            flyout.Items.Add(new Separator());
+        }
+        var version = text.Version;
+        foreach (var fix in fixes)
+        {
+            var item = NewItem(fix.Title, withIcon: true);
+            item.Click += (_, _) => ApplyXamlFix(document, fix, version);
+            flyout.Items.Add(item);
+        }
+        FlyoutOpening?.Invoke();
+        ShowFlyoutAt(flyout, start);
+        return true;
+    }
+
+    /// <summary>Applies the fix's edits as one undo step, if the text hasn't changed since it was worked out.</summary>
+    private void ApplyXamlFix(OpenDocument document, XamlQuickFix fix, ITextSourceVersion? version)
+    {
+        var text = document.Document;
+        if (version is not null && text.Version is { } now && !version.Equals(now))
+        {
+            _ctx.Status("The file changed: press Ctrl+. again for its quick fixes.");
+            return;
+        }
+        text.BeginUpdate();
+        try
+        {
+            foreach (var edit in fix.Edits.OrderByDescending(e => e.Start))
+                text.Replace(edit.Start, edit.End - edit.Start, edit.NewText);
+        }
+        finally
+        {
+            text.EndUpdate();
+        }
+        _ctx.Status($"Applied '{fix.Title}'.");
     }
 
     private static bool IsQuickFix(LspCodeAction action)
@@ -217,6 +301,12 @@ public sealed class CodeActionController
         foreach (var action in menu.Refactorings)
             flyout.Items.Add(CreateActionItem(action, client));
 
+        ShowFlyoutAt(flyout, offset);
+    }
+
+    /// <summary>Opens the menu under the start of the offset's line, as Visual Studio's quick actions do.</summary>
+    private void ShowFlyoutAt(MenuFlyout flyout, int offset)
+    {
         var editor = _ctx.Editor;
         var view = editor.TextArea.TextView;
         var document = editor.Document;

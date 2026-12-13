@@ -29,6 +29,8 @@ public sealed class ToolPanels
         TestExplorerViewModel tests,
         SearchViewModel search,
         HierarchyViewModel hierarchy,
+        ResourcesViewModel resources,
+        LiveTreeViewModel liveTree,
         DebugSideBarViewModel debug)
     {
         _create = new()
@@ -44,6 +46,8 @@ public sealed class ToolPanels
             [ToolTab.Tests] = () => new TestExplorerView { DataContext = tests },
             [ToolTab.Search] = () => new SearchView { DataContext = search },
             [ToolTab.Hierarchy] = () => new HierarchyView { DataContext = hierarchy },
+            [ToolTab.Resources] = () => new ResourcesView { DataContext = resources },
+            [ToolTab.LiveTree] = () => new LiveTreeView { DataContext = liveTree },
             [ToolTab.Debug] = () => new DebugSideBarView { DataContext = debug },
         };
     }

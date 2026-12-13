@@ -95,6 +95,8 @@ public static class AppServices
         services.AddSingleton<CodeAnalysisRun>();
         services.AddSingleton<SolutionAnalysisService>();   // errors in closed files; Analyze > Run Code Analysis
         services.AddSingleton<XamlCacheKeeper>();          // tells XAML completion when its caches go stale
+        services.AddSingleton<XamlResourceService>();      // a project's x:Key resources and their uses (Resources panel, colour fixes)
+        services.AddSingleton<XamlQuickFixService>();      // Ctrl+. for the AXAML checks
         services.AddSingleton<XamlAnalysisService>();      // AXAML diagnostics: unused and undeclared xmlns prefixes
 
         // ---- view models
@@ -114,6 +116,9 @@ public static class AppServices
         services.AddSingleton<RunTerminalViewModel>();    // the Run panel: the program the IDE ran, in a terminal
         services.AddSingleton<TerminalViewModel>();       // the Terminal panel's shell
         services.AddSingleton<TestExplorerViewModel>();   // the Tests panel (Test Explorer)
+        services.AddSingleton<Services.Preview.LiveTreeService>();   // the Live Visual Tree's hook in programs the IDE runs
+        services.AddSingleton<LiveTreeViewModel>();       // the Live Visual Tree panel
+        services.AddSingleton<ResourcesViewModel>();      // the Resources panel (the project's x:Keys)
         services.AddSingleton<HierarchyViewModel>();      // the Hierarchy panel (call and type hierarchy)
         services.AddSingleton<AgentChatViewModel>();      // the Claude panel (claude-agent-acp over ACP)
         services.AddSingleton(new RecentWorkspaces());      // recent.json: the start window's "Open recent"

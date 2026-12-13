@@ -23,6 +23,13 @@ public sealed class EditorCommands(IMessenger messenger)
     /// <summary>Grow the selection to the next enclosing piece of syntax (word, expression, statement, block...).</summary>
     public IRelayCommand ExpandSelection { get; } = Make(messenger, EditorAction.ExpandSelection);
     public IRelayCommand ShrinkSelection { get; } = Make(messenger, EditorAction.ShrinkSelection);
+
+    /// <summary>Multiple carets (MultiCaretController): the next copy of the selection, every copy, a line above or below, line ends.</summary>
+    public IRelayCommand AddNextMatch { get; } = Make(messenger, EditorAction.AddNextMatch);
+    public IRelayCommand SelectAllMatches { get; } = Make(messenger, EditorAction.SelectAllMatches);
+    public IRelayCommand AddCaretAbove { get; } = Make(messenger, EditorAction.AddCaretAbove);
+    public IRelayCommand AddCaretBelow { get; } = Make(messenger, EditorAction.AddCaretBelow);
+    public IRelayCommand AddCaretsToLineEnds { get; } = Make(messenger, EditorAction.AddCaretsToLineEnds);
     public IRelayCommand RenameSymbol { get; } = Make(messenger, EditorAction.RenameSymbol);
     public IRelayCommand QuickOpen { get; } = Make(messenger, EditorAction.QuickOpen);
     public IRelayCommand WorkspaceSymbols { get; } = Make(messenger, EditorAction.WorkspaceSymbols);

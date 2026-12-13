@@ -21,6 +21,7 @@ public sealed record EditorServices(
     LanguageSessionService Languages,
     NavigationService Navigation,
     WorkspaceEditService WorkspaceEdits,
+    XamlQuickFixService XamlQuickFixes,
     DebugSnapshotTracker DebugSnapshots,
     EditorGrammars Grammars,
     CodeHighlighter CodeHighlighter,

@@ -50,6 +50,9 @@ public sealed partial class DebugSession : IDisposable
     /// </summary>
     public Func<TerminalLaunch, Task<int?>>? RunInTerminal { get; set; }
 
+    /// <summary>Environment variables for the program (the Live Visual Tree's hook); set before <see cref="StartAsync"/>.</summary>
+    public IReadOnlyDictionary<string, string?> ProgramEnvironment { get; set; } = new Dictionary<string, string?>();
+
     public DebugSession(DebugAdapter adapter)
     {
         Adapter = adapter;
@@ -122,6 +125,7 @@ public sealed partial class DebugSession : IDisposable
             program = programPath,
             cwd = workingDirectory,
             args = Array.Empty<string>(),
+            env = ProgramEnvironment,
             stopAtEntry = false,
             // In the IDE's terminal when the adapter can (a real console: input, colours), else through the adapter.
             console = Adapter.RunsInTerminal && RunInTerminal is not null ? "integratedTerminal" : "internalConsole",

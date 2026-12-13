@@ -158,6 +158,10 @@
                             <CheckBox Content="Edit AXAML start and end tag names together" IsChecked="{Binding LinkedXamlTagEditing, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Changing &lt;TextBlock&gt; to &lt;SelectableTextBlock&gt; changes its &lt;/TextBlock&gt; as you type, and the other way round." />
 
+                            <TextBlock Classes="SettingsHeading" Text="Carets" />
+                            <CheckBox Content="Multiple carets" IsChecked="{Binding MultipleCarets, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Alt+click adds a caret; Add Next Match (Ctrl+D in the VS Code keymap, Shift+Alt+. in Visual Studio's) selects the next copy of the selected word; Add Caret Above/Below (Ctrl+Alt+Up/Down). Typing, Backspace and Delete then happen at every caret. Escape goes back to one." />
+
                             <TextBlock Classes="SettingsHeading" Text="C#" />
                             <CheckBox Content="Suggest get; set; after a property's name" IsChecked="{Binding SuggestPropertyAccessors, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Typing { after public int Id shows { get; set; } faded; Tab takes it, carrying on typing ignores it." />
@@ -282,6 +286,14 @@
                             <TextBlock Classes="SettingsHeading" Text="Run Code Analysis on Solution" />
                             <CheckBox Content="Find unused public and internal code" IsChecked="{Binding FindUnusedCode, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Also lists the types and members nothing in the solution uses (AX0001; unused private ones are always found, as IDE0051). Some will be used where the code doesn't show it: by name in XAML that wasn't recognised, by reflection (Dapper, auto-generated DataGrid columns), or by report templates. Check before deleting." />
+
+                            <TextBlock Classes="SettingsHeading" Text="AXAML" />
+                            <CheckBox Content="Bindings without x:DataType" IsChecked="{Binding XamlCheckMissingDataType, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="AX1001: a binding with no x:DataType above it isn't compiled, so a wrong path only shows at runtime, silently. Ctrl+. adds x:DataType when the view model can be found." />
+                            <CheckBox Content="Hard-coded colours" IsChecked="{Binding XamlCheckHardcodedColors, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="AX1002: a colour written into a view (Background=&quot;#2D2D30&quot;) stays the same in light and dark themes. Not checked in styles and resources. Ctrl+. offers resources with the same colour." />
+                            <CheckBox Content="Icon buttons without a name" IsChecked="{Binding XamlCheckIconButtonNames, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="AX1003: a button showing only an icon needs AutomationProperties.Name, or a screen reader has nothing to say for it. Ctrl+. copies the tooltip." />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -330,6 +342,12 @@
                             <CheckBox Content="Show Solution Explorer on the right" IsChecked="{Binding SolutionExplorerOnRight, Mode=TwoWay}" />
                             <CheckBox Content="Track active item in Solution Explorer" IsChecked="{Binding TrackActiveItem, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Switching tabs selects that file in the explorer. Off: the explorer's Sync with Active Document button does it when you ask." />
+
+                            <TextBlock Classes="SettingsHeading" Text="Avalonia tools" />
+                            <CheckBox Content="Resources panel" IsChecked="{Binding ResourceBrowser, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="View &gt; Resources: every x:Key in the project's AXAML, with colour swatches per theme and how often each is used. Double-click inserts {DynamicResource Key}. Off: the panel closes and leaves the View menu." />
+                            <CheckBox Content="Live Visual Tree" IsChecked="{Binding LiveVisualTree, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="View &gt; Live Visual Tree: the controls of the Avalonia app you started from the IDE (Run or Debug), with their properties; picking one outlines it in the app, and Go to XAML opens where it's written. Works through a small hook the IDE loads into the app. Off: nothing is added to the programs it runs." />
 
                             <TextBlock Classes="SettingsHeading" Text="Startup" />
                             <StackPanel Spacing="6">

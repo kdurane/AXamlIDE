@@ -395,6 +395,42 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { FindUnusedCode = value });
     }
 
+    public bool XamlCheckMissingDataType
+    {
+        get => Features.XamlCheckMissingDataType;
+        set => SetFeatures(Features with { XamlCheckMissingDataType = value });
+    }
+
+    public bool XamlCheckHardcodedColors
+    {
+        get => Features.XamlCheckHardcodedColors;
+        set => SetFeatures(Features with { XamlCheckHardcodedColors = value });
+    }
+
+    public bool XamlCheckIconButtonNames
+    {
+        get => Features.XamlCheckIconButtonNames;
+        set => SetFeatures(Features with { XamlCheckIconButtonNames = value });
+    }
+
+    public bool ResourceBrowser
+    {
+        get => Features.ResourceBrowser;
+        set => SetFeatures(Features with { ResourceBrowser = value });
+    }
+
+    public bool LiveVisualTree
+    {
+        get => Features.LiveVisualTree;
+        set => SetFeatures(Features with { LiveVisualTree = value });
+    }
+
+    public bool MultipleCarets
+    {
+        get => Features.MultipleCarets;
+        set => SetFeatures(Features with { MultipleCarets = value });
+    }
+
     public bool SolutionWideAnalysis
     {
         get => Features.SolutionWideAnalysis;

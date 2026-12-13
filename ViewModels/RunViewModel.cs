@@ -47,6 +47,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
     private readonly IMessenger _messenger;
     private readonly ClosedFileBreakpoints _closedBreakpoints;
     private readonly RunTerminalViewModel _runTerminal;
+    private readonly Services.Preview.LiveTreeService _liveTree;   // the Live Visual Tree's hook, for programs run or debugged
     private bool _runStopRequested;
 
     public RunViewModel(
@@ -59,8 +60,10 @@ public partial class RunViewModel : ObservableObject, IDisposable
         ClosedFileBreakpoints closedBreakpoints,
         RunTerminalViewModel runTerminal,
         IMessenger messenger,
-        Services.Editor.DebugSnapshotTracker debugSnapshots)
+        Services.Editor.DebugSnapshotTracker debugSnapshots,
+        Services.Preview.LiveTreeService liveTree)
     {
+        _liveTree = liveTree;
         _runTerminal = runTerminal;
         _settings = settings;
         settings.PropertyChanged += OnSettingsChanged;
@@ -228,7 +231,8 @@ public partial class RunViewModel : ObservableObject, IDisposable
             IsRunning = true;
             ShowStatus($"Running {name} ({configuration}).");
             var exitCode = await RunInTerminalAsync(
-                new TerminalLaunch(workingDirectory, [DotNetRuntimes.DotNetPath() ?? "dotnet", programPath], new Dictionary<string, string?>(), name),
+                new TerminalLaunch(workingDirectory, [DotNetRuntimes.DotNetPath() ?? "dotnet", programPath],
+                    _liveTree.Prepare(projectPath, programPath), name),
                 $"{name} ({configuration})");
             ShowStatus(_runStopRequested ? $"{name} stopped."
                 : exitCode is null ? $"{name} couldn't be started."
@@ -241,6 +245,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
         }
         finally
         {
+            _liveTree.End();
             IsRunning = false;
             _runStopRequested = false;
             IsBusy = false;

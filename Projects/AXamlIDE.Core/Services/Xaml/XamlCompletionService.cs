@@ -207,6 +207,21 @@ public sealed class XamlCompletionService
             XamlObsoleteAnalysis.Find(bundle.Metadata, text, Path.GetFileNameWithoutExtension(targetAssembly)));
     }
 
+    /// <summary>Full names of the project's types (and its references') with any of these short names.</summary>
+    public async Task<IReadOnlyList<string>> FindTypesAsync(string projectPath, string assemblyName, IReadOnlyCollection<string> names, string? outputPath = null, string? assetsPath = null)
+    {
+        var (_, bundle) = await GetMetadataAsync(projectPath, assemblyName, outputPath, assetsPath);
+        var found = new List<string>();
+        lock (_engineGate)
+        {
+            foreach (var types in bundle.Metadata.Namespaces.Values)
+                foreach (var name in names)
+                    if (types.TryGetValue(name, out var type) && type.FullName.Length > 0)
+                        found.Add(type.FullName);
+        }
+        return found;
+    }
+
     /// <summary>The hover for the element or attribute name at the offset (not on a binding path).</summary>
     private string? ElementHover(string targetAssembly, MetadataBundle bundle, string text, int offset)
     {

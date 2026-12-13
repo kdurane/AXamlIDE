@@ -124,6 +124,14 @@
                             <MenuItem Command="{Binding EditorCommands.FormatSelection}" Header="Format Selection" />
                             <MenuItem Command="{Binding EditorCommands.ExpandSelection}" Header="E_xpand Selection" />
                             <MenuItem Command="{Binding EditorCommands.ShrinkSelection}" Header="Shrin_k Selection" />
+                            <!--  Visual Studio's Edit > Multiple Carets  -->
+                            <MenuItem Header="Multiple C_arets" IsVisible="{Binding Settings.MultipleCarets}">
+                                <MenuItem Command="{Binding EditorCommands.AddNextMatch}" Header="Add _Next Match" />
+                                <MenuItem Command="{Binding EditorCommands.SelectAllMatches}" Header="Select _All Matches" />
+                                <MenuItem Command="{Binding EditorCommands.AddCaretAbove}" Header="Add Caret A_bove" />
+                                <MenuItem Command="{Binding EditorCommands.AddCaretBelow}" Header="Add Caret Be_low" />
+                                <MenuItem Command="{Binding EditorCommands.AddCaretsToLineEnds}" Header="Add Carets to Line _Ends" />
+                            </MenuItem>
                             <MenuItem Command="{Binding EditorCommands.Completion}" Header="Co_mplete Word" />
                             <MenuItem Command="{Binding EditorCommands.SignatureHelp}" Header="Parameter _Info" />
                             <MenuItem Command="{Binding EditorCommands.InsertSnippet}" Header="Insert Sn_ippet..." />
@@ -168,6 +176,16 @@
                                 Command="{Binding ShowToolCommand}"
                                 CommandParameter="{x:Static msg:ToolTab.Hierarchy}"
                                 Header="H_ierarchy" />
+                            <MenuItem
+                                Command="{Binding ShowToolCommand}"
+                                CommandParameter="{x:Static msg:ToolTab.Resources}"
+                                Header="Reso_urces"
+                                IsVisible="{Binding Settings.ResourceBrowser}" />
+                            <MenuItem
+                                Command="{Binding ShowToolCommand}"
+                                CommandParameter="{x:Static msg:ToolTab.LiveTree}"
+                                Header="_Live Visual Tree"
+                                IsVisible="{Binding Settings.LiveVisualTree}" />
                             <Separator />
                             <MenuItem Command="{Binding ShowClaudeCommand}" Header="C_laude" />
                             <MenuItem Command="{Binding NewClaudeChatCommand}" Header="New Claude C_hat" />

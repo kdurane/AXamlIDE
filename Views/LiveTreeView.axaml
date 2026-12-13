@@ -1,0 +1,158 @@
+<UserControl
+    x:Class="AXamlIDE.Views.LiveTreeView"
+    x:DataType="vm:LiveTreeViewModel"
+    Design.DataContext="{x:Static design:DesignData.LiveTree}"
+    d:DesignWidth="900"
+    d:DesignHeight="320"
+    mc:Ignorable="d"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+    The Live Visual Tree (DataContext: LiveTreeViewModel): Visual Studio's Live Visual Tree and Live Property Explorer
+    side by side. A toolbar (Pick in App, Go to XAML, template parts, Refresh), the running app's controls as a tree,
+    and the selected control's properties with where each value comes from.
+    -->
+    <Grid RowDefinitions="Auto,*">
+
+        <DockPanel Grid.Row="0" Margin="4,2">
+            <StackPanel
+                DockPanel.Dock="Left"
+                Orientation="Horizontal"
+                Spacing="2">
+                <ToggleButton
+                    Classes="tab"
+                    Command="{Binding TogglePickCommand}"
+                    Content="Pick in App"
+                    IsChecked="{Binding IsPicking, Mode=OneWay}"
+                    IsEnabled="{Binding IsRunning}"
+                    ToolTip.Tip="Outline the control under the pointer in the app; click it to select it here" />
+                <Button
+                    Classes="tab"
+                    Command="{Binding GoToXamlCommand}"
+                    Content="Go to XAML"
+                    ToolTip.Tip="Open the XAML the selected control was written in (Debug builds)" />
+                <CheckBox
+                    Content="Show template parts"
+                    IsChecked="{Binding ShowTemplateParts}"
+                    Margin="8,0,0,0"
+                    ToolTip.Tip="The full visual tree, with the parts of each control's template (VS: Just My XAML off)" />
+                <Button
+                    AutomationProperties.Name="Refresh"
+                    Classes="icon"
+                    Command="{Binding RefreshCommand}"
+                    Margin="6,0,0,0"
+                    ToolTip.Tip="Read the app's controls again">
+                    <PathIcon Data="{StaticResource Icon.Sync}" />
+                </Button>
+            </StackPanel>
+            <TextBlock
+                Margin="12,0,0,0"
+                Opacity="0.7"
+                Text="{Binding Status}"
+                TextTrimming="CharacterEllipsis"
+                VerticalAlignment="Center" />
+        </DockPanel>
+
+        <TextBlock
+            Grid.Row="1"
+            IsVisible="{Binding IsEmpty}"
+            Margin="8"
+            Opacity="0.7"
+            Text="{Binding EmptyText}"
+            TextWrapping="Wrap" />
+
+        <Grid
+            ColumnDefinitions="3*,4,2*"
+            Grid.Row="1"
+            IsVisible="{Binding !IsEmpty}">
+            <TreeView
+                AutoScrollToSelectedItem="True"
+                Classes="compact"
+                DoubleTapped="OnTreeDoubleTapped"
+                ItemsSource="{Binding Roots}"
+                SelectedItem="{Binding SelectedNode, Mode=TwoWay}">
+                <TreeView.Styles>
+                    <Style Selector="TreeViewItem" x:DataType="vm:LiveTreeNode">
+                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                    </Style>
+                </TreeView.Styles>
+                <TreeView.ItemTemplate>
+                    <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:LiveTreeNode">
+                        <StackPanel
+                            Classes.hidden="{Binding IsHidden}"
+                            Orientation="Horizontal"
+                            Spacing="6">
+                            <StackPanel.Styles>
+                                <Style Selector="StackPanel.hidden">
+                                    <Setter Property="Opacity" Value="0.5" />
+                                </Style>
+                            </StackPanel.Styles>
+                            <TextBlock Text="{Binding Type}" />
+                            <TextBlock Foreground="{DynamicResource DiagnosticInfoBrush}" Text="{Binding NameText}" />
+                            <TextBlock Opacity="0.6" Text="{Binding ClassesText}" />
+                            <TextBlock Opacity="0.5" Text="{Binding SourceText}" />
+                        </StackPanel>
+                    </TreeDataTemplate>
+                </TreeView.ItemTemplate>
+                <TreeView.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Command="{Binding GoToXamlCommand}" Header="_Go to XAML" />
+                        <MenuItem Command="{Binding RefreshCommand}" Header="_Refresh" />
+                    </ContextMenu>
+                </TreeView.ContextMenu>
+            </TreeView>
+
+            <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+            <!--  VS's Live Property Explorer: the selected control's properties, set ones first  -->
+            <DockPanel Grid.Column="2">
+                <TextBlock
+                    DockPanel.Dock="Top"
+                    Margin="8,4,8,2"
+                    Opacity="0.8"
+                    Text="{Binding SelectedHeading}"
+                    TextTrimming="CharacterEllipsis" />
+                <DockPanel DockPanel.Dock="Top" Margin="6,2">
+                    <CheckBox
+                        Content="Defaults"
+                        DockPanel.Dock="Right"
+                        IsChecked="{Binding ShowDefaultValues}"
+                        Margin="6,0,0,0"
+                        ToolTip.Tip="Also list properties nothing has set" />
+                    <TextBox
+                        Classes="SearchBox"
+                        PlaceholderText="Filter properties"
+                        Text="{Binding PropertyFilter}" />
+                </DockPanel>
+                <ListBox Classes="compact" ItemsSource="{Binding Properties}">
+                    <ListBox.Styles>
+                        <Style Selector="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListBox.Styles>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LiveProperty">
+                            <Grid ColumnDefinitions="2*,3*,Auto" ToolTip.Tip="{Binding Value}">
+                                <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Margin="8,0"
+                                    Text="{Binding Value}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Grid.Column="2"
+                                    Opacity="0.5"
+                                    Text="{Binding Source}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</UserControl>
