@@ -17,6 +17,10 @@ public sealed record XamlResource(string Key, string Kind, string? Value, ArgbCo
 {
     public bool IsBrush => Kind.EndsWith("Brush", StringComparison.Ordinal);
     public bool IsColor => Kind is "Color" or "x:Color";
+
+    /// <summary>For a geometry (an icon: StreamGeometry, PathGeometry), its path data, to draw it; else null.</summary>
+    public string? PathData { get; init; }
+    public bool IsGeometry => PathData is not null;
 }
 
 /// <summary>
@@ -36,9 +40,13 @@ public static class XamlResourceIndex
             if (element.Attribute("x:Key") is not { Value: { Length: > 0 } key } || IsInsideSetter(element)
                 || element.LocalName is "ResourceDictionary" && element.Parent?.LocalName.EndsWith("ThemeDictionaries", StringComparison.Ordinal) == true)
                 continue;
-            var value = ValueOf(text, element);
+            // A geometry's path data is drawn (the Resources panel's icons), not shown as text.
+            var pathData = element.LocalName is "StreamGeometry" or "PathGeometry" or "Geometry"
+                ? element.Attribute("Data")?.Value?.Trim() ?? Content(text, element)
+                : null;
+            var value = pathData is null ? ValueOf(text, element) : null;
             found.Add(new XamlResource(key, element.Name, value, ColorOf(element, value), ThemeOf(element), path,
-                LineOf(lines, element.Start), element.Start));
+                LineOf(lines, element.Start), element.Start) { PathData = pathData is { Length: > 0 } ? pathData : null });
         }
         return found;
     }
@@ -149,6 +157,12 @@ public static class XamlResourceIndex
         foreach (var name in new[] { "Color", "Value", "Source" })
             if (element.Attribute(name)?.Value is { } attribute)
                 return attribute.Trim();
+        return Content(text, element) is { Length: <= 120 } content ? content : null;
+    }
+
+    /// <summary>The text between the element's tags (&lt;Color&gt;#fff&lt;/Color&gt;), trimmed; null when it has elements or none.</summary>
+    private static string? Content(string text, XamlElement element)
+    {
         if (element.IsSelfClosing || element.Children.Count > 0)
             return null;
         var close = element.End - 1;
@@ -157,7 +171,7 @@ public static class XamlResourceIndex
         if (close <= element.StartTagEnd)
             return null;
         var content = text[element.StartTagEnd..close].Trim();
-        return content.Length is > 0 and <= 120 ? content : null;
+        return content.Length > 0 ? content : null;
     }
 
     private static ArgbColor? ColorOf(XamlElement element, string? value)

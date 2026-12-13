@@ -23,7 +23,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>What the Resources panel lists: everything, colours and brushes only, or what nothing uses.</summary>
-public enum ResourceFilter { All, Colors, Unused }
+public enum ResourceFilter { All, Colors, Icons, Unused }
 
 /// <summary>One x:Key in the Resources panel (one row for a key the theme dictionaries define per theme).</summary>
 public sealed class ResourceItem(string key, string kind, string? value, IReadOnlyList<ResourceSwatch> swatches, int uses, XamlResource first)
@@ -38,6 +38,10 @@ public sealed class ResourceItem(string key, string kind, string? value, IReadOn
     public int Uses { get; } = uses;
     public bool IsUnused => Uses == 0;
     public string UsesText => Uses switch { 0 => "unused", 1 => "1 use", _ => $"{Uses} uses" };
+    /// <summary>A geometry resource drawn as an icon (null for anything else, or path data that doesn't parse).</summary>
+    public Avalonia.Media.Geometry? Icon { get; init; }
+    public bool HasIcon => Icon is not null;
+
     public bool IsColorOrBrush => HasSwatches || Kind.EndsWith("Brush", StringComparison.Ordinal) || Kind.EndsWith("Color", StringComparison.Ordinal);
 
     /// <summary>Where it's defined (the first, when there's one per theme).</summary>
@@ -104,7 +108,7 @@ public sealed partial class ResourcesViewModel : ObservableObject
     public partial string FilterText { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsAll), nameof(ShowsColors), nameof(ShowsUnused))]
+    [NotifyPropertyChangedFor(nameof(ShowsAll), nameof(ShowsColors), nameof(ShowsIcons), nameof(ShowsUnused))]
     public partial ResourceFilter Filter { get; set; } = ResourceFilter.All;
 
     [ObservableProperty]
@@ -119,6 +123,7 @@ public sealed partial class ResourcesViewModel : ObservableObject
 
     public bool ShowsAll => Filter == ResourceFilter.All;
     public bool ShowsColors => Filter == ResourceFilter.Colors;
+    public bool ShowsIcons => Filter == ResourceFilter.Icons;
     public bool ShowsUnused => Filter == ResourceFilter.Unused;
     public bool IsEmpty => Groups.Count == 0;
 
@@ -150,6 +155,7 @@ public sealed partial class ResourcesViewModel : ObservableObject
             // A click on the chosen tab unticks its ToggleButton: tick it again.
             OnPropertyChanged(nameof(ShowsAll));
             OnPropertyChanged(nameof(ShowsColors));
+            OnPropertyChanged(nameof(ShowsIcons));
             OnPropertyChanged(nameof(ShowsUnused));
             return;
         }
@@ -231,12 +237,29 @@ public sealed partial class ResourcesViewModel : ObservableObject
             ? string.Join("  ", swatches.Select(s => s.Tip))
             : first.Value;
         _snapshot.Uses.TryGetValue(first.Key, out var uses);
-        return new ResourceItem(first.Key, first.Kind, value, swatches, uses, first);
+        return new ResourceItem(first.Key, first.Kind, value, swatches, uses, first) { Icon = IconOf(first.PathData) };
+    }
+
+    /// <summary>The path data as a geometry to draw; null when it doesn't parse (half typed, or a binding).</summary>
+    private static Avalonia.Media.Geometry? IconOf(string? pathData)
+    {
+        if (pathData is null)
+            return null;
+        try
+        {
+            return Avalonia.Media.Geometry.Parse(pathData);
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidOperationException or ArgumentException or IndexOutOfRangeException)
+        {
+            return null;
+        }
     }
 
     private bool Matches(ResourceItem item, string filter)
     {
         if (Filter == ResourceFilter.Colors && !item.IsColorOrBrush)
+            return false;
+        if (Filter == ResourceFilter.Icons && !item.Definition.IsGeometry)
             return false;
         if (Filter == ResourceFilter.Unused && !item.IsUnused)
             return false;

@@ -46,6 +46,13 @@
                 <ToggleButton
                     Classes="tab"
                     Command="{Binding ShowFilterCommand}"
+                    CommandParameter="{x:Static vm:ResourceFilter.Icons}"
+                    Content="Icons"
+                    IsChecked="{Binding ShowsIcons, Mode=OneWay}"
+                    ToolTip.Tip="Geometries (StreamGeometry, PathGeometry), drawn: double-click one to insert it" />
+                <ToggleButton
+                    Classes="tab"
+                    Command="{Binding ShowFilterCommand}"
                     CommandParameter="{x:Static vm:ResourceFilter.Unused}"
                     Content="Unused"
                     IsChecked="{Binding ShowsUnused, Mode=OneWay}"
@@ -122,7 +129,14 @@
                                 </ListBox.Styles>
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:ResourceItem">
-                                        <Grid ColumnDefinitions="40,2*,130,3*,Auto">
+                                        <Grid ColumnDefinitions="40,2*,130,3*,70">
+                                            <!--  An icon (geometry) drawn in the text colour, as a PathIcon would show it  -->
+                                            <PathIcon
+                                                Data="{Binding Icon}"
+                                                Height="16"
+                                                HorizontalAlignment="Left"
+                                                IsVisible="{Binding HasIcon}"
+                                                Width="16" />
                                             <ItemsControl ItemsSource="{Binding Swatches}" VerticalAlignment="Center">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
@@ -158,7 +172,8 @@
                                             <TextBlock
                                                 Classes.unused="{Binding IsUnused}"
                                                 Grid.Column="4"
-                                                Margin="12,0,4,0"
+                                                HorizontalAlignment="Right"
+                                                Margin="0,0,4,0"
                                                 Opacity="0.6"
                                                 Text="{Binding UsesText}">
                                                 <TextBlock.Styles>

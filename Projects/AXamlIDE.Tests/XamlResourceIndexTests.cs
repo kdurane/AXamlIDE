@@ -65,6 +65,24 @@ public sealed class XamlResourceIndexTests
         Assert.Equal(0, counts["PanelBrush"]);
     }
 
+    [Fact]
+    public void Geometries_keep_their_path_data_to_draw_and_no_text_value()
+    {
+        var text = """
+            <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <StreamGeometry x:Key="Icon.Save">M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4z</StreamGeometry>
+                <PathGeometry x:Key="Icon.Tick" Data="M2 8 L6 12 L14 4" />
+            </ResourceDictionary>
+            """;
+
+        var resources = XamlResourceIndex.Read("/a/Icons.axaml", text);
+
+        Assert.Equal("M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4z", resources[0].PathData);
+        Assert.Null(resources[0].Value);
+        Assert.Equal("M2 8 L6 12 L14 4", resources[1].PathData);
+        Assert.True(resources[1].IsGeometry);
+    }
+
     [Theory]
     [InlineData("{StaticResource Accent}", "Accent")]
     [InlineData(" {DynamicResource ResourceKey=Accent} ", "Accent")]
