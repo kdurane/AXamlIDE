@@ -10,6 +10,7 @@ actions through the code step by step, and [api-glossary.md](api-glossary.md) li
 |---|---|---|
 | `AXamlIDE` (repo root) | The app: views, view models, the editor, DI wiring | Avalonia, AvaloniaEdit, Dock, `AXamlIDE.Core` |
 | `Projects/AXamlIDE.Core` | Everything that has no UI: LSP client, debug adapter client, workspace, Git, NuGet, search, the AXAML completion engine | **No Avalonia** (see the comment in `AXamlIDE.Core.csproj`) |
+| `Projects/AvaloniaEdit`, `Projects/AvaloniaEdit.TextMate` | Our own copy of the AvaloniaEdit editor control and its TextMate colouring, changed directly (see `UPSTREAM.md` there) | Avalonia, TextMateSharp |
 | `Projects/AXamlIDE.msbuildhost` | A separate console program that evaluates `.csproj` files with the installed SDK's MSBuild | `Microsoft.Build`, `Microsoft.Build.Locator` |
 | `Projects/AXamlIDE.RoslynExtension` | An assembly the Roslyn language server loads into its own process, whose handlers work on the server's live `Solution` (see [below](#our-extension-inside-the-roslyn-server)) | The installed server's Roslyn assemblies, not copied |
 

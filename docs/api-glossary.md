@@ -74,9 +74,9 @@ Used only from XAML (and their themes are included in `App.axaml`).
 | `ColorPicker` | `Views/EditorPaneView.axaml` (the colour swatch popup); driven from `Editor/ColorSwatches/ColorSwatchController.cs` |
 | `DataGrid` | `Views/SettingsWindow.axaml`, `Views/VisualizerView.axaml` |
 
-## AvaloniaEdit (`Avalonia.AvaloniaEdit`) — app
+## AvaloniaEdit (our copy in `Projects/AvaloniaEdit`) — app
 
-The text editor. Most of it is used under `Editor/`.
+The text editor. Since 2026-12-13 it's our own copy of AvaloniaEdit 12.0.0, not the NuGet package, so a missing hook can be added there instead of worked around. Most of it is used under `Editor/`.
 
 | API | What it does | Where we call it |
 |---|---|---|

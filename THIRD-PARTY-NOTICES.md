@@ -9,6 +9,7 @@ third-party code and assets below, each under its own licence.
 |---|---|---|---|
 | AXAML completion engine, forked from the Avalonia Visual Studio extension (AvaloniaVS), © 2014 Steven Kirk and contributors | `Projects/AXamlIDE.Core/CompletionEngine/` | MIT | [LICENSE.md](Projects/AXamlIDE.Core/CompletionEngine/LICENSE.md) |
 | XAML Styler formatting engine (Xavalon/XamlStyler), © Xavalon. Modified: see [UPSTREAM.md](Projects/AXamlIDE.Core/XamlStyler/UPSTREAM.md) | `Projects/AXamlIDE.Core/XamlStyler/` | Apache-2.0 | [LICENSE.txt](Projects/AXamlIDE.Core/XamlStyler/LICENSE.txt) |
+| AvaloniaEdit text editor and its TextMate add-on (AvaloniaUI/AvaloniaEdit, a port of SharpDevelop's AvalonEdit), © 2017 Eli Arbel. Modified: see [UPSTREAM.md](Projects/AvaloniaEdit/UPSTREAM.md) | `Projects/AvaloniaEdit/`, `Projects/AvaloniaEdit.TextMate/` | MIT | [LICENSE](Projects/AvaloniaEdit/LICENSE) |
 | Material Design Icons (the icon paths), © Pictogrammers | `Styles/IconResources.axaml` | Apache-2.0 | [pictogrammers.com/docs/general/license](https://pictogrammers.com/docs/general/license/) |
 | Codicons (the code-symbol icons, Icon.Symbol.*), © Microsoft Corporation | `Styles/IconResources.axaml` | CC-BY-4.0 | [github.com/microsoft/vscode-codicons](https://github.com/microsoft/vscode-codicons/blob/main/LICENSE) |
 | JetBrains Mono font, © 2020 The JetBrains Mono Project Authors | `Assets/Fonts/` | SIL Open Font License 1.1 | [JetBrainsMono-OFL.txt](Assets/Fonts/JetBrainsMono-OFL.txt) |
@@ -23,7 +24,6 @@ Restored at build time and shipped in the app's output. The licence each package
 | Package | Licence |
 |---|---|
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Controls.ColorPicker, Avalonia.Controls.DataGrid | MIT |
-| Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate | MIT |
 | TextMateSharp, TextMateSharp.Grammars | MIT |
 | Dock.Avalonia, Dock.Avalonia.Themes.Fluent, Dock.Model.Mvvm | MIT |
 | Xaml.Behaviors.Avalonia | MIT |

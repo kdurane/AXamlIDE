@@ -21,6 +21,9 @@
         <!-- And the startup hook that keeps the preview's tab and scroll position across updates, from previewhook/ (CopyPreviewHook). -->
         <ProjectReference Include="Projects/AXamlIDE.PreviewHook/AXamlIDE.PreviewHook.csproj" ReferenceOutputAssembly="false" Private="false" />
         <ProjectReference Include="Projects/AXamlIDE.Core/AXamlIDE.Core.csproj" />
+        <!-- Our own copy of the editor control (see Projects/AvaloniaEdit/UPSTREAM.md). -->
+        <ProjectReference Include="Projects/AvaloniaEdit/AvaloniaEdit.csproj" />
+        <ProjectReference Include="Projects/AvaloniaEdit.TextMate/AvaloniaEdit.TextMate.csproj" />
         <Compile Update="Views\EditorPaneView.axaml.cs">
           <DependentUpon>EditorPaneView.axaml</DependentUpon>
           <SubType>Code</SubType>
@@ -194,7 +197,6 @@
         <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
         <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
         <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
-        <PackageReference Include="AvaloniaEdit.TextMate" Version="12.0.0" />
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
         <PackageReference Include="Dock.Avalonia" Version="12.2.0" />
         <PackageReference Include="Dock.Avalonia.Themes.Fluent" Version="12.2.0" />
@@ -207,7 +209,6 @@
         <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.152.0" />
         <PackageReference Include="TextMateSharp.Grammars" Version="3.0.1" />
         <PackageReference Include="ClosedXML" Version="0.105.1" />
-        <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
     </ItemGroup>
 
     <ItemGroup>

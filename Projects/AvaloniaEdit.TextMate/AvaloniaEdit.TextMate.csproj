@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Our own copy of AvaloniaEdit.TextMate (MIT): TextMate colouring for our AvaloniaEdit copy. See ../AvaloniaEdit/UPSTREAM.md. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AvaloniaEdit\AvaloniaEdit.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="TextMateSharp" Version="3.0.1" />
+    <PackageReference Include="TextMateSharp.Grammars" Version="3.0.1" />
+  </ItemGroup>
+</Project>
