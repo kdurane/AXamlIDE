@@ -23,6 +23,7 @@
         Padding="6,1"
         IsTextSearchEnabled="True"
         ItemsSource="{Binding Items}"
+        PlaceholderText="{Binding Placeholder}"
         SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
         ToolTip.Tip="Navigate to a C# type or member">
         <ComboBox.ItemTemplate>

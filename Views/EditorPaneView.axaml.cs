@@ -1,12 +1,15 @@
 using System;
 using System.Linq;
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Dock.Avalonia.Controls;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
@@ -68,7 +71,6 @@ public partial class EditorPaneView : UserControl,
     private TextMateController _textMateController = null!;
     private FoldingController _folding = null!;
     private OccurrenceController _occurrences = null!;
-    private SelectionRenderer _selectionRenderer = null!;
     private HoverController _hover = null!;
     private CodeLensController _codeLens = null!;
     private SemanticHighlightController _semanticHighlighting = null!;
@@ -76,6 +78,25 @@ public partial class EditorPaneView : UserControl,
     private GitChangeController _gitChanges = null!;
     private GitChangePeek _gitPeek = null!;
     private ConflictRenderer _conflicts = null!;
+
+    static EditorPaneView()
+    {
+        // Clicking a document tab leaves the keyboard focus on the tab itself (Dock's DocumentTabStripItem). Switching
+        // tabs focuses the new editor anyway (FocusIfSwitchedTo), but clicking the tab already selected didn't, so the
+        // caret stayed hidden. Visual Studio, VS Code and Rider put the focus in the editor: so do we, once the click
+        // is over. Not on the press: taking the focus then stopped Dock switching to the clicked tab.
+        PointerReleasedEvent.AddClassHandler<DocumentTabStripItem>((item, _) =>
+            Dispatcher.UIThread.Post(() => FocusEditorOfTab(item), DispatcherPriority.Background), handledEventsToo: true);
+    }
+
+    private static void FocusEditorOfTab(DocumentTabStripItem item)
+    {
+        if (!item.IsSelected || !item.IsFocused)
+            return;   // not the tab shown, or the focus has already gone somewhere (the editor, a renamed tab...)
+        var view = item.FindAncestorOfType<DocumentControl>()?.GetVisualDescendants()
+            .OfType<EditorPaneView>().FirstOrDefault(v => v.IsEffectivelyVisible);
+        view?.Editor.TextArea.Focus();
+    }
 
     public EditorPaneView()
     {
@@ -118,12 +139,9 @@ public partial class EditorPaneView : UserControl,
         OverviewRuler.Attach(_ctx, _occurrences, _gitChanges, new FindMarksController(_ctx));
 
         // Our own selection drawing (a selected line break is a space wide); added after the occurrences so it's drawn over them.
-        _selectionRenderer = new SelectionRenderer(Editor.TextArea);
-        Editor.TextArea.TextView.BackgroundRenderers.Add(_selectionRenderer);
-        Editor.TextArea.SelectionBrush = Brushes.Transparent;   // AvaloniaEdit's own selection layer draws nothing
 
         // More carets than AvaloniaEdit's one (Alt+click, Add Next Match...).
-        _carets = new MultiCaretController(_ctx, _selectionRenderer);
+        _carets = new MultiCaretController(_ctx);
 
         Editor.TextArea.Caret.PositionChanged += (_, _) =>
         {
@@ -158,7 +176,6 @@ public partial class EditorPaneView : UserControl,
 
         Editor.Options.EnableTextDragDrop = true;
         Editor.Options.CompletionAcceptAction = CompletionAcceptAction.DoubleTapped;
-        Editor.Options.AllowScrollBelowDocument = false;   // stop at the last line, as VS and Rider do
 
         // Tunnel: seen before the editor's ScrollViewer, so Ctrl+wheel zooms without scrolling too.
         Editor.AddHandler(PointerWheelChangedEvent, OnPointerWheelChanged, RoutingStrategies.Tunnel);
@@ -207,7 +224,7 @@ public partial class EditorPaneView : UserControl,
         _comments = new CommentController(_ctx);
 
         _textMate = Editor.InstallTextMate(_grammars);
-        _textMateController = new TextMateController(_ctx, _textMate, _grammars, _breakpointMargin, _selectionRenderer);
+        _textMateController = new TextMateController(_ctx, _textMate, _grammars, _breakpointMargin);
         _semanticHighlighting = new SemanticHighlightController(_ctx, _grammars);   // after TextMate: drawn over its colours
         Editor.TextArea.TextView.LineTransformers.Add(_unnecessaryCode);   // last: fades the colours both of those chose
         _inlayHints = new InlayHintController(_ctx);
@@ -295,7 +312,7 @@ public partial class EditorPaneView : UserControl,
         }, DispatcherPriority.Loaded);
 
         if (ReferenceEquals(doc, _services.Documents.Active))
-            Editor.Focus();
+            Editor.TextArea.Focus();
     }
 
     // ------------------------------------------------------ view state
@@ -320,6 +337,21 @@ public partial class EditorPaneView : UserControl,
         }
 
         Editor.ScrollToOffset(document.HorizontalOffset, document.VerticalOffset);
+        FocusIfSwitchedTo(TopLevel.GetTopLevel(this));
+    }
+
+    /// <summary>
+    /// The tab was switched to (its tab clicked, Ctrl+Tab, or the tab before it closed): put the keyboard focus in
+    /// the editor, as Visual Studio, VS Code and Rider do, so the caret shows and typing goes there. Not when the
+    /// focus is in another panel, such as a single click in the Explorer opening a file: that keeps the focus there.
+    /// </summary>
+    private void FocusIfSwitchedTo(TopLevel? topLevel)
+    {
+        if (topLevel?.FocusManager?.GetFocusedElement() is not Visual focused
+            || ReferenceEquals(focused, topLevel)
+            || !focused.IsAttachedToVisualTree()   // the editor of the tab switched away from
+            || focused.FindAncestorOfType<DocumentTabStrip>(includeSelf: true) is not null)
+            Editor.TextArea.Focus();
     }
 
     // ------------------------------------------------------ reveal (navigation)
@@ -341,7 +373,7 @@ public partial class EditorPaneView : UserControl,
 
         if (topLevel is Window { IsActive: false } window)
             window.Activate();   // the tab may be in another (floating) window
-        Editor.Focus();
+        Editor.TextArea.Focus();
     }
 
     // ------------------------------------------------------ reacting to the outside
@@ -369,6 +401,8 @@ public partial class EditorPaneView : UserControl,
         Editor.FontSize = _settings.EditorFontSize;
         Editor.ShowLineNumbers = _settings.ShowLineNumbers;
         Editor.Options.HighlightCurrentLine = _settings.HighlightCurrentLine;
+        Editor.Options.AllowScrollBelowDocument = _settings.ScrollPastLastLine > 0;
+        Editor.Options.ScrollBelowDocumentLines = _settings.ScrollPastLastLine;
         Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Background);   // so toggling the setting shows at once
     }
 

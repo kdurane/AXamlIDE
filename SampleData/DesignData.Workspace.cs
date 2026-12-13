@@ -1,5 +1,8 @@
 using System;
 using System.IO;
+using System.Linq;
+using AXamlIDE.Services.Documents;
+using AXamlIDE.Services.Languages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Git;
 using AXamlIDE.Services.Lsp;
@@ -97,12 +100,13 @@ public static partial class DesignData
     private static readonly Lazy<OutlineViewModel> LazyOutline = new(() =>
     {
         var outline = Get<OutlineViewModel>();
-        foreach (var (name, kind) in new[]
-                 {
-                     ("OrdersViewModel", LspSymbolKind.Class), ("  Filter", LspSymbolKind.Property), ("  Orders", LspSymbolKind.Property),
-                     ("  OrdersViewModel(OrderService orders)", LspSymbolKind.Constructor), ("  Refresh()", LspSymbolKind.Method)
-                 })
-            outline.Items.Add(new DocumentOutlineItem(name, kind, 0, 0, 0));
+        var file = new OpenDocument(SamplePath("Contoso.App/ViewModels/OrdersViewModel.cs"), "class OrdersViewModel { }",
+            System.Text.Encoding.UTF8, LanguageIds.CSharp);
+        outline.ShowSample(file, new[]
+            {
+                ("OrdersViewModel", LspSymbolKind.Class), ("  Filter", LspSymbolKind.Property), ("  Orders", LspSymbolKind.Property),
+                ("  OrdersViewModel(OrderService orders)", LspSymbolKind.Constructor), ("  Refresh()", LspSymbolKind.Method)
+            }.Select(entry => new DocumentOutlineItem(entry.Item1, entry.Item2, 0, 0, 0)).ToArray());
         outline.SelectedItem = outline.Items[4];
         return outline;
     });

@@ -94,12 +94,13 @@ The text editor. Since 2026-12-13 it's our own copy of AvaloniaEdit 12.0.0, not 
 | `ApplicationCommands.Copy/Cut/Paste/SelectAll.Execute(null, TextArea)` | The same actions from the right-click menu | `EditorPaneView.OnCopyClick` etc. |
 | `TextArea.TextEntering` / `TextEntered` | A typed character, before or after it goes in | `TypingController` (both), `CompletionController.ShowSnippetsOnly` |
 | `TextArea.Caret.PositionChanged` | The caret moved | `EditorPaneView.Initialize`, `TypingController`, `SignatureHelpController`, `OverviewRuler` |
-| `TextArea.SelectionBrush = Brushes.Transparent` | Hides AvaloniaEdit's own selection, which we draw ourselves | `EditorPaneView.Initialize` (with `SelectionRenderer`, which draws a selected line break a space wide) |
+| `TextArea.SelectionBrush` | The selection's colour (our copy draws a selected line break a space wide) | `TextMateController.OnAppliedTheme`, `DiffView` (from the theme's `editor.selectionBackground`) |
+| `Options.AllowScrollBelowDocument` + `Options.ScrollBelowDocumentLines` (ours) | How far the editor scrolls past the last line | `EditorPaneView.ApplyEditorSettings` (the "Scroll past the last line" setting) |
 | `TextView.LineBandProviders` + `ILineBandProvider` / `LineBand` (ours, added to the copy) | Space above or below a line's text, outside it: caret, selection and highlights cover only the text | `CodeLensBandProvider` (code lenses), `DiffSpacing` (a diff side's gaps) |
 | `TextView.CurrentLineBackground` / `CurrentLineBorder`, `Options.HighlightCurrentLine` | The current line's band | `TextMateController.OnAppliedTheme`, `EditorPaneView.ApplyEditorSettings` |
 | `TextEditor.SearchPanel` (`SearchPattern`, `IsReplaceMode`, `Open`, `Reactivate`) | The find/replace bar | `EditorPaneView.OpenSearchPanel` (Ctrl+F / Ctrl+H); its look is our `ControlTheme` in `Styles/SearchPanelTheme.axaml`, replacing AvaloniaEdit's template |
 | `TextArea.LeftMargins` + `AbstractMargin` | Gutter columns | `BreakpointMargin`, `CodeActionMargin`, `FoldingCaretMargin`, `DiffLineNumberMargin` |
-| `TextView.BackgroundRenderers` + `IBackgroundRenderer` | Draws behind the text (squiggles, highlights) | `DiagnosticRenderer`, `SelectionRenderer`, `OccurrenceRenderer`, `CurrentStatementRenderer`, `DiffLineRenderer`, `SnippetFieldElement` |
+| `TextView.BackgroundRenderers` + `IBackgroundRenderer` | Draws behind the text (squiggles, highlights) | `DiagnosticRenderer`, `OccurrenceRenderer`, `CurrentStatementRenderer`, `DiffLineRenderer`, `SnippetFieldElement` |
 | `DocumentColorizingTransformer` | Recolours text runs | `Editor/Highlighting/SemanticColorizer.cs` (semantic tokens over TextMate), `Editor/Highlighting/UnnecessaryCodeColorizer.cs` (fades unused code) |
 | `VisualLineElementGenerator` + `InlineObjectElement` | Inserts controls or extra text into a line | `InlayHintGenerator`, `ColorSwatchGenerator`, `DebugInlineValueGenerator` |
 | `TextView.InvalidateLayer(KnownLayer.X)` / `Redraw()` | Redraws a layer | `EditorPaneView.Receive(DiagnosticsChangedMessage)`, `ApplyEditorSettings`, and the controllers that draw |

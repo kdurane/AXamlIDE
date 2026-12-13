@@ -58,6 +58,7 @@ they download it once from nuget.org into the user's local application data (`AX
 |---|---|
 | `AXamlIDE` | The app (Avalonia UI) |
 | `Projects/AXamlIDE.Core` | Everything without a UI: language server client, debugger, workspace, NuGet, Git, AXAML completion and formatting |
+| `Projects/AvaloniaEdit`, `Projects/AvaloniaEdit.TextMate` | Our own copy of the AvaloniaEdit text editor and its TextMate colouring, changed directly (see `UPSTREAM.md` there) |
 | `Projects/AXamlIDE.msbuildhost` | MSBuild, run out of process |
 | `Projects/AXamlIDE.PreviewHook` | Loaded into Avalonia's designer host: keeps the preview's tab and scroll position, and answers click-to-code |
 | `Projects/AXamlIDE.RoslynExtension` | Our code inside the Roslyn language server (it loads the assembly): solution-wide analysis |

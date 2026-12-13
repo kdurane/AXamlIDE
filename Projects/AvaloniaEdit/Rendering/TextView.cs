@@ -1049,6 +1049,11 @@ namespace AvaloniaEdit.Rendering
                     var minVisibleDocumentHeight = DefaultLineHeight;
                     // increase the extend height to allow scrolling below the document
                     extraHeightToAllowScrollBelowDocument = desiredHeight - minVisibleDocumentHeight;
+                    // ... or by a set number of lines (still leaving the last line on screen)
+                    if (options.ScrollBelowDocumentLines > 0)
+                        extraHeightToAllowScrollBelowDocument = Math.Max(0, Math.Min(
+                            options.ScrollBelowDocumentLines * DefaultLineHeight,
+                            availableSize.Height - minVisibleDocumentHeight));
                 }
             }
 
@@ -1418,6 +1423,8 @@ namespace AvaloniaEdit.Rendering
                 return;
             }
 
+            // this is necessary so hit-testing works properly and events get tunneled to the TextView.
+            drawingContext.FillRectangle(Brushes.Transparent, Bounds);
             RenderBackground(drawingContext, KnownLayer.Background);
             foreach (var line in _visibleVisualLines)
             {
@@ -1473,8 +1480,9 @@ namespace AvaloniaEdit.Rendering
 
         internal void RenderBackground(DrawingContext drawingContext, KnownLayer layer)
         {
-            // this is necessary so hit-testing works properly and events get tunneled to the TextView.
-            drawingContext.FillRectangle(Brushes.Transparent, Bounds);
+            // No full-size transparent fill here (it's in Render, for the TextView's own hit-testing): the layers
+            // calling this don't take clicks, and the fill made each of them as big as the editor to the compositor,
+            // so every caret blink repainted the whole editor (upstream issue #396).
             foreach (var bg in _backgroundRenderers)
             {
                 if (bg.Layer == layer)

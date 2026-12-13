@@ -20,7 +20,6 @@ public sealed class TextMateController
     private readonly TextMate.Installation _textMate;
     private readonly EditorGrammars _grammars;
     private readonly BreakpointMargin? _breakpointMargin;
-    private readonly SelectionRenderer _selection;
     private static readonly IBrush DefaultCurrentLineBackground = new ImmutableSolidColorBrush(Color.FromArgb(22, 20, 220, 224));
     private static readonly IPen DefaultCurrentLineBorder = new ImmutablePen(new ImmutableSolidColorBrush(Color.FromArgb(52, 0, 255, 110)));
 
@@ -28,14 +27,12 @@ public sealed class TextMateController
         EditorContext ctx,
         TextMate.Installation textMate,
         EditorGrammars grammars,
-        BreakpointMargin? breakpointMargin,
-        SelectionRenderer selection)
+        BreakpointMargin? breakpointMargin)
     {
         _ctx = ctx;
         _textMate = textMate;
         _grammars = grammars;
         _breakpointMargin = breakpointMargin;
-        _selection = selection;
 
         _textMate.AppliedTheme += OnAppliedTheme;
     }
@@ -55,13 +52,13 @@ public sealed class TextMateController
         ApplyBrushAction(e, "editor.background", brush => editor.Background = brush);
         ApplyBrushAction(e, "editor.foreground", brush => editor.Foreground = brush);
 
-        if (!ApplyBrushAction(e, "editor.selectionBackground", brush => _selection.Brush = brush))
+        if (!ApplyBrushAction(e, "editor.selectionBackground", brush => editor.TextArea.SelectionBrush = brush))
         {
             if (Application.Current!.TryGetResource("TextAreaSelectionBrush", out var resourceObject))
             {
                 if (resourceObject is IBrush brush)
                 {
-                    _selection.Brush = brush;
+                    editor.TextArea.SelectionBrush = brush;
                 }
             }
         }

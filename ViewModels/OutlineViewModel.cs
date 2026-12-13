@@ -2,6 +2,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
@@ -19,7 +20,8 @@ namespace AXamlIDE.ViewModels;
 
 /// <summary>
 /// The C# outline drop-down above the editor: types and members of the active document,
-/// fetched from the language server 300ms after the user stops typing or switches tabs.
+/// fetched from the language server 300ms after the user stops typing or switches tabs. Each file's last outline is
+/// kept with the text version it was made from, so switching back to an unchanged tab shows it at once, unfetched.
 /// Picking an entry sends <see cref="NavigateToOutlineItemMessage"/>.
 /// </summary>
 public sealed partial class OutlineViewModel : ObservableObject, IDisposable
@@ -32,6 +34,9 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
     private OpenDocument? _document;          // the active document whose text we are watching
     private CancellationTokenSource? _requestCts;
     private int _requestSequence;
+
+    private sealed record CachedOutline(ITextSourceVersion? Version, DocumentOutlineItem[] Items);
+    private readonly ConditionalWeakTable<OpenDocument, CachedOutline> _cache = new();
 
     public OutlineViewModel(DocumentManager documents, LanguageSessionService languages, IMessenger messenger)
     {
@@ -46,12 +51,18 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
             if (ReferenceEquals(document, _documents.Active))
                 Dispatcher.UIThread.Post(QueueUpdate);
         };
-        Items.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsVisible));
     }
 
     public ObservableCollection<DocumentOutlineItem> Items { get; } = [];
 
-    public bool IsVisible => Items.Count > 0;
+    /// <summary>
+    /// Shown for every C# file, also while its outline loads (empty, with <see cref="Placeholder"/>): tied to the
+    /// items, the bar came and went on every tab switch and pushed the editor down and up again.
+    /// </summary>
+    public bool IsVisible => _document?.LanguageId == LanguageIds.CSharp;
+
+    /// <summary>What the empty drop-down says: "Loading…" until the outline arrives, or that the file has none.</summary>
+    [ObservableProperty] public partial string? Placeholder { get; set; }
 
     [ObservableProperty] public partial DocumentOutlineItem? SelectedItem { get; set; }
 
@@ -73,10 +84,20 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
         _document?.Document.Changed += OnTextChanged;
 
         Clear();
+        OnPropertyChanged(nameof(IsVisible));
         if (document is null)
+        {
             _timer.Stop();
-        else
-            QueueUpdate();
+            return;
+        }
+        if (IsVisible && _cache.TryGetValue(document, out var cached) && cached.Version is not null
+            && ReferenceEquals(cached.Version, document.Document.Version))
+        {
+            _timer.Stop();   // a fetch queued for the previous tab
+            Show(cached.Items);   // unchanged since it was fetched
+            return;
+        }
+        QueueUpdate();
     }
 
     private void OnTextChanged(object? sender, DocumentChangeEventArgs e)
@@ -87,6 +108,8 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
 
     private void QueueUpdate()
     {
+        if (Items.Count == 0)
+            Placeholder = "Loading…";
         _timer.Stop();
         _timer.Start();
     }
@@ -117,6 +140,7 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
             return;
         }
 
+        var version = document.Document.Version;   // the text the outline is made from
         var cancellation = new CancellationTokenSource();
         _requestCts = cancellation;
         try
@@ -151,9 +175,8 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
                     || !ReferenceEquals(_documents.Active, document))
                     return;
 
-                Items.Clear();
-                foreach (var item in items)
-                    Items.Add(item);
+                _cache.AddOrUpdate(document, new CachedOutline(version, items));
+                Show(items);
             });
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
@@ -185,6 +208,23 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
         _requestCts?.Cancel();
         Items.Clear();
         SelectedItem = null;
+        Placeholder = null;
+    }
+
+    /// <summary>Design data: show <paramref name="items"/> as the outline of a C# file (no language server).</summary>
+    internal void ShowSample(OpenDocument document, DocumentOutlineItem[] items)
+    {
+        _document = document;
+        OnPropertyChanged(nameof(IsVisible));
+        Show(items);
+    }
+
+    private void Show(DocumentOutlineItem[] items)
+    {
+        Items.Clear();
+        foreach (var item in items)
+            Items.Add(item);
+        Placeholder = items.Length == 0 ? "No types or members" : null;
     }
 
     private static bool IsOutlineKind(int kind)

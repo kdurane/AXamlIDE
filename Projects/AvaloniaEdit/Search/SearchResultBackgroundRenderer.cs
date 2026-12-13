@@ -25,7 +25,7 @@ namespace AvaloniaEdit.Search
 {
     internal class SearchResultBackgroundRenderer : IBackgroundRenderer
     {
-        public TextSegmentCollection<SearchResult> CurrentResults { get; } = new TextSegmentCollection<SearchResult>();
+        public TextSegmentCollection<SearchResult> CurrentResults { get; set; } = new TextSegmentCollection<SearchResult>();
 
         public KnownLayer Layer => KnownLayer.Background;
 

@@ -21,7 +21,7 @@ namespace AXamlIDE.Editor;
 /// <summary>
 /// Multiple carets, as VS Code and Visual Studio have them (AvaloniaEdit has one caret). The editor's own caret and
 /// selection stay the main one; the others are kept here as anchors in the document, so they move with edits, and
-/// drawn beside AvaloniaEdit's caret and our <see cref="SelectionRenderer"/>.
+/// drawn beside AvaloniaEdit's caret and selection.
 ///
 /// Adding them: Alt+click (VS Code; Ctrl+Alt+click as in VS works too), Add Next Match (Ctrl+D / Shift+Alt+.), Select
 /// All Matches (Ctrl+Shift+L / Shift+Alt+;), Add Caret Above/Below (Ctrl+Alt+Up/Down), Add Carets to Line Ends
@@ -43,14 +43,12 @@ public sealed class MultiCaretController : IBackgroundRenderer
     }
 
     private readonly EditorContext _ctx;
-    private readonly SelectionRenderer _selection;
     private readonly List<Extra> _extras = [];
     private bool _wholeWordSearch;   // Add Next Match started from a word (not a selection): match whole words
 
-    public MultiCaretController(EditorContext ctx, SelectionRenderer selection)
+    public MultiCaretController(EditorContext ctx)
     {
         _ctx = ctx;
-        _selection = selection;
         var textArea = ctx.Editor.TextArea;
         textArea.TextView.BackgroundRenderers.Add(this);
         textArea.TextView.BackgroundRenderers.Add(new SelectionLayer(this));
@@ -572,14 +570,14 @@ public sealed class MultiCaretController : IBackgroundRenderer
         }
     }
 
-    /// <summary>The extra carets' selections, drawn under the text like the main one (<see cref="SelectionRenderer"/>).</summary>
+    /// <summary>The extra carets' selections, drawn under the text like the main one (TextArea.SelectionBrush).</summary>
     private sealed class SelectionLayer(MultiCaretController owner) : IBackgroundRenderer
     {
         public KnownLayer Layer => KnownLayer.Selection;
 
         public void Draw(TextView textView, DrawingContext drawingContext)
         {
-            if (owner._extras.Count == 0 || !textView.VisualLinesValid || owner._selection.Brush is not { } selectionBrush)
+            if (owner._extras.Count == 0 || !textView.VisualLinesValid || owner._ctx.Editor.TextArea.SelectionBrush is not { } selectionBrush)
                 return;
             var builder = new BackgroundGeometryBuilder { AlignToWholePixels = true, CornerRadius = owner.TextArea.SelectionCornerRadius };
             foreach (var extra in owner._extras.Where(x => !x.Position.IsDeleted && x.Position.Offset != x.Anchor.Offset))

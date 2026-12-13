@@ -43,6 +43,15 @@ public sealed record EditorSettings
     public bool HighlightCurrentLine { get; init; } = true;
     public bool FontLigatures { get; init; }
 
+    /// <summary>The most lines this can be (the Settings window's limit; the store rejects more).</summary>
+    public const int MaxScrollPastLastLine = 100;
+
+    /// <summary>
+    /// How many lines the editor scrolls past the last line, as Visual Studio and Rider leave a few (VS Code's
+    /// "Scroll Beyond Last Line", but a number). 0 stops at the last line.
+    /// </summary>
+    public int ScrollPastLastLine { get; init; } = 5;
+
     public bool SolutionExplorerOnRight { get; init; }
     public bool FormatOnSave { get; init; }
 

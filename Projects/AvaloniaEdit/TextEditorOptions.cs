@@ -436,6 +436,27 @@ namespace AvaloniaEdit
         } = true;
 
         /// <summary>
+        /// Gets/Sets how many lines can be scrolled past the end of the document when
+        /// <see cref="AllowScrollBelowDocument"/> is on (as Visual Studio and Rider leave a few). 0, the default,
+        /// allows almost a whole page, as before this option. Never more than a page less one line.
+        /// </summary>
+        [DefaultValue(0)]
+        public virtual int ScrollBelowDocumentLines
+        {
+            get { return field; }
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentOutOfRangeException(nameof(value), value, "Can't be negative.");
+                if (field != value)
+                {
+                    field = value;
+                    OnPropertyChanged(nameof(ScrollBelowDocumentLines));
+                }
+            }
+        }
+
+        /// <summary>
         /// Gets/Sets the indentation used for all lines except the first when word-wrapping.
         /// The default value is 0.
         /// </summary>

@@ -33,6 +33,22 @@ Click-to-code needs Avalonia 12.2 or later and a Debug build.
 - Colour swatches, and Format Document with the XAML Styler engine (your `Settings.XamlStyler` is used)
 - Renaming a type also renames its uses in XAML
 
+## The editor itself
+
+The text editor is our own copy of [AvaloniaEdit](https://github.com/AvaloniaUI/AvaloniaEdit) (itself a port of
+SharpDevelop's AvalonEdit), kept in this repository and changed directly instead of worked around from outside. It
+started from AvaloniaEdit 12.0.0 with the fixes AvaloniaEdit had merged but not released, and goes its own way from
+there:
+
+- CodeLens rows and a diff's gaps are space above or below a line, not part of it, so the caret, selection and
+  current-line highlight stay on the code
+- Multiple carets (Alt+click, Add Next Match), with their own selections
+- Scroll past the last line by as many lines as you choose (or not at all)
+- Find stays fast in big files: matches follow your edits and the search runs again when you pause, in the background
+- Tabs line up to real tab stops, very long lines don't freeze it, and a set of crash and memory leak fixes
+
+[Projects/AvaloniaEdit/UPSTREAM.md](Projects/AvaloniaEdit/UPSTREAM.md) lists every change from AvaloniaEdit.
+
 ## Everything else
 
 - **Projects**: start window, new project and item templates, clone a repository, Solution Explorer with drag and
@@ -67,5 +83,6 @@ The debuggers download themselves. Setup details, debugger notes and how the cod
 
 ## Licence
 
-AXamlIDE is under the [MIT licence](LICENSE). The third-party code, font and debugger it includes keep their own
-licences: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+AXamlIDE is under the [MIT licence](LICENSE). The third-party code it includes (the AvaloniaEdit editor, the AXAML
+completion engine, XAML Styler), the font and the debugger keep their own licences: see
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

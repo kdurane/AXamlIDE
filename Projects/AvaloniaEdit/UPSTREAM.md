@@ -54,5 +54,11 @@ a port of SharpDevelop's AvalonEdit. We change it directly here instead of worki
     20,000-line file with the panel open); `FoldingManager` uninstall stops following document edits.
   - `SearchPanel` match counter: a new search said "24 of 24" on the first match (it set the last index); it now
     counts the match selected, and keeps "n of m" when it searches again after an edit.
+  - Tidy-ups (2026-12-13): `TextEditorOptions.ScrollBelowDocumentLines` (scroll a set number of lines past the
+    end instead of a whole page); `SelectionLayer` draws a selected line break a space wide (replaces the app's
+    `SelectionRenderer`); `CaretLayer.Show` restarts the blink only when the caret appears or moves (it ran on
+    every redraw); `TextView.RenderBackground` no longer fills the whole view for each layer (only `TextView.Render`
+    does, for hit-testing), so a caret blink repaints only the caret (issue #396); `SearchPanel` searches
+    documents of 200k+ chars on a background thread from a snapshot (Find Next / Replace All wait for it).
 - Syncing with upstream: diff upstream's `src/AvaloniaEdit` and `src/AvaloniaEdit.TextMate` against the commit above
   and pick what we want; we don't track upstream closely. Update the list above with each change made here.

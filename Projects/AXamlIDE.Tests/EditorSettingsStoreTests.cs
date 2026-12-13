@@ -37,6 +37,19 @@ public sealed class EditorSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Scroll_past_last_line_loads_back_and_bad_values_fall_back()
+    {
+        var store = new EditorSettingsStore(SettingsPath);
+        store.Save(new EditorSettings { ScrollPastLastLine = 0 });
+        Assert.Equal(0, new EditorSettingsStore(SettingsPath).Load().Settings.ScrollPastLastLine);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => store.Save(new EditorSettings { ScrollPastLastLine = -1 }));
+
+        File.WriteAllText(SettingsPath, """{ "ScrollPastLastLine": 5000 }""");
+        Assert.Equal(new EditorSettings().ScrollPastLastLine, new EditorSettingsStore(SettingsPath).Load().Settings.ScrollPastLastLine);
+    }
+
+    [Fact]
     public void Switched_off_features_load_back()
     {
         var store = new EditorSettingsStore(SettingsPath);

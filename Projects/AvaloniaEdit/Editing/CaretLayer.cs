@@ -51,6 +51,11 @@ namespace AvaloniaEdit.Editing
 
         public void Show(Rect caretRectangle)
         {
+            // Caret.Show runs on every redraw of the lines (colouring, diagnostics, code lenses), not only when the
+            // caret moves. Restarting the blink each time made it look uneven while the editor repainted, so only a
+            // caret that appears or moves starts it again (shown at once, as every editor does).
+            if (_isVisible && caretRectangle == _caretRectangle)
+                return;
             _caretRectangle = caretRectangle;
             _isVisible = true;
             StartBlinkAnimation();

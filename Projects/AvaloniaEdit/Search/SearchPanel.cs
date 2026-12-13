@@ -19,6 +19,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -393,6 +395,7 @@ namespace AvaloniaEdit.Search
         /// </summary>
         public void FindNext(int startOffset = -1)
         {
+            CompletePendingSearch();
             var result = _renderer.CurrentResults.FindFirstSegmentWithStartAfter(startOffset == -1 ? _textArea.Caret.Offset : startOffset) ??
                          _renderer.CurrentResults.FirstSegment;
             if (result != null)
@@ -406,6 +409,7 @@ namespace AvaloniaEdit.Search
         /// </summary>
         public void FindPrevious()
         {
+            CompletePendingSearch();
             var result = _renderer.CurrentResults.FindFirstSegmentWithStartAfter(
                 Math.Max(_textArea.Caret.Offset - _textArea.Selection.Length, 0));
             if (result != null)
@@ -434,6 +438,7 @@ namespace AvaloniaEdit.Search
         public void ReplaceAll()
         {
             if (!IsReplaceMode) return;
+            CompletePendingSearch();
 
             var replacement = ReplacePattern ?? string.Empty;
             var document = _textArea.Document;
@@ -458,13 +463,19 @@ namespace AvaloniaEdit.Search
             UpdateSearchLabel();
         }
 
-        private void DoSearch(bool changeSelection)
+        // A document this long is searched on a background thread, from a snapshot: a common pattern in 20,000 lines
+        // took ~200 ms on the UI thread (the regex, then 160,000 matches into the segment tree). Shorter ones are
+        // searched at once, as before.
+        private const int BackgroundSearchLength = 200_000;
+        private CancellationTokenSource _searchCts;   // the background search running, if any
+        private bool _pendingChangeSelection;
+
+        private void DoSearch(bool changeSelection, bool allowBackground = true)
         {
             _researchTimer?.Stop();   // this search supersedes a pending one
+            CancelBackgroundSearch();
             if (IsClosed)
                 return;
-
-            CleanSearchResults();
 
             var offset = Math.Max(_textArea.Caret.Offset - _textArea.Selection.Length, 0);
 
@@ -472,38 +483,107 @@ namespace AvaloniaEdit.Search
             {
                 _textArea.ClearSelection();
             }
-            
-            if (!string.IsNullOrEmpty(SearchPattern))
+
+            var document = _textArea.Document;
+            if (string.IsNullOrEmpty(SearchPattern) || document == null)
             {
-                // We cast from ISearchResult to SearchResult; this is safe because we always use the built-in strategy
-                foreach (var result in _strategy.FindAll(_textArea.Document, 0, _textArea.Document.TextLength).Cast<SearchResult>())
+                ApplyResults(new TextSegmentCollection<SearchResult>(), changeSelection, offset);
+                return;
+            }
+
+            var strategy = _strategy;
+            if (!allowBackground || document.TextLength < BackgroundSearchLength)
+            {
+                ApplyResults(Search(strategy, document, CancellationToken.None), changeSelection, offset);
+                return;
+            }
+
+            // The old pattern's highlights would be wrong meanwhile; results moved by edits (changeSelection false)
+            // are still right, so they stay until the new ones arrive.
+            if (changeSelection)
+                CleanSearchResults();
+            var snapshot = document.CreateSnapshot();
+            var version = document.Version;
+            var cts = _searchCts = new CancellationTokenSource();
+            _pendingChangeSelection = changeSelection;
+            Task.Run(() =>
+            {
+                TextSegmentCollection<SearchResult> results;
+                try
                 {
-                    _renderer.CurrentResults.Add(result);
+                    results = Search(strategy, snapshot, cts.Token);
                 }
-
-                if (changeSelection)
+                catch (OperationCanceledException)
                 {
-                    // select the first result after the caret position
-                    // or the first result in document order if there is no result after the caret
-                    var result = _renderer.CurrentResults.FindFirstSegmentWithStartAfter(offset) ??
-                                 _renderer.CurrentResults.FirstSegment;
-
-                    if (result != null)
+                    return;
+                }
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (cts.IsCancellationRequested || !ReferenceEquals(_searchCts, cts) || IsClosed)
+                        return;
+                    _searchCts = null;
+                    if (_textArea.Document != document || !ReferenceEquals(document.Version, version))
                     {
-                        SelectResult(result);
-                        // The match selected, not the last one: upstream set Count - 1, so the label said
-                        // "24 of 24" on the first match.
-                        _currentSearchResultIndex = GetSearchResultIndex(_renderer.CurrentResults, result);
+                        DoSearch(changeSelection);   // edited meanwhile: these offsets are stale
+                        return;
                     }
-                }
-                else if (!_textArea.Selection.IsEmpty)
+                    ApplyResults(results, changeSelection, offset);
+                });
+            }, cts.Token);
+        }
+
+        private static TextSegmentCollection<SearchResult> Search(ISearchStrategy strategy, ITextSource text, CancellationToken token)
+        {
+            var results = new TextSegmentCollection<SearchResult>();
+            var count = 0;
+            // We cast from ISearchResult to SearchResult; this is safe because we always use the built-in strategy
+            foreach (var result in strategy.FindAll(text, 0, text.TextLength).Cast<SearchResult>())
+            {
+                if ((++count & 1023) == 0)
+                    token.ThrowIfCancellationRequested();
+                results.Add(result);
+            }
+            return results;
+        }
+
+        private void CancelBackgroundSearch()
+        {
+            _searchCts?.Cancel();
+            _searchCts = null;
+        }
+
+        /// <summary>A background search still running finishes now, so Find Next or Replace All don't act on old results.</summary>
+        private void CompletePendingSearch()
+        {
+            if (_searchCts != null)
+                DoSearch(_pendingChangeSelection, allowBackground: false);
+        }
+
+        private void ApplyResults(TextSegmentCollection<SearchResult> results, bool changeSelection, int offset)
+        {
+            _renderer.CurrentResults = results;
+            _currentSearchResultIndex = -1;
+
+            if (changeSelection)
+            {
+                // select the first result after the caret position
+                // or the first result in document order if there is no result after the caret
+                var result = results.FindFirstSegmentWithStartAfter(offset) ?? results.FirstSegment;
+                if (result != null)
                 {
-                    // Searching again after an edit: keep "n of m" if a match is still selected.
-                    var selected = _textArea.Selection.SurroundingSegment;
-                    var match = _renderer.CurrentResults.FindFirstSegmentWithStartAfter(selected.Offset);
-                    if (match != null && match.StartOffset == selected.Offset && match.Length == selected.Length)
-                        _currentSearchResultIndex = GetSearchResultIndex(_renderer.CurrentResults, match);
+                    SelectResult(result);
+                    // The match selected, not the last one: upstream set Count - 1, so the label said
+                    // "24 of 24" on the first match.
+                    _currentSearchResultIndex = GetSearchResultIndex(results, result);
                 }
+            }
+            else if (!_textArea.Selection.IsEmpty)
+            {
+                // Searching again after an edit: keep "n of m" if a match is still selected.
+                var selected = _textArea.Selection.SurroundingSegment;
+                var match = results.FindFirstSegmentWithStartAfter(selected.Offset);
+                if (match != null && match.StartOffset == selected.Offset && match.Length == selected.Length)
+                    _currentSearchResultIndex = GetSearchResultIndex(results, match);
             }
 
             UpdateSearchLabel();
@@ -608,6 +688,8 @@ namespace AvaloniaEdit.Search
         /// </summary>
         public void Close()
         {
+            CancelBackgroundSearch();
+            _researchTimer?.Stop();
             _textArea.RemoveChild(this);
 
             if (_messageView != null)

@@ -106,6 +106,19 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         }
     }
 
+    /// <summary>Lines the editor scrolls past the last line; 0 stops there.</summary>
+    public int ScrollPastLastLine
+    {
+        get => _editorSettings.ScrollPastLastLine;
+        set
+        {
+            value = Math.Clamp(value, 0, EditorSettings.MaxScrollPastLastLine);
+            if (_editorSettings.ScrollPastLastLine == value)
+                return;
+            UpdateEditorSettings(_editorSettings with { ScrollPastLastLine = value });
+        }
+    }
+
     public bool ShowLineNumbers
     {
         get => _editorSettings.ShowLineNumbers;
@@ -502,6 +515,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         if (old.FontSize != settings.FontSize) OnPropertyChanged(nameof(EditorFontSize));
         if (old.ShowLineNumbers != settings.ShowLineNumbers) OnPropertyChanged(nameof(ShowLineNumbers));
         if (old.HighlightCurrentLine != settings.HighlightCurrentLine) OnPropertyChanged(nameof(HighlightCurrentLine));
+        if (old.ScrollPastLastLine != settings.ScrollPastLastLine) OnPropertyChanged(nameof(ScrollPastLastLine));
         if (old.SolutionExplorerOnRight != settings.SolutionExplorerOnRight) OnPropertyChanged(nameof(SolutionExplorerOnRight));
         if (old.FormatOnSave != settings.FormatOnSave) OnPropertyChanged(nameof(FormatOnSave));
         if (old.Features != settings.Features) OnPropertyChanged(nameof(Features));

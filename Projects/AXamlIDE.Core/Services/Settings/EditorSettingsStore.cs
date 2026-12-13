@@ -104,6 +104,9 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
             ShowLineNumbers = persisted.ShowLineNumbers ?? defaults.ShowLineNumbers,
             HighlightCurrentLine = persisted.HighlightCurrentLine ?? defaults.HighlightCurrentLine,
             FontLigatures = persisted.FontLigatures ?? defaults.FontLigatures,
+            ScrollPastLastLine = persisted.ScrollPastLastLine is >= 0 and <= EditorSettings.MaxScrollPastLastLine
+                ? persisted.ScrollPastLastLine.Value
+                : defaults.ScrollPastLastLine,
             SolutionExplorerOnRight = persisted.SolutionExplorerOnRight ?? defaults.SolutionExplorerOnRight,
             FormatOnSave = persisted.FormatOnSave ?? defaults.FormatOnSave,
             Features = persisted.Features ?? defaults.Features,
@@ -121,6 +124,8 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
             throw new ArgumentException("Editor font family must contain 1 to 256 non-control characters.", nameof(settings));
         if (!double.IsFinite(settings.FontSize) || settings.FontSize is < 6 or > 72)
             throw new ArgumentOutOfRangeException(nameof(settings), "Editor font size must be between 6 and 72.");
+        if (settings.ScrollPastLastLine is < 0 or > EditorSettings.MaxScrollPastLastLine)
+            throw new ArgumentOutOfRangeException(nameof(settings), $"Lines past the last line must be between 0 and {EditorSettings.MaxScrollPastLastLine}.");
         if (!ThemeIds.IsKnown(settings.ThemeId!))
             throw new ArgumentOutOfRangeException(nameof(settings), "Editor theme is not supported.");
 
@@ -137,6 +142,7 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
             ShowLineNumbers = settings.ShowLineNumbers,
             HighlightCurrentLine = settings.HighlightCurrentLine,
             FontLigatures = settings.FontLigatures,
+            ScrollPastLastLine = settings.ScrollPastLastLine,
             SolutionExplorerOnRight = settings.SolutionExplorerOnRight,
             FormatOnSave = settings.FormatOnSave,
             Features = settings.Features,
@@ -164,6 +170,7 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
         public bool? ShowLineNumbers { get; init; }
         public bool? HighlightCurrentLine { get; init; }
         public bool? FontLigatures { get; init; }
+        public int? ScrollPastLastLine { get; init; }
         public bool? SolutionExplorerOnRight { get; init; }
         public bool? FormatOnSave { get; init; }
 

@@ -250,14 +250,13 @@ public partial class DiffView : UserControl, IRecipient<EditorActionMessage>
 
     /// <summary>
     /// One side: its editor, TextMate colouring, line backgrounds, line numbers and the spaces opposite the other
-    /// side's lines (DiffSpacing's bands), with our own selection drawing (SelectionRenderer).
+    /// side's lines (DiffSpacing's bands).
     /// </summary>
     private sealed class Side : IDisposable
     {
         private readonly DiffLineRenderer _renderer;
         private readonly DiffLineNumberMargin _numbers = new();
         private readonly DiffSpacing _spacers = new();
-        private readonly SelectionRenderer _selection;
         private List<DocumentLine> _primed = [];   // lines built with a space (so the text view knows their height)
         private bool _primeQueued;
         private bool _primeWaiting;   // the text view hasn't been laid out yet: prime once it has
@@ -272,9 +271,6 @@ public partial class DiffView : UserControl, IRecipient<EditorActionMessage>
             editor.TextArea.LeftMargins.Insert(0, _numbers);
             textView.AddHandler(InputElement.PointerPressedEvent, OnRightPressed, RoutingStrategies.Tunnel);
 
-            _selection = new SelectionRenderer(editor.TextArea);
-            textView.BackgroundRenderers.Add(_selection);
-            editor.TextArea.SelectionBrush = Brushes.Transparent;   // AvaloniaEdit's own selection layer draws nothing
 
             textView.DocumentChanged += (_, _) => _primed = [];   // those lines were another document's
             textView.VisualLinesChanged += (_, _) =>
@@ -290,9 +286,9 @@ public partial class DiffView : UserControl, IRecipient<EditorActionMessage>
                 TextMateController.ApplyBrushAction(installation, "editor.foreground", brush => editor.Foreground = brush);
                 if (!TextMateController.ApplyBrushAction(installation, "editorLineNumber.foreground", brush => _numbers.Foreground = brush))
                     _numbers.Foreground = editor.Foreground;
-                if (!TextMateController.ApplyBrushAction(installation, "editor.selectionBackground", brush => _selection.Brush = brush)
+                if (!TextMateController.ApplyBrushAction(installation, "editor.selectionBackground", brush => editor.TextArea.SelectionBrush = brush)
                     && Avalonia.Application.Current!.TryGetResource("TextAreaSelectionBrush", null, out var resource) && resource is IBrush fallback)
-                    _selection.Brush = fallback;
+                    editor.TextArea.SelectionBrush = fallback;
             };
             if (grammars.ScopeForFile(filePath) is { } scope)
                 TextMate.SetGrammar(scope);
