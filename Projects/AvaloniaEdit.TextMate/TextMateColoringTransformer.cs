@@ -285,6 +285,10 @@ namespace AvaloniaEdit.TextMate
                 if (model == null || document == null || theme == null || brushes == null)
                     return;
 
+                // for long lines, do not tokenize and colorize for performance reasons
+                if (line.Length > VisualLine.LENGTH_LIMIT)
+                    return;
+
                 int lineNumber = line.LineNumber;
 
                 var tokens = model.GetLineTokens(lineNumber - 1);
@@ -482,6 +486,12 @@ namespace AvaloniaEdit.TextMate
 
                 firstLineIndexToRedraw = Clamp(firstLineIndexToRedraw, 0, totalLines);
                 lastLineIndexToRedrawLine = Clamp(lastLineIndexToRedrawLine, 0, totalLines);
+
+                if (!areVisualLinesValid || lastLineIndexToRedrawLine < firstLineIndexToRedraw)
+                {
+                    _textView.Redraw();
+                    return;
+                }
 
                 DocumentLine firstLineToRedraw = document.Lines[firstLineIndexToRedraw];
                 DocumentLine lastLineToRedraw = document.Lines[lastLineIndexToRedrawLine];

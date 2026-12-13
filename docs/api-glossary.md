@@ -109,7 +109,7 @@ The text editor. Since 2026-12-13 it's our own copy of AvaloniaEdit 12.0.0, not 
 | `FoldingManager.Install` / `Uninstall` / `UpdateFoldings`, `XmlFoldingStrategy` | Code folding | `Editor/Folding/FoldingController.cs` (XML strategy for AXAML/XML; our own `CSharpFoldingStrategy` for C#) |
 | `IIndentationStrategy` | What Enter indents to | `Editor/Indentation/IndentationStrategies.cs` |
 
-`ScrollToOffset(h, v)` looks like an AvaloniaEdit method but is our own extension method in `Editor/TextEditorScrolling.cs`.
+`TextEditor.ScrollToOffset(h, v)` is ours, added to the copy: it sets both offsets in one scroll change.
 
 ## AvaloniaEdit.TextMate — app
 

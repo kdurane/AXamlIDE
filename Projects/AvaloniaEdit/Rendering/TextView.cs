@@ -63,6 +63,8 @@ namespace AvaloniaEdit.Rendering
             OptionsProperty.Changed.Subscribe(OnOptionsChanged);
 
             DocumentProperty.Changed.Subscribe(OnDocumentChanged);
+
+            AffectsMeasure<TextView>(MinimumHorizontalExtentProperty);
         }
 
         private readonly ColumnRulerRenderer _columnRulerRenderer;
@@ -78,6 +80,7 @@ namespace AvaloniaEdit.Rendering
 
             TextLayer = new TextLayer(this);
             _elementGenerators = new ObserveAddRemoveCollection<VisualLineElementGenerator>(ElementGenerator_Added, ElementGenerator_Removed);
+            _elementGenerators.Add(_tabElementGenerator);
             _lineTransformers = new ObserveAddRemoveCollection<IVisualLineTransformer>(LineTransformer_Added, LineTransformer_Removed);
             _backgroundRenderers = new ObserveAddRemoveCollection<IBackgroundRenderer>(BackgroundRenderer_Added, BackgroundRenderer_Removed);
             _lineBandProviders = new ObserveAddRemoveCollection<ILineBandProvider>(_ => Redraw(), _ => Redraw());
@@ -297,6 +300,12 @@ namespace AvaloniaEdit.Rendering
         //		NewLineElementGenerator newLineElementGenerator;
         private SingleCharacterElementGenerator _singleCharacterElementGenerator;
 
+        /// <summary>
+        /// This one is always present: it lays tabs out, which has to happen whether or not the
+        /// whitespace glyphs are shown.
+        /// </summary>
+        private readonly TabElementGenerator _tabElementGenerator = new TabElementGenerator();
+
         private LinkElementGenerator _linkElementGenerator;
         private MailLinkElementGenerator _mailLinkElementGenerator;
 
@@ -304,8 +313,10 @@ namespace AvaloniaEdit.Rendering
         {
             var options = Options;
 
+            _tabElementGenerator.FetchOptions(options);
+
             //			AddRemoveDefaultElementGeneratorOnDemand(ref newLineElementGenerator, options.ShowEndOfLine);
-            AddRemoveDefaultElementGeneratorOnDemand(ref _singleCharacterElementGenerator, options.ShowBoxForControlCharacters || options.ShowSpaces || options.ShowTabs);
+            AddRemoveDefaultElementGeneratorOnDemand(ref _singleCharacterElementGenerator, options.ShowBoxForControlCharacters || options.ShowSpaces);
             AddRemoveDefaultElementGeneratorOnDemand(ref _linkElementGenerator, options.EnableHyperlinks);
             AddRemoveDefaultElementGeneratorOnDemand(ref _mailLinkElementGenerator, options.EnableEmailHyperlinks);
         }
@@ -945,6 +956,36 @@ namespace AvaloniaEdit.Rendering
         private Size _lastAvailableSize;
         private bool _inMeasure;
 
+        /// <summary>
+        /// Defines the <see cref="MinimumHorizontalExtent"/> property.
+        /// </summary>
+        public static readonly StyledProperty<double> MinimumHorizontalExtentProperty =
+            AvaloniaProperty.Register<TextView, double>(
+                nameof(MinimumHorizontalExtent),
+                validate: value => value >= 0 && !double.IsInfinity(value));
+
+        /// <summary>
+        /// Gets/Sets the minimum width of the horizontal scroll extent.
+        /// By default the horizontal extent is the width of the longest visible line
+        /// (<see cref="ContentWidth"/>). Setting a larger value extends the scrollable range, so
+        /// several views that are scrolled together (e.g. a side-by-side diff) can share the same
+        /// horizontal range and stay at the same horizontal offset even when their visible lines
+        /// have different widths. The default value is 0, which leaves the extent unchanged.
+        /// </summary>
+        public double MinimumHorizontalExtent
+        {
+            get => GetValue(MinimumHorizontalExtentProperty);
+            set => SetValue(MinimumHorizontalExtentProperty, value);
+        }
+
+        /// <summary>
+        /// Gets the width of the content, i.e. the width of the longest visible line plus the
+        /// small additional amount that keeps the caret visible at the end of that line.
+        /// This is the horizontal extent the view would have without <see cref="MinimumHorizontalExtent"/>.
+        /// Updated on each measure pass.
+        /// </summary>
+        public double ContentWidth { get; private set; }
+
         /// <inheritdoc/>
         protected override Size MeasureOverride(Size availableSize)
         {
@@ -994,6 +1035,7 @@ namespace AvaloniaEdit.Rendering
             UpdateBandControls();
 
             maxWidth += AdditionalHorizontalScrollAmount;
+            ContentWidth = maxWidth;
             var heightTreeHeight = DocumentHeight;
             var options = Options;
             double desiredHeight = Math.Min(availableSize.Height, heightTreeHeight);
@@ -1013,7 +1055,7 @@ namespace AvaloniaEdit.Rendering
             TextLayer.SetVisualLines(_visibleVisualLines);
 
             SetScrollData(availableSize,
-                          new Size(maxWidth, heightTreeHeight + extraHeightToAllowScrollBelowDocument),
+                          new Size(Math.Max(maxWidth, MinimumHorizontalExtent), heightTreeHeight + extraHeightToAllowScrollBelowDocument),
                           _scrollOffset);
 
             VisualLinesChanged?.Invoke(this, EventArgs.Empty);
@@ -1114,6 +1156,11 @@ namespace AvaloniaEdit.Rendering
             {
                 defaultTextRunProperties = defaultTextRunProperties,
                 textWrapping = _canHorizontallyScroll ? TextWrapping.NoWrap : TextWrapping.Wrap,
+                // only applies to a '\t' that reaches the formatter, which TabElementGenerator
+                // normally prevents. Avalonia gives such a tab this width as a fixed advance
+                // instead of aligning it to a multiple of it, unlike the WPF property this is
+                // named after, so it does not reach a tab stop.
+                // See https://github.com/AvaloniaUI/AvaloniaEdit/pull/611
                 tabSize = Options.IndentationSize * WideSpaceWidth
             };
         }
@@ -1243,6 +1290,27 @@ namespace AvaloniaEdit.Rendering
         /// Arrange implementation.
         /// </summary>
         protected override Size ArrangeOverride(Size finalSize)
+        {
+            _arranging = true;
+            try
+            {
+                return ArrangeVisualLines(finalSize);
+            }
+            finally
+            {
+                _arranging = false;
+            }
+        }
+
+        // Set while arranging, when the text view pulls a scroll position past the end back into range. MakeVisible
+        // ignores requests then: the only thing that asks to scroll at that moment is a selection drag reacting to
+        // that very correction, and letting it scroll out again looped forever ("Layout cycle detected": dragging a
+        // selection past the right edge on the widest line, or past the bottom with AllowScrollBelowDocument off).
+        // Clamping the request (upstream's fix, in MakeVisible) isn't enough on its own: with a fractional width, as
+        // a dock pane split by proportion gives, the measured and arranged widths differ by a fraction of a pixel.
+        private bool _arranging;
+
+        private Size ArrangeVisualLines(Size finalSize)
         {
             EnsureVisualLines();
 
@@ -1496,7 +1564,7 @@ namespace AvaloniaEdit.Rendering
         /// </summary>
         public event EventHandler ScrollOffsetChanged;
 
-        private void SetScrollOffset(Vector vector)
+        internal void SetScrollOffset(Vector vector)
         {
             if (!_canHorizontallyScroll)
             {
@@ -1602,7 +1670,7 @@ namespace AvaloniaEdit.Rendering
                     0, 32000,
                     new VisualLineTextParagraphProperties { defaultTextRunProperties = textRunProperties });
             }
-            
+
             if (line != null)
             {
                 _wideSpaceWidth = Math.Max(1, line.WidthIncludingTrailingWhitespace);
@@ -1637,6 +1705,8 @@ namespace AvaloniaEdit.Rendering
         /// </summary>
         public virtual void MakeVisible(Rect rectangle)
         {
+            if (_arranging)
+                return;   // see _arranging
             var visibleRectangle = new Rect(_scrollOffset.X, _scrollOffset.Y,
                                              _scrollViewport.Width, _scrollViewport.Height);
             var newScrollOffsetX = _scrollOffset.X;
@@ -1671,9 +1741,16 @@ namespace AvaloniaEdit.Rendering
             {
                 newScrollOffsetY = rectangle.Bottom - _scrollViewport.Height;
             }
+
             newScrollOffsetX = ValidateVisualOffset(newScrollOffsetX);
             newScrollOffsetY = ValidateVisualOffset(newScrollOffsetY);
             var newScrollOffset = new Vector(newScrollOffsetX, newScrollOffsetY);
+
+            // Clamp scroll offset to valid range.
+            var (maxScrollOffsetX, maxScrollOffsetY) = _scrollExtent - _scrollViewport;
+            var maxScrollOffset = Vector.Max(Vector.Zero, new Vector(maxScrollOffsetX, maxScrollOffsetY));
+            newScrollOffset = Vector.Min(newScrollOffset, maxScrollOffset);
+
             if (!_scrollOffset.IsClose(newScrollOffset))
             {
                 SetScrollOffset(newScrollOffset);
@@ -2203,19 +2280,25 @@ namespace AvaloniaEdit.Rendering
             set
             {
                 value = new Vector(ValidateVisualOffset(value.X), ValidateVisualOffset(value.Y));
-                var isX = !_scrollOffset.X.IsClose(value.X);
-                var isY = !_scrollOffset.Y.IsClose(value.Y);
-                if (isX || isY)
+                var xChanged = !_scrollOffset.X.IsClose(value.X);
+                var yChanged = !_scrollOffset.Y.IsClose(value.Y);
+                if (xChanged || yChanged)
                 {
                     SetScrollOffset(value);
 
-                    if (isX)
+                    if (xChanged)
                     {
                         InvalidateVisual();
                         TextLayer.InvalidateVisual();
                     }
 
                     InvalidateMeasure();
+
+                    // The offset can be set directly (e.g. by code that scrolls several views
+                    // in sync) rather than through the owning ScrollViewer. Notify the
+                    // ScrollViewer so it does not keep a stale offset, which it would push
+                    // back into this view the next time the extent changes.
+                    OnScrollChange();
                 }
             }
         }

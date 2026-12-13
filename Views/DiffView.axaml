@@ -10,7 +10,7 @@
     xmlns:design="using:AXamlIDE.SampleData"
     xmlns:diff="using:AXamlIDE.Editor.Diff"
     xmlns:edit="using:AvaloniaEdit"
-    xmlns:editor="using:AXamlIDE.Editor"
+    xmlns:ae="using:AvaloniaEdit"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:shell="using:AXamlIDE.Shell"
     xmlns:vm="using:AXamlIDE.ViewModels"
@@ -106,9 +106,9 @@
         </Grid>
 
         <Grid ColumnDefinitions="*,4,*,Auto" Grid.Row="2">
-            <editor:IdeTextEditor ContextFlyout="{StaticResource SideMenu}" Name="LeftEditor" />
+            <ae:TextEditor ContextFlyout="{StaticResource SideMenu}" Name="LeftEditor" />
             <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
-            <editor:IdeTextEditor
+            <ae:TextEditor
                 ContextFlyout="{StaticResource SideMenu}"
                 Grid.Column="2"
                 Name="RightEditor" />

@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
+// Copyright (c) 2014 AlphaSierraPapa for the SharpDevelop Team
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this
 // software and associated documentation files (the "Software"), to deal in the Software
@@ -18,15 +18,11 @@
 
 using System;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text;
 using Avalonia;
-using AvaloniaEdit.Document;
-using AvaloniaEdit.Editing;
-using AvaloniaEdit.Highlighting;
-using AvaloniaEdit.Rendering;
-using AvaloniaEdit.Utils;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
@@ -34,7 +30,12 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
+using AvaloniaEdit.Highlighting;
+using AvaloniaEdit.Rendering;
 using AvaloniaEdit.Search;
+using AvaloniaEdit.Utils;
 
 namespace AvaloniaEdit
 {
@@ -75,7 +76,7 @@ namespace AvaloniaEdit
         /// </summary>
         protected TextEditor(TextArea textArea) : this(textArea, new TextDocument())
         {
-            
+
         }
 
         protected TextEditor(TextArea textArea, TextDocument document)
@@ -619,7 +620,7 @@ namespace AvaloniaEdit
         }
 
         #endregion
-        
+
         #region LineNumbersMargin
         /// <summary>
         /// LineNumbersMargin dependency property.
@@ -691,7 +692,7 @@ namespace AvaloniaEdit
         /// </summary>
         public void Delete()
         {
-            if(CanDelete)
+            if (CanDelete)
             {
                 ApplicationCommands.Delete.Execute(null, TextArea);
             }
@@ -710,8 +711,8 @@ namespace AvaloniaEdit
         /// </summary>
         public void LineDown()
         {
-            //if (scrollViewer != null)
-            //    scrollViewer.LineDown();
+            ApplyTemplate(); // ensure scrollViewer is created
+            ScrollViewer?.LineDown();
         }
 
         /// <summary>
@@ -719,8 +720,8 @@ namespace AvaloniaEdit
         /// </summary>
         public void LineLeft()
         {
-            //if (scrollViewer != null)
-            //    scrollViewer.LineLeft();
+            ApplyTemplate(); // ensure scrollViewer is created
+            ScrollViewer?.LineLeft();
         }
 
         /// <summary>
@@ -728,8 +729,8 @@ namespace AvaloniaEdit
         /// </summary>
         public void LineRight()
         {
-            //if (scrollViewer != null)
-            //    scrollViewer.LineRight();
+            ApplyTemplate(); // ensure scrollViewer is created
+            ScrollViewer?.LineRight();
         }
 
         /// <summary>
@@ -737,8 +738,8 @@ namespace AvaloniaEdit
         /// </summary>
         public void LineUp()
         {
-            //if (scrollViewer != null)
-            //    scrollViewer.LineUp();
+            ApplyTemplate(); // ensure scrollViewer is created
+            ScrollViewer?.LineUp();
         }
 
         /// <summary>
@@ -746,8 +747,8 @@ namespace AvaloniaEdit
         /// </summary>
         public void PageDown()
         {
-            //if (scrollViewer != null)
-            //    scrollViewer.PageDown();
+            ApplyTemplate(); // ensure scrollViewer is created
+            ScrollViewer?.PageDown();
         }
 
         /// <summary>
@@ -755,8 +756,8 @@ namespace AvaloniaEdit
         /// </summary>
         public void PageUp()
         {
-            //if (scrollViewer != null)
-            //    scrollViewer.PageUp();
+            ApplyTemplate(); // ensure scrollViewer is created
+            ScrollViewer?.PageUp();
         }
 
         /// <summary>
@@ -764,8 +765,8 @@ namespace AvaloniaEdit
         /// </summary>
         public void PageLeft()
         {
-            //if (scrollViewer != null)
-            //    scrollViewer.PageLeft();
+            ApplyTemplate(); // ensure scrollViewer is created
+            ScrollViewer?.PageLeft();
         }
 
         /// <summary>
@@ -773,8 +774,8 @@ namespace AvaloniaEdit
         /// </summary>
         public void PageRight()
         {
-            //if (scrollViewer != null)
-            //    scrollViewer.PageRight();
+            ApplyTemplate(); // ensure scrollViewer is created
+            ScrollViewer?.PageRight();
         }
 
         /// <summary>
@@ -826,8 +827,8 @@ namespace AvaloniaEdit
         public void ScrollToHorizontalOffset(double offset)
         {
             ApplyTemplate(); // ensure scrollViewer is created
-            //if (scrollViewer != null)
-            //    scrollViewer.ScrollToHorizontalOffset(offset);
+            if (ScrollViewer is { } scrollViewer)
+                scrollViewer.Offset = scrollViewer.Offset.WithX(offset);
         }
 
         /// <summary>
@@ -836,8 +837,18 @@ namespace AvaloniaEdit
         public void ScrollToVerticalOffset(double offset)
         {
             ApplyTemplate(); // ensure scrollViewer is created
-            //if (scrollViewer != null)
-            //    scrollViewer.ScrollToVerticalOffset(offset);
+            if (ScrollViewer is { } scrollViewer)
+                scrollViewer.Offset = scrollViewer.Offset.WithY(offset);
+        }
+
+        /// <summary>
+        /// Scrolls to the specified horizontal and vertical offsets at once (one scroll change, not two).
+        /// </summary>
+        public void ScrollToOffset(double horizontalOffset, double verticalOffset)
+        {
+            ApplyTemplate(); // ensure scrollViewer is created
+            if (ScrollViewer is { } scrollViewer)
+                scrollViewer.Offset = new Vector(horizontalOffset, verticalOffset);
         }
 
         /// <summary>
@@ -870,7 +881,7 @@ namespace AvaloniaEdit
         /// </summary>
         public bool CanRedo
         {
-           get { return ApplicationCommands.Redo.CanExecute(null, TextArea); }
+            get { return ApplicationCommands.Redo.CanExecute(null, TextArea); }
         }
 
         /// <summary>
@@ -1130,6 +1141,8 @@ namespace AvaloniaEdit
         /// <remarks>
         /// This method sets <see cref="IsModified"/> to false.
         /// </remarks>
+        [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
+            Justification = "Method does not own the stream and should not dispose it.")]
         public void Save(Stream stream)
         {
             if (stream == null)

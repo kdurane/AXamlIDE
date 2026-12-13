@@ -41,7 +41,10 @@ namespace AvaloniaEdit.Rendering
     /// </summary>
     public sealed class VisualLine
     {
-        public const int LENGTH_LIMIT = 3000;
+        public const string LENGTH_LIMIT_MARKER = "...";
+        // Upstream uses 3000; XAML path data (icon geometry) often runs past that, and past the limit a line is
+        // collapsed to a marker and can't be edited (LongLineEditProtection). 10000 is where VS Code stops rendering.
+        public const int LENGTH_LIMIT = 10000;
 
         private enum LifetimePhase : byte
         {
@@ -105,6 +108,12 @@ namespace AvaloniaEdit.Rendering
         /// Length in visual line coordinates.
         /// </summary>
         public int VisualLength { get; private set; }
+
+        /// <summary>
+        /// Gets the display column at which the element currently being constructed starts.
+        /// Only meaningful to element generators, while they are building this visual line.
+        /// </summary>
+        internal int CurrentDisplayColumn { get; private set; }
 
         /// <summary>
         /// Length in visual line coordinates including the end of line marker, if TextEditorOptions.ShowEndOfLine is enabled.
@@ -184,11 +193,13 @@ namespace AvaloniaEdit.Rendering
             LastDocumentLine = FirstDocumentLine;
             var askInterestOffset = 0; // 0 or 1
 
-            // for long lines, do not run the element generators for performance reasons
+            // for long lines, run only the generators the layout depends on, for performance reasons
             if (lineLength > LENGTH_LIMIT)
             {
-                _elements.Add(new VisualLineText(this, lineLength));
-                return;
+                // shape only the first LENGTH_LIMIT characters and collapse the remainder
+                // into a marker. Otherwise stalls the UI thread.
+                generators = generators.Where(g => g.RunsOnLongLines).ToList();
+                currentLineEnd = offset + LENGTH_LIMIT;
             }
 
             while (offset + askInterestOffset <= currentLineEnd)
@@ -212,7 +223,7 @@ namespace AvaloniaEdit.Rendering
                 {
                     var textPieceLength = textPieceEndOffset - offset;
 
-                    _elements.Add(new VisualLineText(this, textPieceLength));
+                    AddElement(new VisualLineText(this, textPieceLength));
 
                     offset = textPieceEndOffset;
                 }
@@ -226,7 +237,7 @@ namespace AvaloniaEdit.Rendering
                         var element = g.ConstructElement(offset);
                         if (element != null)
                         {
-                            _elements.Add(element);
+                            AddElement(element);
                             if (element.DocumentLength > 0)
                             {
                                 // a non-zero-length element was constructed
@@ -250,6 +261,15 @@ namespace AvaloniaEdit.Rendering
                     }
                 }
             }
+
+            if (lineLength > LENGTH_LIMIT && offset < FirstDocumentLine.EndOffset)
+                AddElement(new FormattedTextElement(LENGTH_LIMIT_MARKER, FirstDocumentLine.EndOffset - offset));
+        }
+
+        private void AddElement(VisualLineElement element)
+        {
+            _elements.Add(element);
+            CurrentDisplayColumn += element.DisplayColumnLength;
         }
 
         private void CalculateOffsets()

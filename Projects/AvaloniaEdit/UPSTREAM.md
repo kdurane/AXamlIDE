@@ -9,6 +9,13 @@ a port of SharpDevelop's AvalonEdit. We change it directly here instead of worki
   `Projects/AvaloniaEdit.TextMate`. The demo and tests weren't copied.
 - The assembly names stay `AvaloniaEdit` and `AvaloniaEdit.TextMate`, and the namespaces stay `AvaloniaEdit.*`, so
   `avares://AvaloniaEdit/...` URIs and the app's `using`s are unchanged.
+- Synced: 2026-12-13 with upstream master `9eeba9bd10ebfc96d1a20ec95f42789debf99e51` (2026-11-09), unreleased
+  fixes since 12.0.0: tabs to the next tab stop (`TabElementGenerator`, `TabStop`), long lines capped
+  (`LongLineEditProtection`), the TextEditor scroll methods implemented, `TextView.MinimumHorizontalExtent`, scroll
+  offset sync, the drag-select freeze clamp, TextMate race and snapshot fixes, the completion list scrollbar, a
+  stack overflow in a tiny editor, snippet insertion speed-ups. Not taken: the new translations (`SR.<culture>.resx`;
+  our UI is English), the generic `Utils/ValueStringBuilder_1.cs` (unused, and it only compiles where upstream never
+  builds), and upstream's build, packaging and test changes.
 - Local changes since the import:
   - The csproj files: one target (net11.0, like the app) instead of net8.0;net10.0; package versions written in
     (Avalonia 12.2.1, TextMateSharp 3.0.1, the app's) instead of upstream's central `Directory.Packages.props`. No
@@ -26,5 +33,10 @@ a port of SharpDevelop's AvalonEdit. We change it directly here instead of worki
   - `TextView.RemoveInlineObjectRun`: clears the removed element's logical parent (upstream never did, so removed
     inline objects stayed in the logical tree and were never collected).
   - `VisualLine.TextView` is public (was internal), for band providers.
+  - `VisualLine.LENGTH_LIMIT` is 10000 (upstream 3000): XAML path data often runs past 3000, and past the limit a
+    line is collapsed and can't be edited.
+  - `TextView` ignores `MakeVisible` while arranging (`_arranging`): upstream's clamp alone still loops at fractional
+    widths. Replaces the app's old `IdeTextEditor`/`ClampedTextView`.
+  - `TextEditor.ScrollToOffset(h, v)`: both offsets in one scroll change (replaces the app's `TextEditorScrolling`).
 - Syncing with upstream: diff upstream's `src/AvaloniaEdit` and `src/AvaloniaEdit.TextMate` against the commit above
   and pick what we want; we don't track upstream closely. Update the list above with each change made here.
