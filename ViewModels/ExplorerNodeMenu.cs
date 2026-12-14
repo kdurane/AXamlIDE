@@ -45,7 +45,7 @@ public sealed class ExplorerNodeMenu
         CanIgnore = ignorable && !CanUnignore;
         ShowGit = CanShowDiff || CanStage || CanUnstage || CanUndo || CanIgnore || CanUnignore;
         IsProjectNode = node.Kind == NodeKind.Project && HasPath;
-        IsSolutionNode = node.Kind == NodeKind.Solution && HasPath;
+        IsSolutionNode = node.Kind == NodeKind.Solution && HasPath && FileKinds.IsSolution(node.FullPath);
         CanRemove = explorer.Workspace.IsSolutionProject(node);
         CanUnload = !IsUnloaded && CanRemove;
         // Open Containing Folder / Open in Terminal: anything on disk (a virtual solution folder has no path).

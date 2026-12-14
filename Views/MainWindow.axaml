@@ -65,6 +65,10 @@
                             <MenuItem Command="{Binding Explorer.NewItemCommand}" Header="New _Item..." />
                             <MenuItem Command="{Binding Explorer.NewClassCommand}" Header="New C_lass..." />
                             <MenuItem Command="{Binding Explorer.NewFolderCommand}" Header="New Fol_der..." />
+                            <MenuItem Header="A_dd">
+                                <MenuItem Command="{Binding Explorer.AddNewProjectCommand}" Header="_New Project..." />
+                                <MenuItem Command="{Binding Explorer.AddExistingProjectCommand}" Header="_Existing Project..." />
+                            </MenuItem>
                             <Separator />
                             <MenuItem Command="{Binding DocumentCommands.SaveDocumentCommand}" Header="_Save" />
                             <MenuItem Command="{Binding DocumentCommands.SaveDocumentAsCommand}" Header="Save _As..." />

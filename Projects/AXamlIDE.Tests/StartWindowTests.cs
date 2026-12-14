@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using AXamlIDE.Services.Git;
 using AXamlIDE.Services.Workspace;
 
@@ -214,5 +216,33 @@ public sealed class StartWindowTests : IDisposable
         Assert.NotNull(ProjectTemplates.Problem(ok with { SolutionName = "Taken" }));
         Assert.NotNull(ProjectTemplates.Problem(ok with { Location = "relative" }));
         Assert.Null(ProjectTemplates.Problem(ok with { SolutionName = "", SolutionInProjectFolder = true }));
+    }
+
+    [Fact]
+    public void Adding_to_a_solution_puts_the_project_in_the_location_and_ignores_the_solution_name()
+    {
+        var template = new ProjectTemplate("Class Library", "classlib", ["C#"], []);
+        var solution = _workspace.Write("S.slnx", "<Solution />");
+        _workspace.Write("Taken/file.txt", "");
+        var add = new NewProjectRequest(template, "Lib", _workspace.Root, "", SolutionInProjectFolder: false, solution);
+
+        Assert.Equal(_workspace.Root, add.SolutionFolder);
+        Assert.Equal(Path.Combine(_workspace.Root, "Lib"), add.ProjectFolder);
+        Assert.Null(ProjectTemplates.Problem(add));   // no solution name asked, and the solution's own folder isn't empty
+        Assert.NotNull(ProjectTemplates.Problem(add with { ProjectName = "Taken" }));
+    }
+
+    [Fact]
+    public async Task Adding_to_a_solution_creates_the_project_and_lists_it_there()
+    {
+        var template = new ProjectTemplate("Class Library", "classlib", ["C#"], []);
+        var solution = _workspace.Write("S.slnx", "<Solution>\n</Solution>\n");
+        var add = new NewProjectRequest(template, "Lib", _workspace.Root, "", SolutionInProjectFolder: false, solution);
+
+        var result = await ProjectTemplates.CreateAsync(add, _ => { }, CancellationToken.None);
+
+        Assert.Equal(solution, result);
+        Assert.True(File.Exists(Path.Combine(_workspace.Root, "Lib", "Lib.csproj")));
+        Assert.Contains("Lib.csproj", await File.ReadAllTextAsync(solution));
     }
 }

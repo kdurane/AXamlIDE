@@ -66,6 +66,7 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
     private readonly IdeMcpServer _ideTools;   // given to every session: render_xaml, get_problems, get_editor_state...
     private readonly SettingsViewModel _settings;
     private OpenDocument? _lastDocument;   // the editor the user was last in; stays while the Claude tab is in front
+    private string? _shownFolder;          // the workspace the chip and the attachments belong to
 
     public AgentChatViewModel(WorkspaceModel workspace, DocumentManager documents, IMessenger messenger, IDialogService dialogs,
         IdeMcpServer ideTools, SettingsViewModel settings)
@@ -86,6 +87,7 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
         _dialogs = dialogs;
         workspace.WorkspaceRoots.CollectionChanged += OnWorkspaceChanged;
         _lastDocument = documents.Active;
+        _shownFolder = workspace.RootDirectory;
         documents.ActiveChanged += OnActiveDocumentChanged;
         documents.Documents.CollectionChanged += OnDocumentsChanged;
         Items.CollectionChanged += OnItemsChanged;
@@ -166,7 +168,10 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
     /// <summary>The front tab's file name, shown on the chip; null when no real file is open.</summary>
     public string? ActiveFileName => ActiveFilePath is { } path ? Path.GetFileName(path) : null;
 
-    private string? ActiveFilePath => _lastDocument is { IsReadOnly: false } document && File.Exists(document.Path) ? document.Path : null;
+    private string? ActiveFilePath => _lastDocument is { IsReadOnly: false } document && _documents.Documents.Contains(document)
+                                                                             && File.Exists(document.Path)
+        ? document.Path
+        : null;
 
     /// <summary>
     /// The Claude panel is a page tab, and going to a page tab leaves no active document, so the chip follows the
@@ -202,11 +207,32 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
     private void OnWorkspaceChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         OnPropertyChanged(nameof(HasWorkspace));
+        // Checked once the change is over: a reload empties the tree and fills it again straight after.
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (WorkspaceFolder != _shownFolder)
+                ForgetOtherWorkspaceFiles();
+        });
         // Claude's tools work in the session's folder: another workspace needs a new conversation.
         if (_sessionFolder is not null && _sessionFolder != WorkspaceFolder)
             NewChat();
         else if (_session is null && State == AgentChatState.Ready)
             EnsureSessionAsync().Forget();   // a folder opened after the panel: its drop-downs
+    }
+
+    /// <summary>
+    /// Another workspace (or none) is open now: the file chip and the files attached but not sent were the last one's,
+    /// so they go. (Reloading the same solution, after Unload Project say, keeps them.)
+    /// </summary>
+    private void ForgetOtherWorkspaceFiles()
+    {
+        _shownFolder = WorkspaceFolder;
+        _lastDocument = _documents.Active;
+        OnPropertyChanged(nameof(ActiveFileName));
+        if (Attachments.Count == 0)
+            return;
+        Attachments.Clear();
+        OnPropertyChanged(nameof(HasAttachments));
     }
 
     // ------------------------------------------------------------- starting

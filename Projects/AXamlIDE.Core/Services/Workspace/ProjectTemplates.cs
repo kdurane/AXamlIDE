@@ -32,17 +32,23 @@ public sealed record NewProjectRequest(
     string ProjectName,
     string Location,
     string SolutionName,
-    bool SolutionInProjectFolder)
+    bool SolutionInProjectFolder,
+    string? ExistingSolution = null)
 {
     /// <summary>
     /// Where things go. Together: Location/Name holds the solution and the project. Apart (Visual Studio's default):
-    /// Location/SolutionName holds the solution, with the project in a folder of its own inside it.
+    /// Location/SolutionName holds the solution, with the project in a folder of its own inside it. Added to
+    /// <see cref="ExistingSolution"/> (Add > New Project...): the project goes in Location/Name, the solution stays.
     /// </summary>
-    public string SolutionFolder => SolutionInProjectFolder
-        ? Path.Combine(Location, ProjectName)
-        : Path.Combine(Location, SolutionName);
+    public string SolutionFolder => ExistingSolution is { } existing
+        ? Path.GetDirectoryName(existing)!
+        : SolutionInProjectFolder
+            ? Path.Combine(Location, ProjectName)
+            : Path.Combine(Location, SolutionName);
 
-    public string ProjectFolder => Path.Combine(SolutionFolder, SolutionInProjectFolder ? "" : ProjectName).TrimEnd(Path.DirectorySeparatorChar);
+    public string ProjectFolder => ExistingSolution is not null
+        ? Path.Combine(Location, ProjectName)
+        : Path.Combine(SolutionFolder, SolutionInProjectFolder ? "" : ProjectName).TrimEnd(Path.DirectorySeparatorChar);
 }
 
 /// <summary>Lists the installed project templates and creates a solution from one (the New Project wizard).</summary>
@@ -177,11 +183,11 @@ public static class ProjectTemplates
     {
         if (NameProblem(request.ProjectName, "project") is { } project)
             return project;
-        if (!request.SolutionInProjectFolder && NameProblem(request.SolutionName, "solution") is { } solution)
+        if (request.ExistingSolution is null && !request.SolutionInProjectFolder && NameProblem(request.SolutionName, "solution") is { } solution)
             return solution;
         if (string.IsNullOrWhiteSpace(request.Location) || !Path.IsPathRooted(request.Location))
             return "Choose a location for the project.";
-        var folder = request.SolutionFolder;
+        var folder = request.ExistingSolution is null ? request.SolutionFolder : request.ProjectFolder;
         if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any())
             return $"'{folder}' already exists and isn't empty.";
         return null;
@@ -200,13 +206,23 @@ public static class ProjectTemplates
 
     /// <summary>
     /// Create the project from its template, then a solution holding it (and any other projects the template made,
-    /// as multi-platform templates do). Returns the solution's path. Throws <see cref="InvalidOperationException"/>
-    /// with dotnet's message when a step fails.
+    /// as multi-platform templates do), or add them to <see cref="NewProjectRequest.ExistingSolution"/>. Returns the
+    /// solution's path. Throws <see cref="InvalidOperationException"/> with dotnet's message when a step fails.
     /// </summary>
     public static async Task<string> CreateAsync(NewProjectRequest request, Action<string> onLine, CancellationToken ct)
     {
         if (Problem(request) is { } problem)
             throw new InvalidOperationException(problem);
+
+        if (request.ExistingSolution is { } existingSolution)
+        {
+            Directory.CreateDirectory(request.ProjectFolder);
+            await RunAsync(request.ProjectFolder, ["new", request.Template.ShortName, "--name", request.ProjectName, "--output", request.ProjectFolder], onLine, ct);
+            var made = ProjectsIn(request.ProjectFolder);
+            if (made.Count > 0)
+                await RunAsync(request.SolutionFolder, ["sln", existingSolution, "add", .. made], onLine, ct);
+            return existingSolution;
+        }
 
         Directory.CreateDirectory(request.SolutionFolder);
         await RunAsync(request.SolutionFolder, ["new", request.Template.ShortName, "--name", request.ProjectName, "--output", request.ProjectFolder], onLine, ct);
@@ -220,13 +236,16 @@ public static class ProjectTemplates
         var solution = SolutionsIn(request.SolutionFolder).FirstOrDefault(path => Path.GetFileNameWithoutExtension(path) == solutionName)
                        ?? throw new InvalidOperationException("dotnet new sln didn't create a solution.");
 
-        var projects = Directory.EnumerateFiles(request.ProjectFolder, "*.*proj", SearchOption.AllDirectories)
-            .Where(path => path.EndsWith("proj", StringComparison.OrdinalIgnoreCase) && !IsBuildOutput(request.ProjectFolder, path))
-            .ToList();
+        var projects = ProjectsIn(request.ProjectFolder);
         if (projects.Count > 0)
             await RunAsync(request.SolutionFolder, ["sln", solution, "add", .. projects], onLine, ct);
         return solution;
     }
+
+    /// <summary>The project files a template made (every *.*proj under the folder, not in bin/obj).</summary>
+    private static List<string> ProjectsIn(string folder)
+        => [.. Directory.EnumerateFiles(folder, "*.*proj", SearchOption.AllDirectories)
+            .Where(path => path.EndsWith("proj", StringComparison.OrdinalIgnoreCase) && !IsBuildOutput(folder, path))];
 
     /// <summary>Install the Avalonia templates (<c>dotnet new install Avalonia.Templates</c>).</summary>
     public static Task InstallAvaloniaTemplatesAsync(Action<string> onLine, CancellationToken ct)

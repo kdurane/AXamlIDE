@@ -483,6 +483,24 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         return true;
     }
 
+    /// <summary>Add existing project files to the open solution (<c>dotnet sln add</c>), then load it again.</summary>
+    public async Task<bool> AddProjectsAsync(IReadOnlyList<string> projects)
+    {
+        if (SolutionPath is not { } solution || projects.Count == 0)
+            return false;
+        if (await SolutionEditor.AddProjectsAsync(solution, projects) is { } error)
+        {
+            _messenger.Send(new StatusMessage($"Couldn't add {string.Join(", ", projects.Select(Path.GetFileName))}: {error}"));
+            return false;
+        }
+        await ReopenAsync();
+        _messenger.Send(new StatusMessage($"Added {string.Join(", ", projects.Select(Path.GetFileNameWithoutExtension))} to {Path.GetFileName(solution)}."));
+        return true;
+    }
+
+    /// <summary>The solution file was changed by the IDE (a project added to it): load it again now.</summary>
+    public Task ReloadSolutionAsync() => SolutionPath is null ? Task.CompletedTask : ReopenAsync();
+
     /// <summary>
     /// What building the whole solution builds: the solution file, or with projects unloaded a solution filter of the
     /// loaded ones (written to .axamlide/), so they're skipped as in Visual Studio. Null when no solution is open.

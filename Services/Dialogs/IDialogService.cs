@@ -80,6 +80,12 @@ public interface IDialogService
     /// <summary>Visual Studio's "Create a new project", starting in <paramref name="defaultLocation"/>: the new solution, or null if cancelled.</summary>
     Task<string?> NewProjectAsync(string defaultLocation);
 
+    /// <summary>Visual Studio's "Add a new project" to <paramref name="solution"/>: the solution's path once added, or null if cancelled.</summary>
+    Task<string?> AddNewProjectAsync(string solution);
+
+    /// <summary>Choose project files to add to a solution (Add > Existing Project...), starting in <paramref name="startFolder"/>.</summary>
+    Task<IReadOnlyList<string>> PickProjectsAsync(string startFolder);
+
     /// <summary>
     /// Visual Studio's Add New Item for <paramref name="folder"/>, starting on <paramref name="templateName"/>
     /// (else Class): the files to write (checked: valid name, nothing there yet), or null if cancelled.

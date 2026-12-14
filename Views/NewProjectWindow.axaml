@@ -9,7 +9,7 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), Visual Studi
     Height="580"
     MinHeight="440"
     MinWidth="620"
-    Title="Create a New Project"
+    Title="{Binding WindowTitle}"
     Width="780"
     WindowStartupLocation="CenterOwner"
     x:Class="AXamlIDE.Views.NewProjectWindow"
@@ -116,6 +116,7 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), Visual Studi
                 <CheckBox
                     Content="Keep the solution file in the project's folder"
                     IsChecked="{Binding SolutionInProjectFolder}"
+                    IsVisible="{Binding IsNewSolution}"
                     Margin="0,8,0,0" />
 
                 <TextBlock

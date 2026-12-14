@@ -70,6 +70,10 @@ public sealed partial class ExplorerViewModel
         // The editor's Rename renamed a type, and the file named after it follows.
         messenger.Register<ExplorerViewModel, RenameFileMessage>(this, (explorer, message) => explorer.RenameFileAsync(message.Path, message.NewName).Forget());
 
+        // Add > New/Existing Project need a solution to add to.
+        workspace.Opened += NotifySolutionCommands;
+        workspace.Closed += NotifySolutionCommands;
+
         openDocuments.ActiveChanged += document =>
         {
             if (settings.Features.TrackActiveItem)
@@ -128,6 +132,38 @@ public sealed partial class ExplorerViewModel
         {
             Status($"Couldn't open '{node.FullPath}': {ex.Message}");
         }
+    }
+
+    private void NotifySolutionCommands()
+    {
+        AddNewProjectCommand.NotifyCanExecuteChanged();
+        AddExistingProjectCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool HasSolution(ProjectTreeNode? node) => Workspace.SolutionPath is not null;
+
+    /// <summary>
+    /// Right-click the solution > Add > New Project... (also File > Add): Visual Studio's "Add a new project", a project
+    /// from a template, made in the solution's folder (or where chosen) and added to the solution.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(HasSolution))]
+    private async Task AddNewProject(ProjectTreeNode? node)
+    {
+        if (Workspace.SolutionPath is not { } solution)
+            return;
+        if (await _dialogs.AddNewProjectAsync(solution) is not null)
+            await Workspace.ReloadSolutionAsync();
+    }
+
+    /// <summary>Right-click the solution > Add > Existing Project... (also File > Add): project files picked on disk, added to the solution.</summary>
+    [RelayCommand(CanExecute = nameof(HasSolution))]
+    private async Task AddExistingProject(ProjectTreeNode? node)
+    {
+        if (Workspace.SolutionPath is not { } solution)
+            return;
+        var projects = await _dialogs.PickProjectsAsync(Path.GetDirectoryName(solution)!);
+        if (projects.Count > 0)
+            await Workspace.AddProjectsAsync(projects);
     }
 
     /// <summary>Right-click a solution's project > Unload Project.</summary>

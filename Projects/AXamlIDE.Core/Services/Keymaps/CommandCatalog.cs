@@ -51,6 +51,8 @@ public static class CommandCatalog
         new("File.NewItem", "New Item", "Add a new file from a template to the folder selected in the explorer."),
         new("File.NewClass", "New Class", "Add a new C# class to the folder selected in the explorer."),
         new("File.NewFolder", "New Folder", "Add a new folder to the folder selected in the explorer."),
+        new("File.AddNewProject", "Add New Project", "Make a project from a template and add it to the open solution."),
+        new("File.AddExistingProject", "Add Existing Project", "Add project files from disk to the open solution."),
 
         // ---- Edit
         new("Edit.ToggleComment", "Toggle Comment", "Comment out the selected lines, or uncomment them if they're already comments. In AXAML, whole elements.", Editor),

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Text;
@@ -12,13 +13,19 @@ namespace AXamlIDE.Services.Workspace;
 public static class SolutionEditor
 {
     /// <summary>Take a project out of the solution (its files stay). Null on success, else what went wrong.</summary>
-    public static async Task<string?> RemoveProjectAsync(string solutionPath, string projectPath, CancellationToken ct = default)
+    public static Task<string?> RemoveProjectAsync(string solutionPath, string projectPath, CancellationToken ct = default)
+        => RunAsync(solutionPath, ["sln", solutionPath, "remove", projectPath], ct);
+
+    /// <summary>Put existing projects in the solution (Add > Existing Project...). Null on success, else what went wrong.</summary>
+    public static Task<string?> AddProjectsAsync(string solutionPath, IReadOnlyList<string> projectPaths, CancellationToken ct = default)
+        => RunAsync(solutionPath, ["sln", solutionPath, "add", .. projectPaths], ct);
+
+    private static async Task<string?> RunAsync(string solutionPath, IReadOnlyList<string> arguments, CancellationToken ct)
     {
         var output = new StringBuilder();
         try
         {
-            var exitCode = await DotNetProcess.RunAsync(Path.GetDirectoryName(solutionPath)!,
-                ["sln", solutionPath, "remove", projectPath], line => output.AppendLine(line), ct);
+            var exitCode = await DotNetProcess.RunAsync(Path.GetDirectoryName(solutionPath)!, arguments, line => output.AppendLine(line), ct);
             return exitCode == 0 ? null : output.ToString().Trim();
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or Win32Exception)

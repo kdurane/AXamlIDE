@@ -19,6 +19,8 @@ namespace AXamlIDE.ViewModels;
 ///      (and a button to install Avalonia's templates when they're missing);
 ///   2. configure it: project name, location, solution name, and "Place solution and project in the same directory".
 /// Create runs <c>dotnet new</c> and makes the solution; <see cref="Done"/> is raised with the solution's path.
+/// Given an existing solution (the explorer's Add > New Project...), the project is added to it instead: no solution
+/// name or folder choice, as in Visual Studio's "Add a new project".
 /// </summary>
 public sealed partial class NewProjectViewModel : ObservableObject
 {
@@ -28,11 +30,22 @@ public sealed partial class NewProjectViewModel : ObservableObject
     private bool _solutionNameEdited;
     private bool _settingSolutionName;
 
-    public NewProjectViewModel(string defaultLocation, IDialogService dialogs)
+    public NewProjectViewModel(string defaultLocation, IDialogService dialogs, string? existingSolution = null)
     {
         _dialogs = dialogs;
         Location = defaultLocation;
+        ExistingSolution = existingSolution;
     }
+
+    /// <summary>The solution the new project is added to, or null when a new solution is made with it.</summary>
+    public string? ExistingSolution { get; }
+
+    /// <summary>A new solution is made (File > New Project...), so its name and folder are asked.</summary>
+    public bool IsNewSolution => ExistingSolution is null;
+
+    public string WindowTitle => ExistingSolution is { } solution
+        ? $"Add a New Project to {Path.GetFileName(solution)}"
+        : "Create a New Project";
 
     // ------------------------------------------------------------- step 1: the template
 
@@ -168,12 +181,13 @@ public sealed partial class NewProjectViewModel : ObservableObject
     public partial bool SolutionInProjectFolder { get; set; }
 
     /// <summary>The solution name box: not when the solution goes in the project's folder (it takes the project's name).</summary>
-    public bool AskSolutionName => !SolutionInProjectFolder;
+    public bool AskSolutionName => IsNewSolution && !SolutionInProjectFolder;
 
     /// <summary>Visual Studio's "Project will be created in ..." line, or what's wrong with the names so far.</summary>
     public string Destination => Request() is not { } request
         ? ""
-        : ProjectTemplates.Problem(request) ?? $"Project will be created in \"{request.ProjectFolder}\"";
+        : ProjectTemplates.Problem(request) ?? $"Project will be created in \"{request.ProjectFolder}\""
+            + (ExistingSolution is { } solution ? $" and added to {Path.GetFileName(solution)}" : "");
 
     partial void OnProjectNameChanged(string value)
     {
@@ -248,7 +262,7 @@ public sealed partial class NewProjectViewModel : ObservableObject
     }
 
     private NewProjectRequest? Request() => SelectedTemplate is { } template
-        ? new NewProjectRequest(template, ProjectName, Location.Trim(), SolutionName, SolutionInProjectFolder)
+        ? new NewProjectRequest(template, ProjectName, Location.Trim(), SolutionName, SolutionInProjectFolder, ExistingSolution)
         : null;
 
     /// <summary>"AvaloniaApp1", "ConsoleApp1"... as Visual Studio names a new project: the first one not taken in the location.</summary>

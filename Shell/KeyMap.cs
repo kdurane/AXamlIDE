@@ -120,6 +120,8 @@ public sealed class KeyMap
             ["File.NewItem"] = (shell.Explorer.NewItemCommand, null),   // into the explorer selection
             ["File.NewClass"] = (shell.Explorer.NewClassCommand, null),
             ["File.NewFolder"] = (shell.Explorer.NewFolderCommand, null),
+            ["File.AddNewProject"] = (shell.Explorer.AddNewProjectCommand, null),
+            ["File.AddExistingProject"] = (shell.Explorer.AddExistingProjectCommand, null),
 
             ["Edit.ToggleComment"] = (editor.ToggleComment, null),
             ["Edit.CommentSelection"] = (editor.CommentSelection, null),

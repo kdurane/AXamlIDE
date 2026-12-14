@@ -585,6 +585,18 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
         return files.FirstOrDefault()?.TryGetLocalPath();
     }
 
+    public async Task<IReadOnlyList<string>> PickProjectsAsync(string startFolder)
+    {
+        var files = await Owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Add Existing Project",
+            AllowMultiple = true,
+            SuggestedStartLocation = await Owner.StorageProvider.TryGetFolderFromPathAsync(startFolder),
+            FileTypeFilter = [new FilePickerFileType("Projects") { Patterns = ["*.csproj", "*.fsproj", "*.vbproj"] }]
+        });
+        return [.. files.Select(file => file.TryGetLocalPath()).OfType<string>()];
+    }
+
     public async Task<IReadOnlyList<string>> PickFilesAsync(string title, string? startFolder = null)
     {
         var files = await Owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -636,6 +648,12 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
     public async Task<string?> NewProjectAsync(string defaultLocation)
     {
         var viewModel = new NewProjectViewModel(defaultLocation, this);
+        return await new NewProjectWindow { DataContext = viewModel }.ShowDialog<string?>(Owner);
+    }
+
+    public async Task<string?> AddNewProjectAsync(string solution)
+    {
+        var viewModel = new NewProjectViewModel(Path.GetDirectoryName(solution)!, this, solution);
         return await new NewProjectWindow { DataContext = viewModel }.ShowDialog<string?>(Owner);
     }
 

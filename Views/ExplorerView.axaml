@@ -175,6 +175,17 @@
                     <!--  Visual Studio's Add submenu.  -->
                     <MenuItem Header="Add" IsVisible="{Binding CanAdd}">
                         <MenuItem
+                            Command="{Binding Explorer.AddNewProjectCommand}"
+                            CommandParameter="{Binding Node}"
+                            Header="New Project..."
+                            IsVisible="{Binding IsSolutionNode}" />
+                        <MenuItem
+                            Command="{Binding Explorer.AddExistingProjectCommand}"
+                            CommandParameter="{Binding Node}"
+                            Header="Existing Project..."
+                            IsVisible="{Binding IsSolutionNode}" />
+                        <Separator IsVisible="{Binding IsSolutionNode}" />
+                        <MenuItem
                             shell:KeyMap.CommandId="File.NewItem"
                             Command="{Binding Explorer.NewItemCommand}"
                             CommandParameter="{Binding Node}"
