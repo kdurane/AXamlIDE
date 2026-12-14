@@ -16,7 +16,8 @@ public sealed record PerfMark(string Scope, string Name, TimeSpan Elapsed, DateT
 /// <c>perf.log</c> in <see cref="LogFile.Folder"/> as <c>perf: open/roslyn-projects-loaded +8421 ms</c> and kept in
 /// memory for Help > View Timings Log and the MCP tool get_timings, so "it feels slow" becomes a number.
 /// A scope's run starts again with <see cref="Begin"/>; a name is only marked once per run (the first time is the
-/// one that matters). Any thread.
+/// one that matters). Times the UI thread was blocked (<see cref="UiBlocked"/>) are listed among the milestones.
+/// Any thread.
 /// </summary>
 public static class PerfTimeline
 {
@@ -33,6 +34,8 @@ public static class PerfTimeline
 
     private static readonly object Gate = new();
     private static readonly Dictionary<string, Run> Runs = new(StringComparer.Ordinal);
+    private static readonly List<(DateTime At, TimeSpan Length)> Blocks = [];
+    private const int KeptBlocks = 50;
 
     /// <summary>The file the marks go to.</summary>
     public static string FilePath { get; } = LogFile.PathOf("perf.log");
@@ -44,7 +47,10 @@ public static class PerfTimeline
     internal static void Clear()
     {
         lock (Gate)
+        {
             Runs.Clear();
+            Blocks.Clear();
+        }
     }
 
     /// <summary>
@@ -85,12 +91,32 @@ public static class PerfTimeline
         Write($"{Stamp(now)}  perf: {scope}/{name} +{Milliseconds(mark.Elapsed)} ms{(detail is null ? "" : $"  {detail}")}");
     }
 
+    /// <summary>
+    /// The UI thread was busy for <paramref name="length"/> from <paramref name="at"/> (UTC): nothing was drawn and
+    /// no click or key was handled meanwhile. Logged, and listed by <see cref="Describe"/> among the milestones of
+    /// each run it happened in, so a freeze can be put next to what was going on (the last <c>50</c> are kept).
+    /// </summary>
+    public static void UiBlocked(DateTime at, TimeSpan length)
+    {
+        lock (Gate)
+        {
+            Blocks.Add((at, length));
+            if (Blocks.Count > KeptBlocks)
+                Blocks.RemoveAt(0);
+        }
+        Write($"{Stamp(at)}  perf: ui-blocked {Milliseconds(length)} ms");
+    }
+
     /// <summary>Every scope's latest run, startup first, as text (what get_timings answers).</summary>
     public static string Describe()
     {
         List<(string Scope, Run Run, List<PerfMark> Marks)> runs;
+        List<(DateTime At, TimeSpan Length)> blocks;
         lock (Gate)
+        {
             runs = [.. Runs.Select(pair => (pair.Key, pair.Value, pair.Value.Marks.ToList()))];
+            blocks = [.. Blocks];
+        }
         if (runs.Count == 0)
             return "Nothing timed yet.";
 
@@ -99,8 +125,15 @@ public static class PerfTimeline
         foreach (var (scope, run, marks) in runs.OrderBy(r => Array.IndexOf(order, r.Scope) is var i and >= 0 ? i : order.Length))
         {
             lines.Add($"{scope}{(run.Subject is null ? "" : $" ({run.Subject})")}, started {Stamp(run.Started)}:");
-            foreach (var mark in marks)
-                lines.Add($"  +{Milliseconds(mark.Elapsed),7} ms  {mark.Name}");
+            // Its freezes among its milestones: those from its start to a few seconds after its last milestone (or
+            // a minute in, while it has none), so they show under the run they happened in.
+            var end = marks.Count > 0 ? marks.Max(mark => mark.At) + TimeSpan.FromSeconds(5) : run.Started + TimeSpan.FromMinutes(1);
+            var rows = marks.Select(mark => (mark.Elapsed, Text: mark.Name))
+                .Concat(blocks.Where(block => block.At >= run.Started && block.At <= end)
+                    .Select(block => (Elapsed: block.At - run.Started, Text: $"ui-blocked {Milliseconds(block.Length)} ms")))
+                .OrderBy(row => row.Elapsed);
+            foreach (var (elapsed, text) in rows)
+                lines.Add($"  +{Milliseconds(elapsed),7} ms  {text}");
             if (marks.Count == 0)
                 lines.Add("  (no milestones yet)");
         }

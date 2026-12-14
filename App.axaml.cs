@@ -40,6 +40,7 @@ public partial class App : Application
             services.GetRequiredService<ThemeSwitcher>().Apply();
             TextBoxCaret.Install();   // every text box's caret clear of the last letter (Avalonia draws it over it)
             ToolTipCloser.Install();  // no tooltip left on top of other apps after leaving or switching away from a window
+            UiStallWatcher.Install(); // each time the UI thread is stuck goes into the timings (get_timings, perf.log)
             services.GetRequiredService<GitTreeDecorator>();   // colours the explorer tree from then on (nothing else needs it)
             services.GetRequiredService<EditorConfigService>();   // gives each opened file its indentation (nothing else needs it first)
             services.GetRequiredService<DocumentReloader>();   // keeps open tabs in step with the disk (nothing else needs it)

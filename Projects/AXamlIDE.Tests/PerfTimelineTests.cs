@@ -67,4 +67,20 @@ public sealed class PerfTimelineTests : IDisposable
         Assert.Contains("main", description);
         Assert.Contains("perf: startup started (process", File.ReadAllText(_log));
     }
+
+    [Fact]
+    public void A_ui_freeze_is_logged_and_listed_among_the_milestones_of_its_run()
+    {
+        PerfTimeline.Begin(PerfTimeline.Open, "App.slnx");
+        PerfTimeline.Mark(PerfTimeline.Open, "projects-read");
+        PerfTimeline.UiBlocked(DateTime.UtcNow, TimeSpan.FromMilliseconds(1234));
+        PerfTimeline.Mark(PerfTimeline.Open, "tree-shown");
+
+        Assert.Contains("perf: ui-blocked 1234 ms", File.ReadAllText(_log));
+        var lines = PerfTimeline.Describe().Split('\n');
+        var read = Array.FindIndex(lines, line => line.EndsWith("projects-read"));
+        var blocked = Array.FindIndex(lines, line => line.EndsWith("ui-blocked 1234 ms"));
+        var shown = Array.FindIndex(lines, line => line.EndsWith("tree-shown"));
+        Assert.True(read < blocked && blocked < shown, string.Join('\n', lines));
+    }
 }
