@@ -27,6 +27,9 @@ public class ProjectTreeNode : INotifyPropertyChanged
     public string FullPath { get; }
     public NodeKind Kind { get; }
     public ObservableCollection<ProjectTreeNode> Children { get; } = [];
+
+    /// <summary>A solution's project that was unloaded (Unload Project): shown dimmed with no children, not evaluated.</summary>
+    public bool IsUnloaded { get; private init; }
     /// <summary>Bound two-way to the tree; raises PropertyChanged so a reload can re-expand folders.</summary>
     public bool IsExpanded
     {
@@ -213,9 +216,13 @@ public class ProjectTreeNode : INotifyPropertyChanged
 
     // ---- Solution tree (Open Solution) ----
 
-    public static ProjectTreeNode CreateSolution(string solutionPath, IReadOnlyList<(string Name, string Path)> projects, MsBuildHostClient host)
+    /// <param name="unloaded">Projects shown as unloaded: no children, never evaluated.</param>
+    public static ProjectTreeNode CreateSolution(string solutionPath, IReadOnlyList<(string Name, string Path)> projects, MsBuildHostClient host,
+        IReadOnlySet<string>? unloaded = null)
         => new(Path.GetFileNameWithoutExtension(solutionPath), solutionPath, NodeKind.Solution,
-            () => projects.Select(p => CreateProject(p.Name, p.Path, host)));
+            () => projects.Select(p => unloaded?.Contains(p.Path) == true
+                ? new ProjectTreeNode(p.Name, p.Path, NodeKind.Project, null) { IsUnloaded = true }
+                : CreateProject(p.Name, p.Path, host)));
 
     private static ProjectTreeNode CreateProject(string name, string csprojPath, MsBuildHostClient host)
         => new(name, csprojPath, NodeKind.Project, () => SolutionLoader.LoadProjectItems(host, csprojPath));

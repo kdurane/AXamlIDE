@@ -44,7 +44,8 @@ public sealed class WorkspaceStateStore
                 pair => Absolute(workspaceFolder, pair.Key), pair => pair.Value, StringComparer.Ordinal),
             Breakpoints = [.. (state.Breakpoints ?? []).Select(breakpoint => breakpoint with { Path = Absolute(workspaceFolder, breakpoint.Path) })],
             ActiveFile = state.ActiveFile is { } active ? Absolute(workspaceFolder, active) : null,
-            StartupProject = state.StartupProject is { } startup ? Absolute(workspaceFolder, startup) : null
+            StartupProject = state.StartupProject is { } startup ? Absolute(workspaceFolder, startup) : null,
+            UnloadedProjects = [.. (state.UnloadedProjects ?? []).Select(path => Absolute(workspaceFolder, path))]
         };
     }
 
@@ -60,7 +61,8 @@ public sealed class WorkspaceStateStore
                 pair => Relative(workspaceFolder, pair.Key), pair => pair.Value, StringComparer.Ordinal),
             Breakpoints = [.. state.Breakpoints.Select(breakpoint => breakpoint with { Path = Relative(workspaceFolder, breakpoint.Path) })],
             ActiveFile = state.ActiveFile is { } active ? Relative(workspaceFolder, active) : null,
-            StartupProject = state.StartupProject is { } startup ? Relative(workspaceFolder, startup) : null
+            StartupProject = state.StartupProject is { } startup ? Relative(workspaceFolder, startup) : null,
+            UnloadedProjects = [.. state.UnloadedProjects.Select(path => Relative(workspaceFolder, path))]
         };
 
         try

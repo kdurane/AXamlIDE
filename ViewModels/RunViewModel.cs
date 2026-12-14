@@ -133,7 +133,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
     /// <summary>The solution, else the startup project, else the explorer selection's project (asking if needed).</summary>
     private async Task BuildWorkspaceAsync(BuildKind kind)
     {
-        var path = _explorer.SolutionPath
+        var path = _explorer.SolutionBuildPath()
                    ?? StartupProjectPath
                    ?? (_explorer.SelectedNode is { } node ? ResolveProject(node) : await ChooseStartupProjectAsync(null));
         if (path is not null)
@@ -153,7 +153,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
     /// </summary>
     public async Task<BuildOutcome?> BuildForAgentAsync()
     {
-        if (IsBusy || (_explorer.SolutionPath ?? StartupProjectPath) is not { } path)
+        if (IsBusy || (_explorer.SolutionBuildPath() ?? StartupProjectPath) is not { } path)
             return null;
         var before = LastBuild;
         await BuildAsync(path, BuildKind.Build, save: false);

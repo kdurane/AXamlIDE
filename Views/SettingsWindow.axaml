@@ -163,6 +163,8 @@
                             <TextBlock Classes="SettingHint" Text="Typing { adds the matching }." />
                             <CheckBox Content="Surround the selection with quotes and brackets" IsChecked="{Binding SurroundSelection, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="With text selected, typing &quot; ' ` ( [ or { puts the pair around it instead of replacing it." />
+                            <CheckBox Content="Split strings on Enter" IsChecked="{Binding SplitStringsOnEnter, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Enter inside a C# string ends it with &quot; + and carries the rest down in a new string." />
 
                             <TextBlock Classes="SettingsHeading" Text="AXAML" />
                             <CheckBox Content="Close AXAML tags" IsChecked="{Binding AutoCloseXamlTags, Mode=TwoWay}" />

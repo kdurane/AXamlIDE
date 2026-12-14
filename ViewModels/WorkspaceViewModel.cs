@@ -31,7 +31,12 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     private readonly XamlLanguageService _xaml;
     private readonly LanguageSessionService _languages;
     private readonly IMessenger _messenger;
+    private readonly WorkspaceStateStore _store;
     private bool _opening;   // a solution is loading (OpenAsync)
+
+    // The solution file was written outside (dotnet sln add/remove, another IDE, git): reload it once that's done.
+    private readonly DispatcherTimer _solutionTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private DateTime _solutionLoadedWrite;   // the solution file's last write time when it was loaded
 
     // Paths added, removed or renamed on disk, gathered for a moment (a git checkout or a code generator writes
     // many at once) and then put in the tree together.
@@ -40,15 +45,18 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     private bool _applyingDiskChanges;
 
     public WorkspaceViewModel(WorkspaceModel workspace, XamlLanguageService xaml, LanguageSessionService languages,
-        IMessenger messenger, WorkspaceFileWatcher disk)
+        IMessenger messenger, WorkspaceFileWatcher disk, WorkspaceStateStore store)
     {
         _workspace = workspace;
         _xaml = xaml;
         _languages = languages;
         _messenger = messenger;
+        _store = store;
         messenger.RegisterAll(this);
         disk.FileAddedOrRemoved += OnFileAddedOrRemoved;
+        disk.FileChanged += OnFileChanged;
         _diskTimer.Tick += OnDiskTimerTick;
+        _solutionTimer.Tick += OnSolutionTimerTick;
     }
 
     /// <summary>The tree roots (one: the folder or the solution).</summary>
@@ -127,6 +135,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     private void OpenFolder(string path)
     {
         _workspace.SolutionProjects = [];
+        _workspace.UnloadedProjects.Clear();
         _workspace.UseFolder(path);
         _workspace.ClearProjectCaches();
         _xaml.ClearProjectCaches();
@@ -143,13 +152,23 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
 
     private async Task OpenSolutionAsync(string path)
     {
-        _workspace.UseFolder(Path.GetDirectoryName(Path.GetFullPath(path))!);   // its global.json picks the SDK
+        var folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        var reopening = string.Equals(_workspace.RootPath, path, StringComparison.Ordinal);
+        _workspace.UseFolder(folder);   // its global.json picks the SDK
         _workspace.ClearProjectCaches();   // before loading: the loader evaluates every project
+        if (!reopening)
+        {
+            // Another solution: the projects it had unloaded (a reopen keeps the ones unloaded now).
+            _workspace.UnloadedProjects.Clear();
+            _workspace.UnloadedProjects.UnionWith(_store.Load(folder).UnloadedProjects);
+        }
         _messenger.Send(new StatusMessage($"Opening {Path.GetFileName(path)}..."));
+        _solutionLoadedWrite = File.GetLastWriteTimeUtc(path);   // before reading: a write during the load still reloads
+        var unloaded = _workspace.UnloadedProjects.ToHashSet(_workspace.UnloadedProjects.Comparer);
         // Off the UI thread: the tree isn't shown until it's in Roots, so filling it there is safe.
         var root = await Task.Run(() =>
         {
-            var loaded = SolutionLoader.LoadSolution(path, _workspace.Host);
+            var loaded = SolutionLoader.LoadSolution(path, _workspace.Host, unloaded);
             loaded.Populate();
             return loaded;
         });
@@ -160,14 +179,17 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         _workspace.SolutionProjects =
         [
             .. root.Children
-                .Where(node => node.Kind == NodeKind.Project)
+                .Where(node => node.Kind == NodeKind.Project && !node.IsUnloaded)
                 .Select(node => node.FullPath)
         ];
         root.IsExpanded = true;
         Roots.Clear();
         Roots.Add(root);
         PerfTimeline.Mark(PerfTimeline.Open, "tree-shown");
-        _languages.SetWorkspace(new LspWorkspace(Path.GetDirectoryName(path)!, SolutionPath: path));
+        // With projects unloaded, Roslyn gets the loaded ones instead of the solution (which would load them all).
+        _languages.SetWorkspace(root.Children.Any(node => node.IsUnloaded)
+            ? new LspWorkspace(folder, SolutionPath: null, _workspace.SolutionProjects, SearchForSolution: false)
+            : new LspWorkspace(folder, SolutionPath: path));
         OnPropertyChanged(nameof(IsOpen));
         _messenger.Send(new StatusMessage(""));
         Opened?.Invoke();
@@ -183,6 +205,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         var folder = Path.GetDirectoryName(path)!;
         _workspace.UseFolder(folder);   // its global.json picks the SDK
         _workspace.ClearProjectCaches();
+        _workspace.UnloadedProjects.Clear();
         _messenger.Send(new StatusMessage($"Opening {Path.GetFileName(path)}..."));
         var root = ProjectTreeNode.CreateProjectRoot(path, _workspace.Host);
         await root.PopulateAsync();   // evaluates the project off the UI thread
@@ -384,17 +407,103 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         }
     }
 
+    /// <summary>Load the open workspace again, keeping what was expanded and selected in the tree.</summary>
     private async Task ReopenAsync()
     {
-        if (Roots.FirstOrDefault() is not { } root)
+        if (Roots.FirstOrDefault() is not { } root || _opening)
             return;
 
-        if (root.Kind == NodeKind.Solution)
-            await OpenSolutionAsync(root.FullPath);
-        else if (root.Kind == NodeKind.Project)
-            await OpenProjectAsync(root.FullPath);
-        else
-            OpenFolder(root.FullPath);
+        var expanded = ExpandedPaths();
+        var selected = SelectedNode?.FullPath;
+        _opening = true;
+        try
+        {
+            if (root.Kind == NodeKind.Solution)
+                await OpenSolutionAsync(root.FullPath);
+            else if (root.Kind == NodeKind.Project)
+                await OpenProjectAsync(root.FullPath);
+            else
+                OpenFolder(root.FullPath);
+        }
+        finally
+        {
+            _opening = false;
+        }
+
+        await RestoreExpandedAsync(expanded);
+        if (selected is { Length: > 0 } && SelectedNode is null)
+            SelectedNode = Roots.Select(r => FindByPath(r, selected)).FirstOrDefault(node => node is not null);
+    }
+
+    // ------------------------------------------------------------ unload / reload a project
+
+    /// <summary>Whether the node is a project of the open solution that can be unloaded or reloaded.</summary>
+    public bool IsSolutionProject(ProjectTreeNode node)
+        => node.Kind == NodeKind.Project && Roots.FirstOrDefault() is { Kind: NodeKind.Solution } solution
+                                         && solution.Children.Contains(node);
+
+    /// <summary>
+    /// Visual Studio's Unload Project: the project stays in the tree, dimmed and empty, and drops out of the language
+    /// server, the solution's build and everything else that lists the workspace's projects, until reloaded.
+    /// </summary>
+    public async Task UnloadProjectAsync(ProjectTreeNode node)
+    {
+        if (!IsSolutionProject(node) || node.IsUnloaded || !_workspace.UnloadedProjects.Add(node.FullPath))
+            return;
+        await ReopenAsync();
+        _messenger.Send(new StatusMessage($"Unloaded {node.Name}."));
+    }
+
+    /// <summary>Visual Studio's Reload Project: an unloaded project is read and loaded again.</summary>
+    public async Task ReloadProjectAsync(ProjectTreeNode node)
+    {
+        if (!node.IsUnloaded || !_workspace.UnloadedProjects.Remove(node.FullPath))
+            return;
+        await ReopenAsync();
+        _messenger.Send(new StatusMessage($"Reloaded {node.Name}."));
+    }
+
+    /// <summary>
+    /// Visual Studio's Remove on a project: <c>dotnet sln remove</c> takes it out of the solution file, and the tree is
+    /// loaded again. Its files stay on disk. False (with dotnet's message in the status bar) when that failed.
+    /// </summary>
+    public async Task<bool> RemoveProjectAsync(ProjectTreeNode node)
+    {
+        if (!IsSolutionProject(node) || SolutionPath is not { } solution)
+            return false;
+        if (await SolutionEditor.RemoveProjectAsync(solution, node.FullPath) is { } error)
+        {
+            _messenger.Send(new StatusMessage($"Couldn't remove {node.Name}: {error}"));
+            return false;
+        }
+
+        _workspace.UnloadedProjects.Remove(node.FullPath);
+        await ReopenAsync();
+        _messenger.Send(new StatusMessage($"Removed {node.Name} from {Path.GetFileName(solution)}. Its files are still on disk."));
+        return true;
+    }
+
+    /// <summary>
+    /// What building the whole solution builds: the solution file, or with projects unloaded a solution filter of the
+    /// loaded ones (written to .axamlide/), so they're skipped as in Visual Studio. Null when no solution is open.
+    /// </summary>
+    public string? SolutionBuildPath()
+    {
+        if (SolutionPath is not { } solution)
+            return null;
+        if (_workspace.UnloadedProjects.Count == 0)
+            return solution;
+        var filter = Path.Combine(Path.GetDirectoryName(solution)!, WorkspaceStateStore.FolderName,
+            Path.GetFileNameWithoutExtension(solution) + ".slnf");
+        try
+        {
+            return SolutionFilter.Write(filter, solution, _workspace.SolutionProjects);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _messenger.Send(new StatusMessage($"Couldn't write {filter}: {ex.Message}. Building the whole solution."));
+            return solution;
+        }
     }
 
     // ------------------------------------------------------------ close
@@ -427,6 +536,36 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     }
 
     // ------------------------------------------------------- following the disk
+
+    private void OnFileChanged(string path)
+    {
+        if (SolutionPath is not { } solution || !GitStatus.PathComparer.Equals(path, solution))
+            return;
+        _solutionTimer.Stop();   // restart: dotnet sln writes in steps
+        _solutionTimer.Start();
+    }
+
+    private async void OnSolutionTimerTick(object? sender, EventArgs e)
+    {
+        _solutionTimer.Stop();
+        if (_opening)
+        {
+            _solutionTimer.Start();   // still loading: try again when that's done
+            return;
+        }
+        if (SolutionPath is not { } solution || !File.Exists(solution))
+            return;   // closed meanwhile, or deleted (the tree keeps what it shows)
+        if (File.GetLastWriteTimeUtc(solution) == _solutionLoadedWrite)
+            return;   // already loaded as it is (the IDE's own change, which reloaded straight away)
+        try
+        {
+            await ReopenAsync();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or XmlException or InvalidOperationException)
+        {
+            _messenger.Send(new StatusMessage($"Couldn't reload {Path.GetFileName(solution)}: {ex.Message}"));
+        }
+    }
 
     private void OnFileAddedOrRemoved(string path)
     {

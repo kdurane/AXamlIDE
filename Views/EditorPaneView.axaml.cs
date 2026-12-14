@@ -155,10 +155,12 @@ public partial class EditorPaneView : UserControl,
                 active.Selection = (Editor.SelectionStart, Editor.SelectionLength);
         };
 
-        // Typing or clicking in an editor makes its tab the selected one, in whichever window it is.
+        // Typing or clicking in an editor makes its tab the selected one, in whichever window it is. Not when its tab
+        // is already on its way out: a menu closing hands the focus back to the editor it came from, and its item may
+        // just have put another tab in front (Manage NuGet Packages..., a visualizer), which this would undo.
         Editor.TextArea.GotFocus += (_, _) =>
         {
-            if (_ctx.Active is { } focused)
+            if (_ctx.Active is { } focused && !IsTabBehind())
                 _services.Documents.Activate(focused);
         };
 
@@ -339,6 +341,12 @@ public partial class EditorPaneView : UserControl,
         Editor.ScrollToOffset(document.HorizontalOffset, document.VerticalOffset);
         FocusIfSwitchedTo(TopLevel.GetTopLevel(this));
     }
+
+    /// <summary>This editor's tab isn't the front one of its tab strip any more (still on screen until the next layout).</summary>
+    private bool IsTabBehind()
+        => this.FindAncestorOfType<DocumentView>()?.DataContext is ViewModels.DocumentDockable { Owner: Dock.Model.Core.IDock owner } tab
+           && owner.ActiveDockable is not null
+           && !ReferenceEquals(owner.ActiveDockable, tab);
 
     /// <summary>
     /// The tab was switched to (its tab clicked, Ctrl+Tab, or the tab before it closed): put the keyboard focus in

@@ -123,7 +123,8 @@ public sealed class WorkspaceSession
                 .Where(pair => !files.Any(file => string.Equals(file.Path, pair.Key, StringComparison.Ordinal))
                                && File.Exists(pair.Key))   // forget deleted files
                 .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal),
-            Breakpoints = _settings.Features.RememberBreakpoints ? AllBreakpoints() : []
+            Breakpoints = _settings.Features.RememberBreakpoints ? AllBreakpoints() : [],
+            UnloadedProjects = [.. _workspace.UnloadedProjects]
         };
 
         if (_store.Save(folder, state) is { } error)

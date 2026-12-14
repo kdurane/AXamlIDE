@@ -92,6 +92,10 @@
                     <Setter Property="Padding" Value="0" />
                 </Style>
                 <!--  The startup project is bold  -->
+                <!--  An unloaded project: the whole row faded, as in Visual Studio.  -->
+                <Style Selector="StackPanel.unloaded">
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
                 <Style Selector="TextBlock.startup">
                     <Setter Property="FontWeight" Value="Bold" />
                 </Style>
@@ -122,7 +126,7 @@
             </TreeView.Styles>
             <TreeView.ItemTemplate>
                 <TreeDataTemplate DataType="{x:Type models:ProjectTreeNode}" ItemsSource="{Binding Children}">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
+                    <StackPanel Classes.unloaded="{Binding IsUnloaded}" Orientation="Horizontal" Spacing="4">
                         <views:TwoToneIcon
                             Width="14"
                             Height="14"
@@ -141,6 +145,11 @@
                                 </MultiBinding>
                             </Classes.startup>
                         </TextBlock>
+                        <!--  An unloaded project (Unload Project), as Visual Studio shows it.  -->
+                        <TextBlock
+                            FontSize="12"
+                            IsVisible="{Binding IsUnloaded}"
+                            Text="(unloaded)" />
                         <!--  Inline rename: filled, focused and given the name without its extension by ExplorerView.axaml.cs.  -->
                         <TextBox Classes="rename" IsVisible="{Binding IsRenaming}" />
                         <!--  Git state letter (M, U, A...); empty for unchanged files, folders show only the colour  -->
@@ -195,7 +204,18 @@
                         CommandParameter="{Binding Node}"
                         Header="Open Project File"
                         IsVisible="{Binding IsProjectNode}" />
+                    <MenuItem
+                        Command="{Binding Explorer.OpenProjectFileCommand}"
+                        CommandParameter="{Binding Node}"
+                        Header="Open Solution File"
+                        IsVisible="{Binding IsSolutionNode}" />
+                    <MenuItem
+                        Command="{Binding Explorer.ReloadProjectCommand}"
+                        CommandParameter="{Binding Node}"
+                        Header="Reload Project"
+                        IsVisible="{Binding IsUnloaded}" />
                     <Separator IsVisible="{Binding IsProjectNode}" />
+                    <Separator IsVisible="{Binding IsSolutionNode}" />
 
 
                     <MenuItem
@@ -293,6 +313,18 @@
                         CommandParameter="{Binding Node}"
                         Header="Start Debugging"
                         IsVisible="{Binding CanBuild}" />
+                    <Separator IsVisible="{Binding CanRemove}" />
+                    <MenuItem
+                        Command="{Binding Explorer.RemoveProjectCommand}"
+                        CommandParameter="{Binding Node}"
+                        Header="Remove"
+                        InputGesture="Delete"
+                        IsVisible="{Binding CanRemove}" />
+                    <MenuItem
+                        Command="{Binding Explorer.UnloadProjectCommand}"
+                        CommandParameter="{Binding Node}"
+                        Header="Unload Project"
+                        IsVisible="{Binding CanUnload}" />
 
                     <Separator IsVisible="{Binding ShowGit}" />
                     <MenuItem Header="Git" IsVisible="{Binding ShowGit}">

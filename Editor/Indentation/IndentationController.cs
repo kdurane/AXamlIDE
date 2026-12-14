@@ -23,7 +23,7 @@ public sealed class IndentationController
     {
         _ctx = ctx;
         _xaml = new XamlIndentationStrategy(ctx.Editor.TextArea);
-        _csharp = new CSharpSmartIndentationStrategy(ctx.Editor.TextArea);
+        _csharp = new CSharpSmartIndentationStrategy(ctx.Editor.TextArea, () => ctx.Settings.Features.SplitStringsOnEnter);
 
         ctx.Attached += Configure;
         ctx.Editor.TextArea.TextEntered += OnTextEntered;

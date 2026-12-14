@@ -19,10 +19,11 @@ public sealed class ExplorerNodeMenu
         IsFile = node.Kind == NodeKind.File;
         CanChange = explorer.CanChange(node);
         HasPath = !string.IsNullOrEmpty(node.FullPath);
-        CanAdd = HasPath && node.Kind is NodeKind.Directory or NodeKind.Folder or NodeKind.Project or NodeKind.Solution or NodeKind.File;
-        CanRefresh = node.Kind is NodeKind.Directory or NodeKind.Solution or NodeKind.Project or NodeKind.Folder;
+        IsUnloaded = node.IsUnloaded;
+        CanAdd = HasPath && !IsUnloaded && node.Kind is NodeKind.Directory or NodeKind.Folder or NodeKind.Project or NodeKind.Solution or NodeKind.File;
+        CanRefresh = !IsUnloaded && node.Kind is NodeKind.Directory or NodeKind.Solution or NodeKind.Project or NodeKind.Folder;
         // A project node in a solution; in an opened folder, projects are plain .csproj files.
-        IsProject = NuGetManager.IsProject(node);
+        IsProject = !IsUnloaded && NuGetManager.IsProject(node);
         CanBuild = IsProject
                    || IsFile && FileKinds.IsCSharp(node.FullPath);
 
@@ -44,6 +45,9 @@ public sealed class ExplorerNodeMenu
         CanIgnore = ignorable && !CanUnignore;
         ShowGit = CanShowDiff || CanStage || CanUnstage || CanUndo || CanIgnore || CanUnignore;
         IsProjectNode = node.Kind == NodeKind.Project && HasPath;
+        IsSolutionNode = node.Kind == NodeKind.Solution && HasPath;
+        CanRemove = explorer.Workspace.IsSolutionProject(node);
+        CanUnload = !IsUnloaded && CanRemove;
         // Open Containing Folder / Open in Terminal: anything on disk (a virtual solution folder has no path).
         CanOpenFolder = HasPath && node.Kind is NodeKind.File or NodeKind.Directory or NodeKind.Project or NodeKind.Solution or NodeKind.Folder
                         && (File.Exists(node.FullPath) || Directory.Exists(node.FullPath));
@@ -64,6 +68,14 @@ public sealed class ExplorerNodeMenu
     public bool IsProject { get; }
     /// <summary>A project node in a solution: Open Project File opens its .csproj.</summary>
     public bool IsProjectNode { get; }
+    /// <summary>The solution node: Open Solution File opens its .sln/.slnx.</summary>
+    public bool IsSolutionNode { get; }
+    /// <summary>A project the user unloaded: Reload Project instead of the project items.</summary>
+    public bool IsUnloaded { get; }
+    /// <summary>A project of the open solution (loaded or not): Remove.</summary>
+    public bool CanRemove { get; }
+    /// <summary>A loaded project of the open solution: Unload Project.</summary>
+    public bool CanUnload { get; }
     public bool CanBuild { get; }
 
     /// <summary>The path the Git items act on (the parameter of their commands).</summary>

@@ -39,6 +39,8 @@ public sealed record WorkspaceState
     /// <summary>Every breakpoint, in open and closed files (empty when Settings > Debugging says not to remember them).</summary>
     public List<BreakpointState> Breakpoints { get; init; } = [];
 
+    /// <summary>The solution's projects that were unloaded (Unload Project), by path.</summary>
+    public List<string> UnloadedProjects { get; init; } = [];
 }
 
 /// <summary>One remembered breakpoint: its file and line, whether it's on, and its Conditions.</summary>

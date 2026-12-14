@@ -21,7 +21,8 @@ public static class SolutionLoader
         "^Project\\(\"\\{[0-9A-F-]+\\}\"\\)\\s*=\\s*\"([^\"]+)\",\\s*\"([^\"]+)\"",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    public static ProjectTreeNode LoadSolution(string solutionPath, MsBuildHostClient host)
+    /// <param name="unloaded">Projects the user unloaded: listed, but not evaluated (so their references aren't followed).</param>
+    public static ProjectTreeNode LoadSolution(string solutionPath, MsBuildHostClient host, IReadOnlySet<string>? unloaded = null)
     {
         var solutionDir = Path.GetDirectoryName(solutionPath)!;
         var projects = new List<(string Name, string Path)>();
@@ -66,6 +67,8 @@ public static class SolutionLoader
 
         for (var i = 0; i < projects.Count; i++)
         {
+            if (unloaded?.Contains(projects[i].Path) == true)
+                continue;
             string[] references;
             try
             {
@@ -90,7 +93,7 @@ public static class SolutionLoader
         }
 
         projects.Sort((a, b) => StringComparer.InvariantCultureIgnoreCase.Compare(a.Name, b.Name));
-        return ProjectTreeNode.CreateSolution(solutionPath, projects, host);
+        return ProjectTreeNode.CreateSolution(solutionPath, projects, host, unloaded);
     }
 
     /// <summary>A project's children, as VS's Solution Explorer shows them: Dependencies, then its folders and files.</summary>

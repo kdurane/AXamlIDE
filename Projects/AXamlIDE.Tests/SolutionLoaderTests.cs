@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using AXamlIDE.Models;
@@ -36,6 +37,29 @@ public sealed class SolutionLoaderTests : IDisposable
 
         var projects = root.Children.Where(node => node.Kind == NodeKind.Project).Select(node => node.FullPath).ToList();
         Assert.Equal([app, lib], projects.Order().ToList());
+    }
+
+    [Fact]
+    public void LoadSolution_ShowsUnloadedProjectsEmptyAndDoesNotFollowTheirReferences()
+    {
+        const string sdkProject = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>""";
+        _workspace.Write("Lib/Lib.csproj", sdkProject);
+        var app = _workspace.Write("App/App.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+              <ItemGroup><ProjectReference Include="../Lib/Lib.csproj" /></ItemGroup>
+            </Project>
+            """);
+        var solution = _workspace.Write("One.slnx", """<Solution><Project Path="App/App.csproj" /></Solution>""");
+
+        var root = SolutionLoader.LoadSolution(solution, _host, new HashSet<string> { app });
+        root.Populate();
+
+        var project = Assert.Single(root.Children);   // Lib isn't pulled in through the unloaded App
+        Assert.True(project.IsUnloaded);
+        Assert.Equal(app, project.FullPath);
+        Assert.Empty(project.Children);
+        Assert.False(project.NeedsPopulating);
     }
 
     [Fact]

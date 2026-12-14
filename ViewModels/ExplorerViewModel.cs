@@ -111,11 +111,14 @@ public sealed partial class ExplorerViewModel
         }
     }
 
-    /// <summary>Right-click a project > Open Project File: the .csproj behind the project node.</summary>
+    /// <summary>
+    /// Right-click a project > Open Project File, or the solution > Open Solution File: the .csproj or .sln/.slnx behind
+    /// the node, in the editor (also how an unloaded project gets edited, as in Visual Studio).
+    /// </summary>
     [RelayCommand]
     private void OpenProjectFile(ProjectTreeNode? node)
     {
-        if (node is not { Kind: NodeKind.Project } || string.IsNullOrEmpty(node.FullPath))
+        if (node is not { Kind: NodeKind.Project or NodeKind.Solution } || string.IsNullOrEmpty(node.FullPath))
             return;
         try
         {
@@ -126,6 +129,30 @@ public sealed partial class ExplorerViewModel
             Status($"Couldn't open '{node.FullPath}': {ex.Message}");
         }
     }
+
+    /// <summary>Right-click a solution's project > Unload Project.</summary>
+    [RelayCommand]
+    private Task UnloadProject(ProjectTreeNode? node) => node is null ? Task.CompletedTask : Workspace.UnloadProjectAsync(node);
+
+    /// <summary>
+    /// Right-click a solution's project > Remove (or Delete on it), as in Visual Studio: out of the solution file after
+    /// asking, files left on disk.
+    /// </summary>
+    [RelayCommand]
+    private async Task RemoveProject(ProjectTreeNode? node)
+    {
+        if (node is null || !Workspace.IsSolutionProject(node) || Workspace.SolutionPath is not { } solution)
+            return;
+        if (!await _dialogs.ConfirmAsync("Remove Project",
+                $"Remove {node.Name} from {Path.GetFileName(solution)}? Its files stay on disk.",
+                "Remove"))
+            return;
+        await Workspace.RemoveProjectAsync(node);
+    }
+
+    /// <summary>Right-click an unloaded project > Reload Project.</summary>
+    [RelayCommand]
+    private Task ReloadProject(ProjectTreeNode? node) => node is null ? Task.CompletedTask : Workspace.ReloadProjectAsync(node);
 
     /// <summary>Visual Studio's Open Containing Folder: the system file manager on the node's folder.</summary>
     [RelayCommand]

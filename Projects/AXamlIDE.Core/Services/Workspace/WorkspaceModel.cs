@@ -63,6 +63,12 @@ public sealed class WorkspaceModel : IDisposable
         }
     }
 
+    /// <summary>
+    /// The open solution's projects that were unloaded (Unload Project), by full path: shown in the tree but left out of
+    /// <see cref="SolutionProjects"/>, the language server and solution builds. Kept with the workspace's state.
+    /// </summary>
+    public HashSet<string> UnloadedProjects { get; } = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
     /// <summary>The workspace's projects: the solution's, or for a plain folder the ones found under it.</summary>
     public IReadOnlyList<string> Projects => SolutionProjects.Length > 0 ? SolutionProjects : ProjectFilesUnderRoot;
 

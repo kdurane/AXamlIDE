@@ -237,6 +237,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { AutoCloseBraces = value });
     }
 
+    public bool SplitStringsOnEnter
+    {
+        get => Features.SplitStringsOnEnter;
+        set => SetFeatures(Features with { SplitStringsOnEnter = value });
+    }
+
     public bool SurroundSelection
     {
         get => Features.SurroundSelection;

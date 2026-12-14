@@ -406,6 +406,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
             new("Highlight other occurrences of the selection", "Highlighting", () => s.HighlightSelectionOccurrences, v => s.HighlightSelectionOccurrences = v),
             new("Highlight other uses of the symbol at the caret", "Highlighting", () => s.HighlightSymbolUses, v => s.HighlightSymbolUses = v),
             new("Automatic brace completion", "Typing", () => s.AutoCloseBraces, v => s.AutoCloseBraces = v),
+            new("Split strings on Enter", "Typing", () => s.SplitStringsOnEnter, v => s.SplitStringsOnEnter = v),
             new("Surround the selection with quotes and brackets", "Typing", () => s.SurroundSelection, v => s.SurroundSelection = v),
             new("Close AXAML tags", "Typing", () => s.AutoCloseXamlTags, v => s.AutoCloseXamlTags = v),
             new("Edit AXAML start and end tag names together", "Typing", () => s.LinkedXamlTagEditing, v => s.LinkedXamlTagEditing = v),

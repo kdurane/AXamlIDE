@@ -487,6 +487,7 @@ public partial class ExplorerView : UserControl
         ICommand? command = (e.Key, e.KeyModifiers) switch
         {
             (Key.F2, KeyModifiers.None) => vm.RenameCommand,
+            (Key.Delete, KeyModifiers.None) when vm.Workspace.IsSolutionProject(node) => vm.RemoveProjectCommand,   // VS: Remove
             (Key.Delete, KeyModifiers.None) => vm.DeleteCommand,
             (Key.X, KeyModifiers.Control) => vm.CutCommand,
             (Key.C, KeyModifiers.Control) => vm.CopyCommand,
