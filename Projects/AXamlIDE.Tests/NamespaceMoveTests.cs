@@ -154,4 +154,84 @@ public sealed class NamespaceMoveTests : IDisposable
         _workspace.Write("App/Assets/logo.txt", "logo");
         Assert.Empty(Plan("App/Assets/logo.txt", "App/Views"));
     }
+    [Fact]
+    public void A_type_named_like_its_new_folder_leaves_usings_and_namespace_lines_alone()
+    {
+        // As in moving PalletPlanRenderer.cs into a PalletPlanRenderer folder that already holds a moved file:
+        // "using App.Plans.Renderer;" names the namespace, not App.Plans' Renderer class.
+        _workspace.Write("App/Plans/Renderer/Calculator.cs", """
+            namespace App.Plans.Renderer;
+
+            public static class Calculator { }
+            """);
+        _workspace.Write("App/Plans/Renderer.cs", """
+            namespace App.Plans;
+
+            public sealed class Renderer { void Draw() => App.Plans.Renderer.Calculator.ToString(); }
+            """);
+        _workspace.Write("App/Plans/Keep.cs", """
+            namespace App.Plans;
+
+            public sealed class Keep { }
+            """);
+        _workspace.Write("App/Uses.cs", """
+            using App.Plans;
+            using App.Plans.Renderer;
+
+            namespace App;
+
+            public sealed class Uses { Renderer _r; Calculator _c; App.Plans.Renderer _full; }
+            """);
+
+        var updates = Plan("App/Plans/Renderer.cs", "App/Plans/Renderer");
+
+        var uses = updates["App/Uses.cs"].UpdatedText;
+        Assert.Contains("using App.Plans.Renderer;", uses);
+        Assert.DoesNotContain("Renderer.Renderer;", uses);
+        Assert.Contains("App.Plans.Renderer.Renderer _full;", uses);   // the type written in full does move
+        Assert.False(updates.ContainsKey("App/Plans/Renderer/Calculator.cs"));
+        // Already qualified with the new namespace: App.Plans.Renderer.Calculator stays as it is.
+        Assert.Contains("App.Plans.Renderer.Calculator.ToString()", updates["App/Plans/Renderer/Renderer.cs"].UpdatedText);
+    }
+
+    [Fact]
+    public void Nested_types_dont_link_unrelated_files()
+    {
+        // PalletPlanRenderer has a private "enum View" and "record Layout": a file that only says View or Layout
+        // has nothing to do with it and gets no using. The change says which type a using was added for.
+        _workspace.Write("App/Plans/Renderer.cs", """
+            namespace App.Plans;
+
+            public sealed class Renderer
+            {
+                private enum View { Top, Side }
+                private readonly record struct Layout(double X);
+                string Text => "a { class Brace";
+            }
+            """);
+        _workspace.Write("App/Plans/Keep.cs", """
+            namespace App.Plans;
+
+            public sealed class Keep { }
+            """);
+        _workspace.Write("App/Canvas.cs", """
+            using App.Plans;
+
+            namespace App;
+
+            public sealed class Canvas { object View; object Layout; Keep _k; }
+            """);
+        _workspace.Write("App/Uses.cs", """
+            using App.Plans;
+
+            namespace App;
+
+            public sealed class Uses { Renderer _r; Keep _k; }
+            """);
+
+        var updates = Plan("App/Plans/Renderer.cs", "App/Views");
+
+        Assert.False(updates.ContainsKey("App/Canvas.cs"));
+        Assert.Contains("added using App.Views (for Renderer)", updates["App/Uses.cs"].Changes);
+    }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
@@ -30,7 +31,9 @@ public partial class ExplorerView : UserControl
     // over our own (XWayland) window it showed "no drop" even where the drop worked.
     private PointerPressedEventArgs? _dragStart;   // a left press on a node, until it becomes a drag or is let go
     private PointerPressedEventArgs? _pressed;     // that press, kept for the system drag (it needs the press event)
-    private ProjectTreeNode? _dragNode;
+    private ProjectTreeNode? _dragNode;                          // the row pressed (shown by the drag image)
+    private IReadOnlyList<ProjectTreeNode> _dragNodes = [];      // what the drag carries: the selection, when the press was on it
+    private ProjectTreeNode? _narrowSelectionTo;                 // a plain click on one of several selected rows: select just it on release
     private bool _treeDragging;                    // the tree's own drag is under way
     private bool _droppedHere;                     // the node being dragged was dropped in the tree (not in another app)
     private TreeViewItem? _dropTarget;             // the row highlighted as the drop target
@@ -132,6 +135,18 @@ public partial class ExplorerView : UserControl
             _dragStart = e;
             _pressed = e;
             _dragNode = ItemAt(e.Source)?.DataContext as ProjectTreeNode;
+            _narrowSelectionTo = null;
+            var selected = FileTree.SelectedItems.OfType<ProjectTreeNode>().ToList();
+            var onSelection = _dragNode is not null && selected.Count > 1 && selected.Contains(_dragNode);
+            _dragNodes = onSelection ? selected : _dragNode is null ? [] : [_dragNode];
+            if (onSelection && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta)) == 0)
+            {
+                // Pressing one of several selected rows keeps them all selected, so they can be dragged together
+                // (VS, VS Code); let go without dragging and it's an ordinary click selecting just that row.
+                e.Handled = true;
+                _narrowSelectionTo = _dragNode;
+                FileTree.Focus();
+            }
             StopSlowClick();
             // Already selected (before this press), on its name, the tree already had focus, and a single click.
             if (e.ClickCount == 1
@@ -158,15 +173,22 @@ public partial class ExplorerView : UserControl
     private async void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         _dragStart = null;
+        var narrowTo = _narrowSelectionTo;
+        _narrowSelectionTo = null;
         if (_treeDragging)
         {
             e.Handled = true;
-            var (dragged, target) = (_dragNode, TreeDragTarget(e).Target);
+            var (dragged, target) = (_dragNodes, TreeDragTarget(e).Target);
             EndTreeDrag();
             e.Pointer.Capture(null);
-            if (dragged is not null && target is not null && ViewModel is { } vm && vm.CanDrop(dragged, target))
+            if (target is not null && ViewModel is { } vm && vm.CanDrop(dragged, target))
                 await vm.DropAsync(dragged, target);
             return;
+        }
+        if (narrowTo is not null)
+        {
+            FileTree.SelectedItems.Clear();
+            FileTree.SelectedItem = narrowTo;
         }
         if (_slowClickNode is null)
             return;
@@ -251,12 +273,12 @@ public partial class ExplorerView : UserControl
     {
         if (_treeDragging)
         {
-            if (_dragNode is { } dragging && _pressed is { } pressed && IsOutsideWindow(e))
+            if (_dragNodes.Count > 0 && _pressed is { } pressed && IsOutsideWindow(e))
             {
-                // Off the window: carry on as a system drag, so another app can take the file.
+                // Off the window: carry on as a system drag, so another app can take the files.
                 EndTreeDrag();
                 e.Pointer.Capture(null);
-                await SystemDragAsync(pressed, dragging);
+                await SystemDragAsync(pressed, _dragNodes);
             }
             else
                 ShowTreeDrag(e);
@@ -269,6 +291,7 @@ public partial class ExplorerView : UserControl
         if (Math.Abs(moved.X) < 4 && Math.Abs(moved.Y) < 4)
             return;   // still a click
         _dragStart = null;
+        _narrowSelectionTo = null;
         StopSlowClick();
         _treeDragging = true;
         e.Pointer.Capture(FileTree);
@@ -284,7 +307,7 @@ public partial class ExplorerView : UserControl
     private (TreeViewItem? Row, ProjectTreeNode? Target) TreeDragTarget(PointerEventArgs e, out TreeViewItem? hovered)
     {
         hovered = null;
-        if (TopLevel.GetTopLevel(this) is not { } top || _dragNode is not { } dragged || ViewModel is not { } vm)
+        if (TopLevel.GetTopLevel(this) is not { } top || _dragNodes is not { Count: > 0 } dragged || ViewModel is not { } vm)
             return default;
         if (top.InputHitTest(e.GetPosition(top)) is not Visual hit || !hit.GetSelfAndVisualAncestors().Contains(FileTree))
             return default;   // not over the tree
@@ -328,6 +351,7 @@ public partial class ExplorerView : UserControl
         // The drag image, just below and right of the pointer (VS Code's).
         var at = e.GetPosition(DragLayer);
         DragGhost.DataContext = _dragNode;
+        DragGhostMore.Text = _dragNodes.Count > 1 ? $"+{_dragNodes.Count - 1}" : "";
         Canvas.SetLeft(DragGhost, at.X + 14);
         Canvas.SetTop(DragGhost, at.Y + 10);
         DragGhost.IsVisible = true;
@@ -362,22 +386,27 @@ public partial class ExplorerView : UserControl
     }
 
     /// <summary>
-    /// The drag as a system one (the pointer left the window): it carries the file itself, so another app can take it
-    /// (the file manager, a browser upload, a chat window), and still the node, should it come back to the tree.
+    /// The drag as a system one (the pointer left the window): it carries the files themselves, so another app can take
+    /// them (the file manager, a browser upload, a chat window), and still the nodes, should they come back to the tree.
     /// </summary>
-    private async Task SystemDragAsync(PointerPressedEventArgs start, ProjectTreeNode node)
+    private async Task SystemDragAsync(PointerPressedEventArgs start, IReadOnlyList<ProjectTreeNode> nodes)
     {
-        var item = new DataTransferItem();
-        item.Set(NodeFormat, node);
-        if (await StorageItemFor(node.FullPath) is { } file)
-            item.SetFile(file);
         var transfer = new DataTransfer();
-        transfer.Add(item);
+        foreach (var node in nodes)
+        {
+            var item = new DataTransferItem();
+            item.Set(NodeFormat, node);
+            if (await StorageItemFor(node.FullPath) is { } file)
+                item.SetFile(file);
+            transfer.Add(item);
+        }
         _droppedHere = false;
         var result = await DragDrop.DoDragDropAsync(start, transfer, DragDropEffects.Move | DragDropEffects.Copy);   // returns when it's dropped
         _dragNode = null;
+        _dragNodes = [];
         if (!_droppedHere && result.HasFlag(DragDropEffects.Move) && ViewModel is { } vm)
-            await vm.DraggedOutAsync(node);   // another app moved it out
+            foreach (var node in nodes)
+                await vm.DraggedOutAsync(node);   // another app moved it out
     }
 
     private async Task<IStorageItem?> StorageItemFor(string path)
@@ -405,7 +434,7 @@ public partial class ExplorerView : UserControl
         var item = ItemAt(e.Source);
         if (e.DataTransfer.Contains(NodeFormat))
         {
-            var ok = _dragNode is { } dragged
+            var ok = _dragNodes is { Count: > 0 } dragged
                      && item?.DataContext is ProjectTreeNode target
                      && ViewModel?.CanDrop(dragged, target) == true;
             e.DragEffects = ok ? DragDropEffects.Move : DragDropEffects.None;   // the cursor shows which
@@ -433,7 +462,7 @@ public partial class ExplorerView : UserControl
         if (e.DataTransfer.Contains(NodeFormat))
         {
             _droppedHere = true;
-            if (_dragNode is { } dragged && ItemAt(e.Source)?.DataContext is ProjectTreeNode target)
+            if (_dragNodes is { Count: > 0 } dragged && ItemAt(e.Source)?.DataContext is ProjectTreeNode target)
                 await vm.DropAsync(dragged, target);
             return;
         }

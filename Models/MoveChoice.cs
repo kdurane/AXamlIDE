@@ -6,6 +6,6 @@ public enum MoveChoice
     Cancel,
     Move,
 
-    /// <summary>Move, and update the namespaces and references listed in the dialog.</summary>
+    /// <summary>Move, and update the namespaces and references.</summary>
     MoveAndUpdateNamespaces
 }

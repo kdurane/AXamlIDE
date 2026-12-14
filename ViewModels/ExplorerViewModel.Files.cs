@@ -189,56 +189,90 @@ public sealed partial class ExplorerViewModel
            && !FileOperations.IsSameOrInside(folder, dragged.FullPath)                          // not into itself
            && Path.GetDirectoryName(dragged.FullPath) != Path.TrimEndingDirectorySeparator(folder); // not where it is
 
+    /// <summary>Whether any of the dragged nodes can be dropped on target (those that can't stay where they are).</summary>
+    public bool CanDrop(IReadOnlyList<ProjectTreeNode> dragged, ProjectTreeNode target)
+        => dragged.Any(node => CanDrop(node, target));
+
     /// <summary>A node dropped on another in the explorer: ask, then move it.</summary>
-    public async Task DropAsync(ProjectTreeNode dragged, ProjectTreeNode target)
-    {
-        if (!CanDrop(dragged, target) || FolderFor(target) is not { } folder)
-            return;
-        var source = dragged.FullPath;
-        if (source.EndsWith(".axaml.cs", StringComparison.OrdinalIgnoreCase) && File.Exists(source[..^3]))
-            source = source[..^3];   // the code-behind goes with its .axaml, never alone
-        await MoveWithNamespacesAsync(source, target, folder, alwaysAsk: true);
-    }
+    public Task DropAsync(ProjectTreeNode dragged, ProjectTreeNode target) => DropAsync([dragged], target);
 
     /// <summary>
-    /// Move, with Rider's "update namespaces": work out what the move would change in the code (NamespaceMove), ask
-    /// (always for a drag; for Paste only when there are namespaces to update), move, then update them if wanted.
-    /// Returns the new path, or null if it wasn't moved.
+    /// Nodes (the explorer's selection) dropped on another: ask once, then move each that can go there. A node inside
+    /// another dragged folder goes with that folder, and a code-behind goes with its .axaml, never alone.
     /// </summary>
-    private async Task<string?> MoveWithNamespacesAsync(string source, ProjectTreeNode targetNode, string folder, bool alwaysAsk)
+    public async Task DropAsync(IReadOnlyList<ProjectTreeNode> dragged, ProjectTreeNode target)
     {
-        var root = Workspace.Roots.FirstOrDefault()?.FullPath is { } workspace ? FolderOf(workspace) : folder;
-        IReadOnlyList<string> searchRoots = _model.SearchRoots is { Count: > 0 } roots ? roots : [root];
-        var openTexts = _openDocuments.Documents.ToDictionary(
-            document => Path.GetFullPath(document.Path), document => document.Document.Text, StringComparer.Ordinal);
-        IReadOnlyList<NamespaceFileUpdate> updates;
-        try
-        {
-            updates = await Task.Run(() => NamespaceMove.Plan(source, folder, searchRoots, openTexts));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            updates = [];   // still offer the move itself
-        }
+        if (FolderFor(target) is not { } folder)
+            return;
+        var paths = dragged.Where(node => CanDrop(node, target)).Select(node => node.FullPath).ToList();
+        var sources = paths
+            .Select(path => path.EndsWith(".axaml.cs", StringComparison.OrdinalIgnoreCase) && File.Exists(path[..^3]) ? path[..^3] : path)
+            .Distinct(StringComparer.Ordinal)
+            .Where(path => !paths.Any(other => other != path && FileOperations.IsSameOrInside(path, other) && Directory.Exists(other)))
+            .ToList();
+        if (sources.Count > 0)
+            await MoveWithNamespacesAsync(sources, target, folder, alwaysAsk: true);
+    }
 
+    private Task<string?> MoveWithNamespacesAsync(string source, ProjectTreeNode targetNode, string folder, bool alwaysAsk)
+        => MoveWithNamespacesAsync([source], targetNode, folder, alwaysAsk);
+
+    /// <summary>
+    /// Move, with Rider's "update namespaces": ask (always for a drag; for Paste only when namespaces could change),
+    /// with an "update namespaces and references" box (ticked) when they could. Then each item in turn: work out what
+    /// its move changes in the code (NamespaceMove), move it, and update the code if wanted. One after another, so
+    /// each plan sees the code as the moves before it left it. Returns the last new path, or null if nothing moved.
+    /// </summary>
+    private async Task<string?> MoveWithNamespacesAsync(IReadOnlyList<string> sources, ProjectTreeNode targetNode, string folder, bool alwaysAsk)
+    {
+        var changesNamespaces = sources.Any(source => NamespaceMove.ChangesNamespace(source, folder));
         var choice = MoveChoice.Move;
-        if (alwaysAsk || updates.Count > 0)
+        if (alwaysAsk || changesNamespaces)
         {
-            var codeBehind = FileOperations.CodeBehindOf(source) is null ? "" : " and its code-behind";
-            var from = Path.GetFileName(Path.GetDirectoryName(source));
-            var changes = updates   // each file, then what changes in it
-                .SelectMany(update => update.Changes.Select(change => "    " + change).Prepend(Path.GetRelativePath(root, update.Path)))
-                .ToList();
-            choice = await _dialogs.ConfirmMoveAsync(
-                $"Move '{Path.GetFileName(source)}'{codeBehind} from '{from}' to '{Path.GetFileName(folder)}'?", changes);
+            var what = sources.Count == 1
+                ? $"'{Path.GetFileName(sources[0])}'{(FileOperations.CodeBehindOf(sources[0]) is null ? "" : " and its code-behind")}"
+                : $"{sources.Count} items";
+            choice = await _dialogs.ConfirmMoveAsync($"Move {what} to '{Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))}'?", changesNamespaces);
             if (choice == MoveChoice.Cancel)
                 return null;
         }
 
-        var moved = await MoveAsync(source, targetNode, folder);
-        if (moved is not null && choice == MoveChoice.MoveAndUpdateNamespaces)
-            ApplyNamespaceUpdates(updates);
-        return moved;
+        var root = Workspace.Roots.FirstOrDefault()?.FullPath is { } workspace ? FolderOf(workspace) : folder;
+        IReadOnlyList<string> searchRoots = _model.SearchRoots is { Count: > 0 } roots ? roots : [root];
+        string? last = null;
+        var (updated, failed) = (0, 0);
+        var skipped = new List<string>();
+        foreach (var source in sources)
+        {
+            IReadOnlyList<NamespaceFileUpdate> updates = [];
+            if (choice == MoveChoice.MoveAndUpdateNamespaces)
+            {
+                var openTexts = _openDocuments.Documents.ToDictionary(
+                    document => Path.GetFullPath(document.Path), document => document.Document.Text, StringComparer.Ordinal);
+                try
+                {
+                    updates = await Task.Run(() => NamespaceMove.Plan(source, folder, searchRoots, openTexts));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // still move it
+                }
+            }
+            if (await MoveAsync(source, targetNode, folder) is not { } moved)
+                continue;
+            last = moved;
+            var (replaced, changedMeanwhile) = ApplyNamespaceUpdates(updates);
+            updated += replaced;
+            failed += changedMeanwhile;
+            skipped.AddRange(updates.Where(update => update.UpdatedText == update.OriginalText).Select(update => Path.GetFileName(update.Path)));
+        }
+
+        if (last is not null && choice == MoveChoice.MoveAndUpdateNamespaces)
+            Status($"Updated namespaces in {updated} file(s)"
+                   + (failed > 0 ? $"; {failed} changed in the meantime and were left as they were" : "")
+                   + (skipped.Count > 0 ? $"; left {string.Join(", ", skipped)} as it was (more than one namespace, or a partial class split across folders)" : "")
+                   + ".");
+        return last;
     }
 
     /// <summary>
@@ -247,9 +281,11 @@ public sealed partial class ExplorerViewModel
     /// edits of yours (those are changed and left for you to save). A file that changed since the plan was made is
     /// left alone.
     /// </summary>
-    private void ApplyNamespaceUpdates(IReadOnlyList<NamespaceFileUpdate> updates)
+    private (int Replaced, int Failed) ApplyNamespaceUpdates(IReadOnlyList<NamespaceFileUpdate> updates)
     {
         updates = [.. updates.Where(update => update.UpdatedText != update.OriginalText)];   // skipped files only have a note
+        if (updates.Count == 0)
+            return (0, 0);
         var paths = updates.Select(update => update.Path).ToHashSet(StringComparer.Ordinal);
         var cleanBefore = _openDocuments.Documents
             .Where(document => !document.IsDirty && !document.IsReadOnly && paths.Contains(Path.GetFullPath(document.Path)))
@@ -273,9 +309,7 @@ public sealed partial class ExplorerViewModel
                 Status($"Couldn't save '{document.Title}': {ex.Message}");
             }
         }
-        Status(summary.FailedFiles == 0
-            ? $"Updated namespaces in {summary.ReplacedFiles} file(s)."
-            : $"Updated namespaces in {summary.ReplacedFiles} file(s); {summary.FailedFiles} changed in the meantime and were left as they were.");
+        return (summary.ReplacedFiles, summary.FailedFiles);
     }
 
 

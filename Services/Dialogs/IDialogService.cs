@@ -36,10 +36,10 @@ public interface IDialogService
     Task<string?> WarnAsync(string title, string message, IReadOnlyList<string> choices, IReadOnlyList<string>? files = null);
 
     /// <summary>
-    /// "Move X from A to B?", with Rider's "update namespaces" check box (ticked) and the list of what it changes
-    /// (one line each, shown as given) when <paramref name="namespaceChanges"/> isn't empty.
+    /// "Move X to B?", with Rider's "update namespaces and references" check box (ticked) when
+    /// <paramref name="offerNamespaceUpdate"/>. Enter moves, Esc cancels.
     /// </summary>
-    Task<MoveChoice> ConfirmMoveAsync(string message, IReadOnlyList<string> namespaceChanges);
+    Task<MoveChoice> ConfirmMoveAsync(string message, bool offerNamespaceUpdate);
 
     /// <summary>
     /// "Apply the rename in N files?"; with <paramref name="fileRename"/> (the type's file, "Foo.cs to Bar.cs"), a

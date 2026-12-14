@@ -93,6 +93,20 @@ public static class NamespaceMove
         return [.. files.Values.Where(f => f.Changes.Count > 0).Select(f => f.ToUpdate()).OrderBy(u => u.Path, StringComparer.Ordinal)];
     }
 
+    /// <summary>
+    /// Whether moving <paramref name="source"/> into <paramref name="targetFolder"/> could change namespaces: it's a
+    /// code file or a folder, and the two folders stand for different namespaces. Cheap: no files are read.
+    /// </summary>
+    public static bool ChangesNamespace(string source, string targetFolder)
+    {
+        source = Path.TrimEndingDirectorySeparator(Path.GetFullPath(source));
+        if (!Directory.Exists(source) && !IsCodeFile(source))
+            return false;
+        var from = ItemTemplates.ProjectNamespaceFor(Path.GetDirectoryName(source)!);
+        var to = ItemTemplates.ProjectNamespaceFor(Path.TrimEndingDirectorySeparator(Path.GetFullPath(targetFolder)));
+        return from is not null && to is not null && from != to;
+    }
+
     /// <summary>Whether every file and folder looked at could be read.</summary>
     private sealed class Scan
     {
@@ -161,6 +175,9 @@ public static class NamespaceMove
 
             file.Replace(declarations[0].Start, oldNamespace.Length, newNamespace, $"namespace {oldNamespace} → {newNamespace}");
             file.NamespaceChanged = true;
+            // A using for where it's going (added when an earlier move took a type it uses there) isn't needed now.
+            if (CSharpText.Using(file.Text, newNamespace) is { IsGlobal: false } ownUsing)
+                file.Replace(ownUsing.LineStart, ownUsing.LineLength, "", $"removed using {newNamespace} (it's in it now)");
             var move = moves.FirstOrDefault(m => m.OldNamespace == oldNamespace && m.NewNamespace == newNamespace);
             if (move is null)
                 moves.Add(move = new MovedNamespace(oldNamespace, newNamespace, []));
@@ -205,9 +222,9 @@ public static class NamespaceMove
                 || !file.NamespaceChanged
                 || CSharpText.Namespace(file.Text)?.Name != move.OldNamespace
                 || CSharpText.HasUsing(file.Text, move.OldNamespace)
-                || !types.Any(type => Words.Contains(file.Text, type)))
+                || UsedTypes(file.Text, types) is not { Count: > 0 } used)
                 continue;
-            file.AddUsing(move.OldNamespace);
+            file.AddUsing(move.OldNamespace, used);
         }
     }
 
@@ -218,10 +235,20 @@ public static class NamespaceMove
         if (file.NamespaceChanged)
             return;   // a moved file: done above
 
-        // Old.Ns.Type → New.Ns.Type, wherever it's written out in full.
+        // Old.Ns.Type → New.Ns.Type, wherever it's written out in full. Not where Old.Ns.Type is really the new
+        // namespace (a type moved into a folder named after it): in a plain using or namespace line (those only
+        // ever name namespaces), or followed by one of the moved types (already pointing at the new namespace).
+        var namespaceNames = CSharpText.NamespaceNames(file.Text);
         foreach (var type in move.Types)
             foreach (var at in Words.FindQualified(file.Text, move.OldNamespace, type))
+            {
+                var end = at + move.OldNamespace.Length + 1 + type.Length;
+                if (move.NewNamespace == $"{move.OldNamespace}.{type}"
+                    && (namespaceNames.Any(span => at >= span.Start && at < span.End)
+                        || FollowedByType(file.Text, end, move.Types)))
+                    continue;
                 file.Replace(at, move.OldNamespace.Length, move.NewNamespace, $"{move.OldNamespace}.{type} → {move.NewNamespace}.{type}");
+            }
 
         var fileNamespace = CSharpText.Namespace(file.Text)?.Name ?? "";
         var seesNew = CSharpText.HasUsing(file.Text, move.NewNamespace) || IsSameOrInside(fileNamespace, move.NewNamespace);
@@ -245,8 +272,8 @@ public static class NamespaceMove
             return;
         }
         var seesOld = oldUsing is not null || IsSameOrInside(fileNamespace, move.OldNamespace);
-        if (seesOld && !seesNew && move.Types.Any(type => Words.Contains(file.Text, type)))
-            file.AddUsing(move.NewNamespace);
+        if (seesOld && !seesNew && UsedTypes(file.Text, move.Types) is { Count: > 0 } used)
+            file.AddUsing(move.NewNamespace, used);
     }
 
     private static void UpdateXamlReferences(FileText file, MovedNamespace move, bool oldGone)
@@ -269,6 +296,21 @@ public static class NamespaceMove
             foreach (var (at, type) in uses)
                 file.Replace(at, xmlns.Prefix.Length, prefix, $"{xmlns.Prefix}:{type} → {prefix}:{type}");
         }
+    }
+
+    /// <summary>Which of <paramref name="types"/> the text mentions, by name as a whole word.</summary>
+    private static List<string> UsedTypes(string text, IEnumerable<string> types)
+        => [.. types.Where(type => Words.Contains(text, type)).Order(StringComparer.Ordinal)];
+
+    /// <summary>Whether the text at <paramref name="at"/> is ".Name" for one of <paramref name="types"/>.</summary>
+    private static bool FollowedByType(string text, int at, HashSet<string> types)
+    {
+        if (at >= text.Length || text[at] != '.')
+            return false;
+        var end = at + 1;
+        while (end < text.Length && Words.IsIdentifierChar(text[end]))
+            end++;
+        return types.Contains(text[(at + 1)..end]);
     }
 
     /// <summary>Code in namespace A.B.C can use A.B's types without a using.</summary>
@@ -362,14 +404,14 @@ public static class NamespaceMove
                 Changes.Add(change);
         }
 
-        /// <summary>Add <c>using ns;</c> (once), in order among the usings at the top.</summary>
-        public void AddUsing(string ns)
+        /// <summary>Add <c>using ns;</c> (once), in order among the usings at the top; the change names the types it's for.</summary>
+        public void AddUsing(string ns, IReadOnlyList<string> forTypes)
         {
             if (!_addedUsings.Add(ns))
                 return;
             var (offset, line) = CSharpText.PlaceForUsing(Text, ns);
             Edits.Add(new TextEdit(offset, 0, line));
-            Changes.Add($"added using {ns}");
+            Changes.Add($"added using {ns} (for {string.Join(", ", forTypes)})");
         }
 
         public bool AddsUsing(string ns) => _addedUsings.Contains(ns);
@@ -447,6 +489,11 @@ internal static class CSharpText
         }
     }
 
+    /// <summary>Where namespace names are written in namespace lines and plain (not alias or static) usings.</summary>
+    public static List<(int Start, int End)> NamespaceNames(string text)
+        => [.. Namespaces(text).Select(n => (n.Start, n.Start + n.Name.Length)),
+            .. Usings(text).Select(u => (u.Start, u.Start + u.Namespace.Length))];
+
     public static bool HasUsing(string text, string ns) => Using(text, ns) is not null;
 
     /// <summary><c>using ns;</c> or <c>global using ns;</c> in this file (not aliases or using static).</summary>
@@ -499,26 +546,137 @@ internal static class CSharpText
         return (0, $"using {ns};{newline}{newline}");
     }
 
-    /// <summary>The names after class, record, struct, interface and enum.</summary>
+    /// <summary>
+    /// The names after class, record, struct, interface and enum, for types directly in a namespace. Nested types
+    /// are left out: code elsewhere reaches them through the outer type, so they never need a using, and their
+    /// names are often plain words (View, Layout) that would match all sorts of unrelated files.
+    /// </summary>
     public static IEnumerable<string> DeclaredTypes(string text)
     {
+        var nested = NestedSpans(text);
         foreach (var keyword in (string[])["class", "record", "struct", "interface", "enum"])
         {
             foreach (var at in Words.Find(text, keyword))
             {
                 if (InComment(text, at))
                     continue;   // "the class that ..." in a doc comment isn't a type called "that"
+                if (nested.Any(span => at > span.Start && at < span.End))
+                    continue;
                 var i = at + keyword.Length;
-                while (i < text.Length && char.IsWhiteSpace(text[i]))
-                    i++;
-                var start = i;
-                while (i < text.Length && Words.IsIdentifierChar(text[i]))
-                    i++;
-                var name = text[start..i];
+                var name = NextWord(text, ref i);
+                if (keyword == "record" && name is "class" or "struct")
+                    name = NextWord(text, ref i);   // record struct Foo
                 if (name.Length > 0 && name is not ("class" or "struct") && !char.IsDigit(name[0]))
                     yield return name;
             }
         }
+    }
+
+    private static string NextWord(string text, ref int i)
+    {
+        while (i < text.Length && char.IsWhiteSpace(text[i]))
+            i++;
+        var start = i;
+        while (i < text.Length && Words.IsIdentifierChar(text[i]))
+            i++;
+        return text[start..i];
+    }
+
+    /// <summary>
+    /// The outermost brace blocks that aren't a namespace's: the bodies of top-level types, where anything declared
+    /// is nested. Skips comments, strings and chars (roughly: enough to keep the braces counted right).
+    /// </summary>
+    private static List<(int Start, int End)> NestedSpans(string text)
+    {
+        var spans = new List<(int Start, int End)>();
+        var namespaceBraces = new Stack<bool>();   // each open brace: is it a namespace's?
+        var typeBodyStart = -1;
+        var statementStart = 0;   // just after the last ; { or }
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == '/' && i + 1 < text.Length && text[i + 1] == '/')
+            {
+                var end = text.IndexOf('\n', i);
+                i = end < 0 ? text.Length : end;
+                continue;
+            }
+            if (c == '/' && i + 1 < text.Length && text[i + 1] == '*')
+            {
+                var end = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                i = end < 0 ? text.Length : end + 1;
+                continue;
+            }
+            if (c is '"' or '\'')
+            {
+                i = SkipQuoted(text, i);
+                continue;
+            }
+            if (c == '{')
+            {
+                var isNamespace = typeBodyStart < 0 && IsNamespaceHeader(text, statementStart, i);
+                if (typeBodyStart < 0 && !isNamespace && namespaceBraces.All(n => n))
+                    typeBodyStart = i;
+                namespaceBraces.Push(isNamespace);
+                statementStart = i + 1;
+            }
+            else if (c == '}')
+            {
+                if (namespaceBraces.Count > 0)
+                    namespaceBraces.Pop();
+                if (typeBodyStart >= 0 && namespaceBraces.All(n => n))
+                {
+                    spans.Add((typeBodyStart, i));
+                    typeBodyStart = -1;
+                }
+                statementStart = i + 1;
+            }
+            else if (c == ';')
+                statementStart = i + 1;
+        }
+        if (typeBodyStart >= 0)
+            spans.Add((typeBodyStart, text.Length));
+        return spans;
+    }
+
+    /// <summary>Whether the code from <paramref name="start"/> to the brace at <paramref name="brace"/> is "namespace X".</summary>
+    private static bool IsNamespaceHeader(string text, int start, int brace)
+    {
+        foreach (var at in Words.Find(text[start..brace], "namespace"))
+            if (!InComment(text, start + at))
+                return true;
+        return false;
+    }
+
+    /// <summary>The index of the closing quote of the string or char starting at <paramref name="i"/> (verbatim and raw strings too).</summary>
+    private static int SkipQuoted(string text, int i)
+    {
+        var quote = text[i];
+        if (quote == '"' && i + 2 < text.Length && text[i + 1] == '"' && text[i + 2] == '"')
+        {
+            // Raw string: as many quotes close it as opened it.
+            var count = 0;
+            while (i + count < text.Length && text[i + count] == '"')
+                count++;
+            var end = text.IndexOf(new string('"', count), i + count, StringComparison.Ordinal);
+            return end < 0 ? text.Length : end + count - 1;
+        }
+        var verbatim = quote == '"' && i > 0 && (text[i - 1] == '@' || (text[i - 1] == '$' && i > 1 && text[i - 2] == '@'));
+        for (var j = i + 1; j < text.Length; j++)
+        {
+            if (text[j] == '\n' && !verbatim)
+                return j;   // unterminated: stop at the line's end
+            if (!verbatim && text[j] == '\\')
+                j++;
+            else if (text[j] == quote)
+            {
+                if (verbatim && j + 1 < text.Length && text[j + 1] == '"')
+                    j++;
+                else
+                    return j;
+            }
+        }
+        return text.Length;
     }
 
     /// <summary>After // on its line, or on a line that starts with * (inside a /* */ block).</summary>
