@@ -1,0 +1,109 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:AXamlIDE.Views">
+    <Design.PreviewWith>
+        <views:FlatTreeView
+            Width="220"
+            Height="120"
+            Indent="6" />
+    </Design.PreviewWith>
+
+    <Styles.Resources>
+        <!--  The expander arrow: a small line chevron, 4x8 (right when closed, down when open; VS Code's size), in a
+              20 px wide, row-high click area, not focusable. Fluent's filled one stretched to the whole box (the user found it too big).  -->
+        <ControlTheme x:Key="FlatTreeChevron" TargetType="ToggleButton">
+            <!--  Clickable over the whole gap before the icon and the full row height; the arrow sits in the middle.  -->
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent">
+                        <!--<Path
+                            Name="ChevronPath"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Data="M9.3 7.05 14.25 12 9.3 16.95"
+                            Fill="{DynamicResource TreeViewItemForeground}"
+                            Stretch="Uniform" />-->
+                        <Path
+                            Name="ChevronPath"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Data="M 0.6,0.6 L 4,4 L 0.6,7.4"
+                            Stroke="{DynamicResource TreeViewItemForeground}"
+                            StrokeJoin="Round"
+                            StrokeLineCap="Round"
+                            StrokeThickness="1.2" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:checked /template/ Path#ChevronPath">
+                <Setter Property="Data" Value="M 0.6,0.6 L 4,4 L 7.4,0.6" />
+            </Style>
+        </ControlTheme>
+
+        <!--
+            A FlatTreeView row: a ListBoxItem (its hover / selected / focus looks come from the ListBoxItem theme, which
+            styles PART_ContentPresenter), with the content indented by its depth and the arrow laid over the indent.
+        -->
+        <ControlTheme
+            x:Key="{x:Type views:FlatTreeViewItem}"
+            BasedOn="{StaticResource {x:Type ListBoxItem}}"
+            TargetType="views:FlatTreeViewItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="20" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            MinHeight="{TemplateBinding MinHeight}"
+                            Padding="{TemplateBinding RowPadding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="Center"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                        <ToggleButton
+                            Name="PART_ExpandCollapseChevron"
+                            Margin="{TemplateBinding ChevronMargin}"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Stretch"
+                            IsChecked="{TemplateBinding IsExpanded,
+                                                        Mode=TwoWay}"
+                            IsVisible="{TemplateBinding HasChildren}"
+                            Theme="{StaticResource FlatTreeChevron}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <!--  A tree row's colours (TreeViewItem's brushes), not a list's accent: it looks as a TreeView did.  -->
+            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource TreeViewItemForeground}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
+                <Setter Property="Foreground" Value="{DynamicResource TreeViewItemForeground}" />
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
+                <Setter Property="Foreground" Value="{DynamicResource TreeViewItemForeground}" />
+            </Style>
+            <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelected}" />
+                <Setter Property="Foreground" Value="{DynamicResource TreeViewItemForegroundSelected}" />
+            </Style>
+            <Style Selector="^:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelectedPointerOver}" />
+                <Setter Property="Foreground" Value="{DynamicResource TreeViewItemForegroundSelected}" />
+            </Style>
+            <Style Selector="^:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelectedPointerOver}" />
+                <Setter Property="Foreground" Value="{DynamicResource TreeViewItemForegroundSelected}" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+</Styles>

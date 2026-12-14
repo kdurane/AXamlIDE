@@ -79,19 +79,21 @@
                     IconKey="Icon.NewFolder" />
             </Button>
         </StackPanel>
-        <TreeView
+        <!--
+            A flat, virtualizing list drawn as a tree (FlatTreeView), as VS and VS Code do: only the rows on screen are
+            built, so a big expanded tree is quick to show again after another side-bar tab.
+        -->
+        <views:FlatTreeView
             Name="FileTree"
             Grid.Row="1"
+            Background="Transparent"
             Foreground="{DynamicResource ThemeForegroundBrush}"
-            ItemsSource="{Binding Workspace.Roots}"
+            Indent="6"
+            Roots="{Binding Workspace.Roots}"
+            ScrollViewer.HorizontalScrollBarVisibility="Auto"
             SelectedItem="{Binding Workspace.SelectedNode, Mode=TwoWay}"
             SelectionMode="Multiple">
-            <TreeView.Styles>
-                <Style Selector="TreeViewItem">
-                    <Setter Property="IsExpanded" Value="{ReflectionBinding IsExpanded, Mode=TwoWay}" />
-                    <Setter Property="MinHeight" Value="20" />
-                    <Setter Property="Padding" Value="0" />
-                </Style>
+            <views:FlatTreeView.Styles>
                 <!--  The startup project is bold  -->
                 <!--  An unloaded project: the whole row faded, as in Visual Studio.  -->
                 <Style Selector="StackPanel.unloaded">
@@ -120,13 +122,13 @@
                 <Style Selector="TextBox.rename:focus">
                     <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
                 </Style>
-                <Style Selector="TreeViewItem.dropTarget /template/ Border#PART_LayoutRoot">
+                <Style Selector="views|FlatTreeViewItem.dropTarget /template/ ContentPresenter#PART_ContentPresenter">
                     <Setter Property="Background" Value="{DynamicResource ExplorerDropBackgroundBrush}" />
                 </Style>
 
-            </TreeView.Styles>
-            <TreeView.ItemTemplate>
-                <TreeDataTemplate DataType="{x:Type models:ProjectTreeNode}" ItemsSource="{Binding Children}">
+            </views:FlatTreeView.Styles>
+            <views:FlatTreeView.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:ProjectTreeNode}">
                     <StackPanel Classes.unloaded="{Binding IsUnloaded}" Orientation="Horizontal" Spacing="4">
                         <views:TwoToneIcon
                             Width="14"
@@ -142,7 +144,7 @@
                             <Classes.startup>
                                 <MultiBinding Converter="{x:Static views:PathConverters.Same}">
                                     <Binding Path="FullPath" />
-                                    <Binding Path="$parent[TreeView].((vm:ExplorerViewModel)DataContext).Run.StartupProjectPath" />
+                                    <Binding Path="$parent[views:FlatTreeView].((vm:ExplorerViewModel)DataContext).Run.StartupProjectPath" />
                                 </MultiBinding>
                             </Classes.startup>
                         </TextBlock>
@@ -162,13 +164,13 @@
                             IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static models:NodeKind.File}}"
                             Text="{Binding GitState, Converter={x:Static views:GitStateConverters.Letter}}" />
                     </StackPanel>
-                </TreeDataTemplate>
-            </TreeView.ItemTemplate>
+                </DataTemplate>
+            </views:FlatTreeView.ItemTemplate>
             <!--
                 Right-click menu (the standard ContextMenu template lays it out and lines up the shortcuts).
                 Its DataContext is an ExplorerNodeMenu for the clicked node, set when it opens (ExplorerView.axaml.cs).
             -->
-            <TreeView.ContextMenu>
+            <views:FlatTreeView.ContextMenu>
                 <ContextMenu
                     MinWidth="260"
                     x:DataType="vm:ExplorerNodeMenu"
@@ -379,11 +381,8 @@
                         Command="{Binding Explorer.Properties.ShowCommand}"
                         Header="Properties" />
                 </ContextMenu>
-            </TreeView.ContextMenu>
-            <TreeView.Resources>
-                <x:Double x:Key="TreeViewItemIndent">6</x:Double>
-            </TreeView.Resources>
-        </TreeView>
+            </views:FlatTreeView.ContextMenu>
+        </views:FlatTreeView>
 
         <!--
             The drag image: the dragged node's icon and name, following the pointer while a node is dragged inside the

@@ -18,15 +18,16 @@ public enum NodeKind { Directory, File, Solution, Project, Folder, Placeholder, 
 /// throwaway "Loading..." child so the expander arrow shows before anything has been
 /// fetched; Populate/PopulateAsync swaps it for the real content, once.
 /// </summary>
-public class ProjectTreeNode : INotifyPropertyChanged
+public class ProjectTreeNode : ITreeNode
 {
-    private static readonly ProjectTreeNode LoadingPlaceholder =
-        new("Loading...", string.Empty, NodeKind.Placeholder, null);
+    /// <summary>One per node (not shared): the explorer's flat list needs each row to be a different object.</summary>
+    private static ProjectTreeNode LoadingPlaceholder() => new("Loading...", string.Empty, NodeKind.Placeholder, null);
 
     public string Name { get; }
     public string FullPath { get; }
     public NodeKind Kind { get; }
     public ObservableCollection<ProjectTreeNode> Children { get; } = [];
+    System.Collections.IList ITreeNode.TreeChildren => Children;
 
     /// <summary>A solution's project that was unloaded (Unload Project): shown dimmed with no children, not evaluated.</summary>
     public bool IsUnloaded { get; private init; }
@@ -114,7 +115,7 @@ public class ProjectTreeNode : INotifyPropertyChanged
         _populator = populator;
 
         if (populator is not null)
-            Children.Add(LoadingPlaceholder);
+            Children.Add(LoadingPlaceholder());
     }
 
     /// <summary>Synchronous populate - fine for cheap populators (directories, the .sln parse).</summary>
@@ -133,7 +134,7 @@ public class ProjectTreeNode : INotifyPropertyChanged
         _populated = false;
         Children.Clear();
         if (_populator is not null)
-            Children.Add(LoadingPlaceholder);
+            Children.Add(LoadingPlaceholder());
     }
 
     /// <summary>

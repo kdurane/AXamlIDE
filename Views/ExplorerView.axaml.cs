@@ -36,7 +36,7 @@ public partial class ExplorerView : UserControl
     private ProjectTreeNode? _narrowSelectionTo;                 // a plain click on one of several selected rows: select just it on release
     private bool _treeDragging;                    // the tree's own drag is under way
     private bool _droppedHere;                     // the node being dragged was dropped in the tree (not in another app)
-    private TreeViewItem? _dropTarget;             // the row highlighted as the drop target
+    private FlatTreeViewItem? _dropTarget;             // the row highlighted as the drop target
     private static readonly Cursor MoveCursor = new(StandardCursorType.DragMove);
 
     // A slow second click on the name of the selected node renames it (as file managers do): a single click on it
@@ -48,8 +48,7 @@ public partial class ExplorerView : UserControl
     {
         InitializeComponent();
 
-        // TreeViewItem.Expanded bubbles, so one handler on the TreeView catches every node.
-        FileTree.AddHandler(TreeViewItem.ExpandedEvent, OnNodeExpanded, RoutingStrategies.Bubble);
+        FileTree.NodeExpanded += OnNodeExpanded;
         FileTree.AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         FileTree.AddHandler(DoubleTappedEvent, OnDoubleTapped, RoutingStrategies.Bubble, handledEventsToo: true);
         FileTree.AddHandler(KeyDownEvent, OnTreeKeyDown, RoutingStrategies.Bubble);
@@ -90,15 +89,15 @@ public partial class ExplorerView : UserControl
         // The row may not exist yet (folders just expanded): look once the tree has laid out.
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
-            if (ReferenceEquals(ViewModel?.Workspace.SelectedNode, node) && FileTree.TreeContainerFromItem(node) is Control row)
-                row.BringIntoView();
+            if (ReferenceEquals(ViewModel?.Workspace.SelectedNode, node))
+                FileTree.ScrollIntoView(node);
         }, Avalonia.Threading.DispatcherPriority.Loaded);
     }
 
-    // Children are loaded the first time a node is expanded.
-    private async void OnNodeExpanded(object? sender, RoutedEventArgs e)
+    // Children are loaded the first time a node is shown expanded.
+    private async void OnNodeExpanded(object? sender, ITreeNode expanded)
     {
-        if (e.Source is TreeViewItem { DataContext: ProjectTreeNode { NeedsPopulating: true } node })
+        if (expanded is ProjectTreeNode { NeedsPopulating: true } node)
             await node.PopulateAsync();
     }
 
@@ -107,17 +106,14 @@ public partial class ExplorerView : UserControl
         StopSlowClick();
         if (e.Source is Visual source && source.FindAncestorOfType<TextBox>(includeSelf: true) is not null)
             return;   // selecting a word in the rename box
-        var item = (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<TreeViewItem>().FirstOrDefault();
+        var item = ItemAt(e.Source);
         var node = item?.DataContext as ProjectTreeNode ?? FileTree.SelectedItem as ProjectTreeNode;
         if (node is not { Kind: NodeKind.File } || string.IsNullOrEmpty(node.FullPath))
             return;
 
         e.Handled = true;
         if (node.Children.Count > 0 && item is not null)
-        {
-            item.IsExpanded = true;
             node.IsExpanded = true;
-        }
 
         ViewModel?.OpenFileCommand.Execute(node);
     }
@@ -136,7 +132,7 @@ public partial class ExplorerView : UserControl
             _pressed = e;
             _dragNode = ItemAt(e.Source)?.DataContext as ProjectTreeNode;
             _narrowSelectionTo = null;
-            var selected = FileTree.SelectedItems.OfType<ProjectTreeNode>().ToList();
+            var selected = FileTree.SelectedItems?.OfType<ProjectTreeNode>().ToList() ?? [];
             var onSelection = _dragNode is not null && selected.Count > 1 && selected.Contains(_dragNode);
             _dragNodes = onSelection ? selected : _dragNode is null ? [] : [_dragNode];
             if (onSelection && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta)) == 0)
@@ -162,9 +158,10 @@ public partial class ExplorerView : UserControl
         if (!e.GetCurrentPoint(FileTree).Properties.IsRightButtonPressed)
             return;
 
-        var control = (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<TreeViewItem>().FirstOrDefault();
-        _menuNode = control?.DataContext as ProjectTreeNode;
-        control?.IsSelected = true;
+        _menuNode = ItemAt(e.Source)?.DataContext as ProjectTreeNode;
+        // As VS: a right-click inside the selection keeps it; on another row, that row alone is selected.
+        if (_menuNode is not null && FileTree.SelectedItems?.Contains(_menuNode) != true)
+            FileTree.SelectedItem = _menuNode;
     }
 
     private static bool IsOnName(object? source)
@@ -187,7 +184,7 @@ public partial class ExplorerView : UserControl
         }
         if (narrowTo is not null)
         {
-            FileTree.SelectedItems.Clear();
+            FileTree.SelectedItems?.Clear();
             FileTree.SelectedItem = narrowTo;
         }
         if (_slowClickNode is null)
@@ -219,9 +216,11 @@ public partial class ExplorerView : UserControl
     private void OnRenameStarted(ProjectTreeNode node)
         => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
-            if (!node.IsRenaming || FileTree.TreeContainerFromItem(node) is not TreeViewItem row)
+            if (!node.IsRenaming)
                 return;
-            row.BringIntoView();
+            FileTree.ScrollIntoView(node);
+            if (FileTree.ContainerFromItem(node) is not FlatTreeViewItem row)
+                return;
             var box = row.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(text => text.Classes.Contains("rename")
                 && ReferenceEquals(text.DataContext, node));
             if (box is null)
@@ -251,7 +250,7 @@ public partial class ExplorerView : UserControl
         if (e.Key is not (Key.Enter or Key.Escape))
             return;
         e.Handled = true;
-        var row = FileTree.TreeContainerFromItem(node) as TreeViewItem;
+        var row = FileTree.ContainerFromItem(node) as FlatTreeViewItem;
         if (e.Key == Key.Escape)
             vm.CancelRename(node);
         row?.Focus();
@@ -266,8 +265,8 @@ public partial class ExplorerView : UserControl
             await vm.CommitRenameAsync(node, box.Text ?? "");
     }
 
-    private static TreeViewItem? ItemAt(object? source)
-    => (source as Visual)?.GetSelfAndVisualAncestors().OfType<TreeViewItem>().FirstOrDefault();
+    private static FlatTreeViewItem? ItemAt(object? source)
+        => (source as Visual)?.GetSelfAndVisualAncestors().OfType<FlatTreeViewItem>().FirstOrDefault();
 
     private async void OnPointerMoved(object? sender, PointerEventArgs e)
     {
@@ -302,9 +301,9 @@ public partial class ExplorerView : UserControl
     /// The row under the pointer (<paramref name="hovered"/>, any row), and the row and node the dragged node would
     /// drop into, when it can be dropped there.
     /// </summary>
-    private (TreeViewItem? Row, ProjectTreeNode? Target) TreeDragTarget(PointerEventArgs e) => TreeDragTarget(e, out _);
+    private (FlatTreeViewItem? Row, ProjectTreeNode? Target) TreeDragTarget(PointerEventArgs e) => TreeDragTarget(e, out _);
 
-    private (TreeViewItem? Row, ProjectTreeNode? Target) TreeDragTarget(PointerEventArgs e, out TreeViewItem? hovered)
+    private (FlatTreeViewItem? Row, ProjectTreeNode? Target) TreeDragTarget(PointerEventArgs e, out FlatTreeViewItem? hovered)
     {
         hovered = null;
         if (TopLevel.GetTopLevel(this) is not { } top || _dragNodes is not { Count: > 0 } dragged || ViewModel is not { } vm)
@@ -318,15 +317,16 @@ public partial class ExplorerView : UserControl
     // A closed folder the drag rests on opens after a moment (VS Code), so a file can go deeper in one drag.
     private static readonly TimeSpan OpenFolderDelay = TimeSpan.FromMilliseconds(500);
     private Avalonia.Threading.DispatcherTimer? _openFolderTimer;
-    private TreeViewItem? _openFolderRow;
+    private ProjectTreeNode? _openFolderNode;
 
-    private void OpenFolderAfterAWhile(TreeViewItem? row)
+    private void OpenFolderAfterAWhile(FlatTreeViewItem? row)
     {
-        if (ReferenceEquals(row, _openFolderRow))
+        var node = row?.DataContext as ProjectTreeNode;
+        if (ReferenceEquals(node, _openFolderNode))
             return;   // still on the same row: its timer keeps running
         _openFolderTimer?.Stop();
-        _openFolderRow = row is { IsExpanded: false, DataContext: ProjectTreeNode { Children.Count: > 0 } } ? row : null;
-        if (_openFolderRow is null)
+        _openFolderNode = node is { IsExpanded: false, Children.Count: > 0 } ? node : null;
+        if (_openFolderNode is null)
             return;
         _openFolderTimer ??= new Avalonia.Threading.DispatcherTimer { Interval = OpenFolderDelay };
         _openFolderTimer.Tick -= OnOpenFolderTimer;
@@ -337,8 +337,8 @@ public partial class ExplorerView : UserControl
     private void OnOpenFolderTimer(object? sender, EventArgs e)
     {
         _openFolderTimer?.Stop();
-        if (_treeDragging && _openFolderRow is { } row)
-            row.IsExpanded = true;   // loads its children (OnNodeExpanded) the first time
+        if (_treeDragging && _openFolderNode is { } node)
+            node.IsExpanded = true;   // loads its children (OnNodeExpanded) the first time
     }
 
     // The closed hand and the row highlighted where it can go; the usual arrow and no highlight where it can't.
@@ -379,7 +379,7 @@ public partial class ExplorerView : UserControl
             return;
         _treeDragging = false;
         _openFolderTimer?.Stop();
-        _openFolderRow = null;
+        _openFolderNode = null;
         ShowDropTarget(null);
         FileTree.Cursor = null;
         DragGhost.IsVisible = false;
@@ -451,7 +451,7 @@ public partial class ExplorerView : UserControl
     }
 
     /// <summary>The node files are dropped on: the row under the pointer, or the workspace root below the last row.</summary>
-    private ProjectTreeNode? DropTargetNode(TreeViewItem? item)
+    private ProjectTreeNode? DropTargetNode(FlatTreeViewItem? item)
         => item?.DataContext as ProjectTreeNode ?? ViewModel?.Workspace.Roots.FirstOrDefault();
 
     private async void OnDrop(object? sender, DragEventArgs e)
@@ -476,7 +476,7 @@ public partial class ExplorerView : UserControl
         }
     }
 
-    private void ShowDropTarget(TreeViewItem? item)
+    private void ShowDropTarget(FlatTreeViewItem? item)
     {
         _dropTarget?.Classes.Remove("dropTarget");
         _dropTarget = item;
