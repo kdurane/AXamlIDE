@@ -31,6 +31,10 @@ public sealed partial class LanguageSessionService
 
     private async Task AttachXamlInputAsync(OpenDocument document)
     {
+        // Never in the middle of an edit: a document can open from inside one (a diff's first edit makes its text the
+        // file's own document, from Changing), and didOpen would then send the text from before that edit while the
+        // sync below, hooked too late for it, never sends the edit either. After the edit, didOpen has it.
+        await Task.Yield();
         var generation = _servers.Generation;
         var client = await _servers.GetClientAsync(LanguageIds.CSharp);
         if (client is null || generation != _servers.Generation

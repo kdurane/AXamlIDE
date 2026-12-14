@@ -167,6 +167,10 @@ public sealed partial class LanguageSessionService
 
     private async Task AttachAsync(OpenDocument document)
     {
+        // Never in the middle of an edit: a document can open from inside one (a diff's first edit makes its text the
+        // file's own document, from Changing), and didOpen would then send the text from before that edit while the
+        // sync below, hooked too late for it, never sends the edit either. After the edit, didOpen has it.
+        await Task.Yield();
         var generation = _servers.Generation;
         var client = await _servers.GetClientAsync(document.LanguageId);
         if (client is null || generation != _servers.Generation
@@ -207,8 +211,9 @@ public sealed partial class LanguageSessionService
         connection.Dispose();
     }
 
-    // The server has to have the latest text before it's told about the save.
-    private void OnDocumentSaving(OpenDocument document) => ConnectionFor(document)?.Sync.Flush();
+    // The server has to have the latest text before it's told about the save: the whole text, so anything that ever
+    // got it out of step with the editor is put right at the latest by saving.
+    private void OnDocumentSaving(OpenDocument document) => ConnectionFor(document)?.Sync.Flush(wholeText: true);
 
     private void OnDocumentSaved(OpenDocument document)
         => ConnectionFor(document)?.Client.DidSave(document.Uri, document.Document.Text);

@@ -47,6 +47,11 @@ public sealed partial class ProblemsViewModel : ObservableObject,
     private readonly List<ProblemItem> _all = [];
     private IReadOnlyList<BuildDiagnostic> _buildDiagnostics = [];
 
+    // When the last build's problems came in, and the text each open file had then: a build problem in a file that's
+    // been edited (or written) since is out of date, its line may not even be there any more (see BuildProblemIsStale).
+    private DateTime _buildFinishedAt;
+    private readonly Dictionary<OpenDocument, AvaloniaEdit.Document.ITextSourceVersion?> _textAtBuild = [];
+
     // The project that owns each file, found once per rebuild (the solution can change between rebuilds).
     private readonly Dictionary<string, string?> _projectOfFile = new(GitStatus.PathComparer);
 
@@ -112,6 +117,10 @@ public sealed partial class ProblemsViewModel : ObservableObject,
     public void Receive(BuildProblemsMessage message)
     {
         _buildDiagnostics = message.Diagnostics;
+        _buildFinishedAt = DateTime.UtcNow;
+        _textAtBuild.Clear();
+        foreach (var document in _documents.Documents)
+            _textAtBuild[document] = document.Document.Version;
         Rebuild();
     }
 
@@ -199,10 +208,30 @@ public sealed partial class ProblemsViewModel : ObservableObject,
             _messenger.Send(new NavigateToProblemMessage(match));
     }
 
+    /// <summary>
+    /// Whether the file has changed since the build: edited (an open file whose text isn't the text it had when the
+    /// build's problems came in) or written since (any other file, or one opened after the build).
+    /// </summary>
+    private bool BuildProblemIsStale(string path, OpenDocument? document)
+    {
+        if (document is not null && _textAtBuild.TryGetValue(document, out var atBuild))
+            return atBuild is null || document.Document.Version is not { } now || !atBuild.Equals(now);
+        try
+        {
+            return File.GetLastWriteTimeUtc(path) > _buildFinishedAt;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return false;
+        }
+    }
+
     private void Rebuild()
     {
         foreach (var closed in _previewErrors.Keys.Where(document => !_documents.Documents.Contains(document)).ToList())
             _previewErrors.Remove(closed);
+        foreach (var closed in _textAtBuild.Keys.Where(document => !_documents.Documents.Contains(document)).ToList())
+            _textAtBuild.Remove(closed);   // reopened, it's checked by the file's time instead
 
         _all.Clear();
         _projectOfFile.Clear();
@@ -237,9 +266,13 @@ public sealed partial class ProblemsViewModel : ObservableObject,
 
         // Build problems: the same thing is usually already listed by the language server (the compiler's message, at
         // the same line) for open files, and for every file with solution-wide analysis on, so those are left out.
+        // A file changed since the build has its build problems dropped, as in Visual Studio and Rider: the language
+        // server's list for it is the current one, and fixing an error takes it off the list without building again.
         foreach (var diagnostic in _buildDiagnostics)
         {
             var document = diagnostic.HasLocation ? open.GetValueOrDefault(diagnostic.Path) : null;
+            if (diagnostic.HasLocation && BuildProblemIsStale(diagnostic.Path, document))
+                continue;
             if (diagnostic.HasLocation
                 && _all.Any(problem => problem.Source == ProblemSource.IntelliSense
                                        && problem.Line == diagnostic.Line
