@@ -33,6 +33,10 @@ public class FlatTreeView : ListBox
     public FlatTreeView()
     {
         ItemsSource = _rows;
+        // Opening a folder above the selected row moves the selection's index, and a ListBox then scrolls to keep the
+        // selection in view: the folder ran off the top. A tree opens downwards and stays put (VS, VS Code). The
+        // arrow keys still scroll to the row they move to, and the explorer scrolls to what it selects itself.
+        AutoScrollToSelectedItem = false;
         _rows.Expanded += node => NodeExpanded?.Invoke(this, node);
         _rows.NodeChanged += OnNodeChanged;
         _rows.Collapsing += node =>
