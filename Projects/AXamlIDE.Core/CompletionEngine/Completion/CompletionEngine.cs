@@ -498,7 +498,20 @@ public class CompletionEngine
 
                             var cKind = CompletionKind.Namespace | CompletionKind.VS_XMLNS;
 
-                            if (state.AttributeValue.StartsWith("clr-namespace:"))
+                            // The metadata keys CLR namespaces as "clr-namespace:X;assembly=Y"; "using:X" names the
+                            // same namespace without the assembly, so it's offered each namespace once.
+                            if (state.AttributeValue.StartsWith("using:"))
+                            {
+                                var typed = state.AttributeValue["using:".Length..];
+                                completions.AddRange(
+                                    FilterNamespaces(v => v.StartsWith("clr-namespace:" + typed))
+                                        .Select(v => v.IndexOf(';') is var end and >= 0
+                                            ? v["clr-namespace:".Length..end]
+                                            : v["clr-namespace:".Length..])
+                                        .Distinct()
+                                        .Select(n => new Completion(n, "using:" + n, "using:" + n, cKind)));
+                            }
+                            else if (state.AttributeValue.StartsWith("clr-namespace:"))
                                 completions.AddRange(
                                     FilterNamespaces(v => v.StartsWith(state.AttributeValue))
                                         .Select(v => new Completion(v["clr-namespace:".Length..], v, v, cKind)));

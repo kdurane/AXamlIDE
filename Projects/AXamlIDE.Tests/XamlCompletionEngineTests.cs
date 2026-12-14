@@ -41,6 +41,16 @@ public class XamlCompletionEngineTests(AvaloniaMetadataFixture fixture) : IClass
     }
 
     [Fact]
+    public void Using_xmlns_offers_clr_namespaces()
+    {
+        var (items, replaces) = Complete("<Grid xmlns:c=\"using:Avalonia.Controls.Pri");
+
+        Assert.Contains("Avalonia.Controls.Primitives", items);
+        Assert.Single(items, i => i == "Avalonia.Controls.Primitives");   // once, though several assemblies add to it
+        Assert.Equal("using:Avalonia.Controls.Pri", replaces);
+    }
+
+    [Fact]
     public void Classes_is_offered_as_an_attribute()
         => Assert.Contains("Classes", Complete("<Button Cl").Items);
 
