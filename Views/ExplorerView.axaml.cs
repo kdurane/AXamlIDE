@@ -49,6 +49,7 @@ public partial class ExplorerView : UserControl
         InitializeComponent();
 
         FileTree.NodeExpanded += OnNodeExpanded;
+        FileTree.ExpandsOnDoubleClick = node => node is not ProjectTreeNode { Kind: NodeKind.File };   // a file opens, its nested files stay as they are
         FileTree.AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         FileTree.AddHandler(DoubleTappedEvent, OnDoubleTapped, RoutingStrategies.Bubble, handledEventsToo: true);
         FileTree.AddHandler(KeyDownEvent, OnTreeKeyDown, RoutingStrategies.Bubble);
@@ -112,9 +113,6 @@ public partial class ExplorerView : UserControl
             return;
 
         e.Handled = true;
-        if (node.Children.Count > 0 && item is not null)
-            node.IsExpanded = true;
-
         ViewModel?.OpenFileCommand.Execute(node);
     }
 
@@ -272,6 +270,12 @@ public partial class ExplorerView : UserControl
     {
         if (_treeDragging)
         {
+            if (!e.GetCurrentPoint(FileTree).Properties.IsLeftButtonPressed)
+            {
+                EndTreeDrag();   // let go somewhere the tree missed the release
+                e.Pointer.Capture(null);
+                return;
+            }
             if (_dragNodes.Count > 0 && _pressed is { } pressed && IsOutsideWindow(e))
             {
                 // Off the window: carry on as a system drag, so another app can take the files.
@@ -286,6 +290,14 @@ public partial class ExplorerView : UserControl
 
         if (_dragStart is not { } start || _dragNode is null)
             return;
+        if (!e.GetCurrentPoint(FileTree).Properties.IsLeftButtonPressed)
+        {
+            // The press was let go where the tree didn't see it: a dialog opened in between (renaming a file asks
+            // about its class when the click away commits the rename). Not a drag.
+            _dragStart = null;
+            _narrowSelectionTo = null;
+            return;
+        }
         var moved = e.GetPosition(FileTree) - start.GetPosition(FileTree);
         if (Math.Abs(moved.X) < 4 && Math.Abs(moved.Y) < 4)
             return;   // still a click

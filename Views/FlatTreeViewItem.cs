@@ -125,6 +125,8 @@ public class FlatTreeViewItem : ListBoxItem
     {
         if (!HasChildren || e.Handled || (e.Source as Visual)?.FindAncestorOfType<ToggleButton>(includeSelf: true) is not null)
             return;
+        if (DataContext is ITreeNode node && this.FindAncestorOfType<FlatTreeView>()?.ExpandsOnDoubleClick is { } expands && !expands(node))
+            return;
         IsExpanded = !IsExpanded;
         e.Handled = true;
     }

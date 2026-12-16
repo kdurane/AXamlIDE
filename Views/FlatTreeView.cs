@@ -62,6 +62,12 @@ public class FlatTreeView : ListBox
         set => SetValue(IndentProperty, value);
     }
 
+    /// <summary>
+    /// Which nodes a double click on the row opens or closes (null: every node with children). The explorer leaves
+    /// files out: a double click opens the file, even one with files nested under it (VS).
+    /// </summary>
+    public Func<ITreeNode, bool>? ExpandsOnDoubleClick { get; set; }
+
     /// <summary>A node is showing expanded (opened, or shown already open): load its children if they aren't yet.</summary>
     public event EventHandler<ITreeNode>? NodeExpanded;
 
