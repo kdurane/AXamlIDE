@@ -12,7 +12,7 @@ namespace AXamlIDE.Editor.Highlighting;
 /// entity.name.type.class, a parameter like variable.parameter. A kind of name the theme has no colour for gets its
 /// plain text colour, as in VS Code.
 ///
-/// Only names are coloured. Keywords, strings, comments, numbers and punctuation are left to TextMate, which already
+/// Only names (and directive text, see below) are coloured. Keywords, strings, comments, numbers and punctuation are left to TextMate, which already
 /// gets them right (and the theme's rules for them were written against TextMate's scopes).
 /// </summary>
 public sealed class SemanticTokenColors
@@ -72,6 +72,10 @@ public sealed class SemanticTokenColors
             else if (plainText is not null)
                 _brushes[type] = plainText;
 
+        // A #region's name (and other directive text). The C# grammar scopes it as a string, so it came out string
+        // coloured; Visual Studio and Rider show it as plain text.
+        if (plainText is not null)
+            _brushes["preprocessorText"] = plainText;
     }
 
     /// <summary>The colour for a token type (the server's name for it), or null to leave it as TextMate coloured it.</summary>
