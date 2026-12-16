@@ -43,6 +43,10 @@ public sealed class PreviewSource
         Elements = XamlElementSpans.Read(original) ?? [];
     }
 
+    /// <summary>The document as the preview is sent it: in the chosen theme, and an icon dictionary with its gallery.</summary>
+    public static PreviewSource For(string original, string theme)
+        => new(original, [.. PreviewThemeVariant.Edits(original, theme), .. PreviewResourceGallery.Edits(original, theme)]);
+
     /// <summary>The document's text when it was sent.</summary>
     public string Original { get; }
 

@@ -57,7 +57,7 @@ public sealed partial class IdeMcpServer
             pointer = new McpPreviewRenderer.Pointer(action, x, y);
         }
 
-        var result = await _renderer.RenderAsync(path, PreviewThemeVariant.Apply(text, theme), scale, maxSize, pointer, ct);
+        var result = await _renderer.RenderAsync(path, PreviewSource.For(text, theme).Text, scale, maxSize, pointer, ct);
         if (result.Error is { } error)
         {
             var where = error.Line is { } line ? $" (line {line}{(error.Column is { } column ? $", column {column}" : "")})" : "";

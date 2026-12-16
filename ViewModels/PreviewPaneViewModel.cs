@@ -225,7 +225,7 @@ public sealed partial class PreviewPaneViewModel : ObservableObject, IDisposable
 
             var text = Document.Document.Text;
             var textVersion = Document.Document.Version;
-            var source = new PreviewSource(text, PreviewThemeVariant.Edits(text, SelectedTheme));
+            var source = PreviewSource.For(text, SelectedTheme);
             var xaml = source.Text;
             if (_process.IsReady && xaml == _sentXaml && _target?.IsCurrent == true)
                 return;   // the host already shows this text, from the current build
