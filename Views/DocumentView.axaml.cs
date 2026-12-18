@@ -2,6 +2,7 @@
 using Avalonia.Controls;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Editor;
+using AXamlIDE.Services.Lsp;
 using AXamlIDE.ViewModels;
 
 namespace AXamlIDE.Views;
@@ -15,7 +16,7 @@ namespace AXamlIDE.Views;
 /// and it follows the selected tab: only the selected tab's drop-down is connected to it (DockViewCache calls
 /// <see cref="Connect"/> / <see cref="Disconnect"/>). Controls are never moved between tabs, because a tab can
 /// be in another window and Avalonia doesn't allow a control to change window while its layout is pending.
-/// The bar above the editor only takes space when it has something to show.
+/// The bar above the editor is there for C# and AXAML tabs, whatever the outline is doing.
 /// </summary>
 public partial class DocumentView : UserControl
 {
@@ -42,6 +43,14 @@ public partial class DocumentView : UserControl
 
         PreviewHost.Content = preview;
 
+        if (tab.Document.LanguageId == LanguageIds.CSharp)
+        {
+            // A local null DataContext until Connect: an inherited DocumentDockable would make its compiled
+            // OutlineViewModel bindings throw an InvalidCastException.
+            _outline = new OutlineView { DataContext = null };
+            OutlineHost.Content = _outline;
+        }
+
         tab.PropertyChanged += OnTabPropertyChanged;
         ApplyLayout();
         UpdateBarVisibility();
@@ -50,28 +59,13 @@ public partial class DocumentView : UserControl
     public EditorPaneView Editor { get; } = null!;
 
     /// <summary>This tab is selected: connect its outline drop-down to the shared outline.</summary>
-    public void Connect(OutlineViewModel outline)
-    {
-        if (_outline is null)
-        {
-            // DataContext before it's attached: otherwise it inherits the tab's DocumentDockable for a moment and
-            // its compiled OutlineViewModel bindings throw an InvalidCastException.
-            _outline = new OutlineView { DataContext = outline };
-            _outline.PropertyChanged += OnOutlinePropertyChanged;
-            OutlineHost.Content = _outline;
-        }
-        _outline.DataContext = outline;
-        OutlineHost.IsVisible = true;
-        UpdateBarVisibility();
-    }
+    public void Connect(OutlineViewModel outline) => _outline?.DataContext = outline;
 
-    /// <summary>Another tab is selected: disconnect the outline drop-down (so it stops following the selected tab).</summary>
-    public void Disconnect()
-    {
-        OutlineHost.IsVisible = false;   // a disconnected drop-down would show empty
-        _outline?.DataContext = null;
-        UpdateBarVisibility();
-    }
+    /// <summary>
+    /// Another tab is selected: disconnect the outline drop-down (so it stops following the selected tab). It stays
+    /// on screen, empty: hiding it moved the editor under the mouse when clicking between tabs in two windows.
+    /// </summary>
+    public void Disconnect() => _outline?.DataContext = null;
 
     public void Shutdown()
     {
@@ -80,15 +74,9 @@ public partial class DocumentView : UserControl
         Editor.Shutdown();
     }
 
-    private void OnOutlinePropertyChanged(object? sender, Avalonia.AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == IsVisibleProperty)
-            UpdateBarVisibility();
-    }
-
-    // The outline view is visible only while it has items (C# files), so the bar shows for those and for AXAML.
-    private void UpdateBarVisibility()
-        => DocumentBar.IsVisible = _tab.IsPreviewable || _outline is { DataContext: not null, IsVisible: true };
+    // C# tabs always have the outline drop-down and AXAML tabs the preview buttons; other files get no bar.
+    // Never tied to the outline's state, so the editor doesn't jump on a tab switch.
+    private void UpdateBarVisibility() => DocumentBar.IsVisible = _tab.IsPreviewable || _outline is not null;
 
     private void OnTabPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

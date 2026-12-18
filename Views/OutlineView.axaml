@@ -10,10 +10,9 @@
     d:DesignWidth="300"
     x:DataType="vm:OutlineViewModel"
     Design.DataContext="{x:Static design:DesignData.Outline}"
-    IsVisible="{Binding IsVisible}"
     mc:Ignorable="d">
 
-    <!--  Types and members of the selected tab. One instance, moved into the selected tab's bar by DockViewCache.  -->
+    <!--  Types and members of the selected tab. Each C# tab has one; only the selected tab's is connected (DockViewCache).  -->
     <ComboBox
         Name="Combo"
         Height="22"

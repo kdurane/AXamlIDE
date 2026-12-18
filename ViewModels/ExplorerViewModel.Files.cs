@@ -515,15 +515,23 @@ public sealed partial class ExplorerViewModel
         Status($"'{node.Name}' was moved out of the workspace.");
     }
 
-    /// <summary>Move to the trash after asking; if there's no trash here, offer to delete permanently.</summary>
+    /// <summary>
+    /// Move to the trash after asking; if there's no trash here, offer to delete permanently. A file's nested files
+    /// (an .axaml's code-behind) go with it, as in Visual Studio, and the question names them.
+    /// </summary>
     [RelayCommand]
     private async Task Delete(ProjectTreeNode? node)
     {
         if (!CanChange(node))
             return;
-        var open = DocumentsUnder(node!.FullPath);
+        var isFolder = Directory.Exists(node!.FullPath);
+        List<string> nested = isFolder ? [] : NestedFiles(node);
+        List<string> paths = [node.FullPath, .. nested];
+        var open = paths.SelectMany(DocumentsUnder).Distinct().ToList();
         var unsaved = open.Any(document => document.IsDirty);
-        var what = Directory.Exists(node.FullPath) ? $"the folder '{node.Name}' and everything in it" : $"'{node.Name}'";
+        var what = isFolder ? $"the folder '{node.Name}' and everything in it"
+            : nested.Count == 0 ? $"'{node.Name}'"
+            : $"'{node.Name}' and {string.Join(", ", nested.Select(path => $"'{Path.GetFileName(path)}'"))} nested under it";
         if (!await _dialogs.ConfirmAsync("Delete",
                 $"Move {what} to the trash?" + (unsaved ? " It has unsaved changes, which will be lost." : ""), "Delete"))
             return;
@@ -531,24 +539,45 @@ public sealed partial class ExplorerViewModel
         foreach (var document in open)
             _openDocuments.Close(document, force: true);
 
-        try
+        var permanently = false;
+        foreach (var path in paths)
         {
-            if (!await Task.Run(() => FileOperations.TryMoveToTrash(node.FullPath)))
+            try
             {
-                if (!await _dialogs.ConfirmAsync("Delete Permanently",
-                        $"There's no trash available here. Delete {what} permanently? This can't be undone.", "Delete Permanently"))
-                    return;
-                await Task.Run(() => FileOperations.DeletePermanently(node.FullPath));
+                if (permanently || !await Task.Run(() => FileOperations.TryMoveToTrash(path)))
+                {
+                    if (!permanently && !await _dialogs.ConfirmAsync("Delete Permanently",
+                            $"There's no trash available here. Delete {what} permanently? This can't be undone.", "Delete Permanently"))
+                        break;
+                    permanently = true;
+                    await Task.Run(() => FileOperations.DeletePermanently(path));
+                }
             }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Status($"Couldn't delete '{node.Name}': {ex.Message}");
-        }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Status($"Couldn't delete '{Path.GetFileName(path)}': {ex.Message}");
+            }
 
-        if (!File.Exists(node.FullPath) && !Directory.Exists(node.FullPath))
-            await UpdateProjectPathsAsync(node.FullPath, null);
+            if (!File.Exists(path) && !Directory.Exists(path))
+                await UpdateProjectPathsAsync(path, null);
+        }
         await ReloadAsync(node);
+    }
+
+    /// <summary>
+    /// The files shown nested under a file in the tree (an .axaml's code-behind), plus its code-behind by name in case
+    /// the tree doesn't nest it.
+    /// </summary>
+    private static List<string> NestedFiles(ProjectTreeNode node)
+    {
+        var nested = node.Children
+            .Where(child => child.Kind == NodeKind.File && File.Exists(child.FullPath))
+            .Select(child => child.FullPath)
+            .ToList();
+        if (FileOperations.CodeBehindOf(node.FullPath) is { } codeBehind
+            && !nested.Contains(codeBehind, StringComparer.OrdinalIgnoreCase))
+            nested.Add(codeBehind);
+        return nested;
     }
 
     // ------------------------------------------------------------- helpers
