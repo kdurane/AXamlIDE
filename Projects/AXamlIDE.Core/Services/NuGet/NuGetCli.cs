@@ -143,6 +143,30 @@ public static partial class NuGetCli
         }
     }
 
+    /// <summary>
+    /// The errors in <c>dotnet restore</c>'s output, without the project path in front and behind:
+    /// "/x/App.csproj : error NU1605: Detected package downgrade... [/x/App.csproj]" gives
+    /// "NU1605: Detected package downgrade...". Each once (restore repeats them in its summary).
+    /// </summary>
+    public static IReadOnlyList<string> RestoreErrors(string output)
+    {
+        var errors = new List<string>();
+        foreach (var rawLine in output.Replace("\r", "").Split('\n'))
+        {
+            var line = rawLine.Trim();
+            var marker = line.IndexOf(": error ", StringComparison.Ordinal);
+            if (marker < 0)
+                continue;
+            var text = line[(marker + ": error ".Length)..].Trim();
+            if (text.EndsWith(']') && text.LastIndexOf(" [", StringComparison.Ordinal) is var open and > 0)
+                text = text[..open].TrimEnd();
+            text = text.Replace("Warning As Error: ", "");
+            if (text.Length > 0 && !errors.Contains(text))
+                errors.Add(text);
+        }
+        return errors;
+    }
+
     private static string? FirstLine(string text)
         => text.Split('\n').Select(line => line.Trim()).FirstOrDefault(line => line.Length > 0);
 

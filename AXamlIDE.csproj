@@ -204,10 +204,8 @@
         <PackageReference Include="Iciclecreek.Avalonia.Terminal" Version="4.2.1" />
         <PackageReference Include="Markdig" Version="1.6.0" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
-        <PackageReference Include="TextMateSharp" Version="3.0.1" />
         <PackageReference Include="Xaml.Behaviors.Avalonia" Version="12.2.0" />
         <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.152.0" />
-        <PackageReference Include="TextMateSharp.Grammars" Version="3.0.1" />
         <PackageReference Include="ClosedXML" Version="0.105.1" />
     </ItemGroup>
 

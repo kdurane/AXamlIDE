@@ -96,6 +96,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
         SearchEverywhere = searchEverywhere;
         searchEverywhere.FindInFiles = FindInFiles;
         searchEverywhere.OpenSettingsAt = (page, option) => _dialogs.ShowSettingsAsync(page, option).Forget();
+        explorer.Converter.OpenWorkspace = OpenWorkspaceAsync;   // Convert to .slnx reopens the solution from the new file
         Problems = problems;
         Run = run;
         Terminal = terminal;

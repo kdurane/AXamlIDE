@@ -90,6 +90,20 @@ public sealed class RecentWorkspaces(string? storePath = null)
     public static IReadOnlyList<RecentWorkspace> Removed(IReadOnlyList<RecentWorkspace> items, string path)
         => [.. items.Where(item => !SamePath(item.Path, path))];
 
+    /// <summary>The workspace's file was renamed (a .sln converted to .slnx): the entry follows, keeping its pin and place.</summary>
+    public static IReadOnlyList<RecentWorkspace> Renamed(IReadOnlyList<RecentWorkspace> items, string oldPath, string newPath)
+    {
+        var full = Path.GetFullPath(newPath);
+        var newEntry = items.FirstOrDefault(item => SamePath(item.Path, full));
+        return [.. items.Where(item => !SamePath(item.Path, full))
+            .Select(item => !SamePath(item.Path, oldPath) ? item : item with
+            {
+                Path = full,
+                Pinned = item.Pinned || newEntry?.Pinned == true,
+                LastOpened = newEntry is not null && newEntry.LastOpened > item.LastOpened ? newEntry.LastOpened : item.LastOpened
+            })];
+    }
+
     public static IReadOnlyList<RecentWorkspace> PinToggled(IReadOnlyList<RecentWorkspace> items, string path)
         => [.. items.Select(item => SamePath(item.Path, path) ? item with { Pinned = !item.Pinned } : item)];
 

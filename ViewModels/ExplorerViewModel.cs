@@ -40,6 +40,7 @@ public sealed partial class ExplorerViewModel
         GitViewModel git,
         PropertiesViewModel properties,
         NuGetManager nuget,
+        SolutionConverter converter,
         PublishManager publish,
         TerminalViewModel terminal,
         IDocumentHost documents,
@@ -57,6 +58,7 @@ public sealed partial class ExplorerViewModel
         Git = git;
         Properties = properties;
         NuGet = nuget;
+        Converter = converter;
         Publish = publish;
         _terminal = terminal;
         _documents = documents;
@@ -91,6 +93,9 @@ public sealed partial class ExplorerViewModel
 
     /// <summary>Right-click a project > Manage NuGet Packages...</summary>
     public NuGetManager NuGet { get; }
+
+    /// <summary>Right-click the solution > Convert to .slnx (also on the File menu).</summary>
+    public SolutionConverter Converter { get; }
 
     /// <summary>Right-click a project > Publish...</summary>
     public PublishManager Publish { get; }

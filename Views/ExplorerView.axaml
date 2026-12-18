@@ -224,6 +224,14 @@
                         Header="Open Solution File"
                         IsVisible="{Binding IsSolutionNode}" />
                     <MenuItem
+                        Command="{Binding Explorer.NuGet.ManageSolutionPackagesCommand}"
+                        Header="Manage NuGet Packages for Solution..."
+                        IsVisible="{Binding IsSolutionNode}" />
+                    <MenuItem
+                        Command="{Binding Explorer.Converter.ConvertCommand}"
+                        Header="Convert to .slnx..."
+                        IsVisible="{Binding CanConvertToSlnx}" />
+                    <MenuItem
                         Command="{Binding Explorer.ReloadProjectCommand}"
                         CommandParameter="{Binding Node}"
                         Header="Reload Project"

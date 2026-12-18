@@ -16,10 +16,11 @@ namespace AXamlIDE.Services.NuGet;
 public sealed class NuGetFeed(HttpClient http, NuGetSource source)
 {
     private Task<ServiceIndex>? _index;
+    private Task<NuGetVulnerabilityIndex>? _vulnerabilities;
 
     public NuGetSource Source => source;
 
-    private sealed record ServiceIndex(string? Search, string? PackageBase, string? Registrations);
+    private sealed record ServiceIndex(string? Search, string? PackageBase, string? Registrations, string? Vulnerabilities);
 
     /// <summary>Search the feed (Browse). An empty query lists the most popular packages, as nuget.org does.</summary>
     public async Task<IReadOnlyList<NuGetSearchResult>> SearchAsync(string query, bool includePrerelease, int skip, int take, CancellationToken ct)
@@ -131,7 +132,9 @@ public sealed class NuGetFeed(HttpClient http, NuGetSource source)
         }
 
         var vulnerabilities = entry.TryGetProperty("vulnerabilities", out var vulns) && vulns.ValueKind == JsonValueKind.Array
-            ? vulns.EnumerateArray().Select(v => $"{SeverityName(Str(v, "severity"))}: {Str(v, "advisoryUrl")}").ToList()
+            ? vulns.EnumerateArray()
+                .Select(v => new NuGetVulnerability(int.TryParse(Str(v, "severity"), out var severity) ? severity : -1, Str(v, "advisoryUrl") ?? ""))
+                .ToList()
             : [];
 
         return new NuGetPackageDetails(
@@ -154,10 +157,35 @@ public sealed class NuGetFeed(HttpClient http, NuGetSource source)
             LocalIconPath: null);
     }
 
-    private static string SeverityName(string? severity) => severity switch
+    /// <summary>
+    /// The feed's known vulnerabilities (its VulnerabilityInfo resource: a base page and an update page), or empty
+    /// when the feed doesn't publish them. nuget.org's base page is about 1 MB, so it's read once a session.
+    /// </summary>
+    public Task<NuGetVulnerabilityIndex> GetVulnerabilitiesAsync(CancellationToken ct)
     {
-        "0" => "Low", "1" => "Moderate", "2" => "High", "3" => "Critical", _ => "Vulnerability"
-    };
+        if (_vulnerabilities is { IsFaulted: true } or { IsCanceled: true })
+            _vulnerabilities = null;   // offline or cancelled last time: ask again
+        return _vulnerabilities ??= LoadVulnerabilitiesAsync(ct);
+    }
+
+    private async Task<NuGetVulnerabilityIndex> LoadVulnerabilitiesAsync(CancellationToken ct)
+    {
+        var index = await IndexAsync(ct);
+        if (index.Vulnerabilities is null)
+            return NuGetVulnerabilityIndex.Empty;
+
+        using var pages = await GetJsonAsync(index.Vulnerabilities, ct);
+        if (pages is null || pages.RootElement.ValueKind != JsonValueKind.Array)
+            return NuGetVulnerabilityIndex.Empty;
+
+        var urls = pages.RootElement.EnumerateArray().Select(page => Str(page, "@id")).OfType<string>().ToList();
+        var parsed = await Task.WhenAll(urls.Select(async url =>
+        {
+            using var page = await GetJsonAsync(url, ct);
+            return page is null ? NuGetVulnerabilityIndex.Empty : NuGetVulnerabilityIndex.Parse(page.RootElement);
+        }));
+        return NuGetVulnerabilityIndex.Merge(parsed);
+    }
 
     // ---------------------------------------------------------------- plumbing
 
@@ -174,7 +202,7 @@ public sealed class NuGetFeed(HttpClient http, NuGetSource source)
         if (json is null || !json.RootElement.TryGetProperty("resources", out var resources))
         {
             _index = null;   // try again next time
-            return new ServiceIndex(null, null, null);
+            return new ServiceIndex(null, null, null, null);
         }
 
         string? Find(params string[] types)
@@ -191,7 +219,8 @@ public sealed class NuGetFeed(HttpClient http, NuGetSource source)
         return new ServiceIndex(
             Find("SearchQueryService/3.5.0", "SearchQueryService/3.0.0-rc", "SearchQueryService"),
             Slash(Find("PackageBaseAddress/3.0.0")),
-            Slash(Find("RegistrationsBaseUrl/3.6.0", "RegistrationsBaseUrl/3.4.0", "RegistrationsBaseUrl/3.0.0-rc", "RegistrationsBaseUrl")));
+            Slash(Find("RegistrationsBaseUrl/3.6.0", "RegistrationsBaseUrl/3.4.0", "RegistrationsBaseUrl/3.0.0-rc", "RegistrationsBaseUrl")),
+            Find("VulnerabilityInfo/6.7.0"));
     }
 
     /// <summary>GET and parse; null for 404 (not on this feed). Other failures throw (the caller shows them).</summary>

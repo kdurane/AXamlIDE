@@ -55,7 +55,7 @@ public sealed record NuGetPackageDetails(
     IReadOnlyList<string> Tags,
     IReadOnlyList<NuGetDependencyGroup> DependencyGroups,
     string? DeprecationMessage,
-    IReadOnlyList<string> Vulnerabilities,
+    IReadOnlyList<NuGetVulnerability> Vulnerabilities,
     string? IconUrl,
     string? LocalIconPath);
 

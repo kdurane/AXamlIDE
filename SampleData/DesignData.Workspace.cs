@@ -244,6 +244,10 @@ public static partial class DesignData
         nuget.Packages.Add(Package("Avalonia", "12.1.6", "12.1.6", "A cross-platform UI framework for .NET.", 41_000_000));
         nuget.Packages.Add(Package("Avalonia.Desktop", "12.1.4", "12.1.6", "Desktop platform support for Avalonia.", 30_000_000));
         nuget.Packages.Add(Package("CommunityToolkit.Mvvm", "8.4.0", "8.4.0", "Fast and modular MVVM library.", 25_000_000));
+        var vulnerable = Package("System.Text.Json", "8.0.4", "10.0.1", "High-performance JSON APIs for .NET.", 2_000_000_000);
+        vulnerable.Vulnerabilities = [new NuGetVulnerability(2, "https://github.com/advisories/GHSA-8g4q-xg66-9fp4")];
+        nuget.Packages.Add(vulnerable);
+        nuget.VulnerableCount = 1;
         nuget.SelectedPackage = nuget.Packages[1];
         return nuget;
     });

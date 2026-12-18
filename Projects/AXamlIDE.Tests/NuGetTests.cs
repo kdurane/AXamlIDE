@@ -101,6 +101,23 @@ public sealed class NuGetCliTests
     }
 
     [Fact]
+    public void Reads_restore_errors_without_the_project_paths_and_only_once()
+    {
+        const string output = """
+              Determining projects to restore...
+            /src/App/App.csproj : error NU1605: Warning As Error: Detected package downgrade: TextMateSharp from 3.0.2 to 3.0.1. Reference the package directly from the project to select a different version.  [/src/App.sln]
+            /src/App/App.csproj : error NU1605:  App -> Editor -> TextMateSharp (>= 3.0.2) [/src/App.sln]
+              Failed to restore /src/App/App.csproj (in 120 ms).
+            /src/App/App.csproj : error NU1605: Warning As Error: Detected package downgrade: TextMateSharp from 3.0.2 to 3.0.1. Reference the package directly from the project to select a different version.  [/src/App.sln]
+            """;
+        Assert.Equal(
+        [
+            "NU1605: Detected package downgrade: TextMateSharp from 3.0.2 to 3.0.1. Reference the package directly from the project to select a different version.",
+            "NU1605:  App -> Editor -> TextMateSharp (>= 3.0.2)"
+        ], NuGetCli.RestoreErrors(output));
+    }
+
+    [Fact]
     public void Reports_a_project_that_isnt_restored()
     {
         const string output = """
@@ -205,5 +222,57 @@ public sealed class NuGetLocalPackagesTests
     {
         using var workspace = new TempWorkspace();
         Assert.Null(new NuGetLocalPackages(workspace.Root).TryGetDetails("Nope", "1.0.0"));
+    }
+}
+
+public sealed class NuGetVulnerabilityTests
+{
+    [Theory]
+    [InlineData("(, 4.3.1)", "4.3.0", true)]
+    [InlineData("(, 4.3.1)", "4.3.1", false)]
+    [InlineData("[2.1.0, 2.1.13)", "2.1.0", true)]
+    [InlineData("[2.1.0, 2.1.13)", "2.0.9", false)]
+    [InlineData("(1.0, 2.0]", "1.0", false)]
+    [InlineData("(1.0, 2.0]", "2.0", true)]
+    [InlineData("(1.0,)", "99.0", true)]
+    [InlineData("[1.5]", "1.5.0", true)]
+    [InlineData("[1.5]", "1.5.1", false)]
+    [InlineData("1.5", "1.4", false)]                     // a bare version is a floor
+    [InlineData("1.5", "3.0", true)]
+    [InlineData("(, 8.0.5)", "8.0.5-preview.1", true)]    // a prerelease is below its release
+    public void Version_ranges_contain_the_right_versions(string range, string version, bool contains)
+        => Assert.Equal(contains, NuGetVersionRange.TryParse(range)!.Contains(NuGetVersion.TryParse(version)!));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("[1.0")]
+    [InlineData("(1.0)")]
+    [InlineData("[1.0, 2.0, 3.0]")]
+    [InlineData("[x, 2.0)")]
+    public void Rejects_what_isnt_a_range(string text) => Assert.Null(NuGetVersionRange.TryParse(text));
+
+    [Fact]
+    public void Finds_a_versions_advisories_worst_first_from_merged_pages()
+    {
+        using var basePage = JsonDocument.Parse("""
+            {
+              "system.text.json": [
+                { "url": "https://example.org/moderate", "severity": 1, "versions": "(, 8.0.4)" },
+                { "url": "https://example.org/high", "severity": 2, "versions": "[8.0.0, 8.0.5)" }
+              ],
+              "broken": [ { "url": "https://example.org/x", "severity": 3, "versions": "not a range" } ]
+            }
+            """);
+        using var updatePage = JsonDocument.Parse("""
+            { "newtonsoft.json": [ { "url": "https://example.org/critical", "severity": 3, "versions": "(, 13.0.1)" } ] }
+            """);
+        var index = NuGetVulnerabilityIndex.Merge([NuGetVulnerabilityIndex.Parse(basePage.RootElement), NuGetVulnerabilityIndex.Parse(updatePage.RootElement)]);
+
+        Assert.Equal(["High", "Moderate"], index.Find("System.Text.Json", "8.0.3").Select(v => v.SeverityName));
+        Assert.Equal(["High"], index.Find("System.Text.Json", "8.0.4").Select(v => v.SeverityName));
+        Assert.Empty(index.Find("System.Text.Json", "8.0.5"));
+        Assert.True(index.Find("Newtonsoft.Json", "12.0.3") is [{ IsSevere: true, AdvisoryUrl: "https://example.org/critical" }]);
+        Assert.Empty(index.Find("Broken", "1.0"));
+        Assert.Empty(index.Find("Unknown.Package", "1.0"));
     }
 }

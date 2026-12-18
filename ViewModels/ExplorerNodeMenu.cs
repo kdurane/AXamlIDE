@@ -46,6 +46,7 @@ public sealed class ExplorerNodeMenu
         ShowGit = CanShowDiff || CanStage || CanUnstage || CanUndo || CanIgnore || CanUnignore;
         IsProjectNode = node.Kind == NodeKind.Project && HasPath;
         IsSolutionNode = node.Kind == NodeKind.Solution && HasPath && FileKinds.IsSolution(node.FullPath);
+        CanConvertToSlnx = IsSolutionNode && Path.GetExtension(node.FullPath).Equals(".sln", StringComparison.OrdinalIgnoreCase);
         CanRemove = explorer.Workspace.IsSolutionProject(node);
         CanUnload = !IsUnloaded && CanRemove;
         // Open Containing Folder / Open in Terminal: anything on disk (a virtual solution folder has no path).
@@ -55,6 +56,9 @@ public sealed class ExplorerNodeMenu
 
     /// <summary>The node is a real file or folder: Open Containing Folder and Open in Terminal apply.</summary>
     public bool CanOpenFolder { get; }
+
+    /// <summary>The solution is a .sln: Convert to .slnx applies.</summary>
+    public bool CanConvertToSlnx { get; }
 
     public ProjectTreeNode Node { get; }
     public ExplorerViewModel Explorer { get; }

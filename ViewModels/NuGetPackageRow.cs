@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using AXamlIDE.Services.NuGet;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -44,6 +45,41 @@ public sealed partial class NuGetPackageRow(string id) : ObservableObject
 
     public bool IsInstalled => InstalledVersion is not null;
 
+    /// <summary>
+    /// "3.0.1, 3.0.2" when the solution's projects have different versions (InstalledVersion is then the lowest);
+    /// null otherwise.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMixed), nameof(VersionText))]
+    public partial string? InstalledVersions { get; set; }
+
+    /// <summary>The projects have different versions: the list tags it "multiple versions" (Consolidate).</summary>
+    public bool IsMixed => InstalledVersions is not null;
+
+    /// <summary>
+    /// Known vulnerabilities of the version the row is about (the installed one, else the newest), worst first,
+    /// as Visual Studio flags them in its list.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsVulnerable), nameof(IsSeverelyVulnerable), nameof(VulnerableLabel), nameof(VulnerabilityTip))]
+    public partial IReadOnlyList<NuGetVulnerability> Vulnerabilities { get; set; } = [];
+
+    public bool IsVulnerable => Vulnerabilities.Count > 0;
+
+    /// <summary>The worst is high or critical: the flag is in the error colour rather than the warning one.</summary>
+    public bool IsSeverelyVulnerable => Vulnerabilities is [{ IsSevere: true }, ..];
+
+    /// <summary>The list's tag under the version: "high severity vulnerability" (the worst one).</summary>
+    public string? VulnerableLabel => Vulnerabilities is [var worst, ..] ? $"{worst.SeverityName.ToLowerInvariant()} severity vulnerability" : null;
+
+    /// <summary>The flag's tooltip: which version, and each advisory.</summary>
+    public string? VulnerabilityTip => IsVulnerable
+        ? $"{Id} {VulnerableVersion} has known vulnerabilities:\n" + string.Join("\n", Vulnerabilities)
+        : null;
+
+    /// <summary>The version whose vulnerabilities the row shows.</summary>
+    public string? VulnerableVersion => InstalledVersion ?? LatestVersion;
+
     /// <summary>The list's tag under the version: "installed", or "transitive" for one that came with another package.</summary>
     public string InstalledLabel => IsTransitive ? "transitive" : "installed";
 
@@ -51,8 +87,20 @@ public sealed partial class NuGetPackageRow(string id) : ObservableObject
                              && NuGetVersion.TryParse(LatestVersion) is { } latest
                              && latest > installed;
 
-    /// <summary>What the list shows on the right: "1.2.0", or "1.2.0 → 1.3.0" when there's an update.</summary>
-    public string VersionText => HasUpdate ? $"{InstalledVersion} → {LatestVersion}" : InstalledVersion ?? LatestVersion ?? "";
+    /// <summary>
+    /// What the list shows on the right: "1.2.0", "1.2.0 → 1.3.0" when there's an update, and every installed
+    /// version when the projects differ ("1.1.0, 1.2.0 → 1.3.0").
+    /// </summary>
+    public string VersionText
+    {
+        get
+        {
+            var installed = InstalledVersions ?? InstalledVersion;
+            // Mixed with the newest among them already ("12.1.4, 12.2.2"): no arrow to a version that's listed.
+            var newestIsListed = InstalledVersions?.Split(", ").Any(v => NuGetVersion.TryParse(v) is { } listed && listed == NuGetVersion.TryParse(LatestVersion)) == true;
+            return HasUpdate && !newestIsListed ? $"{installed} → {LatestVersion}" : installed ?? LatestVersion ?? "";
+        }
+    }
 
     /// <summary>The description's first line (the list shows two lines at most).</summary>
     public string ShortDescription => Description?.Split('\n').FirstOrDefault()?.Trim() ?? "";

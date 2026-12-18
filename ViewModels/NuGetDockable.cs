@@ -14,8 +14,8 @@ using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
-/// <summary>Which list the NuGet manager shows (Visual Studio's three tabs).</summary>
-public enum NuGetTab { Browse, Installed, Updates }
+/// <summary>Which list the NuGet manager shows (Visual Studio's tabs; Consolidate only for a solution).</summary>
+public enum NuGetTab { Browse, Installed, Updates, Consolidate }
 
 /// <summary>A choice in the package source box: one source, or "All".</summary>
 public sealed record NuGetSourceChoice(string Name, IReadOnlyList<NuGetSource> Sources)
@@ -24,13 +24,15 @@ public sealed record NuGetSourceChoice(string Name, IReadOnlyList<NuGetSource> S
 }
 
 /// <summary>
-/// The NuGet package manager for one project, as a document tab (Views/NuGetView), like Visual Studio's:
+/// The NuGet package manager, as a document tab (Views/NuGetView), like Visual Studio's, for one project or for
+/// the whole solution ("Manage NuGet Packages for Solution", with a Consolidate tab and a project list):
 ///
-///   [Browse] [Installed (4)] [Updates (1)]   search...   [ ] Include prerelease   Source: [nuget.org v]
+///   [Browse] [Installed (4)] [Updates (1)] [Consolidate (1)]   search...   [ ] Include prerelease   Source: [nuget.org v]
 ///   package list                              | details: versions, Install / Update / Uninstall, description...
 ///
 /// Sources and the global packages folder are the user's own (dotnet's NuGet configuration); changes go through
-/// <c>dotnet add/remove package</c>. The details half is NuGetDockable.Details.cs. Opened by NuGetManager.
+/// <c>dotnet add/remove package</c>. The projects' packages are NuGetDockable.Projects.cs, the details half is
+/// NuGetDockable.Details.cs, the Updates tab's ticks NuGetDockable.Updates.cs. Opened by NuGetManager.
 /// </summary>
 public sealed partial class NuGetDockable : PageDockable
 {
@@ -39,30 +41,58 @@ public sealed partial class NuGetDockable : PageDockable
 
     private readonly NuGetService _nuget;
     private readonly IMessenger _messenger;
-    private readonly Dictionary<string, InstalledPackage> _installed = new(StringComparer.OrdinalIgnoreCase);
-    private IReadOnlyList<TransitivePackage> _transitive = [];
     private readonly Dictionary<string, string> _latest = new(StringComparer.OrdinalIgnoreCase);
+    private NuGetVulnerabilityIndex _vulnerabilities = NuGetVulnerabilityIndex.Empty;
     private CancellationTokenSource _listCts = new();
     private readonly CancellationTokenSource _lifetime = new();
 
+    /// <summary>The manager for one project.</summary>
     public NuGetDockable(string projectPath, NuGetService nuget, IMessenger messenger)
+        : this([projectPath], solutionPath: null, nuget, messenger)
+    {
+    }
+
+    /// <summary>The manager for a solution's projects (or, for an opened folder, the projects found in it).</summary>
+    public static NuGetDockable ForSolution(string solutionPath, IReadOnlyList<string> projectPaths, NuGetService nuget, IMessenger messenger)
+        => new(projectPaths, solutionPath, nuget, messenger);
+
+    private NuGetDockable(IReadOnlyList<string> projectPaths, string? solutionPath, NuGetService nuget, IMessenger messenger)
     {
         _nuget = nuget;
         _messenger = messenger;
-        ProjectPath = projectPath;
-        ProjectName = Path.GetFileNameWithoutExtension(projectPath);
-        Id = IdFor(projectPath);
-        Title = $"NuGet: {ProjectName}";
+        _projects = [.. projectPaths.Select(path => new ProjectPackages(path))];
+        IsSolution = solutionPath is not null;
+        ScopePath = solutionPath ?? projectPaths[0];
+        ScopeName = Path.GetFileNameWithoutExtension(ScopePath.TrimEnd('/', '\\'));
+        Id = IsSolution ? SolutionId : IdFor(ScopePath);
+        Title = IsSolution ? "NuGet: Solution" : $"NuGet: {ScopeName}";
         CanPin = false;
+        foreach (var project in _projects)
+        {
+            var row = new NuGetProjectRow(project.Path, project.Name);
+            row.PropertyChanged += OnProjectRowChanged;
+            ProjectRows.Add(row);
+        }
         if (!Avalonia.Controls.Design.IsDesignMode)   // the designer's sample (SampleData/DesignData) fills it instead
             InitializeAsync().Forget();
     }
 
     public static string IdFor(string projectPath) => "nuget:" + projectPath;
+    public const string SolutionId = "nuget:solution";
 
-    public string ProjectPath { get; }
-    public string ProjectName { get; }
-    private string ProjectDirectory => Path.GetDirectoryName(ProjectPath)!;
+    /// <summary>For the whole solution: packages are per project, picked in the details pane's project list.</summary>
+    public bool IsSolution { get; }
+    public bool IsProject => !IsSolution;
+
+    /// <summary>The project, or the solution file (or folder).</summary>
+    public string ScopePath { get; }
+    public string ScopeName { get; }
+
+    /// <summary>"Project: AXamlIDE" or "Solution: AXamlIDE" (top right).</summary>
+    public string ScopeText => IsSolution ? $"Solution: {ScopeName} ({_projects.Count} projects)" : $"Project: {ScopeName}";
+
+    /// <summary>Where nuget.config (sources, packages folder) is looked up from.</summary>
+    private string ConfigDirectory => File.Exists(ScopePath) ? Path.GetDirectoryName(ScopePath)! : ScopePath;
 
     public ObservableCollection<NuGetSourceChoice> SourceChoices { get; } = [];
     public ObservableCollection<NuGetPackageRow> Packages { get; } = [];
@@ -70,22 +100,45 @@ public sealed partial class NuGetDockable : PageDockable
     [ObservableProperty] public partial NuGetTab Tab { get; set; } = NuGetTab.Browse;
     [ObservableProperty] public partial string SearchText { get; set; } = "";
     [ObservableProperty] public partial bool IncludePrerelease { get; set; }
+
+    /// <summary>The Installed tab lists only packages with known vulnerabilities (Visual Studio's "Show only vulnerable").</summary>
+    [ObservableProperty] public partial bool ShowOnlyVulnerable { get; set; }
+
     [ObservableProperty] public partial NuGetSourceChoice? SelectedSource { get; set; }
     [ObservableProperty] public partial NuGetPackageRow? SelectedPackage { get; set; }
 
     /// <summary>The list is loading (a progress bar shows).</summary>
     [ObservableProperty] public partial bool IsLoading { get; set; }
 
-    /// <summary>Shown instead of the list: nothing found, offline, not restored...</summary>
+    /// <summary>Shown instead of the list: nothing found, offline...</summary>
     [ObservableProperty] public partial string? ListMessage { get; set; }
+
+    /// <summary>
+    /// Projects that wouldn't restore, with NuGet's errors (a version clash, say): shown above the list, since their
+    /// packages can't be listed until it's fixed.
+    /// </summary>
+    [ObservableProperty] public partial string? RestoreProblem { get; set; }
 
     [ObservableProperty] public partial int InstalledCount { get; set; }
     [ObservableProperty] public partial int UpdatesCount { get; set; }
 
+    /// <summary>Packages installed at different versions in different projects (the Consolidate tab).</summary>
+    [ObservableProperty] public partial int ConsolidateCount { get; set; }
+
+    /// <summary>Installed packages (direct or transitive) with known vulnerabilities: the Installed tab gets a warning.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasVulnerablePackages), nameof(VulnerableTip))]
+    public partial int VulnerableCount { get; set; }
+
+    public bool HasVulnerablePackages => VulnerableCount > 0;
+
+    public string VulnerableTip => $"{VulnerableCount} installed package{(VulnerableCount == 1 ? " has" : "s have")} known vulnerabilities";
+
     public string InstalledHeader => InstalledCount > 0 ? $"Installed ({InstalledCount})" : "Installed";
     public string UpdatesHeader => UpdatesCount > 0 ? $"Updates ({UpdatesCount})" : "Updates";
+    public string ConsolidateHeader => ConsolidateCount > 0 ? $"Consolidate ({ConsolidateCount})" : "Consolidate";
 
-    /// <summary><see cref="Tab"/> as the view's tab strip index (Browse, Installed, Updates).</summary>
+    /// <summary><see cref="Tab"/> as the view's tab strip index (Browse, Installed, Updates, Consolidate).</summary>
     public int TabIndex
     {
         get => (int)Tab;
@@ -98,10 +151,12 @@ public sealed partial class NuGetDockable : PageDockable
     }
 
     public bool IsUpdatesTab => Tab == NuGetTab.Updates;
+    public bool IsInstalledTab => Tab == NuGetTab.Installed;
 
     private IReadOnlyList<NuGetSource> Sources => SelectedSource?.Sources ?? [];
 
     partial void OnInstalledCountChanged(int value) => OnPropertyChanged(nameof(InstalledHeader));
+    partial void OnConsolidateCountChanged(int value) => OnPropertyChanged(nameof(ConsolidateHeader));
     partial void OnUpdatesCountChanged(int value)
     {
         OnPropertyChanged(nameof(UpdatesHeader));
@@ -112,6 +167,7 @@ public sealed partial class NuGetDockable : PageDockable
     {
         OnPropertyChanged(nameof(TabIndex));
         OnPropertyChanged(nameof(IsUpdatesTab));
+        OnPropertyChanged(nameof(IsInstalledTab));
         OnChecksChanged();
         ReloadListAsync(delay: false).Forget();
     }
@@ -119,6 +175,7 @@ public sealed partial class NuGetDockable : PageDockable
     partial void OnSearchTextChanged(string value) => ReloadListAsync(delay: true).Forget();
     partial void OnSelectedSourceChanged(NuGetSourceChoice? value) => RefreshAsync().Forget();
     partial void OnIncludePrereleaseChanged(bool value) => RefreshAsync().Forget();
+    partial void OnShowOnlyVulnerableChanged(bool value) => ReloadListAsync(delay: false).Forget();
 
     // ---------------------------------------------------------------- loading
 
@@ -127,7 +184,7 @@ public sealed partial class NuGetDockable : PageDockable
         IsLoading = true;
         try
         {
-            var sources = await _nuget.GetSourcesAsync(ProjectDirectory, _lifetime.Token);
+            var sources = await _nuget.GetSourcesAsync(ConfigDirectory, _lifetime.Token);
             if (sources.Count > 1)
                 SourceChoices.Add(new NuGetSourceChoice("All", sources));
             foreach (var source in sources)
@@ -152,10 +209,11 @@ public sealed partial class NuGetDockable : PageDockable
         }
     }
 
-    /// <summary>Re-read what the project has installed and what's newest, then the list.</summary>
+    /// <summary>Re-read what the projects have installed and what's newest, then the list.</summary>
     [RelayCommand]
     private async Task RefreshAsync()
     {
+        IsLoading = true;
         await RefreshInstalledAsync();
         await ReloadListAsync(delay: false);
     }
@@ -165,25 +223,21 @@ public sealed partial class NuGetDockable : PageDockable
         var ct = _lifetime.Token;
         try
         {
-            var installed = await _nuget.GetInstalledAsync(ProjectPath, ct);
-            _installed.Clear();
-            foreach (var package in installed.Packages)
-                _installed[package.Id] = package;
-            InstalledCount = _installed.Count;
-            _transitive = await _nuget.GetTransitiveAsync(ProjectPath, ct);
-            if (installed.Problem is { } problem)
-                _messenger.Send(new Messages.StatusMessage($"NuGet: {problem}"));
+            var vulnerabilities = _nuget.GetVulnerabilitiesAsync(Sources, ct);   // downloads alongside the rest
+            await LoadProjectsAsync(ct);
+            InstalledCount = InstalledIds.Count();
+            ConsolidateCount = InstalledIds.Count(IsMixed);
 
-            var latest = await Task.WhenAll(_installed.Values.Select(async package =>
+            var latest = await Task.WhenAll(InstalledIds.ToList().Select(async id =>
             {
                 try
                 {
-                    var prerelease = IncludePrerelease || NuGetVersion.TryParse(package.ResolvedVersion) is { IsPrerelease: true };
-                    return (package.Id, Version: (await _nuget.GetLatestAsync(Sources, package.Id, prerelease, ct))?.Original);
+                    var prerelease = IncludePrerelease || NuGetVersion.TryParse(LowestInstalled(id)) is { IsPrerelease: true };
+                    return (Id: id, Version: (await _nuget.GetLatestAsync(Sources, id, prerelease, ct))?.Original);
                 }
                 catch (HttpRequestException)
                 {
-                    return (package.Id, Version: (string?)null);
+                    return (Id: id, Version: (string?)null);
                 }
             }));
             _latest.Clear();
@@ -191,25 +245,22 @@ public sealed partial class NuGetDockable : PageDockable
                 if (version is not null)
                     _latest[id] = version;
 
-            UpdatesCount = _installed.Values.Count(package => HasUpdate(package.Id));
+            UpdatesCount = InstalledIds.Count(HasUpdate);
+
+            _vulnerabilities = await vulnerabilities;
+            VulnerableCount = InstalledIds.Count(id => VulnerabilitiesOf(id).Count > 0)
+                              + TransitivePackages().Count(package => _vulnerabilities.Find(package.Id, package.Version).Count > 0);
         }
         catch (OperationCanceledException)
         {
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            ListMessage = "Couldn't list the project's packages: " + ex.Message;
+            ListMessage = "Couldn't list the packages: " + ex.Message;
         }
     }
 
-    private bool HasUpdate(string id)
-        => _installed.TryGetValue(id, out var package)
-           && NuGetVersion.TryParse(package.ResolvedVersion) is { } installed
-           && _latest.TryGetValue(id, out var latestText)
-           && NuGetVersion.TryParse(latestText) is { } latest
-           && latest > installed;
-
-    /// <summary>Fill the list for the tab (Browse searches the sources; Installed / Updates filter locally).</summary>
+    /// <summary>Fill the list for the tab (Browse searches the sources; the others filter locally).</summary>
     private async Task ReloadListAsync(bool delay)
     {
         _listCts.Cancel();
@@ -235,10 +286,11 @@ public sealed partial class NuGetDockable : PageDockable
                 Packages.Add(row);
             }
             OnChecksChanged();
-            ListMessage = Packages.Count > 0 ? null : Tab switch
+            ListMessage = Packages.Count > 0 || RestoreProblem is not null && Tab != NuGetTab.Browse ? null : Tab switch
             {
                 NuGetTab.Browse => SearchText.Length > 0 ? $"No packages found for \"{SearchText}\"." : "No packages found.",
-                NuGetTab.Installed => "No packages installed.",
+                NuGetTab.Installed => ShowOnlyVulnerable ? "No installed packages have known vulnerabilities." : "No packages installed.",
+                NuGetTab.Consolidate => "Every package is on the same version in all the projects.",
                 _ => "All packages are up to date."
             };
             SelectedPackage = Packages.FirstOrDefault(row => row.Id.Equals(keep, StringComparison.OrdinalIgnoreCase))
@@ -268,38 +320,66 @@ public sealed partial class NuGetDockable : PageDockable
         return [.. results.Select(result =>
         {
             var row = NuGetPackageRow.From(result);
-            row.InstalledVersion = _installed.GetValueOrDefault(result.Id)?.ResolvedVersion;
+            row.InstalledVersion = LowestInstalled(result.Id);
+            row.InstalledVersions = MixedVersionsText(result.Id);
             if (_latest.TryGetValue(result.Id, out var latest))
                 row.LatestVersion = latest;
+            MarkVulnerabilities(row);
             return row;
         })];
     }
 
     /// <summary>
-    /// The project's packages; on the Installed tab, then its transitive ones under their own heading, as Visual
-    /// Studio does. (Updates leaves them out: updating the top-level package brings its dependencies along.)
+    /// The installed packages for the tab (Updates: those with a newer version; Consolidate: those on different
+    /// versions in different projects). The Installed tab then lists the transitive ones under their own heading,
+    /// as Visual Studio does (Updates leaves them out: updating the top-level package brings its dependencies along).
     /// </summary>
     private List<NuGetPackageRow> InstalledRows()
     {
-        var rows = _installed.Values
-            .Where(package => Tab != NuGetTab.Updates || HasUpdate(package.Id))
-            .Where(package => Matches(package.Id))
-            .Select(package => new NuGetPackageRow(package.Id)
+        var onlyVulnerable = Tab == NuGetTab.Installed && ShowOnlyVulnerable;
+        var rows = InstalledIds
+            .Where(id => Tab switch
             {
-                InstalledVersion = package.ResolvedVersion ?? package.RequestedVersion,
-                LatestVersion = _latest.GetValueOrDefault(package.Id)
+                NuGetTab.Updates => HasUpdate(id),
+                NuGetTab.Consolidate => IsMixed(id),
+                _ => true
             })
+            .Where(Matches)
+            .Order(StringComparer.OrdinalIgnoreCase)
+            .Select(id => MarkVulnerabilities(new NuGetPackageRow(id)
+            {
+                InstalledVersion = LowestInstalled(id),
+                InstalledVersions = MixedVersionsText(id),
+                LatestVersion = _latest.GetValueOrDefault(id)
+            }))
+            .Where(row => !onlyVulnerable || row.IsVulnerable)
             .ToList();
 
-        if (Tab == NuGetTab.Installed && _transitive.Where(package => Matches(package.Id)).ToList() is { Count: > 0 } transitive)
+        if (Tab == NuGetTab.Installed)
         {
-            rows.Add(NuGetPackageRow.Header($"Transitive packages ({transitive.Count})"));
-            rows.AddRange(transitive.Select(NuGetPackageRow.From));
+            var transitive = TransitivePackages().Where(package => Matches(package.Id))
+                .Select(package => MarkVulnerabilities(NuGetPackageRow.From(package)))
+                .Where(row => !onlyVulnerable || row.IsVulnerable)
+                .ToList();
+            if (transitive.Count > 0)
+            {
+                rows.Add(NuGetPackageRow.Header($"Transitive packages ({transitive.Count})"));
+                rows.AddRange(transitive);
+            }
         }
         return rows;
     }
 
     private bool Matches(string id) => SearchText.Length == 0 || id.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Flag the row with the known vulnerabilities of the version(s) it shows.</summary>
+    private NuGetPackageRow MarkVulnerabilities(NuGetPackageRow row)
+    {
+        row.Vulnerabilities = row.IsTransitive || !InstalledIds.Contains(row.Id, StringComparer.OrdinalIgnoreCase)
+            ? _vulnerabilities.Find(row.Id, row.VulnerableVersion)
+            : VulnerabilitiesOf(row.Id);
+        return row;
+    }
 
     /// <summary>The row's icon, and (for installed rows) its description and authors from the local package.</summary>
     private async Task LoadRowExtrasAsync(NuGetPackageRow row, CancellationToken ct)
@@ -309,7 +389,7 @@ public sealed partial class NuGetDockable : PageDockable
             string? localIcon = null;
             if (row.InstalledVersion is { } installed)
             {
-                var details = await _nuget.GetLocalDetailsAsync(ProjectDirectory, row.Id, installed, ct);
+                var details = await _nuget.GetLocalDetailsAsync(ConfigDirectory, row.Id, installed, ct);
                 row.Description ??= details?.Description;
                 row.Authors ??= details?.Authors;
                 row.IconUrl ??= details?.IconUrl;

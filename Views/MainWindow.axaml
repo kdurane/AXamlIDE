@@ -47,6 +47,7 @@
                             <MenuItem Command="{Binding Start.OpenSolutionCommand}" Header="Open Project/_Solution..." />
                             <MenuItem Command="{Binding Start.OpenFolderCommand}" Header="Open _Folder..." />
                             <MenuItem Command="{Binding CloseSolutionCommand}" Header="_Close Solution" />
+                            <MenuItem Command="{Binding Explorer.Converter.ConvertCommand}" Header="Convert Solution to ._slnx..." />
                             <Separator />
                             <MenuItem
                                 Classes="recent"
@@ -417,6 +418,7 @@
                         </MenuItem>
                         <MenuItem Header="_Tools">
                             <MenuItem Command="{Binding NuGet.ManagePackagesForCurrentProjectCommand}" Header="Manage _NuGet Packages..." />
+                            <MenuItem Command="{Binding NuGet.ManageSolutionPackagesCommand}" Header="Manage NuGet Packages for S_olution..." />
                             <MenuItem Command="{Binding RestartLanguageServicesCommand}" Header="_Restart Language Servers" />
                             <MenuItem Command="{Binding EditSnippetsCommand}" Header="Edit S_nippets..." />
                             <MenuItem Command="{Binding Start.TemplateUpdates.CheckForUpdatesCommand}" Header="Check for _Template Updates" />

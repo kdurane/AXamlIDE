@@ -104,6 +104,21 @@ public sealed class NuGetService : IDisposable
         return local;
     }
 
+    /// <summary>
+    /// The known vulnerabilities on the given sources, merged; empty for sources that don't publish them or can't
+    /// be reached (the flags are a help, not a gate).
+    /// </summary>
+    public async Task<NuGetVulnerabilityIndex> GetVulnerabilitiesAsync(IReadOnlyList<NuGetSource> sources, CancellationToken ct)
+    {
+        var feeds = sources.Select(Feed).OfType<NuGetFeed>().ToList();
+        var indexes = await Task.WhenAll(feeds.Select(async feed =>
+        {
+            try { return await feed.GetVulnerabilitiesAsync(ct); }
+            catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return NuGetVulnerabilityIndex.Empty; }
+        }));
+        return indexes.Length == 1 ? indexes[0] : NuGetVulnerabilityIndex.Merge(indexes);
+    }
+
     /// <summary>A package icon's bytes (a local file or a URL), cached; null when there's none or it can't be read.</summary>
     public Task<byte[]?> GetIconAsync(string? localPath, string? url)
     {
@@ -162,6 +177,9 @@ public sealed class NuGetService : IDisposable
         return [.. byId.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
             .Select(pair => new TransitivePackage(pair.Key, pair.Value.Version, [.. pair.Value.ReferencedBy]))];
     }
+
+    /// <summary>Restore the project (its output has the errors when it fails).</summary>
+    public Task<NuGetChangeResult> RestoreAsync(string projectPath, CancellationToken ct) => NuGetCli.RestoreAsync(projectPath, ct);
 
     /// <summary>Install, or change the version of, a package, then restore.</summary>
     public async Task<NuGetChangeResult> InstallAsync(string projectPath, string id, string version, CancellationToken ct)

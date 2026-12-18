@@ -17,7 +17,7 @@
         <PackageReference Include="dnlib" Version="4.5.0" />
         <PackageReference Include="ICSharpCode.Decompiler" Version="11.3.0.10298" />
         <PackageReference Include="Microsoft.Diagnostics.Runtime" Version="4.2.751201" />
-        <PackageReference Include="TextMateSharp.Grammars" Version="3.0.1" />
+        <PackageReference Include="TextMateSharp.Grammars" Version="3.0.2" />
         <!-- Parser toolkit; the vendored XAML Styler uses it to parse markup extensions. -->
         <PackageReference Include="Irony" Version="1.5.3" />
     </ItemGroup>

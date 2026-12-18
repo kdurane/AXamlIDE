@@ -148,6 +148,9 @@ public sealed partial class StartViewModel : ObservableObject
         Choose(item.Item.Path);
     }
 
+    /// <summary>A recent workspace's file was renamed (Convert to .slnx): its entry follows.</summary>
+    public void RecentRenamed(string oldPath, string newPath) => Update(RecentWorkspaces.Renamed(_recent, oldPath, newPath));
+
     [RelayCommand]
     private void RemoveRecent(RecentItemViewModel? item)
     {

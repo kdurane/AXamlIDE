@@ -58,6 +58,7 @@ public static class AppServices
         services.AddSingleton<CodeHighlighter>();  // colours Markdown code blocks (Claude panel, Markdown preview) and signatures (hover, completion)
         services.AddSingleton<NuGetService>();
         services.AddSingleton<NuGetManager>();     // opens the NuGet manager tab (explorer: Manage NuGet Packages...)
+        services.AddSingleton<SolutionConverter>();   // Convert to .slnx (explorer's solution menu, File menu)
         services.AddSingleton<PublishManager>();   // opens the Publish tab (Build > Publish, explorer: Publish...)
         services.AddSingleton<ImageViewerManager>();
 

@@ -68,7 +68,7 @@ public sealed partial class NuGetDockable
 
     /// <summary>"Update All": every package with a newer version.</summary>
     [RelayCommand(CanExecute = nameof(CanUpdateAll))]
-    private Task UpdateAllAsync() => UpdateAsync([.. _installed.Keys.Where(HasUpdate)]);
+    private Task UpdateAllAsync() => UpdateAsync([.. InstalledIds.Where(HasUpdate)]);
 
     private bool CanUpdateAll() => !IsBusy && UpdatesCount > 0;
 
@@ -78,7 +78,10 @@ public sealed partial class NuGetDockable
 
     private bool CanUpdateChecked() => !IsBusy && CheckedCount > 0;
 
-    /// <summary>Update the packages to their newest versions, one after another (stops at the first failure).</summary>
+    /// <summary>
+    /// Update the packages to their newest versions in every project that has an older one, one after another
+    /// (stops at the first failure).
+    /// </summary>
     private async Task UpdateAsync(IReadOnlyList<string> ids)
     {
         var updates = ids.Select(id => (Id: id, Version: _latest[id])).ToList();
@@ -90,9 +93,16 @@ public sealed partial class NuGetDockable
         {
             foreach (var (id, version) in updates)
             {
-                var result = await _nuget.InstallAsync(ProjectPath, id, version, ct);
-                if (!result.Succeeded)
-                    return result with { Output = $"{id} {version}:{Environment.NewLine}{result.Output}" };
+                var latest = NuGetVersion.TryParse(version);
+                var behind = ProjectsWith(id)
+                    .Where(pair => latest is null || NuGetVersion.TryParse(pair.Version) is not { } installed || installed < latest)
+                    .Select(pair => pair.Project).ToList();
+                foreach (var project in behind)
+                {
+                    var result = await _nuget.InstallAsync(project.Path, id, version, ct);
+                    if (!result.Succeeded)
+                        return result with { Output = $"{id} {version}{(IsSolution ? $" ({project.Name})" : "")}:{Environment.NewLine}{result.Output}" };
+                }
                 _checkedIds.Remove(id);
             }
             return new NuGetChangeResult(true, "");
