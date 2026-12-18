@@ -423,9 +423,9 @@ public class CompletionEngine
                         }
                         completions.Add(new Completion("<New Event Handler>", $"{name}_{state.AttributeName}", CompletionKind.StaticProperty));
                     }
-                    else if (state.AttributeName == "Classes" && state.CurrentValueStart is { } classesStart)
+                    else if ((state.AttributeName == "Classes" || prop?.TypeFullName == XamlIntrinsics.ClassesType) && state.CurrentValueStart is { } classesStart)
                     {
-                        // Classes="primary big": the classes the styles use, for the word being typed
+                        // Classes="primary big" (or CellStyleClasses=...): the classes the styles use, for the word being typed
                         var value = textToCursor[classesStart..];
                         var wordStart = value.LastIndexOf(' ') + 1;
                         curStart = classesStart + wordStart;

@@ -54,6 +54,21 @@ public class XamlCompletionEngineTests(AvaloniaMetadataFixture fixture) : IClass
     public void Classes_is_offered_as_an_attribute()
         => Assert.Contains("Classes", Complete("<Button Cl").Items);
 
+    // DataGridColumn.CellStyleClasses has this shape: a get-only Classes on a non-control
+    [Fact]
+    public void Classes_typed_property_is_offered_as_an_attribute()
+        => Assert.Contains("CellStyleClasses", Complete("<local:ClassesPropertyTestColumn Cell").Items);
+
+    [Fact]
+    public void Classes_typed_property_value_offers_style_classes()
+    {
+        var (items, replaces) = Complete("<UserControl.Styles><Style Selector=\"TextBlock.right\"/></UserControl.Styles>"
+            + "<local:ClassesPropertyTestColumn CellStyleClasses=\"bold ri");
+
+        Assert.Contains("right", items);
+        Assert.Equal("ri", replaces);
+    }
+
     [Fact]
     public void Attributes_already_set_are_not_offered_again()
     {
@@ -348,6 +363,12 @@ public sealed class BindingPathTestViewModel : BindingPathTestViewModelBase
 public abstract class BindingPathTestViewModelBase
 {
     public bool IsBusy { get; set; }
+}
+
+/// <summary>Like DataGridColumn: not a control, with a get-only Classes the XAML fills from "a b".</summary>
+public sealed class ClassesPropertyTestColumn : Avalonia.AvaloniaObject
+{
+    public Avalonia.Controls.Classes CellStyleClasses { get; } = new();
 }
 
 public sealed class BindingPathTestRow

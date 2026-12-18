@@ -70,8 +70,14 @@ public static class XamlIntrinsics
         ("Avalonia.Markup.Xaml.MarkupExtensions.On`1", "Options"),
     ];
 
-    public static bool IsSettableFromString(string declaringType, string property)
-        => SettableFromString.Contains((declaringType, property));
+    /// <summary>
+    /// The style-class list type. Every get-only property of this type (Classes, DataGridColumn.CellStyleClasses...)
+    /// takes "a b" from an attribute the way Classes does, and its value completes to the styles' class names.
+    /// </summary>
+    public const string ClassesType = "Avalonia.Controls.Classes";
+
+    public static bool IsSettableFromString(string declaringType, string property, string? propertyType = null)
+        => propertyType == ClassesType || SettableFromString.Contains((declaringType, property));
 
     /// <summary>The compiler's OnPlatform / OnFormFactor: their attributes are platform or form-factor names.</summary>
     public const string OnPlatform = "OnPlatform";

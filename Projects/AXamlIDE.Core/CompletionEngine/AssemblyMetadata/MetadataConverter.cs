@@ -40,9 +40,10 @@ public static class MetadataConverter
     /// <summary>
     /// Get-only collections the XAML compiler fills from an attribute value: Classes="a b" adds each class,
     /// &lt;On Options="Windows, macOS"&gt; adds each platform. Treated as settable so they're offered as attributes.
+    /// Any Classes-typed property counts (DataGridColumn.CellStyleClasses="a b").
     /// </summary>
-    private static bool IsSettableFromXaml(string declaringType, string property)
-        => XamlIntrinsics.IsSettableFromString(declaringType, property);
+    private static bool IsSettableFromXaml(string declaringType, string property, string propertyType)
+        => XamlIntrinsics.IsSettableFromString(declaringType, property, propertyType);
 
     /// <summary>
     /// A "FooProperty" field registering an Avalonia property. The known kinds are matched by name first (cheap);
@@ -277,7 +278,7 @@ public static class MetadataConverter
 
                     var p = new MetadataProperty(prop.Name, propertyType,
                         currentType, false, prop.IsStatic, prop.HasPublicGetter,
-                        prop.HasPublicSetter || IsSettableFromXaml(typeDef.FullName, prop.Name),
+                        prop.HasPublicSetter || IsSettableFromXaml(typeDef.FullName, prop.Name, prop.TypeFullName),
                         IsAvaloniaProperty: avaloniaProperties.Contains(prop.Name),
                         TypeFullName: prop.TypeFullName)
                     {
