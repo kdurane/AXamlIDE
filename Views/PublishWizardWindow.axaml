@@ -1,5 +1,5 @@
 <!--
-Publish wizard (DataContext: ViewModels/PublishWizardViewModel), laid out like Visual Studio's: the steps on the
+Publish wizard (DataContext: ViewModels/PublishWizardViewModel): the steps on the
 left (the current one marked), the step's question on the right, Back / Next / Finish / Cancel along the bottom.
 -->
 <Window

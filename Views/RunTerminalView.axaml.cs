@@ -111,7 +111,7 @@ public partial class RunTerminalView : UserControl
     private void OnProcessExited(object? sender, ProcessExitedEventArgs e)
         => _current?.OnExited(e.ExitCodeKnown ? e.ExitCode : null);
 
-    /// <summary>VS Code's wording when the program ends.</summary>
+    /// <summary>What to say when the program ends.</summary>
     private void OnWritingMessage(object? sender, TerminalMessageEventArgs e)
     {
         if (e.Kind == TerminalMessageKind.ProcessExited)

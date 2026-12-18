@@ -9,7 +9,7 @@ namespace AXamlIDE.Editor.Highlighting;
 
 /// <summary>
 /// Draws the occurrences: of the selected word (found here, by text), or of the symbol at the caret (found by the
-/// language server, <see cref="SetSymbolUses"/>), where the writes get the stronger colour, as in VS Code.
+/// language server, <see cref="SetSymbolUses"/>), where the writes get the stronger colour.
 /// </summary>
 public sealed class OccurrenceRenderer : IBackgroundRenderer
 {

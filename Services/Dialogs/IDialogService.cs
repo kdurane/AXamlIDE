@@ -17,7 +17,7 @@ public interface IDialogService
 {
     // Prompts
     Task<SaveChoice> AskSaveAsync(OpenDocument doc);
-    /// <summary>One question for several unsaved documents (listed), as Visual Studio asks; the answer is for all.</summary>
+    /// <summary>One question for several unsaved documents (listed); the answer is for all.</summary>
     Task<SaveChoice> AskSaveAsync(IReadOnlyList<OpenDocument> documents);
     /// <summary>A one-line text box; null if cancelled.</summary>
     Task<string?> PromptForTextAsync(string title, string placeholder, string acceptText = "OK", string initialText = "");
@@ -36,14 +36,14 @@ public interface IDialogService
     Task<string?> WarnAsync(string title, string message, IReadOnlyList<string> choices, IReadOnlyList<string>? files = null);
 
     /// <summary>
-    /// "Move X to B?", with Rider's "update namespaces and references" check box (ticked) when
+    /// "Move X to B?", with an "update namespaces and references" check box (ticked) when
     /// <paramref name="offerNamespaceUpdate"/>. Enter moves, Esc cancels.
     /// </summary>
     Task<MoveChoice> ConfirmMoveAsync(string message, bool offerNamespaceUpdate);
 
     /// <summary>
     /// "Apply the rename in N files?"; with <paramref name="fileRename"/> (the type's file, "Foo.cs to Bar.cs"), a
-    /// ticked check box to rename the file too, as Visual Studio's rename has.
+    /// ticked check box to rename the file too.
     /// </summary>
     Task<RenameChoice> ConfirmRenameAsync(IReadOnlyDictionary<string, List<(LspRange Range, string NewText)>> changes, string? fileRename = null);
     Task<bool> ConfirmWorkspaceReplaceAsync(WorkspaceReplacePlan plan);
@@ -54,14 +54,14 @@ public interface IDialogService
     /// <summary>Pick one of <paramref name="items"/>; null if cancelled.</summary>
     Task<string?> PickAsync(string title, string prompt, IReadOnlyList<string> items);
     Task<string?> PickFolderAsync();
-    /// <summary>A .sln, .slnx or .csproj file (Visual Studio's Open Project/Solution).</summary>
+    /// <summary>A .sln, .slnx or .csproj file (Open Project/Solution).</summary>
     Task<string?> PickSolutionOrProjectAsync();
     /// <summary>Pick any number of files (the Claude panel's Add Files); empty if cancelled.</summary>
     Task<IReadOnlyList<string>> PickFilesAsync(string title, string? startFolder = null);
     /// <summary>Save As: a file name to write to, starting in the current file's folder; null if cancelled.</summary>
     Task<string?> PickSaveFileAsync(string currentPath);
 
-    /// <summary>Visual Studio's Open Containing Folder: the system file manager on the file's folder (selecting the file where it can).</summary>
+    /// <summary>Open Containing Folder: the system file manager on the file's folder (selecting the file where it can).</summary>
     Task OpenContainingFolderAsync(string path);
 
     /// <summary>Opens a web page in the system browser.</summary>
@@ -74,30 +74,30 @@ public interface IDialogService
     /// <summary>The start window over the main window (File > Start Window); it closes when something is chosen.</summary>
     Task ShowStartWindowAsync(ViewModels.StartViewModel start);
 
-    /// <summary>Visual Studio's "Clone a repository", starting in <paramref name="defaultLocation"/>: the cloned folder, or null if cancelled.</summary>
+    /// <summary>"Clone a repository", starting in <paramref name="defaultLocation"/>: the cloned folder, or null if cancelled.</summary>
     Task<string?> CloneRepositoryAsync(string defaultLocation);
 
-    /// <summary>Visual Studio's "Create a new project", starting in <paramref name="defaultLocation"/>: the new solution, or null if cancelled.</summary>
+    /// <summary>"Create a new project", starting in <paramref name="defaultLocation"/>: the new solution, or null if cancelled.</summary>
     Task<string?> NewProjectAsync(string defaultLocation);
 
-    /// <summary>Visual Studio's "Add a new project" to <paramref name="solution"/>: the solution's path once added, or null if cancelled.</summary>
+    /// <summary>"Add a new project" to <paramref name="solution"/>: the solution's path once added, or null if cancelled.</summary>
     Task<string?> AddNewProjectAsync(string solution);
 
     /// <summary>Choose project files to add to a solution (Add > Existing Project...), starting in <paramref name="startFolder"/>.</summary>
     Task<IReadOnlyList<string>> PickProjectsAsync(string startFolder);
 
     /// <summary>
-    /// Visual Studio's Add New Item for <paramref name="folder"/>, starting on <paramref name="templateName"/>
+    /// Add New Item for <paramref name="folder"/>, starting on <paramref name="templateName"/>
     /// (else Class): the files to write (checked: valid name, nothing there yet), or null if cancelled.
     /// </summary>
     Task<IReadOnlyList<NewItemFile>?> AddNewItemAsync(string folder, string? workspaceRoot, string? templateName = null);
 
-    /// <summary>Visual Studio's Publish wizard for a new profile: its target and location, or a file to import; null if cancelled.</summary>
+    /// <summary>The Publish wizard for a new profile: its target and location, or a file to import; null if cancelled.</summary>
     Task<PublishWizardResult?> ShowPublishWizardAsync(string projectPath, string? targetFramework);
 
-    /// <summary>Visual Studio's Breakpoint Settings, edited in <paramref name="settings"/>: true for OK.</summary>
+    /// <summary>Breakpoint Settings, edited in <paramref name="settings"/>: true for OK.</summary>
     Task<bool> EditBreakpointSettingsAsync(ViewModels.BreakpointSettingsViewModel settings);
 
-    /// <summary>Visual Studio's Profile settings ("Show all settings"): the edited profile (not yet saved), or null if cancelled.</summary>
+    /// <summary>Profile settings ("Show all settings"): the edited profile (not yet saved), or null if cancelled.</summary>
     Task<PublishProfile?> EditPublishProfileAsync(string projectPath, PublishProfile profile, IReadOnlyList<string> targetFrameworks);
 }

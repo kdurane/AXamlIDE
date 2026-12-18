@@ -14,7 +14,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Click-to-code, as in Visual Studio's XAML designer:
+/// Click-to-code:
 ///  - in select mode (or with Ctrl), clicking the preview puts the caret on the element that made the control, and
 ///    hovering outlines the control under the mouse (<see cref="HoverBounds"/>);
 ///  - the other way, the control made by the element the caret is in is outlined (<see cref="SelectedBounds"/>).
@@ -42,7 +42,7 @@ public sealed partial class PreviewPaneViewModel
     private bool _toldNoSource;
     private DispatcherTimer? _outlineTimer;
 
-    /// <summary>Clicks select an element's code instead of going to the previewed page (VS's "Select Element").</summary>
+    /// <summary>Clicks select an element's code instead of going to the previewed page ("Select Element").</summary>
     public bool IsSelectMode
     {
         get => _isSelectMode;

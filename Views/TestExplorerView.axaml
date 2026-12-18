@@ -16,7 +16,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-    The Tests panel (DataContext: TestExplorerViewModel), laid out like Visual Studio's Test Explorer: a toolbar with
+    The Tests panel (DataContext: TestExplorerViewModel): a toolbar with
     the run buttons and result counts, the tests as a tree, and the selected test's result beside it (or dotnet's
     output, with the Output toggle).
     -->
@@ -164,7 +164,7 @@
                 Grid.Column="1"
                 ResizeDirection="Columns" />
 
-            <!--  The selected test's result (Visual Studio's Test Detail Summary)  -->
+            <!--  The selected test's result  -->
             <ScrollViewer
                 Grid.Column="2"
                 HorizontalScrollBarVisibility="Disabled"
@@ -177,7 +177,7 @@
                         Text="Select a test to see its result. Double-click it to open its code."
                         TextWrapping="Wrap" />
                     <StackPanel DataContext="{Binding SelectedNode}" IsVisible="{Binding $parent[UserControl].((vm:TestExplorerViewModel)DataContext).HasSelectedTest, FallbackValue=False}" x:DataType="vm:TestNode">
-                        <!--  As Visual Studio's Test Detail Summary: the method as the heading (a full name has no spaces to wrap at), its class under it.  -->
+                        <!--  The method as the heading (a full name has no spaces to wrap at), its class under it.  -->
                         <SelectableTextBlock
                             FontWeight="SemiBold"
                             Text="{Binding Test.DisplayMethodName, FallbackValue=''}"

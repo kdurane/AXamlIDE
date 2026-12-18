@@ -6,7 +6,7 @@ namespace AXamlIDE.Services.Debugging;
 public sealed record DebugExpressionAtPoint(int Start, int Length, string Expression);
 
 /// <summary>
-/// Finds what to evaluate for a DataTip, as Visual Studio does: the member-access chain up to the identifier
+/// Finds what to evaluate for a DataTip: the member-access chain up to the identifier
 /// under the mouse. Hovering City in <c>person.Home.City</c> gives person.Home.City, hovering Home gives
 /// person.Home; <c>this.</c>, <c>?.</c> and indexers (<c>people[i].Name</c>) are included. Nothing that would call
 /// a method (<c>Get().Name</c>, or the method name itself), and no keywords or literals.
@@ -61,7 +61,7 @@ public static class DebugExpressionLocator
 
             var before = line[at - 1];
             if (before == ')')
-                return null;   // Get().Name: VS doesn't evaluate calls in DataTips either
+                return null;   // Get().Name: calls aren't evaluated in DataTips
             var identifierEnd = at;
             if (before == ']')
             {

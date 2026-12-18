@@ -57,7 +57,7 @@ static string HandleRequest(string projectPath, string? configuration)
         var pathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
         // Every build action a file can have: the usual ones plus whatever the project (or its SDKs) offers
-        // as AvailableItemName - the same list VS's Properties window shows, so no file in the project is missed.
+        // as AvailableItemName - the same list the Properties window's Build Action offers, so no file in the project is missed.
         var fileItemTypes = new HashSet<string>(
             ["Compile", "AvaloniaXaml", "AvaloniaResource", "Content", "None", "EmbeddedResource", "AdditionalFiles",
              "Page", "Resource", "ApplicationDefinition"]);
@@ -124,7 +124,7 @@ static IEnumerable<string> LocalImports(Project project, StringComparer pathComp
         .Distinct(pathComparer);
 }
 
-/// <summary>What the project declares under VS's Dependencies node; NuGet's restore output adds the rest.</summary>
+/// <summary>What the project declares under its Dependencies node; NuGet's restore output adds the rest.</summary>
 static IEnumerable<HostDependency> Dependencies(Project project)
 {
     static bool IsImplicit(ProjectItem item) => item.GetMetadataValue("IsImplicitlyDefined") == "true";

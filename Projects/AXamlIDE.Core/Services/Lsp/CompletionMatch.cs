@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace AXamlIDE.Services.Lsp;
 
 /// <summary>
-/// Which letters of a completion item to highlight for what was typed, as Visual Studio shows them (bold, coloured).
+/// Which letters of a completion item to highlight for what was typed (bold, coloured).
 /// The same tiers AvaloniaEdit's list filters by: the start of the name, then anywhere in it, then the starts of its
 /// words ("oPC" in OnPropertyChanged). Case is ignored.
 /// </summary>

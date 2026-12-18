@@ -14,7 +14,7 @@ using Avalonia.VisualTree;
 namespace AXamlIDE.PreviewHook;
 
 /// <summary>
-/// The Live Visual Tree's half inside an app the IDE runs (Visual Studio's Live Visual Tree, Avalonia's DevTools):
+/// The Live Visual Tree's half inside an app the IDE runs (like Avalonia's DevTools):
 /// the app's windows and their controls, a control's properties, an outline over the control picked in the IDE, and
 /// picking a control by clicking it in the app. Answers are one line of JSON (or "none"):
 ///   "tree visual|logical"  → {"files":[uri...],"roots":[node...]}; a node is {"i":id,"t":type,"n":name,"c":classes,

@@ -1,6 +1,6 @@
 <!--
     AvaloniaEdit's links (URLs in the text; its default is a hard-coded Blue) use the editorLink.activeForeground theme key.
-    Its completion list is coloured like VS Code's suggest widget (editorSuggestWidget.* theme keys,
+    Its completion list is coloured by the theme's suggest widget keys (editorSuggestWidget.*,
     brushes in Styles/ThemeResources.axaml). Its description tip and the overload viewer read their own resource keys (CompletionToolTip*,
     OverloadViewer*), set in ThemeResources.axaml. The find panel has its own template: Styles/SearchPanelTheme.axaml.
 -->
@@ -15,7 +15,7 @@
         <CornerRadius x:Key="EditorCardCornerRadius">4</CornerRadius>
         <BoxShadows x:Key="EditorCardShadow">0 2 8 0 #40000000</BoxShadows>
         <!--
-        The completion list (AvaloniaEdit finds the list box by its name, PART_ListBox), laid out like Visual Studio's:
+        The completion list (AvaloniaEdit finds the list box by its name, PART_ListBox), laid out as:
         each row is the kind icon (Editor/CodeCompletion/SymbolIconImages; a blank of the same width when there's
         none, so names line up) and the name with the typed letters highlighted (CompletionItemLabel); under the
         rows, a toggle per kind the language has to show only those, dimmed when the list has none of that kind

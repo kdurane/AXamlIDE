@@ -25,7 +25,7 @@ public sealed partial class DebugValueProvider
     private const int TableReportEvery = 250;
 
     /// <summary>
-    /// A collection as a table, like Visual Studio's IEnumerable visualizer: one row per item; for objects, a column
+    /// A collection as a table: one row per item; for objects, a column
     /// per member (public ones, in order of first appearance); for simple values one Value column; a 2D array as a
     /// grid (rows by columns).
     /// </summary>

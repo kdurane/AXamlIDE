@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace AXamlIDE.Services.Snippets;
 
 /// <summary>
-/// A snippet transform, VS Code's ${1/pattern/format/options} or ${TM_FILENAME/pattern/format/options}: the text of
+/// A snippet transform, ${1/pattern/format/options} or ${TM_FILENAME/pattern/format/options}: the text of
 /// field 1 (or the variable) with what <see cref="Pattern"/> matches replaced by <see cref="Format"/>. The pattern is
 /// the snippet writer's own regular expression (that's what the syntax is), run by .NET's engine; options are g (every
 /// match, else the first), i (ignore case) and m (multiline). The format is read here: $1 / ${1} put a group's text in,

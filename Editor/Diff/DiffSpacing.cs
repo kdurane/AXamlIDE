@@ -5,7 +5,7 @@ using AXamlIDE.Services.Git;
 namespace AXamlIDE.Editor.Diff;
 
 /// <summary>
-/// The space a diff side leaves opposite the other side's added or removed lines (VS Code's diff does the same):
+/// The space a diff side leaves opposite the other side's added or removed lines:
 /// an empty band above a line, or below the last one (<see cref="LineBand"/>), so the text itself has no filler
 /// lines and is the file as it is. Set <see cref="Layout"/>, then redraw the text view (and build the lines again:
 /// DiffView's Side.Prime) to change them. DiffLineRenderer colours the bands.

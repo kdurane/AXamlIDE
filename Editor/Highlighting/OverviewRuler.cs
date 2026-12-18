@@ -12,11 +12,11 @@ using AXamlIDE.Views;
 namespace AXamlIDE.Editor.Highlighting;
 
 /// <summary>
-/// The editor's vertical scrollbar, with the whole file mapped on it (VS Code's overview ruler):
+/// The editor's vertical scrollbar, with the whole file mapped on it (an overview ruler):
 ///
 ///   ▒   the thumb: the part of the file on screen (drag it; click elsewhere to jump there)
 ///   ─   the caret line (full width)
-///   ▏   lines changed since the last commit (a thin lane at the left, as in VS Code: Editor/GitChanges)
+///   ▏   lines changed since the last commit (a thin lane at the left (Editor/GitChanges))
 ///   ▌   other occurrences of the selected text, and the find panel's matches while it's open (left half of the rest)
 ///    ▐  errors, warnings and info (right half of the rest; errors drawn last, so on top)
 ///
@@ -71,13 +71,13 @@ public sealed class OverviewRuler : EditorScrollRuler
             foreach (var segment in _occurrences.Segments)
                 context.FillRectangle(occurrence, MarkRect(textView, document.Document, segment.StartOffset, left, half, scale));
 
-        // Find matches: the same lane, over the occurrences (VS Code puts both in its middle lane).
+        // Find matches: the same lane, over the occurrences.
         if (_findMarks is { Offsets.Count: > 0 } find && ThemeBrushes.Get("OverviewRulerFindMatchBrush") is { } match)
             foreach (var offset in find.Offsets)
                 context.FillRectangle(match, MarkRect(textView, document.Document, offset, left, half, scale));
 
         // Diagnostics: right half, least severe first so errors end up on top.
-        // Faded-only code (an unused using) gets no mark, as in Visual Studio: it isn't a problem to go looking for.
+        // Faded-only code (an unused using) gets no mark: it isn't a problem to go looking for.
         foreach (var diagnostic in document.Diagnostics.Where(d => d.IsSquiggled).OrderByDescending(d => d.Severity))
             if (MarkBrush(diagnostic.Severity) is { } brush)
                 context.FillRectangle(brush, MarkRect(textView, document.Document, diagnostic.StartOffset, left + half, half, scale));

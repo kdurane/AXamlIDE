@@ -1,5 +1,5 @@
 <!--
-The save prompt (DataContext: ViewModels/SaveChangesViewModel), as in Visual Studio: one question for every unsaved
+The save prompt (DataContext: ViewModels/SaveChangesViewModel): one question for every unsaved
 file being closed, with the files listed when there are several. Closes with a Models/SaveChoice (Cancel if closed
 any other way).
 -->

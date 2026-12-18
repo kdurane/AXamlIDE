@@ -14,13 +14,13 @@ using CommunityToolkit.Mvvm.Input;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Visual Studio's "Create a new project" (Views/NewProjectWindow), in two steps:
+/// "Create a new project" (Views/NewProjectWindow), in two steps:
 ///   1. choose a template: the installed <c>dotnet new</c> project templates, Avalonia's first, with a search box
 ///      (and a button to install Avalonia's templates when they're missing);
 ///   2. configure it: project name, location, solution name, and "Place solution and project in the same directory".
 /// Create runs <c>dotnet new</c> and makes the solution; <see cref="Done"/> is raised with the solution's path.
 /// Given an existing solution (the explorer's Add > New Project...), the project is added to it instead: no solution
-/// name or folder choice, as in Visual Studio's "Add a new project".
+/// name or folder choice, as "Add a new project" does.
 /// </summary>
 public sealed partial class NewProjectViewModel : ObservableObject
 {
@@ -183,7 +183,7 @@ public sealed partial class NewProjectViewModel : ObservableObject
     /// <summary>The solution name box: not when the solution goes in the project's folder (it takes the project's name).</summary>
     public bool AskSolutionName => IsNewSolution && !SolutionInProjectFolder;
 
-    /// <summary>Visual Studio's "Project will be created in ..." line, or what's wrong with the names so far.</summary>
+    /// <summary>The "Project will be created in ..." line, or what's wrong with the names so far.</summary>
     public string Destination => Request() is not { } request
         ? ""
         : ProjectTemplates.Problem(request) ?? $"Project will be created in \"{request.ProjectFolder}\""
@@ -265,7 +265,7 @@ public sealed partial class NewProjectViewModel : ObservableObject
         ? new NewProjectRequest(template, ProjectName, Location.Trim(), SolutionName, SolutionInProjectFolder, ExistingSolution)
         : null;
 
-    /// <summary>"AvaloniaApp1", "ConsoleApp1"... as Visual Studio names a new project: the first one not taken in the location.</summary>
+    /// <summary>"AvaloniaApp1", "ConsoleApp1"... for a new project: the first one not taken in the location.</summary>
     private string FirstFreeName(ProjectTemplate template)
     {
         var stem = template.IsAvalonia

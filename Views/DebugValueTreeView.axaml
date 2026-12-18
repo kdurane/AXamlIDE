@@ -1,5 +1,5 @@
 <!--
-    A debugger value view (Visual Studio's Locals / Watch / DataTip): Name | Value | Type, rows indented by depth,
+    A debugger value view (Locals / Watch / DataTip): Name | Value | Type, rows indented by depth,
     with an expander, a magnifier for visualizers, and in-place editing (double-click or F2 on an editable value).
     DataContext: a DebugValueTree. Its rows are a flat list, so long lists virtualize and the columns line up.
 -->

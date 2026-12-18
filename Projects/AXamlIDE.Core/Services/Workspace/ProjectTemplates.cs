@@ -26,7 +26,7 @@ public sealed record TemplateUpdate(string Package, string Current, string Lates
     public string Key => $"{Package}@{Latest}";
 }
 
-/// <summary>What the New Project wizard asks for, as in Visual Studio's "Configure your new project".</summary>
+/// <summary>What the New Project wizard asks for ("Configure your new project").</summary>
 public sealed record NewProjectRequest(
     ProjectTemplate Template,
     string ProjectName,
@@ -36,7 +36,7 @@ public sealed record NewProjectRequest(
     string? ExistingSolution = null)
 {
     /// <summary>
-    /// Where things go. Together: Location/Name holds the solution and the project. Apart (Visual Studio's default):
+    /// Where things go. Together: Location/Name holds the solution and the project. Apart (the usual default):
     /// Location/SolutionName holds the solution, with the project in a folder of its own inside it. Added to
     /// <see cref="ExistingSolution"/> (Add > New Project...): the project goes in Location/Name, the solution stays.
     /// </summary>

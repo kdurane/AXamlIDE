@@ -15,15 +15,15 @@ public sealed record PublishTargetChoice(PublishTarget? Target, string Name, str
 }
 
 /// <summary>
-/// Visual Studio's Publish wizard (Views/PublishWizardWindow), the one "Add a publish profile" opens:
+/// The Publish wizard (Views/PublishWizardWindow), the one "Add a publish profile" opens:
 ///
 ///   Target      Where are you publishing today?   [Folder] [Import Profile] (and any later PublishTargets)
 ///   Location    Profile name: [FolderProfile]   Folder location: [bin/Release/net10.0/publish/] [Browse...]
 ///
-/// The name box is ours: VS names a new profile FolderProfile, FolderProfile1... and only lets you rename it after.
+/// The name box comes first, so a new profile needn't start as FolderProfile, FolderProfile1... and be renamed after.
 /// It starts as that default (an import's own file name) and follows the target / file until the user types a name.
 ///
-/// Back / Next / Finish / Cancel along the bottom. ClickOnce isn't offered (VS's Windows-only installer).
+/// Back / Next / Finish / Cancel along the bottom. ClickOnce isn't offered (a Windows-only installer).
 /// Finish is allowed once <see cref="Validate"/> is happy; <see cref="Result"/> is then what to create.
 /// </summary>
 public sealed partial class PublishWizardViewModel : ObservableObject
@@ -73,7 +73,7 @@ public sealed partial class PublishWizardViewModel : ObservableObject
     public bool ShowsLocation => IsSecondStep && !IsImport;
     public bool ShowsImport => IsSecondStep && IsImport;
 
-    /// <summary>The second step's name in the list on the left, as VS names it.</summary>
+    /// <summary>The second step's name in the list on the left.</summary>
     public string SecondStepName => IsImport ? "Profile" : "Location";
 
     public string Heading => !IsSecondStep
@@ -138,7 +138,7 @@ public sealed partial class PublishWizardViewModel : ObservableObject
 
     private bool CanGoNext() => IsFirstStep && SelectedTarget is not null;
 
-    /// <summary>A folder picked with Browse: kept relative when it's inside the project, as VS's default is.</summary>
+    /// <summary>A folder picked with Browse: kept relative when it's inside the project.</summary>
     public void UsePickedFolder(string folder) => Location = PublishProfileStore.LocationFor(_projectPath, folder);
 
     /// <summary>Finish: true (and <see cref="Result"/> set) when everything's filled in.</summary>

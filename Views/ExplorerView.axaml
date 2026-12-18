@@ -21,7 +21,7 @@
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ThemeBackgroundBrush}" RowDefinitions="Auto,*">
-        <!--  Visual Studio's Solution Explorer toolbar: sync with the active document, refresh, collapse all, new item / folder.  -->
+        <!--  The explorer's toolbar: sync with the active document, refresh, collapse all, new item / folder.  -->
         <StackPanel
             Margin="6,3"
             HorizontalAlignment="Right"
@@ -80,7 +80,7 @@
             </Button>
         </StackPanel>
         <!--
-            A flat, virtualizing list drawn as a tree (FlatTreeView), as VS and VS Code do: only the rows on screen are
+            A flat, virtualizing list drawn as a tree (FlatTreeView): only the rows on screen are
             built, so a big expanded tree is quick to show again after another side-bar tab.
         -->
         <views:FlatTreeView
@@ -95,14 +95,14 @@
             SelectionMode="Multiple">
             <views:FlatTreeView.Styles>
                 <!--  The startup project is bold  -->
-                <!--  An unloaded project: the whole row faded, as in Visual Studio.  -->
+                <!--  An unloaded project: the whole row faded.  -->
                 <Style Selector="StackPanel.unloaded">
                     <Setter Property="Opacity" Value="0.6" />
                 </Style>
                 <Style Selector="TextBlock.startup">
                     <Setter Property="FontWeight" Value="Bold" />
                 </Style>
-                <!--  As tight as the row: the name, editable, with a thin accent outline (VS Code).  -->
+                <!--  As tight as the row: the name, editable, with a thin accent outline.  -->
                 <Style Selector="TextBox.rename">
                     <Setter Property="FontSize" Value="12" />
                     <Setter Property="MinHeight" Value="0" />
@@ -148,7 +148,7 @@
                                 </MultiBinding>
                             </Classes.startup>
                         </TextBlock>
-                        <!--  An unloaded project (Unload Project), as Visual Studio shows it.  -->
+                        <!--  An unloaded project (Unload Project).  -->
                         <TextBlock
                             FontSize="12"
                             IsVisible="{Binding IsUnloaded}"
@@ -175,7 +175,7 @@
                     MinWidth="260"
                     x:DataType="vm:ExplorerNodeMenu"
                     Opening="OnMenuOpening">
-                    <!--  Visual Studio's Add submenu.  -->
+                    <!--  The Add submenu.  -->
                     <MenuItem Header="Add" IsVisible="{Binding CanAdd}">
                         <MenuItem
                             Command="{Binding Explorer.AddNewProjectCommand}"

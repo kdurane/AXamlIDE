@@ -1,5 +1,5 @@
 <!--
-    The status bar's branch picker (Visual Studio's): a filter box, then the local and remote branches. Up/Down and
+    The status bar's branch picker: a filter box, then the local and remote branches. Up/Down and
     Enter work from the filter box; typing a name no branch has offers to create it. DataContext: GitViewModel
     (GitViewModel.BranchPicker.cs). Shown in a flyout on the status bar's branch (MainWindow).
 -->

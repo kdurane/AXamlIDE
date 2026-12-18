@@ -21,7 +21,7 @@ public sealed record NuGetVulnerability(int Severity, string AdvisoryUrl)
 
 /// <summary>
 /// The known vulnerabilities on the sources, from their VulnerabilityInfo resource
-/// (https://learn.microsoft.com/nuget/api/vulnerability-info): the same data Visual Studio and NuGetAudit use. Each
+/// (https://learn.microsoft.com/nuget/api/vulnerability-info): the same data NuGetAudit uses. Each
 /// page maps a lower-case package id to its advisories, each with the version range it affects.
 /// </summary>
 public sealed class NuGetVulnerabilityIndex

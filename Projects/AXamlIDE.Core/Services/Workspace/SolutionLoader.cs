@@ -96,17 +96,17 @@ public static class SolutionLoader
         return ProjectTreeNode.CreateSolution(solutionPath, projects, host, unloaded);
     }
 
-    /// <summary>A project's children, as VS's Solution Explorer shows them: Dependencies, then its folders and files.</summary>
+    /// <summary>A project's children: Dependencies, then its folders and files.</summary>
     public static IEnumerable<ProjectTreeNode> LoadProjectItems(MsBuildHostClient host, string csprojPath)
     {
         var contents = host.GetProjectContents(csprojPath);
         var projectDir = Path.GetDirectoryName(csprojPath)!;
-        var folders = contents.Folders.Concat(FoldersOnDisk(projectDir));   // empty folders show too, as in Rider
+        var folders = contents.Folders.Concat(FoldersOnDisk(projectDir));   // empty folders show too
         return [DependencyTree.Create(csprojPath, contents), .. BuildFolderTree(projectDir, contents.Files, folders)];
     }
 
     /// <summary>
-    /// Every folder under the project on disk, even empty ones, as Rider shows them (an SDK-style project takes in
+    /// Every folder under the project on disk, even empty ones(an SDK-style project takes in
     /// whatever is put there). Skips bin, obj and hidden folders (.git, .vs, .idea).
     /// </summary>
     private static IEnumerable<string> FoldersOnDisk(string folder)
@@ -134,7 +134,7 @@ public static class SolutionLoader
 
     /// <summary>Groups a flat file list into nested folders based on each file's
     /// path relative to the project directory. This mirrors the physical
-    /// layout on disk rather than any "logical" grouping VS might apply for
+    /// layout on disk rather than any "logical" grouping an IDE might apply for
     /// linked files living outside the project folder — a deliberate
     /// simplification for now. <paramref name="folders"/> are the project's
     /// Folder items, which show even when empty.</summary>

@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The rows of a debugger value view (Views/DebugValueTreeView), as Visual Studio's Locals / Watch / DataTips show
+/// The rows of a debugger value view (Views/DebugValueTreeView), as Locals / Watch / DataTips show
 /// them: a flat list (so it virtualizes and the columns line up) where expanding a row inserts its children
 /// beneath it, indented. Expansion is remembered by path across steps, and values that changed since the last stop
 /// are marked (red in the view).
@@ -60,7 +60,7 @@ public sealed partial class DebugValueTree(IMessenger messenger, IClipboardServi
         _previousDisplays = displays;
     }
 
-    /// <summary>The debuggee runs again: nothing to show (VS greys the views; ours empty).</summary>
+    /// <summary>The debuggee runs again: nothing to show.</summary>
     public void Clear()
     {
         _generation++;

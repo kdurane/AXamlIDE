@@ -26,7 +26,7 @@
         </Style>
     </UserControl.Styles>
 
-    <!--  Visual Studio's layout: the item and its kind, then categories of name / value rows.  -->
+    <!--  The item and its kind, then categories of name / value rows.  -->
     <Grid Background="{DynamicResource ThemeBackgroundBrush}" RowDefinitions="Auto,*">
         <TextBlock
             FontWeight="SemiBold"

@@ -12,7 +12,7 @@ using Avalonia.VisualTree;
 namespace AXamlIDE.PreviewHook;
 
 /// <summary>
-/// XAML hot reload inside an app the IDE runs (Visual Studio's XAML Hot Reload for WPF): the IDE sends a saved .axaml
+/// XAML hot reload inside an app the IDE runs: the IDE sends a saved .axaml
 /// file, and every control on screen built from it is filled in again from the new XAML, in place, so it keeps its
 /// DataContext and its place in the window. Controls made later use the new XAML too.
 ///

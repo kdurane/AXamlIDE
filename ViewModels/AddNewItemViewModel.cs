@@ -19,7 +19,7 @@ public sealed record ItemTemplateChoice(ItemTemplate Template)
 }
 
 /// <summary>
-/// Visual Studio's Add New Item dialog (Views/AddNewItemWindow): categories on the left, the templates in the middle
+/// The Add New Item dialog (Views/AddNewItemWindow): categories on the left, the templates in the middle
 /// (with a search box), the chosen one's description on the right, its name at the bottom. Add is allowed once
 /// <see cref="ItemTemplates.Plan"/> accepts the name; <see cref="Files"/> are then what to write.
 /// </summary>
@@ -72,7 +72,7 @@ public sealed partial class AddNewItemViewModel : ObservableObject
 
     partial void OnSelectedTemplateChanged(ItemTemplateChoice? value)
     {
-        // Like VS: picking a template renames the item to that template's default until you type a name yourself.
+        // Picking a template renames the item to that template's default until you type a name yourself.
         if (value is not null && (ItemName.Length == 0 || _all.Any(choice => ItemName == DefaultFileName(choice))))
             ItemName = DefaultFileName(value);
         Validate();

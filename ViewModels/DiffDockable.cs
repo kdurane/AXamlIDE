@@ -20,7 +20,7 @@ namespace AXamlIDE.ViewModels;
 ///   staged changes     HEAD                      vs  the staged version
 ///   a commit's change  its parent                vs  the commit (from the Git graph)
 ///
-/// The unstaged changes' right side is the file itself, and can be edited, as in Visual Studio and VS Code: it's
+/// The unstaged changes' right side is the file itself, and can be edited: it's
 /// the open file's own text (<see cref="RightDocument"/> is its TextDocument, so both show every edit, and share
 /// undo and the unsaved marker). When the file isn't open, it's the text on disk until the first edit, which opens
 /// the file with that text (DocumentManager.Adopt: it gets a tab, in the background), so Save, the unsaved marker and

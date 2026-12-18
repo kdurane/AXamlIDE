@@ -37,8 +37,7 @@ public sealed record GitGraphRow(int Lane, int Color, IReadOnlyList<GitGraphLine
 }
 
 /// <summary>
-/// Lays out the Git graph: which lane (column) each commit's dot sits in, and the lines joining it to its parents,
-/// as VS Code's Source Control Graph draws it.
+/// Lays out the Git graph: which lane (column) each commit's dot sits in, and the lines joining it to its parents.
 ///
 /// It goes down the commits (newest first; children always come before their parents) keeping a list of lanes, each
 /// waiting for the commit it leads to. For each commit:
@@ -49,7 +48,7 @@ public sealed record GitGraphRow(int Lane, int Color, IReadOnlyList<GitGraphLine
 ///   4. every other lane carries straight on.
 /// A new lane takes the first free column, so the graph stays narrow, and a new colour.
 ///
-/// Like VS Code, the current branch's line is drawn in its label's colour, and so is its upstream's: at the commit the
+/// The current branch's line is drawn in its label's colour, and so is its upstream's: at the commit the
 /// label is on, the lane switches to <paramref name="labelColor"/>'s colour from there down (the line above keeps the
 /// colour it had).
 /// </summary>

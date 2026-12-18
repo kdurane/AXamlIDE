@@ -31,7 +31,7 @@ public sealed record XamlLintFinding(string Code, int Start, int End, int Severi
 }
 
 /// <summary>
-/// The IDE's own AXAML checks for things Avalonia's compiler lets through (Rider has a few of the same):
+/// The IDE's own AXAML checks for things Avalonia's compiler lets through:
 ///   - AX1001: a {Binding} with no x:DataType above it. It isn't compiled, so a typo in its path is only found at
 ///     runtime, silently, and it's resolved by reflection. A warning;
 ///   - AX1002: a colour written into a view (Background="#2D2D30") rather than taken from a theme resource, so the

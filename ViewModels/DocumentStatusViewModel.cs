@@ -14,7 +14,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The bar along the bottom of one editor (Views/DocumentStatusBarView), as Visual Studio's: on the left the file's
+/// The bar along the bottom of one editor (Views/DocumentStatusBarView): on the left the file's
 /// errors and warnings ("No issues found" when there are none), arrows to the previous and next one in the file, and
 /// Format Document; on the right Ln/Col, indentation, line endings and the encoding. Each tab has its own, so editors
 /// side by side, or in other windows, each show their own file's.
@@ -123,7 +123,7 @@ public sealed partial class DocumentStatusViewModel : ObservableObject,
             UpdateIndentation();
     }
 
-    /// <summary>Ln/Col clicked: Go To Line (Ctrl+G), as Visual Studio's. Only the front tab's editor takes editor actions,
+    /// <summary>Ln/Col clicked: Go To Line (Ctrl+G). Only the front tab's editor takes editor actions,
     /// so this tab comes to the front first (it may be in a split or another window).</summary>
     [RelayCommand]
     private void GoToLine()

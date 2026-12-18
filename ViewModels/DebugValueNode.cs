@@ -38,7 +38,7 @@ public sealed partial class DebugValueNode(DebugValueTree owner, DebugValue valu
     public bool IsGroup => Value.Kind == DebugValueKind.Group;
     public bool IsMore => Value.Kind == DebugValueKind.More;
 
-    // For colouring the value as VS Code does (strings, numbers, booleans).
+    // For colouring the value by kind (strings, numbers, booleans).
     public bool IsString => Value.Kind == DebugValueKind.Text;
     public bool IsBoolean => Value.Type == "bool" && Value.Display is "true" or "false";
     public bool IsNumber => Value.Kind == DebugValueKind.Value && Value.Display.Length > 0
@@ -49,7 +49,7 @@ public sealed partial class DebugValueNode(DebugValueTree owner, DebugValue valu
     /// <summary>Children being read from the debuggee.</summary>
     [ObservableProperty] public partial bool IsLoading { get; set; }
 
-    /// <summary>The value differs from the last stop (VS shows it in red).</summary>
+    /// <summary>The value differs from the last stop (shown in red).</summary>
     [ObservableProperty] public partial bool IsChanged { get; set; }
 
     [ObservableProperty] public partial bool IsEditing { get; set; }

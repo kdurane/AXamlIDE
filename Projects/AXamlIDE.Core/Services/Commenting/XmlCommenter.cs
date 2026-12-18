@@ -16,7 +16,7 @@ namespace AXamlIDE.Services.Commenting;
 ///  - XML comments can't nest (a comment can't contain "--"), so comments already inside the range are left as
 ///    they are, and the text around them is commented in pieces: <c>&lt;!--A--&gt;&lt;!-- old --&gt;&lt;!--B--&gt;</c>.
 ///
-/// Markers go in without spaces, as Visual Studio does: <c>&lt;!--&lt;TextBlock /&gt;--&gt;</c>.
+/// Markers go in without spaces: <c>&lt;!--&lt;TextBlock /&gt;--&gt;</c>.
 /// </summary>
 public static class XmlCommenter
 {

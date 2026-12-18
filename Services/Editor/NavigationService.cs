@@ -19,7 +19,7 @@ namespace AXamlIDE.Services.Editor;
 /// even one not created yet) does the selecting, scrolling and focusing.
 ///
 /// Every move is recorded in the <see cref="NavigationHistory"/> (where it came from and where it went), as is
-/// switching tabs, so <see cref="Back"/> and <see cref="Forward"/> work like Visual Studio's Navigate Backward
+/// switching tabs, so <see cref="Back"/> and <see cref="Forward"/> work as Navigate Backward
 /// and Forward.
 /// </summary>
 public sealed class NavigationService :
@@ -64,7 +64,7 @@ public sealed class NavigationService :
     public void Back(int steps) => GoTo(_history.Back(steps));
 
     /// <summary>
-    /// How the Back drop-down names a place, as Visual Studio's does: "Program.cs: Line 12" (just the file's name when
+    /// How the Back drop-down names a place: "Program.cs: Line 12" (just the file's name when
     /// it isn't open, since the line comes from its text).
     /// </summary>
     public string Describe(NavigationPoint point)
@@ -263,7 +263,7 @@ public sealed class NavigationService :
 
     /// <summary>
     /// A location in a source generator's output (not on disk), with its <paramref name="text"/> from Roslyn: opened
-    /// read-only as {temp}/AXamlIDE/Generated/{hint name}, as Visual Studio shows generated files.
+    /// read-only as {temp}/AXamlIDE/Generated/{hint name}.
     /// </summary>
     public void ToGeneratedLocation(LspLocation location, string text) => Jump(arrived =>
     {

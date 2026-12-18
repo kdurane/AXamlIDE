@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace AXamlIDE.Services.Debugging;
 
 /// <summary>
-/// Turns netcoredbg's raw variables into what Visual Studio's DataTips, Locals and Watch show, for one stack frame
+/// Turns netcoredbg's raw variables into what DataTips, Locals and Watch show, for one stack frame
 /// of one stop:
 /// <list type="bullet">
 /// <item>display values: [DebuggerDisplay] (read from the assemblies), "Count = 3" for collections, and an
@@ -51,7 +51,7 @@ public sealed partial class DebugValueProvider(IDebugEvaluator debugger, int fra
 
     /// <summary>Assign a new value (C# text) to an editable value; the result is the value as it is now.</summary>
     /// <remarks>
-    /// As VS Code chooses: setExpression when the value has an expression and the adapter has it (netcoredbg), else
+    /// setExpression when the value has an expression and the adapter has it (netcoredbg), else
     /// setVariable on its row (SharpDbg: Locals and expanded members, even ones no expression reaches, such as a
     /// dictionary's values). Without either, an expression is assigned by evaluating "x = value".
     /// </remarks>
@@ -112,7 +112,7 @@ public sealed partial class DebugValueProvider(IDebugEvaluator debugger, int fra
 
         if (debugger.FormatsValues && variable.VariablesReference != 0)
         {
-            // The adapter has done VS's work (display, proxies, Raw View): its children as they come.
+            // The adapter has done the work (display, proxies, Raw View): its children as they come.
             var kind = CollectionShapes.IsArray(type) || CollectionShapes.For(type) is not null
                 ? DebugValueKind.Collection
                 : DebugValueKind.Object;
@@ -122,7 +122,7 @@ public sealed partial class DebugValueProvider(IDebugEvaluator debugger, int fra
 
         if (variable.VariablesReference == 0 || display == "null" || !display.StartsWith('{'))
         {
-            // Strings, numbers, enums (netcoredbg gives enums children; VS doesn't expand them), null.
+            // Strings, numbers, enums (netcoredbg gives enums children; they aren't expanded), null.
             var kind = type == "string" && display != "null" ? DebugValueKind.Text : DebugValueKind.Value;
             return new DebugValue(name, display, type, expression, kind, null);
         }
@@ -171,9 +171,9 @@ public sealed partial class DebugValueProvider(IDebugEvaluator debugger, int fra
     public async Task<DebugValue> RefineAsync(DebugValue value, CancellationToken ct = default)
     {
         if (debugger.FormatsValues || value.Kind is not (DebugValueKind.Object or DebugValueKind.Collection) || value.Expression is not { } expression)
-            return value;   // (an adapter that formats values has already shown it as VS would)
+            return value;   // (an adapter that formats values has already shown it)
         if (CollectionShapes.IsArray(value.Type))
-            return value;   // "{int[6]}", as VS shows arrays
+            return value;   // "{int[6]}"
 
         try
         {

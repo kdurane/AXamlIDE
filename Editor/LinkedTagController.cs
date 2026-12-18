@@ -7,7 +7,7 @@ using AXamlIDE.Services.Xaml;
 namespace AXamlIDE.Editor;
 
 /// <summary>
-/// Linked tag editing in AXAML, as VS Code and Rider do it: typing in (or deleting from) a tag's name makes the same
+/// Linked tag editing in AXAML: typing in (or deleting from) a tag's name makes the same
 /// change to the name in its pair, so &lt;TextBlock&gt;...&lt;/TextBlock&gt; becomes
 /// &lt;SelectableTextBlock&gt;...&lt;/SelectableTextBlock&gt; whichever of the two you edit.
 ///

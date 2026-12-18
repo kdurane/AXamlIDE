@@ -14,7 +14,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The Watch window (Visual Studio's): expressions you add (typed in, or "Add Watch" from a DataTip, Locals or the
+/// The Watch window: expressions you add (typed in, or "Add Watch" from a DataTip, Locals or the
 /// editor), evaluated in the selected frame at every stop. Kept for the whole session, also while running (shown
 /// without values then).
 /// </summary>

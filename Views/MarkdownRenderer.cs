@@ -111,7 +111,7 @@ public sealed class MarkdownRenderer(string baseFolder, Action<string> openLink,
         };
     }
 
-    /// <summary>The copy button in a code block's top-right corner (VS Code's): shown while the pointer is over the block.</summary>
+    /// <summary>The copy button in a code block's top-right corner: shown while the pointer is over the block.</summary>
     private static Button CopyButton(string text)
     {
         var icon = new PathIcon { Data = Icon("Icon.ContentCopy") };

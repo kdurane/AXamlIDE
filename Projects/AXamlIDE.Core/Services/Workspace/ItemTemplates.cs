@@ -10,7 +10,7 @@ namespace AXamlIDE.Services.Workspace;
 public sealed record NewItemFile(string Path, string Text);
 
 /// <summary>
-/// An entry in Add New Item (Visual Studio's list): what it's called, where it's listed, and the files it writes
+/// An entry in Add New Item: what it's called, where it's listed, and the files it writes
 /// for a name and namespace. <see cref="Extension"/> is the main file's ("MainView" + ".axaml").
 /// </summary>
 public sealed record ItemTemplate(
@@ -19,7 +19,7 @@ public sealed record ItemTemplate(
 
 /// <summary>
 /// The Add New Item templates (C#, Avalonia, General) and how a new item is planned: its namespace from the project
-/// and folder (as Visual Studio does: RootNamespace + the folders below the project), its files, and the checks
+/// and folder (RootNamespace + the folders below the project), its files, and the checks
 /// (a valid name, nothing there already). The Avalonia ones are what `dotnet new avalonia.usercontrol` and friends
 /// write. Projects/AXamlIDE.Tests covers them.
 /// </summary>
@@ -214,7 +214,7 @@ public static partial class ItemTemplates
 
     /// <summary>
     /// The namespace for code in <paramref name="folder"/>: the nearest project's RootNamespace (else its file name)
-    /// plus the folders below it, as Visual Studio names them; just the folder's name outside a project.
+    /// plus the folders below it; just the folder's name outside a project.
     /// </summary>
     public static string NamespaceFor(string folder)
         => ProjectNamespaceFor(folder)

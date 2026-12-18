@@ -60,7 +60,7 @@ internal sealed record HostResponse(
 /// <param name="Kind">One of <see cref="HostDependencyKinds"/>.</param>
 /// <param name="Version">Packages: the requested version (or range).</param>
 /// <param name="Path">Projects, analyzers and assemblies: the file on disk, when known.</param>
-/// <param name="IsImplicit">Added by the SDK rather than written in the project (VS shows these too).</param>
+/// <param name="IsImplicit">Added by the SDK rather than written in the project (shown too).</param>
 internal sealed record HostDependency(string Kind, string Name, string? Version, string? Path, bool IsImplicit);
 
 internal static class HostDependencyKinds

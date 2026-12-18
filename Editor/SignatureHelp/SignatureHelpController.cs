@@ -85,7 +85,7 @@ public sealed class SignatureHelpController
                         signature.Label,
                         string.Join(Environment.NewLine + Environment.NewLine, contentParts));
                 var parameter = signature.Parameters[parameterIndex];
-                // As VS: "value: The value to write." (the header already shows which parameter, in bold).
+                // "value: The value to write." (the header already shows which parameter, in bold).
                 if (!string.IsNullOrWhiteSpace(parameter.Documentation))
                 {
                     var name = parameter.Label.Trim();
@@ -142,7 +142,7 @@ public sealed class SignatureHelpController
         _insightWindow.FitAllOverloads();
     }
 
-    /// <summary>The signature coloured as in the editor (VS's parameter info), with the current parameter in bold.</summary>
+    /// <summary>The signature coloured as in the editor, with the current parameter in bold.</summary>
     private object Header(SignatureInsightItem item)
     {
         var block = new TextBlock { TextWrapping = TextWrapping.Wrap, FontFamily = _ctx.Editor.FontFamily };   // width: Styles/OverloadViewerTheme.axaml

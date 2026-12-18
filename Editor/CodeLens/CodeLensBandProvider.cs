@@ -14,8 +14,8 @@ internal sealed record CodeLensItem(TextAnchor Anchor, string Title, LspCodeLens
 
 /// <summary>
 /// Puts each code lens (<see cref="CodeLensControl"/>) in a band above the line it belongs to: the declaration's
-/// line, or the first of the attribute lines above it ([ObservableProperty]...), from that line's indentation, as
-/// Visual Studio does. The band isn't part of the line's text, so the caret, selection and highlights stay on the
+/// line, or the first of the attribute lines above it ([ObservableProperty]...), from that line's indentation.
+/// The band isn't part of the line's text, so the caret, selection and highlights stay on the
 /// code. Set <see cref="Items"/> and redraw the text view to change them.
 /// </summary>
 internal sealed class CodeLensBandProvider(Func<CodeLensItem, CodeLensControl> createControl) : ILineBandProvider

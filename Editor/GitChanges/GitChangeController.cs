@@ -11,7 +11,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.Editor.GitChanges;
 
 /// <summary>
-/// Which lines of the editor's document differ from git (VS Code's quick diff, VS's and Rider's change markers):
+/// Which lines of the editor's document differ from git:
 /// the text being edited, unsaved changes included, against the staged text, or the committed text when nothing
 /// is staged (the same base as the Git tab's "changes" diff). Drawn by <see cref="GitChangeMargin"/> beside the
 /// line numbers and by the overview ruler.
@@ -157,7 +157,7 @@ public sealed class GitChangeController : IDisposable
     public LineChange? ChangeAt(int line)
         => Changes.Where(change => change.Contains(line)).Cast<LineChange?>().FirstOrDefault();
 
-    /// <summary>The next change after the line (or the previous one before it), wrapping round, as VS Code's Alt+F5.</summary>
+    /// <summary>The next change after the line (or the previous one before it), wrapping round (Alt+F5).</summary>
     public LineChange? Neighbour(int line, bool next)
     {
         if (Changes.Count == 0)
@@ -176,7 +176,7 @@ public sealed class GitChangeController : IDisposable
         => _baseText is { } baseText ? LineChanges.BaseLines(baseText, change) : [];
 
     /// <summary>
-    /// VS Code's Revert Change, Rider's Rollback Lines: put one block back as it is in git. An ordinary edit, so
+    /// Revert Change: put one block back as it is in git. An ordinary edit, so
     /// Ctrl+Z brings it back. Nothing happens if the change is out of date (typing since).
     /// </summary>
     public bool Revert(LineChange change)

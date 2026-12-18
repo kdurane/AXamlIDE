@@ -9,7 +9,7 @@ using AXamlIDE.Models;
 namespace AXamlIDE.Views;
 
 /// <summary>
-/// A tree shown as a flat, virtualizing list, as Visual Studio's and VS Code's explorers are: only the rows on
+/// A tree shown as a flat, virtualizing list: only the rows on
 /// screen are built, so a big expanded tree opens, scrolls and comes back from another tab at once. (Avalonia's
 /// TreeView builds every expanded row, and again each time it's shown.)
 ///
@@ -34,7 +34,7 @@ public class FlatTreeView : ListBox
     {
         ItemsSource = _rows;
         // Opening a folder above the selected row moves the selection's index, and a ListBox then scrolls to keep the
-        // selection in view: the folder ran off the top. A tree opens downwards and stays put (VS, VS Code). The
+        // selection in view: the folder ran off the top. A tree opens downwards and stays put. The
         // arrow keys still scroll to the row they move to, and the explorer scrolls to what it selects itself.
         AutoScrollToSelectedItem = false;
         _rows.Expanded += node => NodeExpanded?.Invoke(this, node);
@@ -64,7 +64,7 @@ public class FlatTreeView : ListBox
 
     /// <summary>
     /// Which nodes a double click on the row opens or closes (null: every node with children). The explorer leaves
-    /// files out: a double click opens the file, even one with files nested under it (VS).
+    /// files out: a double click opens the file, even one with files nested under it.
     /// </summary>
     public Func<ITreeNode, bool>? ExpandsOnDoubleClick { get; set; }
 

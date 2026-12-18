@@ -10,7 +10,7 @@
              x:Class="AXamlIDE.Views.ImageView">
 
     <DockPanel>
-        <!--  pixel size and file size, like VS's image viewer footer  -->
+        <!--  pixel size and file size  -->
         <TextBlock
             DockPanel.Dock="Bottom"
             FontSize="11"

@@ -6,7 +6,7 @@ namespace AXamlIDE.Services.Running;
 
 /// <summary>
 /// Deploying an Android app project to a device: the .NET Android build's Run target builds the APK, installs it on
-/// the device adb is pointed at (AdbTarget) and starts it, which is what Visual Studio's Start does for Android.
+/// the device adb is pointed at (AdbTarget) and starts it, as Start does for Android.
 /// </summary>
 public static class AndroidDeploy
 {

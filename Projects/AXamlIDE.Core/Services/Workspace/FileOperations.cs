@@ -23,7 +23,7 @@ public static class FileOperations
 
     /// <summary>
     /// Rename a file or folder in place; returns its new path. An .axaml renamed to another .axaml takes its
-    /// code-behind with it (MainWindow.axaml.cs becomes Shell.axaml.cs), as in Visual Studio.
+    /// code-behind with it (MainWindow.axaml.cs becomes Shell.axaml.cs).
     /// </summary>
     public static string Rename(string path, string newName)
     {
@@ -51,7 +51,7 @@ public static class FileOperations
 
     /// <summary>
     /// Copy (or with <paramref name="move"/>, move) a file or folder into <paramref name="targetFolder"/>; returns
-    /// the new path. A copy into a folder that already has that name gets "name - Copy.ext" (as Visual Studio does).
+    /// the new path. A copy into a folder that already has that name gets "name - Copy.ext".
     /// </summary>
     public static string Paste(string source, string targetFolder, bool move)
     {
@@ -162,7 +162,7 @@ public static class FileOperations
     }
 
     /// <summary>
-    /// An .axaml file's code-behind (MyView.axaml.cs), which goes wherever the .axaml goes, as in Visual Studio.
+    /// An .axaml file's code-behind (MyView.axaml.cs), which goes wherever the .axaml goes.
     /// Null when the path isn't an .axaml file or has no code-behind.
     /// </summary>
     public static string? CodeBehindOf(string path)

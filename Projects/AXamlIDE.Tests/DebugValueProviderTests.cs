@@ -60,7 +60,7 @@ public class DebugValueProviderTests
 
         public int? ProcessId => null;
 
-        /// <summary>Answer like SharpDbg (values already shown as VS shows them) rather than netcoredbg.</summary>
+        /// <summary>Answer like SharpDbg (values already formatted) rather than netcoredbg.</summary>
         public bool FormatsValues { get; init; }
 
         public void Value(string expression, string value, string type = "int", int reference = 0)
@@ -118,7 +118,7 @@ public class DebugValueProviderTests
         Assert.Equal(["person.Name", "person.Age"], members.Select(member => member.Expression));
 
         var entries = await provider.ChildrenAsync(locals[1]);
-        Assert.Equal("[\"Ada\"]", entries[0].Name);           // VS names a dictionary entry by its key
+        Assert.Equal("[\"Ada\"]", entries[0].Name);           // a dictionary entry is named by its key
         Assert.Equal("36", entries[0].Display);
         Assert.Equal("ages[\"Ada\"]", entries[0].Expression);
         Assert.Equal(DebugValueKind.Group, entries[1].Kind);     // the Raw View
@@ -343,7 +343,7 @@ public class DebugValueProviderTests
     [Fact]
     public async Task With_setExpression_an_edit_assigns_the_expression_as_before()
     {
-        // netcoredbg has both: VS Code's choice, setExpression when there's an expression.
+        // netcoredbg has both: setExpression when there's an expression.
         var debugger = new FakeDebugger { SetsVariables = true };
         debugger.Children[4] = [Var("count", "1", "int", 0, "count")];
         debugger.Value("count", "1");

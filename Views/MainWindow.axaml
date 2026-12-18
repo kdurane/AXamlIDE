@@ -31,7 +31,7 @@
             <views:WindowTitleBar.BarContent>
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                     <!--
-                        The menus, Visual Studio / Rider style. Each item binds the same command as its button and key; the keys
+                        The menus. Each item binds the same command as its button and key; the keys
                         shown come from the active keymap (Shell/KeyMap.cs), except the editor's own (undo, clipboard).
                         Build and Debug act on the startup project (the top bar's box).
                     -->
@@ -129,7 +129,7 @@
                             <MenuItem Command="{Binding EditorCommands.FormatSelection}" Header="Format Selection" />
                             <MenuItem Command="{Binding EditorCommands.ExpandSelection}" Header="E_xpand Selection" />
                             <MenuItem Command="{Binding EditorCommands.ShrinkSelection}" Header="Shrin_k Selection" />
-                            <!--  Visual Studio's Edit > Multiple Carets  -->
+                            <!--  Edit > Multiple Carets  -->
                             <MenuItem Header="Multiple C_arets" IsVisible="{Binding Settings.MultipleCarets}">
                                 <MenuItem Command="{Binding EditorCommands.AddNextMatch}" Header="Add _Next Match" />
                                 <MenuItem Command="{Binding EditorCommands.SelectAllMatches}" Header="Select _All Matches" />
@@ -199,7 +199,7 @@
                             <MenuItem Command="{Binding TogglePanelCommand}" Header="Show/Hide P_anel" />
                             <MenuItem Command="{Binding ToggleSolutionExplorerSideCommand}" Header="Move Side Bar to Other Side" />
                         </MenuItem>
-                        <!--  Visual Studio's Git menu: the same commands as the Git tab's "..." menu and its graph  -->
+                        <!--  The Git menu: the same commands as the Git tab's "..." menu and its graph  -->
                         <MenuItem Header="_Git">
                             <MenuItem
                                 Command="{Binding Git.CommitCommand}"
@@ -393,7 +393,7 @@
                                     Header="Debug C_onsole" />
                             </MenuItem>
                         </MenuItem>
-                        <!--  Visual Studio's Test menu  -->
+                        <!--  The Test menu  -->
                         <MenuItem Header="Te_st">
                             <MenuItem Command="{Binding Tests.RunAllCommand}" Header="Run _All Tests" />
                             <MenuItem Command="{Binding Tests.RunFailedCommand}" Header="Run _Failed Tests" />
@@ -406,7 +406,7 @@
                             <Separator />
                             <MenuItem Command="{Binding Tests.NewTestProjectCommand}" Header="_New Test Project..." />
                         </MenuItem>
-                        <!--  Visual Studio's Analyze menu  -->
+                        <!--  The Analyze menu  -->
                         <MenuItem Header="Analy_ze">
                             <MenuItem Command="{Binding StatusBar.RunCodeAnalysisCommand}" Header="Run Code _Analysis on Solution" />
                             <Separator />
@@ -425,7 +425,7 @@
                             <Separator />
                             <MenuItem Command="{Binding OpenSettingsCommand}" Header="_Settings..." />
                         </MenuItem>
-                        <!--  Visual Studio's Window menu: layout commands, then every open document.  -->
+                        <!--  The Window menu: layout commands, then every open document.  -->
                         <MenuItem Header="_Window">
                             <MenuItem Command="{Binding DocumentCommands.TogglePinCommand}" Header="Pi_n Tab" />
                             <MenuItem Command="{Binding DocumentCommands.CloseAllCommand}" Header="C_lose All Documents" />
@@ -459,7 +459,7 @@
                         </MenuItem>
                     </Menu>
                     <!--
-                        Visual Studio's toolbar: Build, the configuration, and the start button (play + startup project, with
+                        The toolbar: Build, the configuration, and the start button (play + startup project, with
                         a drop-down to pick it). Same commands as the menus and keys.
                     -->
                     <StackPanel
@@ -495,7 +495,7 @@
                             SelectedItem="{Binding Run.Configuration}"
                             ToolTip.Tip="Build configuration" />
                         <!--
-                            Android startup project: the device Run and Debug deploy to (Rider's device selector, VS's device list).
+                            Android startup project: the device Run and Debug deploy to.
                             It follows adb, so a phone plugged in appears within a few seconds.
                         -->
                         <ComboBox
@@ -523,7 +523,7 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <!--
-                            Visual Studio's start button: play and the startup project's name start debugging it (a stop square
+                            The start button: play and the startup project's name start debugging it (a stop square
                             while it runs); the arrow lists the startup projects to pick from.
                         -->
                         <SplitButton
@@ -560,7 +560,7 @@
                                 </MenuFlyout>
                             </SplitButton.Flyout>
                         </SplitButton>
-                        <!--  Visual Studio's Start Without Debugging, beside the start button: build and run, no debugger.  -->
+                        <!--  Start Without Debugging, beside the start button: build and run, no debugger.  -->
                         <Button
                             Padding="6,0"
                             VerticalAlignment="Stretch"
@@ -575,7 +575,7 @@
                                 Data="{StaticResource Icon.PlayOutline}"
                                 Foreground="{DynamicResource DebugStartBrush}" />
                         </Button>
-                        <!--  Visual Studio's Hot Reload flame: the active .axaml or .cs file's changes to the running app (saving does it too).  -->
+                        <!--  The Hot Reload flame: the active .axaml or .cs file's changes to the running app (saving does it too).  -->
                         <Button
                             Padding="6,0"
                             VerticalAlignment="Stretch"
@@ -591,7 +591,7 @@
                         </Button>
                     </StackPanel>
 
-                    <!--  Search Everywhere (double Shift), as Rider's: types, files, symbols, actions, and Text for the Search window.  -->
+                    <!--  Search Everywhere (double Shift): types, files, symbols, actions, and Text for the Search window.  -->
                     <Button
                         Grid.Column="2"
                         Width="135"
@@ -630,8 +630,8 @@
         </views:WindowTitleBar>
 
         <!--
-            Visual Studio's Standard toolbar: Navigate Backward / Forward, Save / Save All, Undo / Redo, Comment / Uncomment, then (on the right)
-            the window buttons that used to be a VS Code style activity bar: side bar, search, tests, terminal, panel.
+            The standard toolbar: Navigate Backward / Forward, Save / Save All, Undo / Redo, Comment / Uncomment, then (on the right)
+            the window buttons that used to be an activity bar: side bar, search, tests, terminal, panel.
         -->
         <Border
             Grid.Row="1"
@@ -735,7 +735,7 @@
                     </Button>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="1">
-                    <!--  Visual Studio's Navigate Backward: the arrow goes back; the drop-down lists the places to jump back to.  -->
+                    <!--  Navigate Backward: the arrow goes back; the drop-down lists the places to jump back to.  -->
                     <SplitButton
                         x:Name="BackButton"
                         shell:KeyMap.ShortcutTip="Navigate Backward"
@@ -868,7 +868,7 @@
             <DockControl Name="DockArea" Layout="{Binding Docking.Root}" />
         </Border>
 
-        <!--  "Template updates are available" (Rider's balloon), over the bottom-right of the tabs and panels.  -->
+        <!--  "Template updates are available", over the bottom-right of the tabs and panels.  -->
         <views:TemplateUpdateNotice Grid.Row="2" DataContext="{Binding Start.TemplateUpdates}" />
 
         <Border
@@ -879,9 +879,9 @@
             Background="{DynamicResource AppStatusBarBackgroundBrush}"
             TextElement.Foreground="{DynamicResource AppStatusBarForegroundBrush}">
             <!--
-                The status bar (StatusBarViewModel), laid out like Rider's: the message on the left; on the right
+                The status bar (StatusBarViewModel): the message on the left; on the right
                 solution-wide analysis, the language server, the Git changes count and the Git branch. The active file's
-                problems, Ln/Col, encoding... are in the bar under its editor (DocumentStatusBarView), as in Visual Studio.
+                problems, Ln/Col, encoding... are in the bar under its editor (DocumentStatusBarView).
                 No vertical padding: the clickable items stretch to the bar's full height, so a mouse pushed against the
                 bottom of the screen still lands on them.
             -->
@@ -924,7 +924,7 @@
                             TextTrimming="CharacterEllipsis" />
                     </StackPanel>
 
-                    <!--  Solution-wide analysis (Rider's "4 errors in 3 files"): click for its menu.  -->
+                    <!--  Solution-wide analysis ("4 errors in 3 files"): click for its menu.  -->
                     <Button
                         VerticalAlignment="Stretch"
                         AutomationProperties.Name="Solution-wide analysis"
@@ -964,7 +964,7 @@
                         ToolTip.Tip="{Binding MessageHistory}" />
                 </DockPanel>
 
-                <!--  Files changed since the last commit (Visual Studio's pencil and count): click for the Git panel.  -->
+                <!--  Files changed since the last commit (a pencil and count): click for the Git panel.  -->
                 <Button
                     Grid.Column="1"
                     Margin="8,0,0,0"
@@ -984,7 +984,7 @@
                     </StackPanel>
                 </Button>
 
-                <!--  The branch: click (or Git > Branch > Switch Branch) for the branch picker, as Visual Studio's.  -->
+                <!--  The branch: click (or Git > Branch > Switch Branch) for the branch picker.  -->
                 <Button
                     Name="BranchButton"
                     Grid.Column="2"

@@ -5,7 +5,7 @@ namespace AXamlIDE.Services.Running;
 
 /// <summary>
 /// Which projects can be a startup project: the toolbar lists the ones that build an executable
-/// (OutputType Exe or WinExe), like Visual Studio's startup project box, and Android apps.
+/// (OutputType Exe or WinExe), and Android apps.
 /// </summary>
 public static class StartupProjectFinder
 {

@@ -10,7 +10,7 @@ using AXamlIDE.Views;
 namespace AXamlIDE.Editor.GitChanges;
 
 /// <summary>
-/// Merge conflicts git wrote into the file, coloured as VS Code does: the current side (ours) green, the incoming
+/// Merge conflicts git wrote into the file: the current side (ours) green, the incoming
 /// side (theirs) blue, the marker lines stronger. Found again a moment after each edit, only in files that have
 /// markers. Accept Current / Incoming / Both (the editor's right-click menu) replace the one at the caret.
 /// </summary>

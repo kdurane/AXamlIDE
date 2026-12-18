@@ -52,7 +52,7 @@ public sealed record LiveProperty(string Name, string? Value, string? Source, st
 }
 
 /// <summary>
-/// The Live Visual Tree panel (Visual Studio's Live Visual Tree and Live Property Explorer, Avalonia's DevTools): the
+/// The Live Visual Tree panel (like Avalonia's DevTools): the
 /// controls of the Avalonia app the IDE is running or debugging, as a tree, with the selected one's properties beside
 /// it. Selecting a control outlines it in the app; Pick in App outlines what's under the pointer there and selects
 /// what's clicked; Go to XAML opens where it was written (Debug builds of Avalonia 11.3 and later know). The app
@@ -94,7 +94,7 @@ public sealed partial class LiveTreeViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(GoToXamlCommand))]
     public partial LiveTreeNode? SelectedNode { get; set; }
 
-    /// <summary>Visual tree (template parts too) rather than the logical tree (VS's "Just My XAML" off).</summary>
+    /// <summary>Visual tree (template parts too) rather than the logical tree.</summary>
     [ObservableProperty]
     public partial bool ShowTemplateParts { get; set; }
 

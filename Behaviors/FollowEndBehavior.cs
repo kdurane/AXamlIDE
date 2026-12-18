@@ -9,7 +9,7 @@ using Avalonia.Xaml.Interactivity;
 namespace AXamlIDE.Behaviors;
 
 /// <summary>
-/// Keeps a ScrollViewer at the bottom as lines are added, like Visual Studio's Output window:
+/// Keeps a ScrollViewer at the bottom as lines are added, as in the Output window:
 /// scrolling up stops following, scrolling back to the bottom starts it again.
 /// </summary>
 /// <remarks>

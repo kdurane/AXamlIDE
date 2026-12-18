@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// One project in the solution NuGet manager's details pane, as in Visual Studio: a tick (Install and Uninstall act
+/// One project in the solution NuGet manager's details pane: a tick (Install and Uninstall act
 /// on the ticked projects), the project's name, and the version of the selected package it has.
 /// </summary>
 public sealed partial class NuGetProjectRow(string path, string name) : ObservableObject

@@ -11,8 +11,8 @@ using AXamlIDE.Services.Git;
 namespace AXamlIDE.Services.Agents;
 
 /// <summary>
-/// Writes a commit message for the changes about to be committed (the Git panel's sparkle button, like VS Code's
-/// Copilot one). It runs the Claude Code CLI once in print mode (claude -p) with the diff on stdin: no tools, no
+/// Writes a commit message for the changes about to be committed (the Git panel's sparkle button).
+/// It runs the Claude Code CLI once in print mode (claude -p) with the diff on stdin: no tools, no
 /// settings, hooks or project files, nothing saved, so it can only answer with text. It uses the CLI's sign-in,
 /// the same as the Claude panel.
 /// </summary>

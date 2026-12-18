@@ -6,10 +6,10 @@ using XTerm.Options;
 namespace AXamlIDE.Views;
 
 /// <summary>
-/// Gives the terminal the theme's colours, as VS Code does: the 16 ANSI colours programs print in
+/// Gives the terminal the theme's colours: the 16 ANSI colours programs print in
 /// (<c>terminal.ansiRed</c>...), and the background and foreground (<c>terminal.background</c> /
 /// <c>terminal.foreground</c>, else the panel's own). Every theme has the ANSI keys: from its TextMate theme when that
-/// sets them, else VS Code's defaults (Styles/ThemeResources.axaml). The terminal takes plain colour values rather
+/// sets them, else the defaults (Styles/ThemeResources.axaml). The terminal takes plain colour values rather
 /// than brushes, so this runs again when the theme changes (Views/TerminalView).
 /// </summary>
 public static class TerminalPalette

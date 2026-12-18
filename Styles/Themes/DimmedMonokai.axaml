@@ -129,7 +129,7 @@
     <Color x:Key="editor.focusedStackFrameHighlightBackground">#4D7ABD7A</Color>   <!-- default: another frame picked in the Call Stack (alpha kept) -->
     <Color x:Key="debugIcon.breakpointCurrentStackframeForeground">#FFCC00</Color>   <!-- default: the current-statement arrow -->
     <Color x:Key="debugIcon.breakpointStackframeForeground">#89D185</Color>   <!-- default -->
-    <Color x:Key="app.debug.changedValueForeground">#F48771</Color>   <!-- default: ours: a value changed since the last step (VS shows it red) -->
+    <Color x:Key="app.debug.changedValueForeground">#F48771</Color>   <!-- default: ours: a value changed since the last step -->
 
     <!--  Terminal: the 16 ANSI colours programs print in (from TextMate's built-in DimmedMonokai theme).  -->
     <Color x:Key="terminal.ansiBlack">#1E1E1E</Color>

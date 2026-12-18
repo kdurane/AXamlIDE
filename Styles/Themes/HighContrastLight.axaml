@@ -129,7 +129,7 @@
     <Color x:Key="editor.focusedStackFrameHighlightBackground">#2DCEE7CE</Color>   <!-- default: another frame picked in the Call Stack (alpha kept) -->
     <Color x:Key="debugIcon.breakpointCurrentStackframeForeground">#BE8700</Color>   <!-- default: the current-statement arrow -->
     <Color x:Key="debugIcon.breakpointStackframeForeground">#89D185</Color>   <!-- default -->
-    <Color x:Key="app.debug.changedValueForeground">#E51400</Color>   <!-- default: ours: a value changed since the last step (VS shows it red) -->
+    <Color x:Key="app.debug.changedValueForeground">#E51400</Color>   <!-- default: ours: a value changed since the last step -->
 
     <!--  Terminal: the 16 ANSI colours programs print in (VS Code's defaults for a high contrast theme).  -->
     <Color x:Key="terminal.ansiBlack">#292929</Color>

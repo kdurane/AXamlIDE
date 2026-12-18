@@ -10,7 +10,7 @@ public sealed record GitBlameLine(string Commit, string Author, DateTimeOffset T
     public bool IsCommitted => Commit.Trim('0').Length > 0;
 }
 
-/// <summary>Reading <c>git blame --porcelain</c>, and saying how long ago something was, as Visual Studio's CodeLens does.</summary>
+/// <summary>Reading <c>git blame --porcelain</c>, and saying how long ago something was, as CodeLens shows it.</summary>
 public static class GitBlame
 {
     /// <summary>

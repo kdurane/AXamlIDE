@@ -11,8 +11,8 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Undoing changes, always behind a warning (none of it can be undone): Visual Studio's Undo Changes on a file in
-/// either list, VS Code's Discard All Changes on the Changes list's header, the "..." menu's Discard All Changes,
+/// Undoing changes, always behind a warning (none of it can be undone): Undo Changes on a file in
+/// either list, Discard All Changes on the Changes list's header, the "..." menu's Discard All Changes,
 /// Undo Last Commit, and aborting a merge or rebase that stopped on conflicts.
 /// </summary>
 public sealed partial class GitViewModel
@@ -25,7 +25,7 @@ public sealed partial class GitViewModel
     private Task UndoChanges(GitChangeItem? item)
         => item is null ? Task.CompletedTask : UndoAsync([.. Targets(item).Select(target => target.Change)], keepStaged: !item.IsStagedSide);
 
-    /// <summary>The Changes header's ↶ button (VS Code's Discard All Changes): every unstaged change; staged ones stay.</summary>
+    /// <summary>The Changes header's ↶ button (Discard All Changes): every unstaged change; staged ones stay.</summary>
     [RelayCommand]
     private Task UndoAllUnstaged()
         => Changes.Count == 0 ? Task.CompletedTask : UndoAsync([.. Changes.Select(item => item.Change)], keepStaged: true);
@@ -82,7 +82,7 @@ public sealed partial class GitViewModel
 
     /// <summary>
     /// "..." > Discard All Changes: every file back as in the last commit, staged changes too. New files are deleted
-    /// only if the user picks that (VS Code's "Discard All N Files" against "Discard N Tracked Files").
+    /// only if the user picks that ("Discard All N Files" against "Discard N Tracked Files").
     /// </summary>
     [RelayCommand]
     private async Task DiscardAll()
@@ -109,7 +109,7 @@ public sealed partial class GitViewModel
         await RunAsync(root => _git.DiscardAllAsync(root, deleteUntracked), null, "Discarded all changes.");
     }
 
-    /// <summary>VS Code's Undo Last Commit: the commit goes, its changes stay staged (to fix and commit again).</summary>
+    /// <summary>Undo Last Commit: the commit goes, its changes stay staged (to fix and commit again).</summary>
     [RelayCommand]
     private async Task UndoLastCommit()
     {
@@ -134,7 +134,7 @@ public sealed partial class GitViewModel
         if (await _dialogs.WarnAsync("Undo Last Commit", message, ["Undo Commit"]) is null)
             return;
         if (await RunAsync(_git.UndoLastCommitAsync, null, $"Undid the commit '{subject}'; its changes are staged.") && CommitMessage.Length == 0)
-            CommitMessage = subject;   // ready to commit again, as VS Code does
+            CommitMessage = subject;   // ready to commit again
     }
 
     /// <summary>"..." > Abort Merge or Rebase: stop one that stopped on conflicts and put things back as before it.</summary>

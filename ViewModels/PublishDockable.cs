@@ -19,7 +19,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The Publish page for one project, as a document tab (Views/PublishView), like Visual Studio 2022's:
+/// The Publish page for one project, as a document tab (Views/PublishView):
 ///
 ///   [FolderProfile v] [Publish]   + New profile   ... (Rename, Delete, Open profile file)
 ///   Ready to publish. / Publish succeeded on ... [Open folder]
@@ -27,7 +27,7 @@ namespace AXamlIDE.ViewModels;
 ///     Target, Configuration, Target framework, Deployment mode, Target runtime, Target location
 ///
 /// The profiles are the project's .pubxml files (PublishProfileStore). With none, the page offers "Add a publish
-/// profile" and opens the wizard straight away, as VS does. Publishing runs through RunViewModel, so its output is
+/// profile" and opens the wizard straight away. Publishing runs through RunViewModel, so its output is
 /// in the Output panel with the builds'. Opened by PublishManager.
 /// </summary>
 public sealed partial class PublishDockable : PageDockable
@@ -96,7 +96,7 @@ public sealed partial class PublishDockable : PageDockable
     public string TargetRuntime => SelectedProfile?.RuntimeIdentifier ?? PublishTargets.Portable;
     public string TargetLocation => SelectedProfile is { } profile ? PublishCommandLine.PublishFolder(ProjectPath, profile) : "";
 
-    /// <summary>The file options that are on, VS-style ("Single file, ReadyToRun"); "" when none.</summary>
+    /// <summary>The file options that are on ("Single file, ReadyToRun"); "" when none.</summary>
     public string FileOptions => SelectedProfile is not { } profile ? "" : string.Join(", ", new[]
     {
         profile.DeleteExistingFiles ? "Delete existing files" : null,
@@ -107,7 +107,7 @@ public sealed partial class PublishDockable : PageDockable
 
     public bool HasFileOptions => FileOptions.Length > 0;
 
-    /// <summary>Why the selected profile can't be published from here (a VS-only target), or "".</summary>
+    /// <summary>Why the selected profile can't be published from here (a target only Visual Studio publishes to), or "".</summary>
     public string UnsupportedText => SelectedProfile is { } profile && !PublishTargets.CanPublish(profile)
         ? $"AXamlIDE can't publish to {PublishTargets.DisplayName(profile.TargetId)} yet. Use Visual Studio for this profile, or add a Folder profile."
         : "";
@@ -147,7 +147,7 @@ public sealed partial class PublishDockable : PageDockable
 
         Reload();
         if (!HasProfiles && !_disposed)
-            await NewProfileAsync();   // like VS: a project with no profile goes straight to the wizard
+            await NewProfileAsync();   // a project with no profile goes straight to the wizard
     }
 
     /// <summary>Read the profiles again, keeping (or choosing) the selection.</summary>
@@ -221,7 +221,7 @@ public sealed partial class PublishDockable : PageDockable
         }
     }
 
-    /// <summary>"Show all settings": VS's Profile settings dialog.</summary>
+    /// <summary>"Show all settings": the Profile settings dialog.</summary>
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task ShowAllSettings()
     {

@@ -135,8 +135,8 @@ public partial class ExplorerView : UserControl
             _dragNodes = onSelection ? selected : _dragNode is null ? [] : [_dragNode];
             if (onSelection && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta)) == 0)
             {
-                // Pressing one of several selected rows keeps them all selected, so they can be dragged together
-                // (VS, VS Code); let go without dragging and it's an ordinary click selecting just that row.
+                // Pressing one of several selected rows keeps them all selected, so they can be dragged together;
+                // let go without dragging and it's an ordinary click selecting just that row.
                 e.Handled = true;
                 _narrowSelectionTo = _dragNode;
                 FileTree.Focus();
@@ -157,7 +157,7 @@ public partial class ExplorerView : UserControl
             return;
 
         _menuNode = ItemAt(e.Source)?.DataContext as ProjectTreeNode;
-        // As VS: a right-click inside the selection keeps it; on another row, that row alone is selected.
+        // A right-click inside the selection keeps it; on another row, that row alone is selected.
         if (_menuNode is not null && FileTree.SelectedItems?.Contains(_menuNode) != true)
             FileTree.SelectedItem = _menuNode;
     }
@@ -256,7 +256,7 @@ public partial class ExplorerView : UserControl
             await vm.CommitRenameAsync(node, box.Text ?? "");
     }
 
-    // Clicking away renames, as in VS Code.
+    // Clicking away renames.
     private async void OnRenameLostFocus(object? sender, RoutedEventArgs e)
     {
         if (RenamingNode(e.Source) is { } node && ViewModel is { } vm && e.Source is TextBox box)
@@ -326,7 +326,7 @@ public partial class ExplorerView : UserControl
         return row?.DataContext is ProjectTreeNode target && vm.CanDrop(dragged, target) ? (row, target) : default;
     }
 
-    // A closed folder the drag rests on opens after a moment (VS Code), so a file can go deeper in one drag.
+    // A closed folder the drag rests on opens after a moment so a file can go deeper in one drag.
     private static readonly TimeSpan OpenFolderDelay = TimeSpan.FromMilliseconds(500);
     private Avalonia.Threading.DispatcherTimer? _openFolderTimer;
     private ProjectTreeNode? _openFolderNode;
@@ -360,7 +360,7 @@ public partial class ExplorerView : UserControl
         OpenFolderAfterAWhile(hovered);
         ShowDropTarget(row);
         FileTree.Cursor = row is null ? null : MoveCursor;
-        // The drag image, just below and right of the pointer (VS Code's).
+        // The drag image, just below and right of the pointer.
         var at = e.GetPosition(DragLayer);
         DragGhost.DataContext = _dragNode;
         DragGhostMore.Text = _dragNodes.Count > 1 ? $"+{_dragNodes.Count - 1}" : "";
@@ -528,7 +528,7 @@ public partial class ExplorerView : UserControl
         ICommand? command = (e.Key, e.KeyModifiers) switch
         {
             (Key.F2, KeyModifiers.None) => vm.RenameCommand,
-            (Key.Delete, KeyModifiers.None) when vm.Workspace.IsSolutionProject(node) => vm.RemoveProjectCommand,   // VS: Remove
+            (Key.Delete, KeyModifiers.None) when vm.Workspace.IsSolutionProject(node) => vm.RemoveProjectCommand,   // Remove from the solution
             (Key.Delete, KeyModifiers.None) => vm.DeleteCommand,
             (Key.X, KeyModifiers.Control) => vm.CutCommand,
             (Key.C, KeyModifiers.Control) => vm.CopyCommand,

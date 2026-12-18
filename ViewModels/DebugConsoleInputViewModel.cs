@@ -11,7 +11,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The Debug Console's input line (Views/ConsoleView), as VS Code's Debug Console and Visual Studio's Immediate
+/// The Debug Console's input line (Views/ConsoleView), an Immediate
 /// window: while paused, Enter evaluates the expression in the frame being looked at (DAP's "repl" context, so
 /// assignments and method calls run) and writes "> expression" and the result to the console. Up and Down go
 /// through what was evaluated before. Locals, Watch and the inline values are read again afterwards, in case the

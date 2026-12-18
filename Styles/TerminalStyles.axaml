@@ -11,7 +11,7 @@ The Terminal panel's terminal (Iciclecreek.Avalonia.Terminal). Its colours come 
     <Style Selector="term|TerminalControl">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="SelectionBrush" Value="{DynamicResource TerminalSelectionBrush}" />
-        <!--  Ctrl+Shift+C / Ctrl+Shift+V copy and paste; every other key goes to the program (VS Code on Linux).  -->
+        <!--  Ctrl+Shift+C / Ctrl+Shift+V copy and paste; every other key goes to the program, as Linux terminals do.  -->
         <Setter Property="ShortcutMode" Value="Terminal" />
         <Setter Property="BufferSize" Value="10000" />
     </Style>

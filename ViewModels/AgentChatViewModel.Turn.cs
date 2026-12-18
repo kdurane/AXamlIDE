@@ -134,7 +134,7 @@ public sealed partial class AgentChatViewModel
     public bool ShowSend => !IsTurnRunning || !string.IsNullOrWhiteSpace(PromptText);
 
     /// <summary>
-    /// The send button's tooltip. It's greyed out until there's something to send (as in VS Code), so it says why,
+    /// The send button's tooltip. It's greyed out until there's something to send, so it says why,
     /// rather than seeming not to work when clicked.
     /// </summary>
     public string SendToolTip => State switch

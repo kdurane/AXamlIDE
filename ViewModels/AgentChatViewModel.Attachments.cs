@@ -10,7 +10,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// What goes with the next message besides the current file (VS Code's attachments): files from the + button or
+/// What goes with the next message besides the current file: files from the + button or
 /// dropped on the panel, and pictures pasted into the prompt box (AgentChatView.axaml.cs reads the clipboard and
 /// the drop, and hands them here).
 /// </summary>

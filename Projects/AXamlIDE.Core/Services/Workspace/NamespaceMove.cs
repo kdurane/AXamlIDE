@@ -13,7 +13,7 @@ namespace AXamlIDE.Services.Workspace;
 public sealed record NamespaceFileUpdate(string Path, string OriginalText, string UpdatedText, IReadOnlyList<string> Changes);
 
 /// <summary>
-/// Rider's "update namespaces" for a file or folder moved in the explorer. Worked out before the move (so the
+/// "Update namespaces" for a file or folder moved in the explorer. Worked out before the move (so the
 /// old folders still exist), applied after it. <see cref="NamespaceFileUpdate.Path"/> is where each file will be
 /// once moved.
 ///
@@ -28,7 +28,7 @@ public sealed record NamespaceFileUpdate(string Path, string OriginalText, strin
 /// It reads the text, not the compiled code, so it finds a moved type by its name as a whole word. That can
 /// add a using that isn't needed (harmless), which is why every change is shown before it's made.
 ///
-/// Like Visual Studio it only changes what it's sure of, and otherwise leaves the code for the build to point
+/// It only changes what it's sure of, and otherwise leaves the code for the build to point
 /// at: an old using is only removed or renamed when every file of every project was read and nothing at all is
 /// left in that namespace, and a moved file is skipped (and listed as skipped) when it declares more than one
 /// namespace or is half of a partial class whose other half stays behind.

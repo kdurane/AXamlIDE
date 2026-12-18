@@ -15,7 +15,7 @@
 
     <!--
     The Run panel (DataContext: RunTerminalViewModel): the program the IDE started, in a real terminal, so it can read
-    the keyboard and its colours show (VS Code's integrated terminal, Rider's Run window). Same control and keys as the
+    the keyboard and its colours show. Same control and keys as the
     Terminal panel: Ctrl+C goes to the program; copy and paste are Ctrl+Shift+C / Ctrl+Shift+V.
     -->
     <Grid RowDefinitions="Auto,*">

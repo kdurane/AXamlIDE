@@ -408,15 +408,15 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
         dialog = new Window
         {
             Title = title,
-            Width = 440,
-            SizeToContent = SizeToContent.Height,
+            MinWidth = 440,
+            SizeToContent = SizeToContent.WidthAndHeight, // wide enough for the buttons, however long their labels
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = new StackPanel
             {
                 Margin = new Thickness(16),
                 Spacing = 16,
-                Children = { new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap }, buttons }
+                Children = { new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 }, buttons }
             }
         };
 

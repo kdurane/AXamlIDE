@@ -91,7 +91,7 @@ public static class LspHelpers
 
     /// <summary>
     /// Code a source generator wrote (Roslyn's generated documents, or a .g.cs file under obj/): Find All
-    /// References leaves it out when there's anything else, as Rider does, since [RelayCommand]'s and
+    /// References leaves it out when there's anything else, since [RelayCommand]'s and
     /// [ObservableProperty]'s plumbing isn't where anyone wants to go.
     /// </summary>
     public static bool IsGeneratedCode(string uri)

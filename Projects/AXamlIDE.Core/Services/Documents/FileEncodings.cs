@@ -5,11 +5,11 @@ using System.Text;
 
 namespace AXamlIDE.Services.Documents;
 
-/// <summary>An encoding the user can pick (VS Code's "Reopen with Encoding" / "Save with Encoding" list).</summary>
+/// <summary>An encoding the user can pick (the "Reopen with Encoding" / "Save with Encoding" list).</summary>
 public sealed record EncodingChoice(string Name, Encoding Encoding);
 
 /// <summary>
-/// Reading and writing files in the encoding they're in, as Visual Studio and Rider do:
+/// Reading and writing files in the encoding they're in:
 ///  - a byte order mark says which (UTF-8, UTF-16, UTF-32), and is written back;
 ///  - with none, the file is UTF-8 if it's valid UTF-8 (an ASCII file is too);
 ///  - otherwise it's an old Windows ("ANSI") file, read as Windows-1252, so a "—" saved by Visual Studio on Windows
@@ -32,7 +32,7 @@ public static class FileEncodings
     /// <summary>What a file with no byte order mark that isn't UTF-8 is read as: Windows' Western code page.</summary>
     public static Encoding Ansi => Encoding.GetEncoding(1252);
 
-    /// <summary>The encodings offered, most used first, named as VS Code names them.</summary>
+    /// <summary>The encodings offered, most used first.</summary>
     public static IReadOnlyList<EncodingChoice> Choices { get; } =
     [
         new("UTF-8", Utf8),

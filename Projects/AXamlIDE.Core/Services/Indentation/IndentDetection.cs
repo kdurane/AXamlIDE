@@ -12,7 +12,7 @@ public static class IndentDetection
 
     /// <summary>
     /// The file's indentation, or null when no line is indented yet. Tabs when more indented lines start with a tab
-    /// than a space. The space size, as VS Code finds it: the step between one line's indentation and the next's
+    /// than a space. The space size: the step between one line's indentation and the next's
     /// that comes up most (2, 4...), the smaller one on a tie; null when no line steps in by 1-8 spaces.
     /// </summary>
     public static DetectedIndent? Detect(string text)

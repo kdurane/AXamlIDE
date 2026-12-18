@@ -11,7 +11,7 @@ public partial class AddNewItemWindow : Window
     public AddNewItemWindow()
     {
         InitializeComponent();
-        // Ready to type the name, with the part before the extension selected (as VS does).
+        // Ready to type the name, with the part before the extension selected.
         Opened += (_, _) =>
         {
             NameBox.Focus();

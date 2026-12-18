@@ -5,8 +5,8 @@ namespace AXamlIDE.Services.Debugging;
 
 /// <summary>One reading of a process: its memory (working set) and how busy it kept the machine since the last one.</summary>
 /// <param name="MemoryBytes">The process's working set.</param>
-/// <param name="CpuPercent">CPU time used since the last reading, as a percentage of all processors (Visual Studio's
-/// Diagnostic Tools measure); null for the first reading, which has nothing to compare with.</param>
+/// <param name="CpuPercent">CPU time used since the last reading, as a percentage of all processors.
+/// Null for the first reading, which has nothing to compare with.</param>
 public readonly record struct ProcessUsage(long MemoryBytes, double? CpuPercent);
 
 /// <summary>

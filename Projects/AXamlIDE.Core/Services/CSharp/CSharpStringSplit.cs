@@ -18,10 +18,10 @@ public enum SplittableString
 }
 
 /// <summary>
-/// Visual Studio's "split string literal": Enter inside <c>"abc|def"</c> gives <c>"abc" +</c> and <c>"def"</c> on the next
+/// "Split string literal": Enter inside <c>"abc|def"</c> gives <c>"abc" +</c> and <c>"def"</c> on the next
 /// line. This finds whether a position is in such a string, reading the C# text from the start (comments, character
 /// literals, verbatim and raw strings, interpolation holes and preprocessor lines are skipped properly, so a quote in
-/// one of them doesn't confuse it). Roslyn's language server doesn't offer this: in Visual Studio it's an editor
+/// one of them doesn't confuse it). Roslyn's language server doesn't offer this: elsewhere it's an editor
 /// command, not LSP.
 /// </summary>
 public static class CSharpStringSplit

@@ -1,5 +1,5 @@
 <!--
-    A project's Publish page (DataContext: ViewModels/PublishDockable), laid out like Visual Studio 2022's:
+    A project's Publish page (DataContext: ViewModels/PublishDockable):
     the profile box with Publish, New profile and More actions; the result line; then the Settings summary with
     "Show all settings". With no profiles yet, a single "Add a publish profile" button.
 -->
@@ -51,7 +51,7 @@
                 <TextBlock
                     MaxWidth="560"
                     HorizontalAlignment="Left"
-                    Text="Publish your app to a folder. A publish profile remembers where it goes and how it's built, and is saved with the project (Properties/PublishProfiles), so Visual Studio and dotnet publish use it too."
+                    Text="Publish your app to a folder. A publish profile remembers where it goes and how it's built, and is saved with the project (Properties/PublishProfiles), so other IDEs and dotnet publish use it too."
                     TextWrapping="Wrap" />
                 <Button
                     Classes="accent"
@@ -132,7 +132,7 @@
                     Text="{Binding UnsupportedText}"
                     TextWrapping="Wrap" />
 
-                <!--  Settings summary (VS's card)  -->
+                <!--  Settings summary card  -->
                 <Border
                     BorderBrush="{DynamicResource DockBorderSubtleBrush}"
                     BorderThickness="1"

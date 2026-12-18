@@ -7,7 +7,7 @@ namespace AXamlIDE.Views;
 
 /// <summary>
 /// Draws one row of the Git graph (a <see cref="GitGraphRow"/> from GitGraphLayout): the lines coming in at the top,
-/// the lines going out at the bottom, and the commit's dot, like VS Code's Source Control Graph. The rows sit with no
+/// the lines going out at the bottom, and the commit's dot. The rows sit with no
 /// gap between them, so the lines join up. A lane's colour is GitGraphLane1Brush..5 in turn (Styles/ThemeResources),
 /// or the label colours for the current branch's line and its upstream's (GitGraphBranchBrush, GitGraphRemoteBranchBrush).
 /// The dot is hollow for a merge and has a ring round it for the checked-out commit (HEAD).

@@ -12,8 +12,8 @@ using AXamlIDE.Models;
 namespace AXamlIDE.Editor.Debugging;
 
 /// <summary>
-/// A custom margin that draws document-owned breakpoint markers, bookmarks (behind a breakpoint on the same line, as
-/// in Visual Studio), and Visual Studio's arrow at the current statement while paused (yellow; green for another
+/// A custom margin that draws document-owned breakpoint markers, bookmarks (behind a breakpoint on the same line),
+/// and the arrow at the current statement while paused (yellow; green for another
 /// frame picked in the Call Stack).
 /// </summary>
 public sealed class BreakpointMargin : AbstractMargin
@@ -162,7 +162,7 @@ public sealed class BreakpointMargin : AbstractMargin
         base.OnPointerPressed(e);
     }
 
-    /// <summary>Visual Studio's breakpoint menu: on a breakpoint, Delete / Disable / Conditions / Actions; else Insert.</summary>
+    /// <summary>The breakpoint menu: on a breakpoint, Delete / Disable / Conditions / Actions; else Insert.</summary>
     private void ShowMenu(int line)
     {
         if (_document is not { } document)
@@ -206,7 +206,7 @@ public sealed class BreakpointMargin : AbstractMargin
         menu.Open(this);
     }
 
-    /// <summary>VS's statement arrow: a block arrow pointing right, over the breakpoint (if any).</summary>
+    /// <summary>The statement arrow: a block arrow pointing right, over the breakpoint (if any).</summary>
     private static void DrawArrow(DrawingContext context, double y, bool isTop)
     {
         var fill = Views.ThemeBrushes.Get(isTop ? "CurrentStatementArrowBrush" : "StackFrameArrowBrush") ?? Brushes.Gold;
@@ -225,7 +225,7 @@ public sealed class BreakpointMargin : AbstractMargin
         context.DrawGeometry(fill, new Pen(Brushes.Black, 0.8), geometry);
     }
 
-    /// <summary>VS's tracepoint: a diamond the size of the breakpoint dot (its corners reach a little further).</summary>
+    /// <summary>A tracepoint: a diamond the size of the breakpoint dot (its corners reach a little further).</summary>
     private static void DrawDiamond(DrawingContext context, double y, double radius, IBrush? fill, IPen pen)
     {
         var reach = radius * 1.2;
@@ -267,7 +267,7 @@ public sealed class BreakpointMargin : AbstractMargin
             var breakpoints = _document?.Breakpoints;   // once per render, not per line
             var bookmarks = _document?.BookmarkLines ?? [];
             var bookmarkBrush = Views.ThemeBrushes.Get("BookmarkBrush") ?? Brushes.SteelBlue;
-            // VS's dot is about two thirds of the line height; it grows and shrinks with the font.
+            // The dot is about two thirds of the line height; it grows and shrinks with the font.
             var radius = Math.Clamp(TextView.DefaultLineHeight * 0.34, 4, 8);
             foreach (var visualLine in TextView.VisualLines)
             {
@@ -279,7 +279,7 @@ public sealed class BreakpointMargin : AbstractMargin
                     DrawBookmark(context, y, radius, bookmarkBrush);
                 if (breakpoints?.FirstOrDefault(b => b.Line == lineNumber) is { } breakpoint)
                 {
-                    // VS: a filled dot (a diamond for a tracepoint); hollow when disabled; a white plus inside when it
+                    // A filled dot (a diamond for a tracepoint); hollow when disabled; a white plus inside when it
                     // has Conditions.
                     if (breakpoint.IsLogpoint)
                         DrawDiamond(context, y, radius, breakpoint.IsEnabled ? _markerBrush : null,

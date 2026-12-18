@@ -1,5 +1,5 @@
 <!--
-    Search Everywhere (Rider's, double Shift): a window over the IDE. Drag it by its top row, resize it from the
+    Search Everywhere (double Shift): a window over the IDE. Drag it by its top row, resize it from the
     corner; it stays where it was put. Up/Down, Enter, Tab and Escape are handled in the code-behind, so the keyboard
     stays in the box.
 -->
@@ -115,7 +115,7 @@
                                         Margin="0,0,8,0"
                                         Data="{Binding Icon, Converter={StaticResource IconConverter}}"
                                         DockPanel.Dock="Left" />
-                                    <!--  An option's switch changes it here (Rider); Enter on the row opens Settings at it.  -->
+                                    <!--  An option's switch changes it here; Enter on the row opens Settings at it.  -->
                                     <ToggleSwitch
                                         MinWidth="0"
                                         Margin="12,-6,0,-6"

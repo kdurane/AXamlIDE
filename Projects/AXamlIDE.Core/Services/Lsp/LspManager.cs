@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace AXamlIDE.Services.Lsp;
 
 /// <summary>
-/// The language servers at a glance, for the status bar's indicator (like Rider's and VS Code's): an icon while one
+/// The language servers at a glance, for the status bar's indicator: an icon while one
 /// is running, its progress text while it's busy, and why it isn't working when it isn't.
 /// </summary>
 /// <param name="AnyStarted">Some server has been started for this workspace (the indicator is shown).</param>

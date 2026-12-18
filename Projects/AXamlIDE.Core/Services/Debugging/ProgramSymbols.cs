@@ -11,7 +11,7 @@ namespace AXamlIDE.Services.Debugging;
 /// the debugger's own answer falls short:
 ///  - <see cref="StatementColumn"/>: where a line breakpoint goes. SharpDbg puts a breakpoint on a line such as
 ///    <c>var evens = items.Where(x => x % 2 == 0).ToList();</c> inside the lambda, so it stops once per item and never
-///    on the statement. Visual Studio takes the first thing that starts on the line; sending that column does the same.
+///    on the statement. A breakpoint goes on the first thing that starts on the line; sending that column does the same.
 ///  - <see cref="GeneratedSourceFile"/>: code from source generators ([ObservableProperty] setters, [RelayCommand]s)
 ///    is the project's own, so stepping goes through it, but its file (under obj/) isn't on disk. The C# is embedded
 ///    in the PDB, so it's written out (read-only, beside decompiled code) and the stop is shown there.

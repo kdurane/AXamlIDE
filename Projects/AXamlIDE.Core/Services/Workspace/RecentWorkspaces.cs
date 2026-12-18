@@ -29,11 +29,11 @@ public sealed record RecentWorkspaceGroup(string Title, IReadOnlyList<RecentWork
 
 /// <summary>
 /// The recently opened solutions and folders, kept in recent.json beside settings.json (not per workspace, like
-/// Visual Studio's MRU list). The list logic is static and pure so it can be tested; the store only reads and writes.
+/// a most-recently-used list). The list logic is static and pure so it can be tested; the store only reads and writes.
 /// </summary>
 public sealed class RecentWorkspaces(string? storePath = null)
 {
-    /// <summary>How many unpinned entries are kept (Visual Studio keeps a similar number).</summary>
+    /// <summary>How many unpinned entries are kept.</summary>
     public const int MaxUnpinned = 30;
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
@@ -108,7 +108,7 @@ public sealed class RecentWorkspaces(string? storePath = null)
         => [.. items.Select(item => SamePath(item.Path, path) ? item with { Pinned = !item.Pinned } : item)];
 
     /// <summary>
-    /// The list as the start window shows it, Visual Studio style: pinned first, then by when each was last opened
+    /// The list as the start window shows it: pinned first, then by when each was last opened
     /// (Today, Yesterday, This week, This month, Older). Empty groups are left out; each group is newest first.
     /// </summary>
     public static IReadOnlyList<RecentWorkspaceGroup> Group(IReadOnlyList<RecentWorkspace> items, DateTime now)

@@ -20,7 +20,7 @@ namespace AXamlIDE.Editor.Hover;
 public sealed record DataTip(Control View, (int Start, int End) Range, int AnchorOffset, DebugValueTree? Tree);
 
 /// <summary>
-/// Visual Studio's DataTips: while the debugger is paused, hovering an expression in C# (a variable, person.Home,
+/// DataTips: while the debugger is paused, hovering an expression in C# (a variable, person.Home,
 /// people[i].Name) shows its value, expandable like the Locals window, with the magnifier for visualizers and
 /// Add Watch on its menu. Shown by HoverController in place of the hover card; when the expression can't be
 /// evaluated (a type name, a method) the normal hover card shows instead.

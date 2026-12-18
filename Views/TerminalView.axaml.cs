@@ -89,7 +89,7 @@ public partial class TerminalView : UserControl
         Terminal.ClearScreen();
         var shell = _viewModel.Shell;
         Terminal.EnvironmentVariables ??= new System.Collections.Generic.Dictionary<string, string>();
-        Terminal.EnvironmentVariables["TERM_PROGRAM"] = "AXamlIDE";   // VS Code sets "vscode", so scripts can tell
+        Terminal.EnvironmentVariables["TERM_PROGRAM"] = "AXamlIDE";   // so scripts can tell they're in our terminal
         Terminal.LaunchProcess(folder, shell.Path, [.. shell.Arguments]).Forget();
     }
 
@@ -105,7 +105,7 @@ public partial class TerminalView : UserControl
             Terminal.Kill();
     }
 
-    /// <summary>The shell has gone: say how to get a new one (VS Code's wording).</summary>
+    /// <summary>The shell has gone: say how to get a new one.</summary>
     private void OnWritingMessage(object? sender, TerminalMessageEventArgs e)
     {
         if (e.Kind == TerminalMessageKind.ProcessExited)

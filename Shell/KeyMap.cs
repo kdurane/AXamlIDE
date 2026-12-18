@@ -30,7 +30,7 @@ public sealed record KeyMapEntry(Shortcut Shortcut, IReadOnlyList<KeyGesture> St
 /// <see cref="AttachTo"/> hooks it to a window (MainWindow, the debug toolbar, the floating tab windows), so the
 /// same keys work wherever the focus is. Keys are caught on the tunnelling pass, before the text editor sees them,
 /// and a key is only marked handled when its command can execute (F10 does nothing unless paused in the debugger).
-/// Chords work like Visual Studio's: after Ctrl+K the status bar waits for the second key.
+/// Chords: after Ctrl+K the status bar waits for the second key.
 ///
 /// Every menu item shows its key from the active keymap, by its Command, or by <c>shell:KeyMap.CommandId</c> for
 /// items that use Click (the editor's right-click menu). Items with neither keep the InputGesture written in XAML
@@ -51,7 +51,7 @@ public sealed class KeyMap
 
     /// <summary>
     /// A button's tooltip, used instead of ToolTip.Tip: the key of the button's Command in the active keymap is added
-    /// when it opens, as in VS Code ("Hide Panel (Ctrl+J)").
+    /// when it opens ("Hide Panel (Ctrl+J)").
     /// </summary>
     public static readonly AttachedProperty<string?> ShortcutTipProperty =
         AvaloniaProperty.RegisterAttached<KeyMap, Control, string?>("ShortcutTip");
@@ -279,7 +279,7 @@ public sealed class KeyMap
         root.AddHandler(InputElement.KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
     }
 
-    // Double Shift (Rider's Search Everywhere): two taps of Shift on its own, close together. Typing a capital, or
+    // Double Shift (Search Everywhere): two taps of Shift on its own, close together. Typing a capital, or
     // Shift+arrows, presses another key in between, so it never counts.
     private const long DoubleShiftMilliseconds = 400;
     private bool _shiftAlone;        // Shift is down and nothing else has been pressed with it
@@ -326,7 +326,7 @@ public sealed class KeyMap
         var inEditor = IsInTextEditor(e.Source);
         bool InScope(KeyMapEntry entry) => entry.Info.Scope == CommandScope.Global || inEditor;
 
-        // The second key of a chord: run the command, or say there's no such chord (Visual Studio's message).
+        // The second key of a chord: run the command, or say there's no such chord.
         if (_chordFirstKey is { } first)
         {
             _chordFirstKey = null;
@@ -373,7 +373,7 @@ public sealed class KeyMap
         => source is TerminalControl || (source as Visual)?.FindAncestorOfType<TerminalControl>() is not null;
 
     /// <summary>
-    /// Keys the terminal keeps even when a shortcut uses them, like Rider's "Override IDE shortcuts": typing, and
+    /// Keys the terminal keeps even when a shortcut uses them: typing, and
     /// Ctrl or Alt with a letter or digit (Ctrl+R history search, Ctrl+K cut, Alt+B back a word, Ctrl+P in readline).
     /// Function keys, Ctrl+Shift, Ctrl+Alt, Ctrl+` and Ctrl+Tab still reach the IDE, so Search Everywhere, the
     /// command palette, the debugger and moving between panels work from the terminal; except Ctrl+Shift+C and

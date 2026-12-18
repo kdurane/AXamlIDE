@@ -10,7 +10,7 @@ namespace AXamlIDE.Services.Workspace;
 public sealed record ResolvedPackage(string Version, IReadOnlyList<string> Dependencies);
 
 /// <summary>What restore resolved for one target framework.</summary>
-/// <param name="TopLevelPackages">The PackageReferences, without the SDK's own (ILLink...), which VS hides too.</param>
+/// <param name="TopLevelPackages">The PackageReferences, without the SDK's own (ILLink...), which are hidden.</param>
 /// <param name="Packages">Every package restore resolved, top-level and transitive, by id.</param>
 public sealed record AssetsTarget(
     string Alias,
@@ -21,7 +21,7 @@ public sealed record AssetsTarget(
 {
     /// <summary>
     /// The packages this target only gets through other packages, each with the top-level packages that bring it
-    /// in (directly or further down), as Visual Studio's "Transitively referenced by".
+    /// in (directly or further down) ("Transitively referenced by").
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlySet<string>> TransitivePackages()
     {
@@ -118,7 +118,7 @@ public sealed record ProjectAssets(IReadOnlyList<AssetsTarget> Targets)
 
         var topLevel = framework.Value.TryGetProperty("dependencies", out var dependencies)
             ? dependencies.EnumerateObject()
-                .Where(d => !IsAutoReferenced(d.Value))   // the SDK's own (ILLink...), which VS hides too
+                .Where(d => !IsAutoReferenced(d.Value))   // the SDK's own (ILLink...)
                 .Select(d => (d.Name, Version: d.Value.TryGetProperty("version", out var v) ? v.GetString() : null))
                 .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList()

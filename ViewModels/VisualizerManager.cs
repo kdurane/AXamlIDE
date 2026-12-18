@@ -53,7 +53,7 @@ public sealed class VisualizerManager : IRecipient<VisualizeDebugValueMessage>, 
         page.LoadAsync(message.Value, message.Provider).Forget();
     }
 
-    /// <summary>Debugging stopped: the values can't be read again, so their tabs close (VS's visualizers go with the session too).</summary>
+    /// <summary>Debugging stopped: the values can't be read again, so their tabs close.</summary>
     public void Receive(DebugSessionChangedMessage message)
     {
         if (message.IsDebugging)

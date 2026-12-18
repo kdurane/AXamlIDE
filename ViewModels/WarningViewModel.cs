@@ -5,7 +5,7 @@ using System.Linq;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// A warning before something that can't be undone (Views/WarningWindow), as VS Code's discard prompts: the
+/// A warning before something that can't be undone (Views/WarningWindow): the
 /// question, the files it touches (listed when there are any), and a button per choice, then Cancel.
 /// </summary>
 /// <param name="files">Paths shown under the message (name, then folder dimmed); empty for none.</param>

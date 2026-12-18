@@ -4,7 +4,7 @@ namespace AXamlIDE.Services.Lsp;
 
 /// <summary>
 /// One reference's line of code for a references list, cut into the text before the reference, the reference itself
-/// (shown highlighted) and the text after, as VS Code's peek and Rider's usages list show it.
+/// (shown highlighted) and the text after, as the references list shows it.
 /// </summary>
 public sealed record ReferencePreview(string Before, string Match, string After)
 {

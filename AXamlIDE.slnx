@@ -1,0 +1,15 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Projects/">
+    <Project Path="Projects/AvaloniaEdit.TextMate/AvaloniaEdit.TextMate.csproj" />
+    <Project Path="Projects/AvaloniaEdit/AvaloniaEdit.csproj" />
+    <Project Path="Projects/AXamlIDE.Core/AXamlIDE.Core.csproj" />
+    <Project Path="Projects/AXamlIDE.Tests/AXamlIDE.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Projects/CompletionEngine/" />
+  <Project Path="AXamlIDE.csproj" />
+</Solution>

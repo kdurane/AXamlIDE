@@ -8,7 +8,7 @@ namespace AXamlIDE.ViewModels;
 public sealed record SaveChangesItem(string Name, string Folder);
 
 /// <summary>
-/// The save prompt (Views/SaveChangesWindow), as in Visual Studio: one question for every unsaved file being
+/// The save prompt (Views/SaveChangesWindow): one question for every unsaved file being
 /// closed, "Save changes to X?" for one, or a list of them under "Save changes to the following items?".
 /// </summary>
 public sealed class SaveChangesViewModel(IReadOnlyList<string> paths)

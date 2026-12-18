@@ -9,7 +9,7 @@ namespace AXamlIDE.ViewModels;
 
 /// <summary>
 /// A commit's row in the Git graph: its part of the graph, subject, branch and tag labels, and author. Clicking it
-/// opens it, listing the files it changed underneath (<see cref="GitGraphFileItem"/>), as VS Code's graph does.
+/// opens it, listing the files it changed underneath (<see cref="GitGraphFileItem"/>).
 /// </summary>
 public sealed partial class GitGraphCommitItem(GitCommit commit, GitGraphRow row, bool isHead) : ObservableObject
 {
@@ -55,7 +55,7 @@ public sealed record GitGraphFileItem(GitGraphCommitItem Owner, GitCommitFile Fi
 /// <summary>The last row of the graph when there are older commits than it shows.</summary>
 public sealed class GitGraphLoadMoreItem;
 
-/// <summary>Dates as VS Code's graph shows them.</summary>
+/// <summary>Dates as the graph shows them.</summary>
 public static class GitDates
 {
     /// <summary>"just now", "5 minutes ago", "yesterday", "3 weeks ago"...</summary>

@@ -1,6 +1,6 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--  https://pictogrammers.com/library/mdi/icon/broom/ (Format Document, as Visual Studio's Code Cleanup brush)  -->
+    <!--  https://pictogrammers.com/library/mdi/icon/broom/ (Format Document)  -->
     <StreamGeometry x:Key="Icon.Broom">M19.36 2.72l1.42 1.42-5.72 5.71c1.07 1.54 1.22 3.39.32 4.59L9.06 8.12c1.2-.9 3.05-.75 4.59.32zM5.93 17.57c-2.01-2.01-3.24-4.41-3.58-6.65l4.88-2.09 7.44 7.44-2.09 4.88c-2.24-.34-4.64-1.57-6.65-3.58</StreamGeometry>
 
     <!--  https://pictogrammers.com/library/mdi/icon/warehouse/  -->
@@ -507,7 +507,7 @@
     <!--  https://pictogrammers.com/library/mdi/icon/code-json/  -->
     <StreamGeometry x:Key="Icon.CodeJson">M5 3h2v2H5v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5h2v2H5c-1.07-.27-2-.9-2-2v-4a2 2 0 0 0-2-2H0v-2h1a2 2 0 0 0 2-2V5a2 2 0 0 1 2-2m14 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3zm-7 12a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m-4 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m8 0a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1</StreamGeometry>
 
-    <!--  C# (ours): wide and light, as Visual Studio's. The # is one outline with its middle cut out (wound the other way),  -->
+    <!--  C# (ours): wide and light. The # is one outline with its middle cut out (wound the other way),  -->
     <!--  so it fills the same under SVG's nonzero rule and XAML's default even-odd one.  -->
     <StreamGeometry x:Key="Icon.CSharp">M11.292 7.26a6.48 7.08 0 1 0 0 9.48l-1.596-1.452a4.32 4.92 0 1 1 0-6.576zM15.96 5.52H18V8.76h2.64V5.52h2.04V8.76H24v1.92h-1.32v2.64H24v1.92h-1.32v3.24h-2.04V15.24H18v3.24h-2.04V15.24H13.92v-1.92h2.04V10.68H13.92V8.76h2.04zM18 10.68v2.64h2.64v-2.64z</StreamGeometry>
 
@@ -517,7 +517,7 @@
     <!--  https://pictogrammers.com/library/mdi/icon/console/  -->
     <StreamGeometry x:Key="Icon.Console">M20 19V7H4v12zm0-16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-7 14v-2h5v2zm-3.42-4L5.57 9H8.4l3.3 3.3c.39.39.39 1.03 0 1.42L8.42 17H5.59z</StreamGeometry>
 
-    <!--  The bottom panel (VS Code's Toggle Panel): a window outline with its bottom strip filled.  -->
+    <!--  The bottom panel (Toggle Panel): a window outline with its bottom strip filled.  -->
     <StreamGeometry x:Key="Icon.PanelBottom">M3 3h18v18H3zm2 2v10h14V5z</StreamGeometry>
 
     <!--  Material Design Icons: pin, pin-outline (the start window's recent list).  -->
@@ -533,11 +533,11 @@
     <!--  https://pictogrammers.com/library/mdi/icon/minus-circle/  -->
     <StreamGeometry x:Key="Icon.BookmarkOutline">m17 18-5-2.18L7 18V5h10m0-2H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2</StreamGeometry>
     <StreamGeometry x:Key="Icon.BookmarkRemoveOutline">M15.59 7.41 13 10l2.59 2.59L14.17 14l-2.58-2.59L9 14l-1.41-1.41L10.17 10 7.59 7.41 9 6l2.59 2.59L14.17 6zM17 3a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2zm0 2H7v13l5-2.18L17 18z</StreamGeometry>
-    <!--  A bookmark with an arrow beside it (left: previous, right: next), as Visual Studio's bookmark buttons.  -->
+    <!--  A bookmark with an arrow beside it (left: previous, right: next).  -->
     <StreamGeometry x:Key="Icon.BookmarkPrevious">M20 3h-8a2 2 0 0 0-2 2v16l6-3 6 3V5a2 2 0 0 0-2-2m0 15-4-2.18L12 18V5h8zM1 12l4-4v3h3v2H5v3z</StreamGeometry>
     <StreamGeometry x:Key="Icon.BookmarkNext">M4 3h8a2 2 0 0 1 2 2v16l-6-3-6 3V5a2 2 0 0 1 2-2m0 15 4-2.18L12 18V5H4zm19-6-4-4v3h-3v2h3v3z</StreamGeometry>
     <!--  The explorer's icons (ours, drawn for TwoToneIcon on its 24 x 24 grid; colours are Icon.*.Brush in ThemeResources)  -->
-    <!--  Folder: an outline with a solid tab and top, as Visual Studio's  -->
+    <!--  Folder: an outline with a solid tab and top  -->
     <StreamGeometry x:Key="Icon.Folder">M2 5.5A1.5 1.5 0 0 1 3.5 4H9l2 2h9.5A1.5 1.5 0 0 1 22 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5zM3.5 9v9.5h17V9z</StreamGeometry>
     <!--  Solution: two tiles, the back one an outline, the front one solid (the accent)  -->
     <StreamGeometry x:Key="Icon.SolutionTiles">M8 3.5A1.5 1.5 0 0 1 9.5 2h11A1.5 1.5 0 0 1 22 3.5v10.5a1.5 1.5 0 0 1-1.5 1.5H17V14h3.5V3.5h-11V8H8z</StreamGeometry>
@@ -594,7 +594,7 @@
     <!--
         Code symbols (completion list, and anywhere a symbol's kind is shown): VS Code's codicons, Copyright (c) Microsoft
         Corporation, CC BY 4.0 (https://github.com/microsoft/vscode-codicons/blob/main/LICENSE). Drawn on a 16 x 16 grid;
-        coloured by Icon.Symbol.X.Brush in Styles/ThemeResources.axaml (VS Code's symbolIcon colours).
+        coloured by Icon.Symbol.X.Brush in Styles/ThemeResources.axaml (the theme's symbolIcon colours).
     -->
     <!--  https://github.com/microsoft/vscode-codicons symbol-class (CC BY 4.0)  -->
     <StreamGeometry x:Key="Icon.Symbol.Class">M13.207 10.5a1 1 0 0 0-1.414 0l-.5.5H9V7h1.363a.99.99 0 0 0 .137 1.207l.793.793a1 1 0 0 0 1.414 0L14 7.707a1 1 0 0 0 0-1.414l-.793-.793a1 1 0 0 0-1.414 0l-.5.5H6.707l.793-.793a1 1 0 0 0 0-1.414L6.207 2.5a1 1 0 0 0-1.414 0L1.5 5.793a1 1 0 0 0 0 1.414L2.793 8.5a1 1 0 0 0 1.414 0l1.5-1.5H8v4.5a.5.5 0 0 0 .5.5h1.863a.99.99 0 0 0 .137 1.207l.793.793a1 1 0 0 0 1.414 0L14 12.707a1 1 0 0 0 0-1.414zM3.5 7.793 2.207 6.5 5.5 3.207 6.793 4.5zM13.293 7 12 8.293l-.793-.793L12.5 6.207zM12 13.293l-.793-.793 1.293-1.293.793.793z</StreamGeometry>

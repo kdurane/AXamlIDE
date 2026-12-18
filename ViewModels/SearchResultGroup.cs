@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// One file in the Search tab's results, VS Code style: the file name, its folder relative to the workspace (dimmed)
+/// One file in the Search tab's results: the file name, its folder relative to the workspace (dimmed)
 /// and the match count, with the matching lines under it (collapsible).
 /// </summary>
 public sealed partial class SearchResultGroup : ObservableObject

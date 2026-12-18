@@ -7,10 +7,10 @@ using AXamlIDE.Models;
 namespace AXamlIDE.Services.Publishing;
 
 /// <summary>
-/// A place a project can be published to: one entry on the first page of the Publish wizard (Visual Studio's
+/// A place a project can be published to: one entry on the first page of the Publish wizard (
 /// "Where are you publishing today?").
 /// </summary>
-/// <param name="Id">Written to the profile as <c>_TargetId</c>, the way VS tells its profiles apart.</param>
+/// <param name="Id">Written to the profile as <c>_TargetId</c>, the way profiles are told apart.</param>
 /// <param name="Protocol">Written as <c>PublishProtocol</c> (FileSystem for a folder).</param>
 /// <param name="Icon">An icon key from Styles/IconResources.axaml.</param>
 /// <param name="LocationPrompt">The wizard's location page: what to ask for.</param>
@@ -58,7 +58,7 @@ public static class PublishTargets
     /// <summary>Whether AXamlIDE knows how to publish this profile.</summary>
     public static bool CanPublish(PublishProfile profile) => Find(profile.TargetId) is not null;
 
-    /// <summary>The target's name on the Publish page; Visual Studio's names for the ones AXamlIDE can't publish.</summary>
+    /// <summary>The target's name on the Publish page.</summary>
     public static string DisplayName(string targetId) => Find(targetId)?.Name ?? targetId switch
     {
         "ClickOnce" => "ClickOnce",
@@ -77,7 +77,7 @@ public static class PublishTargets
     /// <summary>The profile setting for "no runtime": framework-dependent, runs on any OS.</summary>
     public const string Portable = "Portable";
 
-    /// <summary>Visual Studio's Target runtime list (Portable, then runtime identifiers).</summary>
+    /// <summary>The Target runtime list (Portable, then runtime identifiers).</summary>
     public static IReadOnlyList<string> Runtimes { get; } =
     [
         Portable,

@@ -1,5 +1,5 @@
 <!--
-Visual Studio's Breakpoint Settings (DataContext: ViewModels/BreakpointSettingsViewModel): Conditions (an expression
+Breakpoint Settings (DataContext: ViewModels/BreakpointSettingsViewModel): Conditions (an expression
 that must be true, a hit count) and Actions (a message to log, which makes it a tracepoint that doesn't stop).
 -->
 <Window

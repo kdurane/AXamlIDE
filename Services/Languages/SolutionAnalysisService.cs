@@ -21,9 +21,9 @@ namespace AXamlIDE.Services.Languages;
 
 /// <summary>
 /// The diagnostics of the files that aren't open (<see cref="Files"/>), from two sources:
-///  - solution-wide analysis (<c>Features.SolutionWideAnalysis</c>), like Rider's: kept live, compiler errors and
+///  - solution-wide analysis (<c>Features.SolutionWideAnalysis</c>): kept live, compiler errors and
 ///    warnings only (RoslynSettings widens just the compiler's scope), so it stays quick;
-///  - Analyze > Run Code Analysis on Solution, like Visual Studio's: one pass with every analyzer (IDE0005, CA1822...)
+///  - Analyze > Run Code Analysis on Solution: one pass with every analyzer (IDE0005, CA1822...)
 ///    over every file. Its results stay until the next run, the server restarts, or the file is opened (an open
 ///    file's own pulls take over, with the analyzers, and are live).
 /// Open files keep coming from LanguageSessionService's per-document pulls, which see unsaved text; Roslyn leaves
@@ -242,7 +242,7 @@ public sealed class SolutionAnalysisService
     // ---------------------------------------------------------------- Run Code Analysis on Solution
 
     /// <summary>
-    /// Visual Studio's Analyze > Run Code Analysis > On Solution: every analyzer over every file, once. Returns
+    /// Analyze > Run Code Analysis on Solution: every analyzer over every file, once. Returns
     /// straight away if a run is already going. Tells the user how it went in the status bar.
     /// </summary>
     public async Task RunCodeAnalysisAsync()

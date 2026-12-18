@@ -137,7 +137,7 @@ public static class PublishProfileStore
     }
 
     /// <summary>
-    /// A new profile for <paramref name="target"/>, called <paramref name="name"/>, else named as VS does
+    /// A new profile for <paramref name="target"/>, called <paramref name="name"/>, else named FolderProfile, FolderProfile1...
     /// (<see cref="DefaultName"/>).
     /// </summary>
     public static PublishProfile NewProfile(string projectPath, PublishTarget target, string location, string? targetFramework,
@@ -148,17 +148,17 @@ public static class PublishProfileStore
     }
 
     /// <summary>
-    /// VS's default folder under the project: bin/{configuration}/{framework}/publish/, with the runtime before
+    /// The default folder under the project: bin/{configuration}/{framework}/publish/, with the runtime before
     /// publish/ when there is one (bin/Release/net10.0/linux-x64/publish/).
     /// </summary>
     public static string DefaultLocation(string configuration, string? targetFramework, string? runtimeIdentifier)
         => string.Join('/', new[] { "bin", configuration, targetFramework, runtimeIdentifier, "publish" }.Where(part => !string.IsNullOrEmpty(part))) + "/";
 
     /// <summary>
-    /// The location after a change of configuration, framework or runtime, as VS's dialog does: a folder still in the
+    /// The location after a change of configuration, framework or runtime: a folder still in the
     /// default shape for the old settings follows the new ones; a folder the user chose stays. The default shape is
     /// bin/{configuration}/{framework}/publish/ with the runtime, if any, before publish/ (dotnet's layout) or after it
-    /// (VS's: publish/win-x64/), and any runtime or none, so a folder that missed an earlier change still follows.
+    /// (publish/win-x64/), and any runtime or none, so a folder that missed an earlier change still follows.
     /// The runtime stays on the side of publish/ it was on.
     /// </summary>
     public static string FollowDefaultLocation(string location,
@@ -198,7 +198,7 @@ public static class PublishProfileStore
             : relative.Replace('\\', '/') + "/";
     }
 
-    /// <summary>The name VS gives a new profile: FolderProfile, then FolderProfile1, FolderProfile2...</summary>
+    /// <summary>The name a new profile gets: FolderProfile, then FolderProfile1, FolderProfile2...</summary>
     public static string DefaultName(string projectPath, PublishTarget target) => UniqueName(projectPath, target.Id + "Profile");
 
     /// <summary><paramref name="baseName"/>, or with the first number after it that no profile has.</summary>

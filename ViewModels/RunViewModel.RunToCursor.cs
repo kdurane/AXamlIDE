@@ -12,9 +12,9 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Visual Studio's Run to Cursor (Ctrl+F10) and Force Run to Cursor: go on (or start debugging) and stop at the
+/// Run to Cursor (Ctrl+F10) and Force Run to Cursor: go on (or start debugging) and stop at the
 /// caret's line. The adapters have no request for it, so it's a breakpoint of our own on that line, taken out again
-/// at the next stop, whatever stopped it (VS gives up the same way when a breakpoint is hit first). Force also takes
+/// at the next stop, whatever stopped it. Force also takes
 /// every other breakpoint out until then, so nothing stops it on the way.
 /// </summary>
 public partial class RunViewModel : IRecipient<RunToCursorMessage>

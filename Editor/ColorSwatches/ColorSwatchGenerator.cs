@@ -8,7 +8,7 @@ using AXamlIDE.Services.ColorValues;
 namespace AXamlIDE.Editor.ColorSwatches;
 
 /// <summary>
-/// Puts a <see cref="ColorSwatch"/> before every colour in the text (VS Code's colour decorators). The colours
+/// Puts a <see cref="ColorSwatch"/> before every colour in the text. The colours
 /// come from <see cref="Find"/> (Core's ColorLiterals, for the document's language); null turns swatches off.
 /// One line is looked at a time, and its colours are kept until its text changes.
 /// </summary>

@@ -9,7 +9,7 @@ namespace AXamlIDE.Editor.Highlighting;
 
 /// <summary>
 /// Fades code the language server says isn't needed: an unused using, an unused private member (diagnostics with
-/// the Unnecessary tag, see <see cref="DiagnosticSegment.IsUnnecessary"/>), as Visual Studio, Rider and VS Code do.
+/// the Unnecessary tag, see <see cref="DiagnosticSegment.IsUnnecessary"/>).
 ///
 /// It fades whatever colour the text already has, so it must come after TextMate's colouriser and the semantic
 /// one in the text view's LineTransformers: by then each piece of text has its final colour, and this only lowers
@@ -17,7 +17,7 @@ namespace AXamlIDE.Editor.Highlighting;
 /// </summary>
 public sealed class UnnecessaryCodeColorizer : DocumentColorizingTransformer
 {
-    /// <summary>How much of the colour is left. Visual Studio's faded code is about this.</summary>
+    /// <summary>How much of the colour is left.</summary>
     private const double FadedOpacity = 0.5;
 
     private OpenDocument? _document;

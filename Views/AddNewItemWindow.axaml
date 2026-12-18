@@ -1,5 +1,5 @@
 <!--
-Add New Item (DataContext: ViewModels/AddNewItemViewModel), laid out like Visual Studio's: categories on the left,
+Add New Item (DataContext: ViewModels/AddNewItemViewModel): categories on the left,
 templates in the middle with a search box above, the chosen template's description on the right, the name below.
 -->
 <Window
@@ -103,7 +103,7 @@ templates in the middle with a search box above, the chosen template's descripti
                     TextWrapping="Wrap" />
             </StackPanel>
 
-            <!--  Name and location, as at the bottom of VS's dialog.  -->
+            <!--  Name and location, at the bottom.  -->
             <Grid
                 ColumnDefinitions="Auto,*"
                 Grid.ColumnSpan="3"

@@ -6,7 +6,7 @@ using AXamlIDE.Models;
 namespace AXamlIDE.Services.Workspace;
 
 /// <summary>
-/// A project's Dependencies node, laid out as Visual Studio's Solution Explorer does:
+/// A project's Dependencies node:
 ///
 ///   Dependencies
 ///     [net8.0, net10.0 ...]      only when the project targets more than one framework

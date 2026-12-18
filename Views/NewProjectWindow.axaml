@@ -1,5 +1,5 @@
 <!--
-Create a new project (DataContext: ViewModels/NewProjectViewModel), Visual Studio's two steps: choose a template
+Create a new project (DataContext: ViewModels/NewProjectViewModel), in two steps: choose a template
 (Avalonia's first, with a search box), then configure it (names, location, where the solution goes).
 -->
 <Window

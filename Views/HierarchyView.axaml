@@ -15,8 +15,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-    The Hierarchy panel (DataContext: HierarchyViewModel): Visual Studio's Call Hierarchy and Rider's Type Hierarchy.
-    A toolbar to switch direction, the tree, and the selected caller's call sites beside it (VS's Call Sites list).
+    The Hierarchy panel (DataContext: HierarchyViewModel): Call Hierarchy and Type Hierarchy.
+    A toolbar to switch direction, the tree, and the selected caller's call sites beside it (the Call Sites list).
     -->
     <Grid RowDefinitions="Auto,*">
 
@@ -134,7 +134,7 @@
 
             <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
 
-            <!--  The selected node's call sites (VS's Call Sites): the line of each call; a click goes there.  -->
+            <!--  The selected node's call sites (Call Sites): the line of each call; a click goes there.  -->
             <Panel Grid.Column="2">
                 <TextBlock
                     IsVisible="{Binding !HasCallSites}"

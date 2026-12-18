@@ -10,7 +10,7 @@ using AXamlIDE.Views;
 namespace AXamlIDE.Editor.Highlighting;
 
 /// <summary>
-/// A vertical scrollbar for a <see cref="TextEditor"/> with the whole file mapped on it (VS Code's overview ruler):
+/// A vertical scrollbar for a <see cref="TextEditor"/> with the whole file mapped on it (an overview ruler):
 /// the thumb is the part on screen (drag it; click elsewhere to jump there), the wheel over it scrolls the editor,
 /// and subclasses draw their marks over it (<see cref="RenderMarks"/>). The editor's own vertical scrollbar should
 /// be Hidden (not Disabled, so the wheel and keyboard still scroll it). Positions follow the editor's own layout

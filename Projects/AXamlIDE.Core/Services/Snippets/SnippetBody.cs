@@ -30,7 +30,7 @@ public sealed record SnippetVariable(string Name, string Default, SnippetTransfo
 }
 
 /// <summary>
-/// Parses a snippet body in VS Code's syntax (the LSP snippet grammar): $1, ${1:text}, ${1|a,b|}, $0, $NAME,
+/// Parses a snippet body in the LSP snippet syntax: $1, ${1:text}, ${1|a,b|}, $0, $NAME,
 /// ${NAME:default}, transforms ${1/pattern/format/options} and ${NAME/pattern/format/options}; \$, \} and \\ escape. A placeholder inside a placeholder becomes part of the outer default.
 /// </summary>
 public static class SnippetBody

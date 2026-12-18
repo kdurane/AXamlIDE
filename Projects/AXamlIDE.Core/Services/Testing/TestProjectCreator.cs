@@ -10,7 +10,7 @@ namespace AXamlIDE.Services.Testing;
 public sealed record TestFramework(string Name, string Template);
 
 /// <summary>
-/// Visual Studio's Add > New Project > xUnit Test Project, for a project that has none: <c>dotnet new</c> the test
+/// Add > New Project > xUnit Test Project, for a project that has none: <c>dotnet new</c> the test
 /// project beside the project under test, reference that project, and add it to the solution.
 /// </summary>
 public static class TestProjectCreator
@@ -58,6 +58,6 @@ public static class TestProjectCreator
         return (testProject, output.ToString());
     }
 
-    /// <summary>"MyApp.Tests" for MyApp.csproj (Visual Studio's suggestion).</summary>
+    /// <summary>"MyApp.Tests" for MyApp.csproj.</summary>
     public static string SuggestedName(string projectUnderTest) => Path.GetFileNameWithoutExtension(projectUnderTest) + ".Tests";
 }

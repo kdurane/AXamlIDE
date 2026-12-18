@@ -87,7 +87,7 @@
                     Margin="6,0"
                     Text="{Binding State, Converter={x:Static views:GitStateConverters.Letter}}"
                     VerticalAlignment="Center" />
-                <!--  Undo Changes (Visual Studio's; VS Code's Discard Changes) warns before it does anything  -->
+                <!--  Undo Changes warns before it does anything  -->
                 <Button
                     Classes="icon"
                     Command="{Binding $parent[views:GitView].((vm:GitViewModel)DataContext).UndoChangesCommand}"
@@ -117,7 +117,7 @@
             </Grid>
         </DataTemplate>
 
-        <!--  A branch or tag label in the graph (on a commit's row and in its hover card), coloured like VS Code's.  -->
+        <!--  A branch or tag label in the graph (on a commit's row and in its hover card).  -->
         <DataTemplate x:DataType="models:GitRef" x:Key="GitRefLabelTemplate">
             <Border
                 Background="{Binding Kind, Converter={x:Static views:GitRefConverters.Brush}}"
@@ -138,7 +138,7 @@
     <UserControl.DataTemplates>
         <!--
             A commit in the graph: its part of the graph, subject, and branch/tag labels. Clicking it lists its files.
-            Hovering anywhere on it (labels too) shows VS Code's card: author, date, the whole message, labels, hash.
+            Hovering anywhere on it (labels too) shows a card: author, date, the whole message, labels, hash.
         -->
         <DataTemplate x:DataType="vm:GitGraphCommitItem">
             <Grid Background="Transparent" ColumnDefinitions="Auto,*,Auto">
@@ -348,7 +348,7 @@
         </Grid>
 
         <!--
-            The sections, as in VS Code's Source Control view: each opens and closes from its header, the open ones
+            The sections: each opens and closes from its header, the open ones
             share the height (drag the line between them), and a closed one shrinks to its header.
         -->
         <views:PaneStack Grid.Row="1" IsVisible="{Binding IsRepository}">
@@ -359,7 +359,7 @@
                         DockPanel.Dock="Top"
                         Margin="8,6,8,6"
                         Spacing="6">
-                        <!--  The sparkle button sits in the message box's corner, as VS Code's does  -->
+                        <!--  The sparkle button sits in the message box's corner  -->
                         <Panel>
                             <TextBox
                                 AcceptsReturn="True"
@@ -391,13 +391,13 @@
                                 </Panel>
                             </Button>
                         </Panel>
-                        <!--  Commit, or once there's nothing left to commit, Sync / Publish Branch (VS Code's)  -->
+                        <!--  Commit, or once there's nothing left to commit, Sync / Publish Branch  -->
                         <Button
                             Command="{Binding PrimaryActionCommand}"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Center"
                             ToolTip.Tip="{Binding CommitButtonToolTip}">
-                            <!--  Sync / Publish get VS Code's sync icon, which turns while it talks to the remote  -->
+                            <!--  Sync / Publish get the sync icon, which turns while it talks to the remote  -->
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <PathIcon
                                     Width="12"

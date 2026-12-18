@@ -17,7 +17,7 @@ namespace AXamlIDE.ViewModels;
 
 /// <summary>
 /// Android app projects (a net10.0-android head, as Avalonia's mobile template makes): Run and Debug deploy to the
-/// device picked in the toolbar, as Visual Studio's Start does for a connected phone, and Rider's device selector.
+/// device picked in the toolbar.
 /// The build installs and starts the app; the Run panel then shows its log (adb logcat for its process) until it
 /// closes, and Stop closes it on the device. There's no debugger for Android apps (they run on Mono, which SharpDbg
 /// doesn't debug), so Debug deploys the same way.

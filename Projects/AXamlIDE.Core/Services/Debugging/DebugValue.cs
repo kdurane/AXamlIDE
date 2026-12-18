@@ -21,7 +21,7 @@ public enum DebugValueKind
 }
 
 /// <summary>
-/// One row of a debugger view (DataTip, Locals, Watch) as Visual Studio shows it: a name, a display value
+/// One row of a debugger view (DataTip, Locals, Watch): a name, a display value
 /// ("{Person Ada}", "Count = 3", "\"text\"") and, if it can be expanded, how to get its children.
 /// Valid only while the debuggee stays paused at the stop it came from.
 /// </summary>
@@ -58,7 +58,7 @@ public sealed record DebugValue(
 /// <summary>Where a <see cref="DebugValue"/>'s children come from. Opaque outside <see cref="DebugValueProvider"/>.</summary>
 public abstract record DebugChildren;
 
-/// <summary>An object's members (filtered as VS does); <paramref name="Raw"/> for a collection's Raw View.</summary>
+/// <summary>An object's members (filtered); <paramref name="Raw"/> for a collection's Raw View.</summary>
 internal sealed record MemberChildren(int Reference, string? Type, bool Raw = false) : DebugChildren;
 
 /// <summary>An array's elements.</summary>
@@ -67,7 +67,7 @@ internal sealed record ArrayChildren(int Reference) : DebugChildren;
 /// <summary>A known collection's items (List, Dictionary...), then its Raw View.</summary>
 internal sealed record CollectionChildren(CollectionShape Shape, int Reference, string? Type) : DebugChildren;
 
-/// <summary>An IEnumerable's Results View: enumerated (expression.ToArray()) only when expanded, as in VS.</summary>
+/// <summary>An IEnumerable's Results View: enumerated (expression.ToArray()) only when expanded.</summary>
 internal sealed record ResultsChildren(string Expression) : DebugChildren;
 
 /// <summary>Children already known (a group's).</summary>

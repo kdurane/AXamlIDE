@@ -1,5 +1,5 @@
 <!--
-The editor's Find/Replace panel (Ctrl+F, Ctrl+H), laid out like Visual Studio 2022's Quick Find:
+The editor's Find/Replace panel (Ctrl+F, Ctrl+H), a compact bar at the top right of the editor:
 
 ›  [Find...              ]  ↑  ↓  ✕
 [Replace...           ]  ⇄  ⇉          (Replace mode only)
@@ -19,7 +19,7 @@ Colours: Styles/ThemeResources.axaml (SearchPanel*). Icons: Styles/IconResources
     xmlns:search="using:AvaloniaEdit.Search"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--  A flat 22x22 icon button: no chrome until the pointer is over it, like VS's find buttons.  -->
+    <!--  A flat 22x22 icon button: no chrome until the pointer is over it.  -->
     <ControlTheme TargetType="Button" x:Key="SearchPanelButton">
         <Setter Property="Width" Value="22" />
         <Setter Property="Height" Value="22" />

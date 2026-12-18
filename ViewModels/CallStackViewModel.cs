@@ -31,12 +31,12 @@ public sealed partial class CallStackRow(DebugFrame? frame, string name, string 
 
     public bool IsExternal => Source?.Path is null;
 
-    /// <summary>The frame Locals / Watch / DataTips are looking at (VS's arrow).</summary>
+    /// <summary>The frame Locals / Watch / DataTips are looking at (the arrow).</summary>
     [ObservableProperty] public partial bool IsSelected { get; set; }
 }
 
 /// <summary>
-/// The Call Stack window (Visual Studio's): the stopped thread's frames, top first, external code collapsed.
+/// The Call Stack window: the stopped thread's frames, top first, external code collapsed.
 /// Double-click (or Enter) a frame to look at it: Locals, Watch and DataTips switch to it and the editor goes
 /// to its line.
 /// </summary>
@@ -142,7 +142,7 @@ public sealed partial class CallStackViewModel : ObservableObject
         _messenger.Send(new NavigateToDebugLocationMessage(path, source.Line));
     }
 
-    /// <summary>The whole stack as text, like VS's Copy All.</summary>
+    /// <summary>The whole stack as text.</summary>
     [RelayCommand]
     private Task CopyAll()
     {

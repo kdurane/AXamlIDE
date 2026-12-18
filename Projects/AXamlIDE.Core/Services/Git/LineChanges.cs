@@ -31,7 +31,7 @@ public readonly record struct TextEdit(int Offset, int Length, string Text);
 
 /// <summary>
 /// How a file's text differs from its committed (or staged) text, line by line: what the editor's gutter change
-/// bars show (VS Code's "quick diff", Visual Studio's and Rider's change markers). Whitespace changes count.
+/// bars show. Whitespace changes count.
 /// </summary>
 public static class LineChanges
 {
@@ -60,8 +60,8 @@ public static class LineChanges
     }
 
     /// <summary>
-    /// The edit to <paramref name="text"/> that puts one change back as it was (VS Code's Revert Change, Rider's
-    /// Rollback Lines): <paramref name="baseLines"/> in place of the changed lines, joined with the text's own line
+    /// The edit to <paramref name="text"/> that puts one change back as it was:
+    /// <paramref name="baseLines"/> in place of the changed lines, joined with the text's own line
     /// ending.
     /// </summary>
     public static TextEdit Revert(string text, LineChange change, IReadOnlyList<string> baseLines)

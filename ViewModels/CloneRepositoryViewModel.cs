@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Visual Studio's "Clone a repository" (Views/CloneRepositoryWindow): the repository's URL, and the path to clone
+/// "Clone a repository" (Views/CloneRepositoryWindow): the repository's URL, and the path to clone
 /// into, which follows the URL (location + repository name) until it's edited. Cloning shows git's progress line and
 /// can be cancelled. <see cref="Done"/> is raised with the cloned folder.
 /// </summary>

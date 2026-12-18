@@ -92,7 +92,7 @@ public sealed class CodeActionController
             var diagnostics = all.Where(diagnostic => LspHelpers.RangesOverlap(range, RangeOf(diagnostic))).ToArray();
             var actions = await client.CodeActionsAsync(document.Uri, range, diagnostics);
 
-            // Fixes first, then refactorings, as Visual Studio lists them. An error with no fix still gets the
+            // Fixes first, then refactorings. An error with no fix still gets the
             // refactorings (Roslyn has no fix for many knock-on errors, e.g. CS9174 when the type itself is missing).
             var fixes = actions.Where(IsQuickFix).ToList();
             var refactorings = actions.Where(action => !IsQuickFix(action)).ToList();
@@ -219,8 +219,8 @@ public sealed class CodeActionController
 
     /// <summary>
     /// The error here has no fix: it's often a knock-on of a missing using elsewhere in the file (a type that can't be
-    /// found makes errors wherever it's used). The add-using fixes of the file's other errors, offered here as
-    /// Rider's "Import missing references in file" is, each with the line it's for.
+    /// found makes errors wherever it's used). The add-using fixes of the file's other errors, offered here together
+    /// ("Import missing references in file"), each with the line it's for.
     /// </summary>
     private static async Task<IReadOnlyList<(LspCodeAction Action, int Line)>> MissingUsingsElsewhereAsync(
         OpenDocument document, LspClient client, IEnumerable<LspDiagnostic> others)
@@ -304,7 +304,7 @@ public sealed class CodeActionController
         ShowFlyoutAt(flyout, offset);
     }
 
-    /// <summary>Opens the menu under the start of the offset's line, as Visual Studio's quick actions do.</summary>
+    /// <summary>Opens the menu under the start of the offset's line.</summary>
     private void ShowFlyoutAt(MenuFlyout flyout, int offset)
     {
         var editor = _ctx.Editor;
@@ -325,8 +325,8 @@ public sealed class CodeActionController
     }
 
     /// <summary>
-    /// One quick action. Roslyn's groups ("Suppress or configure issues") and fix-alls become submenus, as in
-    /// Visual Studio: the client is meant to offer their choices, not send them back to the server.
+    /// One quick action. Roslyn's groups ("Suppress or configure issues") and fix-alls become submenus:
+    /// the client is meant to offer their choices, not send them back to the server.
     /// </summary>
     private MenuItem CreateActionItem(LspCodeAction action, LspClient client)
     {

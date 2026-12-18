@@ -8,7 +8,7 @@ using Avalonia.Media;
 namespace AXamlIDE.Views;
 
 /// <summary>
-/// An icon in two colours, as Visual Studio's are: <see cref="Data"/> in the text colour (like a PathIcon) and
+/// An icon in two colours: <see cref="Data"/> in the text colour (like a PathIcon) and
 /// <see cref="AccentData"/> on top in <see cref="Accent"/> (a theme brush, e.g. the green "//" of Comment Selection).
 /// Both geometries are drawn on the same 24 x 24 grid as the Material icons in Styles/IconResources.axaml, and
 /// their combined bounds are scaled to the control's size, so they line up (two PathIcons would each be stretched

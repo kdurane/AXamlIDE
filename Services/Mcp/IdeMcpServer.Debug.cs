@@ -149,7 +149,7 @@ public sealed partial class IdeMcpServer
             text.Append(" (").Append(type).Append(')');
         text.AppendLine();
 
-        // Groups (Raw View, Static members, Non-Public members) are left closed, as in VS, to keep it short.
+        // Groups (Raw View, Static members, Non-Public members) are left closed, to keep it short.
         if (!value.HasChildren || depth <= 0 || value.Kind == DebugValueKind.Group)
             return;
         IReadOnlyList<DebugValue> children;

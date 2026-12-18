@@ -16,8 +16,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// One property in the Properties panel: read-only text, a text box, or a drop-down. Editing it applies
-/// the change at once (as Visual Studio does).
+/// One property in the Properties panel: read-only text, a text box, or a drop-down. Editing it applies the change at once.
 /// </summary>
 public sealed partial class PropertyRow(string name, string value, string description, IReadOnlyList<string>? choices = null, Func<string, Task>? apply = null) : ObservableObject
 {
@@ -41,7 +40,7 @@ public sealed partial class PropertyRow(string name, string value, string descri
     }
 }
 
-/// <param name="Name">The category ("Advanced", "Misc"), as in Visual Studio.</param>
+/// <param name="Name">The category ("Advanced", "Misc").</param>
 public sealed record PropertyGroup(string Name, IReadOnlyList<PropertyRow> Rows);
 
 /// <summary>
@@ -52,7 +51,7 @@ public sealed record PropertyGroup(string Name, IReadOnlyList<PropertyRow> Rows)
 /// </summary>
 public sealed partial class PropertiesViewModel : ObservableObject
 {
-    // Copy to Output Directory: what Visual Studio shows -> the metadata value.
+    // Copy to Output Directory: what's shown -> the metadata value.
     private static readonly (string Display, string Value)[] CopyChoices =
     [
         ("Do not copy", ""),

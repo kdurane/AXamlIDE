@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.Editor.Navigation;
 
-/// <summary>View Call Hierarchy (VS's Ctrl+K, Ctrl+T) and View Type Hierarchy: the Hierarchy panel, from the caret.</summary>
+/// <summary>View Call Hierarchy (Ctrl+K, Ctrl+T) and View Type Hierarchy: the Hierarchy panel, from the caret.</summary>
 public sealed partial class NavigationCommands
 {
     public async Task ShowHierarchyAsync(HierarchyKind kind)

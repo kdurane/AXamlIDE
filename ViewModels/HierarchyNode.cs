@@ -66,7 +66,7 @@ public sealed partial class HierarchyNode : ObservableObject
 
     public string? CallSitesUri { get; }
 
-    /// <summary>Where this node's calls are (for callers, in the caller; for callees, in the parent): VS's Call Sites list.</summary>
+    /// <summary>Where this node's calls are (for callers, in the caller; for callees, in the parent): the Call Sites list.</summary>
     public IReadOnlyList<HierarchyCallSite> CallSites { get; }
 
     /// <summary>"(3)" when there's more than one call site.</summary>

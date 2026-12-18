@@ -12,7 +12,7 @@ public sealed record ReferenceItem(LspLocation Location, ReferencePreview Previe
 }
 
 /// <summary>
-/// One file's references in the references list (a tree, as VS Code's peek and Rider's usages list): the file's name,
+/// One file's references in the references list (a tree): the file's name,
 /// the folder it's in, how many there are. A source generator's output is a group too, collapsed to begin with: its
 /// references are mostly generated doc comments (&lt;see cref="..."/&gt;), seldom what's being looked for.
 /// </summary>

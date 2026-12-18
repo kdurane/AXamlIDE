@@ -57,8 +57,7 @@ public sealed partial class NuGetPackageRow(string id) : ObservableObject
     public bool IsMixed => InstalledVersions is not null;
 
     /// <summary>
-    /// Known vulnerabilities of the version the row is about (the installed one, else the newest), worst first,
-    /// as Visual Studio flags them in its list.
+    /// Known vulnerabilities of the version the row is about (the installed one, else the newest), worst first.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsVulnerable), nameof(IsSeverelyVulnerable), nameof(VulnerableLabel), nameof(VulnerabilityTip))]

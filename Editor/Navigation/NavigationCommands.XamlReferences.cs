@@ -12,7 +12,7 @@ using AXamlIDE.Services.Workspace;
 namespace AXamlIDE.Editor.Navigation;
 
 /// <summary>
-/// Find All References into AXAML, as Rider does it. Started in AXAML, on a binding path: the bound property's uses in C#
+/// Find All References into AXAML. Started in AXAML, on a binding path: the bound property's uses in C#
 /// (asked of the C# server) and the bindings to it in the workspace's .axaml files (each one resolved, so another
 /// type's property of the same name isn't counted). On a type (x:DataType="vm:Main", &lt;local:MyControl&gt;): its
 /// references in C#. Started in C# on a property: its C# references and the bindings to it (XamlUsesOfCSharpSymbolAsync).
@@ -115,7 +115,7 @@ public sealed partial class NavigationCommands
 
     /// <summary>
     /// Find All References started in C#, on a property (or an [ObservableProperty] field): the bindings to it in
-    /// the workspace's AXAML, as Visual Studio and Rider list them with the C# uses. Empty for anything else, or
+    /// the workspace's AXAML, listed with the C# uses. Empty for anything else, or
     /// when the C# server can't say where the symbol is declared.
     /// </summary>
     private async Task<List<LspLocation>> XamlUsesOfCSharpSymbolAsync(LspClient client, OpenDocument document, int line, int character)

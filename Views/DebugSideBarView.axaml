@@ -1,5 +1,5 @@
 <!--
-    The side bar's Debug tab (DebugSideBarViewModel), as VS Code's Run and Debug view: Diagnostics, Variables, Watch,
+    The side bar's Debug tab (DebugSideBarViewModel): Diagnostics, Variables, Watch,
     Call Stack and Breakpoints as sections that open and close from their headers; the open ones share the height (drag the
     line between two to resize them). The side bar is narrow, so the value views leave out their Type column
     and start with a narrower Name column (its line in the header still drags).

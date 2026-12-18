@@ -46,7 +46,7 @@ public partial class AgentChatView : UserControl
             FocusPrompt();
     }
 
-    /// <summary>VS Code's chat keys: Enter sends, Shift+Enter is a new line, Escape stops the running turn.</summary>
+    /// <summary>The chat keys: Enter sends, Shift+Enter is a new line, Escape stops the running turn.</summary>
     private void OnPromptKeyDown(object? sender, KeyEventArgs e)
     {
         if (_viewModel is null)
@@ -79,7 +79,7 @@ public partial class AgentChatView : UserControl
         => Avalonia.Application.Current?.PlatformSettings?.HotkeyConfiguration.Paste.Any(gesture => gesture.Matches(e)) == true;
 
     /// <summary>
-    /// Ctrl+V in the prompt box, as VS Code's chat does it: copied files and pictures (a screenshot) become chips
+    /// Ctrl+V in the prompt box: copied files and pictures (a screenshot) become chips
     /// above the box; anything else is pasted as text.
     /// </summary>
     private async Task PasteAsync()

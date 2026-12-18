@@ -6,7 +6,7 @@ namespace AXamlIDE.Views;
 
 /// <summary>
 /// How a <see cref="GitFileState"/> looks: its colour (the Git*Brush resources in Styles/ThemeResources.axaml,
-/// which follow the theme) and its letter, as in VS Code (M, A, U, D, R, C). No state: the normal text colour, no letter.
+/// which follow the theme) and its letter (M, A, U, D, R, C). No state: the normal text colour, no letter.
 /// </summary>
 public static class GitStateConverters
 {
@@ -39,7 +39,7 @@ public static class GitStateConverters
     };
 }
 
-/// <summary>The colour of a branch or tag label in the Git graph (the GitGraph*Brush resources), as in VS Code.</summary>
+/// <summary>The colour of a branch or tag label in the Git graph (the GitGraph*Brush resources).</summary>
 public static class GitRefConverters
 {
     public static readonly IValueConverter Brush = new FuncValueConverter<GitRefKind, object?>(kind =>

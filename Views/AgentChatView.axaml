@@ -1,5 +1,5 @@
 <!--
-    The Claude panel (DataContext: AgentChatViewModel), laid out like VS Code's chat view: the conversation, then the
+    The Claude panel (DataContext: AgentChatViewModel): the conversation, then the
     prompt box with the "current file" chip, the session's drop-downs (Mode, Model) and the send / stop button.
     Enter sends, Shift+Enter starts a new line, Escape stops a running turn (AgentChatView.axaml.cs).
     Before the agent runs, the middle shows why instead: not installed (with the download button), starting, failed.
@@ -57,7 +57,7 @@
             <Setter Property="MaxWidth" Value="NaN" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>
-        <!--  Chat-sized Markdown, as VS Code's chat: 13px text, smaller headings, code in its own colour.  -->
+        <!--  Chat-sized Markdown: 13px text, smaller headings, code in its own colour.  -->
         <Style Selector="views|MarkdownText StackPanel.md-body SelectableTextBlock">
             <Setter Property="FontSize" Value="13" />
             <Setter Property="LineHeight" Value="20" />
@@ -96,7 +96,7 @@
         </Style>
 
         <!--
-            The timeline down the left of Claude's side of the conversation (VS Code's chat): a line, and a dot by
+            The timeline down the left of Claude's side of the conversation: a line, and a dot by
             each reply, thought, tool call and plan. Each row is wrapped in <ContentControl Classes="timeline">.
             The rows have no gap between them, so the line runs on unbroken; the gap is the row's bottom padding.
         -->
@@ -129,7 +129,7 @@
             <Setter Property="Fill" Value="{DynamicResource DiagnosticErrorBrush}" />
         </Style>
 
-        <!--  The user's message, VS Code style: a box across the panel  -->
+        <!--  The user's message: a box across the panel  -->
         <Style Selector="Border.request">
             <Setter Property="Background" Value="{DynamicResource ChatRequestBackgroundBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource ChatRequestBorderBrush}" />
@@ -167,7 +167,7 @@
             <Setter Property="BorderThickness" Value="0" />
         </Style>
 
-        <!--  Send and Stop: Claude's coral square, as in Claude Code's VS Code panel  -->
+        <!--  Send and Stop: Claude's coral square  -->
         <Style Selector="Button.send">
             <Setter Property="Background" Value="{DynamicResource ChatSendBackgroundBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource ChatSendForegroundBrush}" />
@@ -256,7 +256,7 @@
             </Border>
         </DataTemplate>
 
-        <!--  A reply (Markdown), or its thinking (folded and dimmed, as VS Code's "Thinking")  -->
+        <!--  A reply (Markdown), or its thinking (folded and dimmed)  -->
         <DataTemplate x:DataType="vm:AgentTextItem">
             <ContentControl Classes="timeline">
                 <Panel>
@@ -377,7 +377,7 @@
                             Margin="6,0,6,6"
                             IsVisible="{Binding IsExpanded}"
                             Spacing="6">
-                            <!--  A terminal command's script: hidden until the row is expanded, as VS Code does  -->
+                            <!--  A terminal command's script: hidden until the row is expanded  -->
                             <views:MarkdownText IsVisible="{Binding HasCommand}" Markdown="{Binding CommandMarkdown}" />
                             <!--  Each edit, as a unified diff  -->
                             <ItemsControl ItemsSource="{Binding Diffs}">
@@ -650,7 +650,7 @@
                     Content="Restart Claude" />
             </StackPanel>
 
-            <!--  Sign in (VS Code's Claude sign-in): a button per way the agent offers; a click opens the browser  -->
+            <!--  Sign in: a button per way the agent offers; a click opens the browser  -->
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsSignIn}">
                 <StackPanel
                     MaxWidth="360"
@@ -786,7 +786,7 @@
                         <b:FollowEndBehavior />
                     </Interaction.Behaviors>
                 </ScrollViewer>
-                <!--  Claude is working (VS Code's spinner and "Working..."): pinned under the conversation, so it stays in view as the reply grows  -->
+                <!--  Claude is working (a spinner and "Working..."): pinned under the conversation, so it stays in view as the reply grows  -->
                 <Grid
                     Grid.Row="1"
                     Margin="10,0,10,6"
@@ -809,7 +809,7 @@
         </Panel>
 
         <!--
-            The prompt box (VS Code's chat input): what goes with the message (the current file, added files, pasted
+            The prompt box: what goes with the message (the current file, added files, pasted
             pictures), the text, then + (add files), the session's drop-downs and send / stop. Ctrl+V pastes a
             picture or copied files as chips; files dropped anywhere on the panel are added too (AgentChatView.axaml.cs).
         -->

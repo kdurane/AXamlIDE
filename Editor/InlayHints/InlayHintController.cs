@@ -8,7 +8,7 @@ using AXamlIDE.Services.Lsp;
 namespace AXamlIDE.Editor.InlayHints;
 
 /// <summary>
-/// Inlay hints for C#, as Rider and Visual Studio show them: parameter names before literal arguments
+/// Inlay hints for C#: parameter names before literal arguments
 /// (Process(force: true)) and the types behind var, lambda parameters and new(). Which ones the server sends is set by
 /// its options (<see cref="RoslynSettings"/>).
 ///

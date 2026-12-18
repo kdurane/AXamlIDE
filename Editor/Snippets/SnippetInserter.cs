@@ -63,7 +63,7 @@ public static class SnippetInserter
     /// <summary>
     /// "private sealed cla" + the class snippet gives "private sealed class X", not "private sealed public class X":
     /// when only modifiers come before the snippet on its line, the ones the snippet starts with are dropped
-    /// (the typed ones win, as with Rider's templates).
+    /// (the typed ones win).
     /// </summary>
     private static SnippetDefinition WithoutTypedModifiers(SnippetDefinition definition, AvaloniaEdit.Document.TextDocument document, int start)
     {
@@ -89,7 +89,7 @@ public static class SnippetInserter
         var parts = SnippetBody.Parse(definition.Body, name => Variable(name, filePath, clipboard));
 
         // One field per index, typed in where it first appears untransformed; its default may come from a later
-        // occurrence ($1 ... ${1:name}), as in VS Code. Other occurrences follow it (changed, if they have a transform).
+        // occurrence ($1 ... ${1:name}). Other occurrences follow it (changed, if they have a transform).
         var fields = new Dictionary<int, SnippetFieldElement>();
         var typedAt = new Dictionary<int, SnippetField>();
         foreach (var field in parts.OfType<SnippetField>())
@@ -157,7 +157,7 @@ public static class SnippetInserter
         }
     }
 
-    /// <summary>VS Code's snippet variables that make sense here; null for the rest (the default is used).</summary>
+    /// <summary>The snippet variables (VS Code's snippet format) that make sense here; null for the rest (the default is used).</summary>
     private static string? Variable(string name, string? filePath, string? clipboard)
     {
         var fileName = filePath is null ? null : Path.GetFileName(filePath);

@@ -5,7 +5,7 @@ using AXamlIDE.Services.Lsp;
 
 namespace AXamlIDE.Editor.Navigation;
 
-/// <summary>Go to Implementation (Ctrl+F12) and Go to Type Definition, as in Visual Studio and VS Code.</summary>
+/// <summary>Go to Implementation (Ctrl+F12) and Go to Type Definition.</summary>
 public sealed partial class NavigationCommands
 {
     /// <summary>

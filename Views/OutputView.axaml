@@ -1,6 +1,6 @@
 <!--
     Build output (DataContext: RunViewModel). Errors and warnings are coloured; a line that names a file and line
-    opens it on double-click, as in Visual Studio's Output window.
+    opens it on double-click.
 -->
 <UserControl
     x:Class="AXamlIDE.Views.OutputView"

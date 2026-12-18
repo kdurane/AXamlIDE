@@ -147,7 +147,7 @@ public sealed partial class DebugSession : IDebugEvaluator
         }
         catch (DebugAdapterException ex) when (ex.AdapterMessage.Contains("not supported", StringComparison.OrdinalIgnoreCase))
         {
-            // SharpDbg has no setExpression, but evaluates an assignment (as VS's Immediate window does).
+            // SharpDbg has no setExpression, but evaluates an assignment (as an Immediate window does).
             var assigned = await EvaluateAsync(frameId, $"{expression} = {value}", "repl", ct);
             return assigned.Value is { } result ? new DebugEvaluation(result with { Name = expression }, null) : assigned;
         }
@@ -180,7 +180,7 @@ public sealed partial class DebugSession : IDebugEvaluator
     }
 
     /// <summary>
-    /// Visual Studio's Set Next Statement: the thread's next statement becomes the one at <paramref name="line"/>
+    /// Set Next Statement: the thread's next statement becomes the one at <paramref name="line"/>
     /// (and <paramref name="column"/>, the statement rather than a lambda in it), in the method it's in, without
     /// running anything in between. DAP's gotoTargets then goto; the adapter then reports a stop there ("goto").
     /// Returns null, or why it couldn't (another method, a line with no code...).

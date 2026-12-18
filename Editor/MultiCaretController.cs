@@ -19,11 +19,11 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.Editor;
 
 /// <summary>
-/// Multiple carets, as VS Code and Visual Studio have them (AvaloniaEdit has one caret). The editor's own caret and
+/// Multiple carets (AvaloniaEdit has one caret). The editor's own caret and
 /// selection stay the main one; the others are kept here as anchors in the document, so they move with edits, and
 /// drawn beside AvaloniaEdit's caret and selection.
 ///
-/// Adding them: Alt+click (VS Code; Ctrl+Alt+click as in VS works too), Add Next Match (Ctrl+D / Shift+Alt+.), Select
+/// Adding them: Alt+click (or Ctrl+Alt+click), Add Next Match (Ctrl+D / Shift+Alt+.), Select
 /// All Matches (Ctrl+Shift+L / Shift+Alt+;), Add Caret Above/Below (Ctrl+Alt+Up/Down), Add Carets to Line Ends
 /// (Shift+Alt+I). While there's more than one: typing, Backspace, Delete, Enter, Tab, the arrow keys (with Shift and
 /// Ctrl), Home and End act at every caret, as one undo step; Copy, Cut and Paste take a line per caret. Escape or a
@@ -87,7 +87,7 @@ public sealed class MultiCaretController : IBackgroundRenderer
     // ------------------------------------------------------------------ commands
 
     /// <summary>
-    /// Add Next Match: with nothing selected, select the word at the caret (VS Code's first Ctrl+D); then each time,
+    /// Add Next Match: with nothing selected, select the word at the caret; then each time,
     /// select the next copy of the selected text after the last caret (round from the top) with a caret of its own.
     /// </summary>
     public void AddNextMatch()
@@ -164,7 +164,7 @@ public sealed class MultiCaretController : IBackgroundRenderer
         SetMain(new Spot(offset, offset, true));
     }
 
-    /// <summary>Add Carets to Line Ends: a caret at the end of every line the selection covers (VS Code's Shift+Alt+I).</summary>
+    /// <summary>Add Carets to Line Ends: a caret at the end of every line the selection covers (Shift+Alt+I).</summary>
     public void AddCaretsToLineEnds()
     {
         if (!IsOn || Document is not { } document)
@@ -320,7 +320,7 @@ public sealed class MultiCaretController : IBackgroundRenderer
     /// <summary>
     /// A plain click goes back to one caret. Alt+click (or Ctrl+Alt+click) adds one: AvaloniaEdit moves its caret to
     /// the click (starting a box selection with no size), and once it has, the caret from before becomes an extra
-    /// one. Alt+click on an existing caret takes it away, as in VS Code. Dragging on makes AvaloniaEdit's box
+    /// one. Alt+click on an existing caret takes it away. Dragging on makes AvaloniaEdit's box
     /// selection, which clears the extra carets again.
     /// </summary>
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)

@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.Extensions;
 namespace AXamlIDE.RoslynExtension;
 
 /// <summary>
-/// C# hot reload for a program the IDE ran (Run, not Debug): Roslyn's own Edit and Continue engine, the one VS and
-/// dotnet watch use, on the server's live Solution. It compares the code now with the code the program was built from
+/// C# hot reload for a program the IDE ran (Run, not Debug): Roslyn's own Edit and Continue engine, the one
+/// dotnet watch uses, on the server's live Solution. It compares the code now with the code the program was built from
 /// and emits metadata/IL/PDB deltas, which the IDE passes to the program (the hook applies them with
 /// MetadataUpdater.ApplyUpdate). Edits a running program can't take (rude edits: a changed signature, a removed
 /// member) come back as problems.

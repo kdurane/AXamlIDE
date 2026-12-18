@@ -23,7 +23,7 @@ namespace AXamlIDE.ViewModels;
 /// <summary>
 /// The solution explorer: open a folder or a solution, refresh it, close it, and which node
 /// is selected. Opening points the language servers at the new root. Files added, removed or renamed on disk by
-/// anything (Claude, a terminal, another editor) show up by themselves, as in VS Code and Rider.
+/// anything (Claude, a terminal, another editor) show up by themselves.
 /// </summary>
 public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<FilesCreatedMessage>
 {
@@ -196,7 +196,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     }
 
     /// <summary>
-    /// A project opened on its own (Visual Studio's Open Project/Solution with a .csproj): the project is the tree's
+    /// A project opened on its own (Open Project/Solution with a .csproj): the project is the tree's
     /// root, shown as it is inside a solution, and the only project of the workspace. No solution file is written.
     /// </summary>
     private async Task OpenProjectAsync(string path)
@@ -278,7 +278,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     }
 
     /// <summary>
-    /// The node for a file or folder, loading and expanding the folders down to it (Visual Studio's Sync with Active
+    /// The node for a file or folder, loading and expanding the folders down to it (Sync with Active
     /// Document). Null when the path isn't in the workspace.
     /// </summary>
     public async Task<ProjectTreeNode?> FindOrLoadAsync(string path)
@@ -443,7 +443,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
                                          && solution.Children.Contains(node);
 
     /// <summary>
-    /// Visual Studio's Unload Project: the project stays in the tree, dimmed and empty, and drops out of the language
+    /// Unload Project: the project stays in the tree, dimmed and empty, and drops out of the language
     /// server, the solution's build and everything else that lists the workspace's projects, until reloaded.
     /// </summary>
     public async Task UnloadProjectAsync(ProjectTreeNode node)
@@ -454,7 +454,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         _messenger.Send(new StatusMessage($"Unloaded {node.Name}."));
     }
 
-    /// <summary>Visual Studio's Reload Project: an unloaded project is read and loaded again.</summary>
+    /// <summary>Reload Project: an unloaded project is read and loaded again.</summary>
     public async Task ReloadProjectAsync(ProjectTreeNode node)
     {
         if (!node.IsUnloaded || !_workspace.UnloadedProjects.Remove(node.FullPath))
@@ -464,7 +464,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     }
 
     /// <summary>
-    /// Visual Studio's Remove on a project: <c>dotnet sln remove</c> takes it out of the solution file, and the tree is
+    /// Remove on a project: <c>dotnet sln remove</c> takes it out of the solution file, and the tree is
     /// loaded again. Its files stay on disk. False (with dotnet's message in the status bar) when that failed.
     /// </summary>
     public async Task<bool> RemoveProjectAsync(ProjectTreeNode node)
@@ -503,7 +503,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
 
     /// <summary>
     /// What building the whole solution builds: the solution file, or with projects unloaded a solution filter of the
-    /// loaded ones (written to .axamlide/), so they're skipped as in Visual Studio. Null when no solution is open.
+    /// loaded ones (written to .axamlide/), so they're skipped. Null when no solution is open.
     /// </summary>
     public string? SolutionBuildPath()
     {

@@ -71,7 +71,7 @@ public sealed partial class BreakpointRow(string path, BreakpointInfo info, Acti
 }
 
 /// <summary>
-/// The Debug tab's Breakpoints section (VS Code's Breakpoints view, Visual Studio's Breakpoints window): every
+/// The Debug tab's Breakpoints section: every
 /// breakpoint, in open documents and in closed files (ClosedFileBreakpoints), by file then line, kept up to date
 /// as breakpoints are set, switched and moved by edits. A check box turns one on or off; double-click or Enter goes to it; Delete removes it. It also has
 /// the Debug menu's Delete All and Enable / Disable All.
@@ -135,7 +135,7 @@ public sealed partial class BreakpointsViewModel : ObservableObject
             Selected = Rows[Math.Clamp(index, 0, Rows.Count - 1)];   // keep the keyboard on the list
     }
 
-    /// <summary>Debug > Delete All Breakpoints (Ctrl+Shift+F9), asking first as Visual Studio does.</summary>
+    /// <summary>Debug > Delete All Breakpoints (Ctrl+Shift+F9), asking first.</summary>
     [RelayCommand]
     private async Task DeleteAll()
     {
@@ -174,7 +174,7 @@ public sealed partial class BreakpointsViewModel : ObservableObject
     private OpenDocument? OpenDocumentFor(string path)
         => _documents.Documents.FirstOrDefault(document => string.Equals(document.Path, path, StringComparison.Ordinal));
 
-    /// <summary>The section's button (Visual Studio's "Enable or Disable All Breakpoints"): off if any are on, else on.</summary>
+    /// <summary>The section's button ("Enable or Disable All Breakpoints"): off if any are on, else on.</summary>
     [RelayCommand]
     private void ToggleAllEnabled() => SetAllEnabled(!Rows.Any(row => row.IsEnabled));
 

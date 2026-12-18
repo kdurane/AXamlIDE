@@ -20,7 +20,7 @@ public sealed record TabActions(DocumentCommands Documents, IClipboardService Cl
 /// One document tab in the dock layout, for one <see cref="OpenDocument"/>. Its view (Views/DocumentView:
 /// the editor, and the preview for AXAML) is made by Views/DockViewCache and moves with the tab between
 /// tab strips and windows. Each AXAML tab has its own preview mode and split. The tab's right-click menu
-/// (Styles/DockStyles.axaml, Visual Studio's) binds to the commands here.
+/// (Styles/DockStyles.axaml) binds to the commands here.
 /// </summary>
 public sealed partial class DocumentDockable : Document
 {
@@ -87,7 +87,7 @@ public sealed partial class DocumentDockable : Document
     public RelayCommand ReloadFromDiskCommand { get; }
     public RelayCommand KeepMineCommand { get; }
 
-    // ---------------------------------------------------------------- the tab's menu (Visual Studio's)
+    // ---------------------------------------------------------------- the tab's menu
 
     [RelayCommand] private Task CloseTab() => _actions.Documents.CloseDocumentCommand.ExecuteAsync(Document);
     [RelayCommand] private Task CloseOtherTabs() => _actions.Documents.CloseOthersCommand.ExecuteAsync(Document);

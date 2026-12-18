@@ -11,7 +11,7 @@ namespace AXamlIDE.Services.Languages;
 
 /// <summary>
 /// Open .axaml files are also opened on the C# server, so Avalonia's source generators see the text being edited,
-/// not the last save: a new x:Name is a field in the code-behind straight away, as in Rider. Roslyn knows the
+/// not the last save: a new x:Name is a field in the code-behind straight away. Roslyn knows the
 /// files as its projects' additional files and swaps in the text it's sent (and goes back to the file on disk at
 /// didClose). Nothing else is asked of the C# server about these files: AXAML's own features stay with the XAML
 /// engine, and <see cref="ConnectionFor"/> doesn't return these.

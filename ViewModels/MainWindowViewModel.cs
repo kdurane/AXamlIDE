@@ -131,7 +131,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
     /// <summary>Find in files (Search Everywhere's Text tab sends its words here).</summary>
     public SearchViewModel Search { get; }
 
-    /// <summary>The top bar's box: Search Everywhere (double Shift), as Rider's.</summary>
+    /// <summary>The top bar's box: Search Everywhere (double Shift).</summary>
     public SearchEverywhereViewModel SearchEverywhere { get; }
 
     // Areas the menus and KeyMap bind to.
@@ -192,11 +192,11 @@ public sealed partial class MainWindowViewModel : ObservableObject,
         Search.SearchWorkspaceCommand.Execute(null);
     }
 
-    /// <summary>Navigate Backward / Forward (Ctrl+-, Ctrl+Shift+-), as in Visual Studio.</summary>
+    /// <summary>Navigate Backward / Forward (Ctrl+-, Ctrl+Shift+-).</summary>
     [RelayCommand]
     private void NavigateBack() => _navigation.Back();
 
-    /// <summary>The Back button's drop-down, as Visual Studio's: the places Back goes through, nearest first.</summary>
+    /// <summary>The Back button's drop-down: the places Back goes through, nearest first.</summary>
     public System.Collections.ObjectModel.ObservableCollection<NavigationEntry> BackHistory { get; } = [];
 
     /// <summary>A place in the Back drop-down: straight there (Forward then comes back through the ones skipped).</summary>
@@ -221,7 +221,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
     [RelayCommand]
     private void ToggleExplorer() => Docking.ToggleExplorer();
 
-    /// <summary>VS Code's Toggle Panel (Ctrl+J): hide or show the bottom panel (Problems, Output, Terminal...).</summary>
+    /// <summary>Toggle Panel (Ctrl+J): hide or show the bottom panel (Problems, Output, Terminal...).</summary>
     [RelayCommand]
     private void TogglePanel() => Docking.TogglePanel();
 
@@ -235,7 +235,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
 
     /// <summary>
     /// View > Claude (Ctrl+Alt+I): open the Claude tab (or bring it to the front, in whichever window it's in) and put
-    /// the cursor in its prompt box, like VS Code's chat.
+    /// the cursor in its prompt box.
     /// </summary>
     [RelayCommand]
     private void ShowClaude()
@@ -289,7 +289,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
     }
 
     /// <summary>
-    /// Rider's "Trust and Open Project": opening a solution runs its code (MSBuild evaluates its projects, the language
+    /// "Trust and Open Project": opening a solution runs its code (MSBuild evaluates its projects, the language
     /// server loads its analyzers and generators, previews load its assemblies), so a solution or folder from outside the
     /// trusted folders (WorkspaceTrust) is asked about first. Cancel, the default, opens nothing. True if trusted.
     /// </summary>
@@ -299,7 +299,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
             return true;
 
         var folder = WorkspaceTrust.FolderOf(path);
-        // Its parent too (e.g. ~/RiderProjects, so the projects kept there are asked about once), but not the home
+        // Its parent too (e.g. ~/Projects, so the projects kept there are asked about once), but not the home
         // folder or a drive's root, which would trust every download.
         var parent = System.IO.Path.GetDirectoryName(folder);
         if (parent is not null && (System.IO.Path.GetPathRoot(parent) == parent
@@ -341,7 +341,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
     }
 
     /// <summary>
-    /// Before the workspace or the app closes, as Visual Studio does: "Do you want to stop debugging?" while a debug
+    /// Before the workspace or the app closes: "Do you want to stop debugging?" while a debug
     /// session is going, then one save prompt listing the documents with unsaved changes. Nothing is stopped or saved
     /// until every question has been answered, so a Cancel leaves everything as it was. The debug session is ended cleanly
     /// (the debugger is told to disconnect and end the program) before returning true.
@@ -355,7 +355,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
         var dirtyDocuments = _documents.Documents.Where(document => document.IsDirty).ToArray();
         if (dirtyDocuments.Length > 0)
         {
-            var choice = await _dialogs.AskSaveAsync(dirtyDocuments);   // one question for all, as Visual Studio asks
+            var choice = await _dialogs.AskSaveAsync(dirtyDocuments);   // one question for all
             if (choice == SaveChoice.Cancel) return false;
             if (choice == SaveChoice.Save)
                 foreach (var document in dirtyDocuments)
@@ -369,7 +369,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
 
     // ---------------------------------------------------------------- Window and Help menus
 
-    /// <summary>The Window menu's list of open documents (Visual Studio lists them at the bottom of the menu).</summary>
+    /// <summary>The Window menu's list of open documents (listed at the bottom of the menu).</summary>
     public System.Collections.ObjectModel.ObservableCollection<OpenDocument> OpenDocuments => _documents.Documents;
 
     [RelayCommand]
@@ -421,7 +421,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
     [RelayCommand]
     private void RestartLanguageServices() => _languages.Restart();
 
-    /// <summary>Window > Reset Window Layout, as in Visual Studio.</summary>
+    /// <summary>Window > Reset Window Layout.</summary>
     [RelayCommand]
     private void ResetWindowLayout() => Docking.ResetLayout();
 
@@ -433,7 +433,7 @@ public sealed partial class MainWindowViewModel : ObservableObject,
     private Task OpenSettings() => _dialogs.ShowSettingsAsync();
 
     /// <summary>
-    /// Tools > Edit Snippets... (VS Code's Configure User Snippets): open the user's snippet file for a language,
+    /// Tools > Edit Snippets...: open the user's snippet file for a language,
     /// made with an example first. Saved changes are picked up on the next completion.
     /// </summary>
     [RelayCommand]

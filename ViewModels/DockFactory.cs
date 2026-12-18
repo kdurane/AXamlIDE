@@ -15,9 +15,9 @@ namespace AXamlIDE.ViewModels;
 ///   [Properties]              | [ Problems, Output, Debug Console (+ Terminal, Run, Tests) ]
 ///
 /// (Properties only while it's open; the explorer column is mirrored to the right by the "explorer on right" setting).
-/// The bottom row is VS Code's panel: it can be hidden and shown as a whole (<see cref="HideBottomPanel"/>). Problems,
+/// The bottom row is the panel: it can be hidden and shown as a whole (<see cref="HideBottomPanel"/>). Problems,
 /// Output and the Debug Console are always in it; Terminal and Tests join it when opened and leave with their tab's X,
-/// as in Visual Studio. The Debug tab (VS Code's Run and Debug view) joins the side bar while debugging. Search has no dock: it
+/// The Debug tab joins the side bar while debugging. Search has no dock: it
 /// opens in its own floating window (it can still be dragged into a dock).
 /// The user can then drag any tab anywhere, including out into its own window.
 /// To add a tool panel: add a <see cref="ToolTab"/> id, add it to a dock here, and give it a view
@@ -62,7 +62,7 @@ public sealed class DockFactory(WelcomeViewModel welcome) : Factory
         // floated, docked as a document (there'd be no way back) or have other tabs dropped into it. Tools added to its dock later (e.g. Git) become tabs there.
         var explorer = new ToolDockable(ToolTab.Explorer, "Explorer") { CanDrag = false, CanFloat = false, CanDockAsDocument = false };
         var git = new ToolDockable(ToolTab.Git, "Git") { CanDrag = false, CanFloat = false, CanDockAsDocument = false };
-        // Opened from the explorer's right-click menu, under the explorer; closed with its X (as in Visual Studio).
+        // Opened from the explorer's right-click menu, under the explorer; closed with its X.
         var properties = new ToolDockable(ToolTab.Properties, "Properties") { CanDrag = false, CanFloat = false, CanDockAsDocument = false, CanClose = true };
         var problems = new ToolDockable(ToolTab.Problems, "Problems");
         var output = new ToolDockable(ToolTab.Output, "Output");
@@ -95,7 +95,7 @@ public sealed class DockFactory(WelcomeViewModel welcome) : Factory
         ExplorerColumn = Row("ExplorerColumn", Orientation.Vertical, explorerDock);
         ExplorerColumn.Proportion = 0.2;
         var bottomDock = ToolDock("BottomTools", Alignment.Bottom, 0.25, problems, output, console);
-        bottomDock.ActiveDockable = problems;   // the Error List is in front at startup, as in Visual Studio
+        bottomDock.ActiveDockable = problems;   // the Error List is in front at startup
 
         var centre = Row("Centre", Orientation.Vertical, MainDocuments, new ProportionalDockSplitter(), bottomDock);
         _centre = centre;
@@ -139,7 +139,7 @@ public sealed class DockFactory(WelcomeViewModel welcome) : Factory
             return null;
         window.Title = dockable is ToolDockable tool ? tool.Title ?? "AXamlIDE" : "AXamlIDE";
 
-        // A tab dragged out gets a window of its own, as in Visual Studio: not owned by the main window, so it
+        // A tab dragged out gets a window of its own: not owned by the main window, so it
         // minimises on its own and can go behind it. (An owned window stays above its owner, minimises with it, and
         // gets asked first when the main window closes, where our closing handler would keep both open.)
         // Search floats by default as a popup over the IDE, so it keeps the main window as its owner (Default).
@@ -229,7 +229,7 @@ public sealed class DockFactory(WelcomeViewModel welcome) : Factory
 
         if (!_homes.TryGetValue(tool.Id, out var home))
             return;
-        // A side bar tool (View > Explorer...) shows the hidden side bar, as in VS Code, with its tabs as they were.
+        // A side bar tool (View > Explorer...) shows the hidden side bar with its tabs as they were.
         if (ReferenceEquals(home.Container, ExplorerColumn) && !IsExplorerColumnShown)
             ShowExplorerColumn();
         if (IsInLayout(tool))
@@ -289,7 +289,7 @@ public sealed class DockFactory(WelcomeViewModel welcome) : Factory
 
     /// <summary>
     /// Take the bottom panel (Problems, Output, Terminal... and whatever else is docked there) out of the documents
-    /// column: VS Code's Toggle Panel. It keeps its tabs, the selected one and its size, so
+    /// column: Toggle Panel. It keeps its tabs, the selected one and its size, so
     /// <see cref="ShowBottomPanel"/> brings it back as it was.
     /// </summary>
     public void HideBottomPanel()
@@ -328,7 +328,7 @@ public sealed class DockFactory(WelcomeViewModel welcome) : Factory
     public bool ExplorerColumnHasTools => Descendants(ExplorerColumn).Any(dockable => dockable is ITool);
 
     /// <summary>
-    /// Take the whole explorer column out of the main row (VS Code's "toggle side bar"). The column keeps its
+    /// Take the whole explorer column out of the main row (Toggle Side Bar). The column keeps its
     /// tabs, selection and sizes, so <see cref="ShowExplorerColumn"/> brings it back as it was.
     /// </summary>
     public void HideExplorerColumn()

@@ -11,7 +11,7 @@ namespace AXamlIDE.Editor.Highlighting;
 
 /// <summary>
 /// Highlights other occurrences: of the selected text when there's a selection; else, in C#, of the symbol at the
-/// caret, as Visual Studio, VS Code and Rider do. Those come from the language server (textDocument/documentHighlight)
+/// caret. Those come from the language server (textDocument/documentHighlight)
 /// a moment after the caret stops, so they're the symbol's real uses (not same-named others), and assignments to it
 /// get the stronger colour.
 /// </summary>

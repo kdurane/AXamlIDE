@@ -7,7 +7,7 @@ using Avalonia.Media;
 namespace AXamlIDE.Views;
 
 /// <summary>
-/// A running graph, as in Visual Studio's Diagnostic Tools: the latest <see cref="Capacity"/> values as a line with the
+/// A running graph: the latest <see cref="Capacity"/> values as a line with the
 /// area under it filled, newest at the right edge, so it scrolls left as values are added. The scale goes from 0 to
 /// <see cref="Maximum"/>, or to a little above the largest value when that's NaN (so a growing memory graph stays in view).
 /// </summary>

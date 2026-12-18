@@ -79,7 +79,7 @@ public sealed class CodeHighlighter
 
     /// <summary>
     /// A C# signature on its own (a hover card's, a completion item's detail, parameter info) coloured the way the
-    /// editor would colour it, as VS and Rider colour Quick Info: names by what they are (Core's
+    /// editor would colour it, as Quick Info is coloured: names by what they are (Core's
     /// SignatureClassifier), keywords, strings and numbers as TextMate does. Plain parts keep the caller's colour.
     /// </summary>
     /// <param name="bold">A part to show in bold (parameter info's current parameter), as start and length.</param>

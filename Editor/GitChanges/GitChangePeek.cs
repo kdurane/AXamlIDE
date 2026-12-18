@@ -8,8 +8,8 @@ using AXamlIDE.Services.Git;
 namespace AXamlIDE.Editor.GitChanges;
 
 /// <summary>
-/// What a changed block was in git, in a popup under it (EditorPaneView.axaml's GitChangePopup): VS Code's quick
-/// diff peek and Rider's change popup. Opens when a change bar is clicked, or by Next / Previous Change; Revert
+/// What a changed block was in git, in a popup under it (EditorPaneView.axaml's GitChangePopup).
+/// Opens when a change bar is clicked, or by Next / Previous Change; Revert
 /// puts the block back (an ordinary edit, so Ctrl+Z undoes it). Data: <see cref="GitChangeController"/>.
 /// </summary>
 public sealed class GitChangePeek
@@ -52,7 +52,7 @@ public sealed class GitChangePeek
 
     private int CaretLine => _ctx.Editor.TextArea.Caret.Line;
 
-    /// <summary>Next / Previous Change (VS Code's Alt+F5 / Shift+Alt+F5): move the caret to it and show it.</summary>
+    /// <summary>Next / Previous Change (Alt+F5 / Shift+Alt+F5): move the caret to it and show it.</summary>
     public void Move(bool next)
     {
         var from = _popup.IsOpen && _shown is { } shown ? GitChangeController.Line(shown) : CaretLine;

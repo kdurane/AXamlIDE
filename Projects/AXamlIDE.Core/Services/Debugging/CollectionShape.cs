@@ -3,7 +3,7 @@ using System;
 namespace AXamlIDE.Services.Debugging;
 
 /// <summary>
-/// How a collection keeps its items, so its items can be listed the way Visual Studio's debugger views (type
+/// How a collection keeps its items, so its items can be listed the way debugger views (type
 /// proxies) show them. netcoredbg only gives raw fields: a List's _items array is its capacity, not its count.
 /// </summary>
 internal enum CollectionShape

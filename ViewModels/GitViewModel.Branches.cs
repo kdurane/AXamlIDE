@@ -8,8 +8,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The "..." menu's Branch and Stash submenus: new, switch, merge, rename and delete branches (VS Code's Branch
-/// menu), and stashing with a message, then applying, popping or dropping any stash (VS Code's Stash menu).
+/// The "..." menu's Branch and Stash submenus: new, switch, merge, rename and delete branches
+/// and stashing with a message, then applying, popping or dropping any stash.
 /// </summary>
 public sealed partial class GitViewModel
 {
@@ -44,7 +44,7 @@ public sealed partial class GitViewModel
             await RunAsync(r => _git.MergeAsync(r, branch), null, $"Merged {branch} into {current ?? "HEAD"}.");
     }
 
-    /// <summary>Rename the current branch (VS Code's Rename Branch).</summary>
+    /// <summary>Rename the current branch.</summary>
     [RelayCommand]
     private async Task RenameBranch()
     {

@@ -7,7 +7,7 @@ namespace AXamlIDE.Services.Navigation;
 public sealed record NavigationPoint(string Path, int Offset);
 
 /// <summary>
-/// Visual Studio's Navigate Backward / Forward (Ctrl+-, Ctrl+Shift+-): the places the user jumped from and to
+/// Navigate Backward / Forward (Ctrl+-, Ctrl+Shift+-): the places the user jumped from and to
 /// (Go to Definition, a search result, a problem, switching tabs...). <see cref="Record"/> is called before and
 /// after every jump; going back moves along the list without adding to it. Nearby points in the same file (the
 /// same line, give or take) count as one, so stepping through a method doesn't fill the list.
@@ -45,7 +45,7 @@ public sealed class NavigationHistory
     }
 
     /// <summary>
-    /// The user is here now. Anything after the current point (undone by Back) is dropped, as in Visual Studio.
+    /// The user is here now. Anything after the current point (undone by Back) is dropped.
     /// The same place twice (or a few characters apart on the same line) isn't recorded again; a move to a place
     /// already at the current point just stays there.
     /// </summary>

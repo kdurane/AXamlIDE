@@ -17,8 +17,7 @@ namespace AXamlIDE.ViewModels;
 /// <summary>
 /// The NuGet manager's details pane: the selected package's versions, the chosen version's details, and
 /// Install / Update / Downgrade / Uninstall (dotnet add / remove package, then everything is re-read).
-/// For a solution, the pane lists the projects with the version each has, and Install / Uninstall act on the
-/// ticked ones (as Visual Studio's solution manager does).
+/// For a solution, the pane lists the projects with the version each has, and Install / Uninstall act on the ticked ones.
 /// </summary>
 public sealed partial class NuGetDockable
 {
@@ -174,7 +173,7 @@ public sealed partial class NuGetDockable
             foreach (var version in versions)
                 Versions.Add(version);
 
-            // Like Visual Studio: Updates offers the newest; otherwise show what's installed (for a solution, the
+            // Updates offers the newest; otherwise show what's installed (for a solution, the
             // newest any project has, which is what Consolidate brings the others up to), else the newest.
             var current = IsSolution && !row.IsTransitive ? HighestInstalled(row.Id) ?? row.InstalledVersion : row.InstalledVersion;
             SelectedVersion = Tab == NuGetTab.Updates || current is null

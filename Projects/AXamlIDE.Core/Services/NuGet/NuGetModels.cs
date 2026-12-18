@@ -30,7 +30,7 @@ public sealed record InstalledPackage(string Id, string? RequestedVersion, strin
 
 /// <summary>
 /// A package the project only gets through other packages (from project.assets.json), with the top-level packages
-/// that bring it in, as Visual Studio's "Transitively referenced by".
+/// that bring it in ("Transitively referenced by").
 /// </summary>
 public sealed record TransitivePackage(string Id, string Version, IReadOnlyList<string> ReferencedBy);
 

@@ -9,7 +9,7 @@ using AXamlIDE.Services.Settings;
 namespace AXamlIDE.Services.Documents;
 
 /// <summary>
-/// What a project's .editorconfig says about each open file, as VS, VS Code and Rider do: its indentation
+/// What a project's .editorconfig says about each open file: its indentation
 /// (<see cref="OpenDocument.Indentation"/>, worked out when it opens, when the indent settings change and when an
 /// .editorconfig is saved here), and on save trim_trailing_whitespace and insert_final_newline.
 /// end_of_line and charset aren't applied: a file keeps the line endings and encoding it has.
@@ -73,7 +73,7 @@ public sealed class EditorConfigService
                 text.Insert(text.TextLength, NewLineOf(document));
             else if (finalNewline == false)
             {
-                // Every line break at the very end goes, as VS Code does.
+                // Every line break at the very end goes.
                 while (text.LineCount > 1 && text.GetLineByNumber(text.LineCount).Length == 0)
                 {
                     var previous = text.GetLineByNumber(text.LineCount - 1);

@@ -30,7 +30,7 @@ internal sealed class CodeLensControl : Control, ICustomHitTest
         _clicked = clicked;
         _lensHeight = Math.Ceiling(textView.DefaultLineHeight * 0.95);
 
-        // A little smaller than the code, in the editor's font, as VS Code does.
+        // A little smaller than the code, in the editor's font.
         _text = new FormattedText(item.Title, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface(font), Math.Max(9, fontSize * 0.85), null);
 

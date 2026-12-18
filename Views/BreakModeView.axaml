@@ -1,5 +1,5 @@
 <!--
-    Visual Studio's Break Mode tab (BreakModeDockable): the debugger stopped with no code of yours to show. Why, the
+    The Break Mode tab (BreakModeDockable): the debugger stopped with no code of yours to show. Why, the
     Exception Helper when it stopped on an exception, Continue / Stop, and the stopped thread's frames.
 -->
 <UserControl

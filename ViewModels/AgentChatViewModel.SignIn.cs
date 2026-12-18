@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Signing in, like VS Code's Claude panel: when the agent says it isn't signed in (at start-up, or a message fails
+/// Signing in: when the agent says it isn't signed in (at start-up, or a message fails
 /// because the login expired) the panel shows a button for each way the agent offers (Claude subscription, Anthropic
 /// Console). A click runs that sign-in command out of sight (<see cref="AgentSignIn"/>); it opens the browser, and when
 /// the user has signed in there the agent is restarted and the conversation reopened where it was.
@@ -181,5 +181,5 @@ public sealed partial class AgentChatViewModel
     }
 }
 
-/// <summary>A sign-in button: the way to sign in, and whether it's the main one (the accent button, as VS Code's).</summary>
+/// <summary>A sign-in button: the way to sign in, and whether it's the main one (the accent button).</summary>
 public sealed record SignInOption(AcpAuthMethod Method, bool IsPrimary);

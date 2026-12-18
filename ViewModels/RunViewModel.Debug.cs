@@ -125,7 +125,7 @@ public partial class RunViewModel
                 EndRunToCursor();   // there, or stopped on the way: either way it's over
                 if (!_hasStopped)
                 {
-                    _hasStopped = true;   // the first stop of a session brings up Locals (VS shows its debugger windows)
+                    _hasStopped = true;   // the first stop of a session brings up Locals
                     _messenger.Send(new ShowToolTabMessage(ToolTab.Locals));
                 }
                 DebugStatus = snapshot.Reason == "goto" ? "Paused (next statement set)." : $"Paused ({snapshot.Reason}).";
@@ -138,7 +138,7 @@ public partial class RunViewModel
             IsRunning = true;
             IsDebugStopped = false;
             DebugStatus = $"Starting {Path.GetFileName(programPath)} ({configuration}, {adapter.Name})...";
-            ConsoleOutput.Clear();   // a fresh session starts with an empty Console, as a run does (and VS's Debug pane)
+            ConsoleOutput.Clear();   // a fresh session starts with an empty Console, as a run does
             _messenger.Send(new ShowToolTabMessage(ToolTab.Console));
             session.OutputReceived += AppendConsoleOutput;
             session.EventReceived += message => OnDebugAdapterEvent(session, message);
@@ -367,7 +367,7 @@ public partial class RunViewModel
             ? open.DebuggerBreakpoints
             : [.. _closedBreakpoints.For(path).Where(b => b.IsEnabled).Select(b => b.ToDebugger())];
 
-    /// <summary>Every file's breakpoints for the debugger: open C# documents', and closed files' (they still stop, as in VS).</summary>
+    /// <summary>Every file's breakpoints for the debugger: open C# documents', and closed files' (they still stop).</summary>
     private Dictionary<string, IReadOnlyList<SourceBreakpoint>> AllBreakpoints()
     {
         var breakpoints = _documents.Documents

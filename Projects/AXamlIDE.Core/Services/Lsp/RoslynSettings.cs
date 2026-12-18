@@ -9,7 +9,7 @@ namespace AXamlIDE.Services.Lsp;
 /// such as "csharp|inlay_hints.dotnet_enable_inlay_hints_for_parameters" (or "navigation.dotnet_navigate_to_decompiled_sources"
 /// for options shared by all languages); an option we don't answer (null) keeps Roslyn's default.
 ///
-/// The fixed answers are what Rider and Visual Studio do out of the box; the rest follow the user's
+/// The fixed answers are the usual IDE defaults; the rest follow the user's
 /// <see cref="EditorFeatureSettings"/> (Settings window). The names are the ones Roslyn's VS Code extension uses for
 /// its settings (dotnet.inlayHints.enableInlayHintsForParameters is "csharp|inlay_hints.dotnet_enable_inlay_hints_for_parameters").
 /// </summary>
@@ -59,9 +59,9 @@ public static class RoslynSettings
 
     /// <summary>
     /// "fullSolution" reports every file through workspace/diagnostic; "openFiles" (Roslyn's default) only the open ones.
-    /// Solution-wide analysis only widens the compiler's scope, as Rider does (errors everywhere, inspections in the
-    /// open files) and as Visual Studio's "Show compiler errors and warnings for: Entire solution" does. Every analyzer
-    /// on every file after each keystroke is Visual Studio's Run Code Analysis, far too slow to keep running; that's
+    /// Solution-wide analysis only widens the compiler's scope (errors everywhere, inspections in the
+    /// open files). Every analyzer
+    /// on every file after each keystroke is Run Code Analysis, far too slow to keep running; that's
     /// the one-off Analyze menu command instead.
     /// </summary>
     private static string Scope(bool fullSolution) => fullSolution ? "fullSolution" : "openFiles";

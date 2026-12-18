@@ -102,7 +102,7 @@
 
         <!--  Rows or columns are set in code-behind from the tab's PreviewMode / PreviewSplit.  -->
         <Grid Name="Surface">
-            <!--  The editor, with its bar along the bottom (Visual Studio's: the file's problems, Format, Ln/Col...).  -->
+            <!--  The editor, with its bar along the bottom (the file's problems, Format, Ln/Col...).  -->
             <DockPanel Name="EditorHost">
                 <views:DocumentStatusBarView DataContext="{Binding Status}" DockPanel.Dock="Bottom" />
                 <ContentControl Name="EditorContent" />

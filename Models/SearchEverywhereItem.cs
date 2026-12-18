@@ -4,7 +4,7 @@ using AXamlIDE.Services.Keymaps;
 
 namespace AXamlIDE.Models;
 
-/// <summary>Search Everywhere's tabs, as Rider's: All, Types (Rider: Classes), Files, Symbols, Actions, Text.</summary>
+/// <summary>Search Everywhere's tabs: All, Types, Files, Symbols, Actions, Text.</summary>
 public enum SearchEverywhereTab
 {
     All,
@@ -16,7 +16,7 @@ public enum SearchEverywhereTab
 }
 
 /// <summary>
-/// An IDE command Search Everywhere can run (Rider's "Actions" tab, VS's feature search): its catalog entry, the
+/// An IDE command Search Everywhere can run (the "Actions" tab): its catalog entry, the
 /// command behind it, and its key in the active keymap (null when it has none). Made by <c>Shell.KeyMap.Actions</c>.
 /// </summary>
 public sealed record IdeAction(IdeCommandInfo Info, ICommand Command, object? Parameter, string? Shortcut);
@@ -49,7 +49,7 @@ public sealed class SearchEverywhereItem
     /// </summary>
     public required Action Run { get; init; }
 
-    /// <summary>An option row: its value, shown as a switch that changes it in place, as in Rider.</summary>
+    /// <summary>An option row: its value, shown as a switch that changes it in place.</summary>
     public Func<bool>? GetOption { get; init; }
 
     public Action<bool>? SetOption { get; init; }

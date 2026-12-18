@@ -14,7 +14,7 @@ public sealed record TextReplacement(int Start, int Length, string NewText);
 
 /// <summary>
 /// Formats AXAML/XAML with the vendored XAML Styler (see XamlStyler/UPSTREAM.md), using the project's
-/// <c>Settings.XamlStyler</c> when there is one, so the result matches the VS and Rider extensions.
+/// <c>Settings.XamlStyler</c> when there is one, so the result matches XAML Styler's IDE extensions.
 /// </summary>
 public static class XamlFormatter
 {
@@ -33,7 +33,7 @@ public static class XamlFormatter
     {
         var settingsPath = FindSettings(filePath, workspaceRoot);
         var options = settingsPath is null ? new StylerOptions() : new StylerOptions(config: settingsPath);
-        // As in the VS extension: the editor's indent size applies unless the settings file has its own.
+        // As in XAML Styler's extensions: the editor's indent size applies unless the settings file has its own.
         if (options.UseVisualStudioIndentSize)
             options.IndentSize = Math.Clamp(indentSize, 1, 16);
         if (options.UseVisualStudioIndentWithTabs)

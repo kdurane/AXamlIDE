@@ -15,7 +15,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The Hierarchy panel: Visual Studio's Call Hierarchy and Rider's Type Hierarchy in one. The root is the method or
+/// The Hierarchy panel: Call Hierarchy and Type Hierarchy in one. The root is the method or
 /// type the command was run on; its children are its callers or callees (or base or derived types), each expandable
 /// in turn, asked of the language server as they're opened. The toolbar switches direction on the same root; the
 /// selected caller's call sites are listed beside the tree.
@@ -108,7 +108,7 @@ public sealed partial class HierarchyViewModel : ObservableObject, IRecipient<Sh
     }
 
     /// <summary>
-    /// Double-click (or Enter): to the first call when there are call sites (VS goes to the call), else to the
+    /// Double-click (or Enter): to the first call when there are call sites, else to the
     /// declaration.
     /// </summary>
     [RelayCommand]

@@ -9,7 +9,7 @@ using Avalonia.Interactivity;
 namespace AXamlIDE.Views;
 
 /// <summary>
-/// Stacks <see cref="CollapsiblePane"/>s top to bottom, as VS Code's side bar does with its sections:
+/// Stacks <see cref="CollapsiblePane"/>s top to bottom, as side bar sections:
 ///  - a closed pane is just its header, so closing the last pane drops its header to the bottom;
 ///  - the open panes share the rest of the height, in proportion to their <see cref="CollapsiblePane.PaneHeight"/>;
 ///  - dragging the line between two panes resizes the open pane above it against the open pane below it

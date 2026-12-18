@@ -1,6 +1,6 @@
 <!--
     Parameter info (Editor/SignatureHelp, shown above the line by ParameterInfoWindow): AvaloniaEdit's OverloadViewer
-    with our own template, laid out like VS's:
+    with our own template, laid out as:
     
     ˄ 12 of 18 ˅  void Console.WriteLine(uint value)          (the header: SignatureHelpController colours it)
     Writes the text representation of the specified 32-bit

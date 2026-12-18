@@ -42,7 +42,7 @@ public sealed class XamlIndentationStrategy(TextArea textArea) : IIndentationStr
 /// <summary>
 /// Enter in C#: AvaloniaEdit's brace-aware <see cref="CSharpIndentationStrategy"/>, plus Enter between "{" and "}"
 /// moving the "}" down a line, leaving the caret indented between, and Enter in a "///" comment continuing it on the
-/// new line, and Enter inside a string splitting it in two joined by "+", as in Visual Studio.
+/// new line, and Enter inside a string splitting it in two joined by "+".
 /// </summary>
 public sealed class CSharpSmartIndentationStrategy(TextArea textArea, Func<bool> splitStrings) : IIndentationStrategy
 {
@@ -104,7 +104,7 @@ public sealed class CSharpSmartIndentationStrategy(TextArea textArea, Func<bool>
     /// re-indenting a typed "}"): the new line gets the same indentation and "/// ", followed by whatever the
     /// split carried down. False when that's not the case.
     /// The "/// " goes in just after Enter's own change rather than inside it (Enter is one undo group), so Ctrl+Z
-    /// takes back only the "/// " and keeps the new line, as in Visual Studio.
+    /// takes back only the "/// " and keeps the new line.
     /// </summary>
     private bool ContinueDocComment(TextDocument document, DocumentLine line)
     {

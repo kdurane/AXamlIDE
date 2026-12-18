@@ -20,7 +20,7 @@ using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
-/// <summary>What the Build menu's three commands do (Visual Studio's Build, Rebuild and Clean).</summary>
+/// <summary>What the Build menu's three commands do (Build, Rebuild and Clean).</summary>
 public enum BuildKind { Build, Rebuild, Clean }
 
 /// <summary>How the last build went (Build, Rebuild, Clean, or the build before Run / Debug).</summary>
@@ -111,14 +111,14 @@ public partial class RunViewModel : ObservableObject, IDisposable
     // ---------------------------------------------------------------- build
 
     /// <summary>
-    /// Build (the Build menu, Ctrl+Shift+B and the top bar's button), like Visual Studio's Build Solution: the open
+    /// Build (the Build menu, Ctrl+Shift+B and the top bar's button): the open
     /// solution, else the startup project, else the explorer selection's project (asking when that's ambiguous too).
     /// Rebuild and Clean act on the same thing.
     /// </summary>
     [RelayCommand]
     private Task Build() => BuildWorkspaceAsync(BuildKind.Build);
 
-    /// <summary>Rebuild Solution (Ctrl+Alt+F7, VS's key): everything again, ignoring what's up to date.</summary>
+    /// <summary>Rebuild Solution (Ctrl+Alt+F7): everything again, ignoring what's up to date.</summary>
     [RelayCommand]
     private Task Rebuild() => BuildWorkspaceAsync(BuildKind.Rebuild);
 
@@ -267,7 +267,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// Runs a build, telling the rest of the app (the previews) when it starts and finishes, and putting its errors
-    /// and warnings in the Problems list (shown when the build failed, as Visual Studio shows the Error List).
+    /// and warnings in the Problems list (shown when the build failed).
     /// </summary>
     private async Task<int> BuildWithNoticeAsync(Func<Task<int>> build, string what = "Build")
     {
@@ -283,7 +283,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
         finally
         {
             PerfTimeline.Mark(PerfTimeline.Build, "finished", exitCode == 0 ? "succeeded" : $"failed ({exitCode})");
-            // As Visual Studio's "Build completed at ... and took ... seconds".
+            // "Build completed at ... and took ... seconds".
             var outcome = exitCode == 0 ? "succeeded" : $"failed with exit code {exitCode}";
             AppendBuildOutput($"{what} {outcome} at {DateTime.Now:HH:mm:ss} and took {clock.Elapsed.TotalSeconds:0.0} s.");
             _messenger.Send(new BuildFinishedMessage(exitCode == 0));
@@ -315,7 +315,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
     /// <summary>Nothing built any more (a Clean, or the workspace closed): no build problems either.</summary>
     private void ClearBuildProblems() => _messenger.Send(new BuildProblemsMessage([]));
 
-    /// <summary>Double-click on an Output line that is an error or warning: open the file at its line, as in VS.</summary>
+    /// <summary>Double-click on an Output line that is an error or warning: open the file at its line.</summary>
     [RelayCommand]
     private void OpenOutputLine(string? line)
     {

@@ -7,7 +7,7 @@ namespace AXamlIDE.Services.Lsp;
 /// <summary>
 /// The edits made to one document since each version the server was sent, so a result the server worked out for an
 /// older version (diagnostics that come back after more typing) can be moved onto today's text instead of thrown away.
-/// It's Visual Studio's tracking spans in miniature, kept in LSP positions (line, UTF-16 column), which is what both
+/// It's tracking spans in miniature, kept in LSP positions (line, UTF-16 column), which is what both
 /// the edits (<see cref="ContentChange"/>, in the order they happened, each against the text before it) and the
 /// server's results use.
 ///

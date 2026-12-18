@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace AXamlIDE.Services.Testing;
 
 /// <summary>
-/// Finds and runs a project's tests with <c>dotnet test</c> (VSTest), as Visual Studio's Test Explorer does:
+/// Finds and runs a project's tests with <c>dotnet test</c> (VSTest):
 /// discovery is <c>--list-tests</c>, a run writes a .trx results file (<see cref="TrxReader"/>). Both build the
 /// project first. Every line dotnet prints goes to <see cref="OutputReceived"/> (build errors show up there).
 /// </summary>

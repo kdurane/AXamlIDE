@@ -10,7 +10,7 @@ namespace AXamlIDE.Editor.Highlighting;
 
 /// <summary>
 /// Semantic colouring: names are coloured by what they are (class, interface, struct, parameter, local, field,
-/// method...), as Visual Studio, Rider and VS Code do. TextMate colours by syntax alone, so it can't tell that Console
+/// method...). TextMate colours by syntax alone, so it can't tell that Console
 /// is a class or that count is a parameter; the language server can (textDocument/semanticTokens).
 ///
 /// Only the lines on screen are asked about, a moment after typing stops (see <see cref="VisibleLinesFetcher"/>);

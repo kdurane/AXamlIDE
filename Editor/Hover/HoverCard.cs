@@ -65,7 +65,7 @@ public static class HoverCard
                     block.Inlines!.Add(new Run(run.Text));
                     continue;
                 }
-                // Inline code as VS shows <c> and <paramref>: the editor's font, coloured as the signature is.
+                // Inline code (<c> and <paramref>): the editor's font, coloured as the signature is.
                 var code = new Span { FontFamily = codeFont };
                 if (Colored(highlighter, content.SignatureLanguage, run.Text) is { } inlines)
                     code.Inlines.AddRange(inlines);
@@ -95,7 +95,7 @@ public static class HoverCard
         };
     }
 
-    /// <summary>A C# signature as VS colours Quick Info; another language as its grammar colours it; null for plain.</summary>
+    /// <summary>A C# signature coloured as Quick Info; another language as its grammar colours it; null for plain.</summary>
     private static System.Collections.Generic.IReadOnlyList<Inline>? Colored(CodeHighlighter? highlighter, string? language, string signature)
     {
         if (highlighter is null || language is null)

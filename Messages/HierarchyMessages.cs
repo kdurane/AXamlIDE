@@ -5,9 +5,9 @@ namespace AXamlIDE.Messages;
 /// <summary>Which way the Hierarchy panel's tree goes from its root.</summary>
 public enum HierarchyKind
 {
-    /// <summary>Who calls the method (VS's "Calls To").</summary>
+    /// <summary>Who calls the method ("Calls To").</summary>
     Callers,
-    /// <summary>What the method calls (VS's "Calls From").</summary>
+    /// <summary>What the method calls ("Calls From").</summary>
     Callees,
     /// <summary>The type's base class and interfaces, and theirs.</summary>
     BaseTypes,

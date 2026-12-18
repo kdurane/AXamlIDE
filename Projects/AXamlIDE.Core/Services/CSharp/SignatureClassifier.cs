@@ -24,7 +24,7 @@ public enum SignatureKind
 public readonly record struct SignatureSpan(int Start, int Length, SignatureKind Kind);
 
 /// <summary>
-/// Colours a C# signature on its own, the way VS and Rider colour Quick Info: the hover's
+/// Colours a C# signature on its own, as in Quick Info: the hover's
 /// <c>void Foo.Bar(int count)</c>, a completion item's detail, a parameter-info label, the XAML engine's
 /// <c>Avalonia.Controls.Button.Content : System.Object</c>. There's no syntax tree for these (they're not code a
 /// grammar can read), so names are told apart by where they stand:
@@ -118,7 +118,7 @@ public static class SignatureClassifier
             var isConstructor = false;
             if (next is { Char: '(' } && !(before is { Type: TokenType.Keyword } k && Text(text, k) == "new"))
             {
-                // Foo.Foo( is a constructor: VS colours its name as the class.
+                // Foo.Foo( is a constructor: its name is coloured as the class.
                 isType = isConstructor = chain.Count >= 2 && Text(text, tokens[chain[^2]]) == lastName;
                 lastKind = isType ? TypeKind(lastName) : SignatureKind.Method;
             }

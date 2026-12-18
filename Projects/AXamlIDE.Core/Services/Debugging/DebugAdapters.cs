@@ -23,7 +23,7 @@ public enum DebuggerChoice
 /// <param name="RunsInTerminal">It can ask the IDE to start the program in a terminal (DAP's runInTerminal), so the
 /// program gets a real console: input, colours, cursor movement. netcoredbg can't, so its program's output comes back
 /// through the adapter and it can't read input.</param>
-/// <param name="FormatsValues">It shows values as Visual Studio does ([DebuggerDisplay], type proxies, Count, ToString,
+/// <param name="FormatsValues">It formats values itself ([DebuggerDisplay], type proxies, Count, ToString,
 /// Raw View), so the IDE takes them as they come rather than working them out (see IDebugEvaluator.FormatsValues).</param>
 /// <param name="DecompilesExternalCode">With Just My Code off it decompiles code that has no PDB when it reaches it,
 /// and answers SharpDbg's resolveStackFrame request (decompile one Call Stack frame): see DecompiledSources.</param>

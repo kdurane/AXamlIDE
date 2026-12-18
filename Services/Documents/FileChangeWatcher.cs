@@ -77,8 +77,7 @@ public sealed class FileChangeWatcher : IDisposable
     }
 
     /// <summary>
-    /// Re-check every watched file now: for when the main window is activated, in case the OS dropped events
-    /// (VS does the same).
+    /// Re-check every watched file now: for when the main window is activated, in case the OS dropped events.
     /// </summary>
     public void CheckAll()
     {

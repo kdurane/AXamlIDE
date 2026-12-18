@@ -1,6 +1,6 @@
 <!--
 The Markdown preview's look (Views/MarkdownRenderer builds the controls and gives them these classes), close to
-GitHub's and VS Code's: larger headings with a rule under the first two, code in the editor font on a tinted
+the usual Markdown look: larger headings with a rule under the first two, code in the editor font on a tinted
 background, quotes with a bar on the left, tables with borders. Colours come from Styles/ThemeResources.axaml.
 -->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">

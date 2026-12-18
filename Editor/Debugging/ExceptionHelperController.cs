@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.Editor.Debugging;
 
 /// <summary>
-/// Visual Studio's Exception Helper in this editor: when the debugger stops on an exception in the file shown, the
+/// The Exception Helper in this editor: when the debugger stops on an exception in the file shown, the
 /// card (Views/ExceptionHelperView) sits under the line that threw, from the line's first character, and scrolls
 /// with it. It's drawn in the editor's overlay rather than a popup: a popup is a window of its own, which would
 /// stay on top of the program you're debugging when you switch to it. Closed with its button, or by going on.
@@ -52,7 +52,7 @@ public sealed class ExceptionHelperController
         var stop = _snapshots.Current;
         var show = stop is { Exception: { } exception, Top: { Path: { } path } top }
                    && !ReferenceEquals(stop, _closedFor)
-                   && _snapshots.SelectedFrame == top   // VS hides it while another frame is looked at
+                   && _snapshots.SelectedFrame == top   // hidden while another frame is looked at
                    && string.Equals(path, _ctx.Active?.Path, StringComparison.Ordinal);
         if (!show)
         {

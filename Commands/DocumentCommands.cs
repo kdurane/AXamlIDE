@@ -71,7 +71,7 @@ public sealed partial class DocumentCommands(
 
     /// <summary>
     /// File > Save As...: write the document's text to a new file, and carry on editing that file in the same tab
-    /// (the original is left as it is on disk, as in Visual Studio).
+    /// (the original is left as it is on disk).
     /// </summary>
     [RelayCommand]
     private async Task SaveDocumentAsAsync(OpenDocument? document)
@@ -106,8 +106,8 @@ public sealed partial class DocumentCommands(
     private const string SaveWithEncoding = "Save with Encoding";
 
     /// <summary>
-    /// File > Change File Encoding, and a click on the encoding in the status bar (VS Code's; Rider's Reload / Convert;
-    /// Visual Studio's Save with Encoding): reopen the file as another encoding when it reads wrong ("�" where a "—"
+    /// File > Change File Encoding, and a click on the encoding in the status bar:
+    /// reopen the file as another encoding when it reads wrong ("�" where a "—"
     /// should be), or save it in another one.
     /// </summary>
     [RelayCommand]
@@ -190,7 +190,7 @@ public sealed partial class DocumentCommands(
     [RelayCommand]
     private Task CloseAllAsync() => CloseManyAsync([.. documents.Documents]);
 
-    /// <summary>The tab's menu: Close All But This (pinned tabs stay too, as in Visual Studio).</summary>
+    /// <summary>The tab's menu: Close All But This (pinned tabs stay too).</summary>
     [RelayCommand]
     private Task CloseOthersAsync(OpenDocument? keep)
     {
@@ -202,7 +202,7 @@ public sealed partial class DocumentCommands(
     [RelayCommand]
     private Task CloseAllButPinnedAsync() => CloseManyAsync([.. documents.Documents.Where(d => !d.IsPinned)]);
 
-    // ---------------------------------------------------------------- bookmarks (Visual Studio's)
+    // ---------------------------------------------------------------- bookmarks
 
     /// <summary>Edit > Bookmarks > Toggle Bookmark (Ctrl+K, Ctrl+K): on the caret's line.</summary>
     [RelayCommand]
@@ -221,7 +221,7 @@ public sealed partial class DocumentCommands(
     [RelayCommand]
     private void PreviousBookmark() => GoToBookmark(forward: false);
 
-    /// <summary>Edit > Bookmarks > Clear Bookmarks (Ctrl+K, Ctrl+L): in every open document, as VS's Delete All Bookmarks.</summary>
+    /// <summary>Edit > Bookmarks > Clear Bookmarks (Ctrl+K, Ctrl+L): in every open document.</summary>
     [RelayCommand]
     private void ClearBookmarks()
     {
@@ -266,7 +266,7 @@ public sealed partial class DocumentCommands(
 
     private async Task<bool> CloseManyAsync(IReadOnlyList<OpenDocument> targets)
     {
-        // One question for all the unsaved ones, as Visual Studio asks.
+        // One question for all the unsaved ones.
         var dirty = targets.Where(d => d.IsDirty).ToArray();
         var choice = dirty.Length == 0 ? SaveChoice.Discard : await dialogs.AskSaveAsync(dirty);
         if (choice == SaveChoice.Cancel)

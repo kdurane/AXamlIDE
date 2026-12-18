@@ -17,13 +17,13 @@ public sealed record DebugExceptionDetails(
     IReadOnlyList<DebugExceptionDetails> Inner);
 
 /// <summary>
-/// Why the debugger stopped on an exception (DAP's exceptionInfo response), for Visual Studio's Exception Helper
+/// Why the debugger stopped on an exception (DAP's exceptionInfo response), for the Exception Helper
 /// at the throwing line, the Output pane and the MCP debug state.
 /// </summary>
 /// <param name="BreakMode">DAP's: "always" (thrown, and breaking on every throw), "unhandled", "userUnhandled".</param>
 public sealed record DebugExceptionInfo(string BreakMode, DebugExceptionDetails Exception)
 {
-    /// <summary>The helper's title, as Visual Studio words it.</summary>
+    /// <summary>The helper's title.</summary>
     public string Title => BreakMode switch
     {
         "unhandled" => "Exception Unhandled",
@@ -34,10 +34,10 @@ public sealed record DebugExceptionInfo(string BreakMode, DebugExceptionDetails 
     /// <summary>Nothing will catch it (the program ends if you go on), as opposed to thrown and maybe caught.</summary>
     public bool IsUnhandled => BreakMode is "unhandled" or "userUnhandled";
 
-    /// <summary>Visual Studio's View Details: the exception object to look at in the Watch window.</summary>
+    /// <summary>View Details: the exception object to look at in the Watch window.</summary>
     public string EvaluateName => Exception.EvaluateName ?? "$exception";
 
-    /// <summary>Visual Studio's Copy Details: type, message and stack, then each inner exception the same way.</summary>
+    /// <summary>Copy Details: type, message and stack, then each inner exception the same way.</summary>
     public string ToText()
     {
         var text = new StringBuilder();

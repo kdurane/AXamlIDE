@@ -1,7 +1,7 @@
 namespace AXamlIDE.Models;
 
 /// <summary>
-/// A branch for the branch picker (the status bar's, as Visual Studio's): what it is, and enough about its last
+/// A branch for the branch picker (the status bar's): what it is, and enough about its last
 /// commit to recognise it.
 /// </summary>
 /// <param name="Name">The short name: "main", or "origin/main" for a remote one.</param>

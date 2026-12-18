@@ -49,7 +49,7 @@ public sealed class EditorCommands(IMessenger messenger)
     public IRelayCommand AddWatch { get; } = Make(messenger, EditorAction.AddWatch);
     public IRelayCommand InsertSnippet { get; } = Make(messenger, EditorAction.InsertSnippet);
 
-    /// <summary>Ctrl+/ and VS's Ctrl+K, Ctrl+C / Ctrl+K, Ctrl+U: line comments in C#, whole elements in AXAML.</summary>
+    /// <summary>Ctrl+/ and Ctrl+K, Ctrl+C / Ctrl+K, Ctrl+U: line comments in C#, whole elements in AXAML.</summary>
     public IRelayCommand ToggleComment { get; } = Make(messenger, EditorAction.ToggleComment);
     public IRelayCommand CommentSelection { get; } = Make(messenger, EditorAction.CommentSelection);
     public IRelayCommand UncommentSelection { get; } = Make(messenger, EditorAction.UncommentSelection);
@@ -67,7 +67,7 @@ public sealed class EditorCommands(IMessenger messenger)
     public IRelayCommand PreviousChange { get; } = Make(messenger, EditorAction.PreviousChange);
     public IRelayCommand RevertChange { get; } = Make(messenger, EditorAction.RevertChange);
 
-    /// <summary>A merge conflict at the caret: keep one side, or both (VS Code's inline merge actions).</summary>
+    /// <summary>A merge conflict at the caret: keep one side, or both (the inline merge actions).</summary>
     public IRelayCommand AcceptCurrentChange { get; } = Make(messenger, EditorAction.AcceptCurrentChange);
     public IRelayCommand AcceptIncomingChange { get; } = Make(messenger, EditorAction.AcceptIncomingChange);
     public IRelayCommand AcceptBothChanges { get; } = Make(messenger, EditorAction.AcceptBothChanges);

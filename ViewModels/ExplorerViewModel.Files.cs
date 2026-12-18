@@ -31,13 +31,13 @@ public sealed partial class ExplorerViewModel
     public bool HasClipboard => _clipboard is not null;
 
     /// <summary>
-    /// Add > New Item... (Ctrl+Shift+A): Visual Studio's Add New Item into the node's folder (the selection's when
+    /// Add > New Item... (Ctrl+Shift+A): Add New Item into the node's folder (the selection's when
     /// there's no node, from a key or the File menu), then open what it made.
     /// </summary>
     [RelayCommand]
     private Task NewItem(ProjectTreeNode? node) => AddItemAsync(node, null);
 
-    /// <summary>Add > Class... (Shift+Alt+C): Add New Item on the Class template, as in Visual Studio.</summary>
+    /// <summary>Add > Class... (Shift+Alt+C): Add New Item on the Class template.</summary>
     [RelayCommand]
     private Task NewClass(ProjectTreeNode? node) => AddItemAsync(node, "Class");
 
@@ -218,7 +218,7 @@ public sealed partial class ExplorerViewModel
         => MoveWithNamespacesAsync([source], targetNode, folder, alwaysAsk);
 
     /// <summary>
-    /// Move, with Rider's "update namespaces": ask (always for a drag; for Paste only when namespaces could change),
+    /// Move, with "update namespaces": ask (always for a drag; for Paste only when namespaces could change),
     /// with an "update namespaces and references" box (ticked) when they could. Then each item in turn: work out what
     /// its move changes in the code (NamespaceMove), move it, and update the code if wanted. One after another, so
     /// each plan sees the code as the moves before it left it. Returns the last new path, or null if nothing moved.
@@ -319,8 +319,8 @@ public sealed partial class ExplorerViewModel
     private ProjectTreeNode? _renaming;
 
     /// <summary>
-    /// Rename (F2, the menu, or a slow second click on a selected name): the name turns into a text box in the tree,
-    /// as in VS and VS Code. Enter or clicking away renames (<see cref="CommitRenameAsync"/>), Esc cancels.
+    /// Rename (F2, the menu, or a slow second click on a selected name): the name turns into a text box in the tree.
+    /// Enter or clicking away renames (<see cref="CommitRenameAsync"/>), Esc cancels.
     /// </summary>
     [RelayCommand]
     private void Rename(ProjectTreeNode? node)
@@ -344,8 +344,7 @@ public sealed partial class ExplorerViewModel
 
     /// <summary>
     /// The in-place rename was confirmed: rename the file or folder (open tabs follow it, the project too). Renaming
-    /// the file a type is named after (Foo.cs, or Foo.axaml with its code-behind) first asks whether to rename the
-    /// type too, as Visual Studio and Rider do.
+    /// the file a type is named after (Foo.cs, or Foo.axaml with its code-behind) first asks whether to rename the type too.
     /// </summary>
     public async Task CommitRenameAsync(ProjectTreeNode node, string name)
     {
@@ -474,8 +473,8 @@ public sealed partial class ExplorerViewModel
     public bool CanDropFiles(ProjectTreeNode target) => FolderFor(target) is not null;
 
     /// <summary>
-    /// Files or folders dragged in from outside the IDE (the file manager): copied into the target's folder, as VS
-    /// Code does. A name that's taken gets "name - Copy" (as Paste); an .axaml brings its .axaml.cs, so a dropped
+    /// Files or folders dragged in from outside the IDE (the file manager): copied into the target's folder.
+    /// A name that's taken gets "name - Copy" (as Paste); an .axaml brings its .axaml.cs, so a dropped
     /// .axaml.cs whose .axaml was dropped too isn't copied twice.
     /// </summary>
     public async Task DropFilesAsync(IReadOnlyList<string> paths, ProjectTreeNode target)
@@ -517,7 +516,7 @@ public sealed partial class ExplorerViewModel
 
     /// <summary>
     /// Move to the trash after asking; if there's no trash here, offer to delete permanently. A file's nested files
-    /// (an .axaml's code-behind) go with it, as in Visual Studio, and the question names them.
+    /// (an .axaml's code-behind) go with it, and the question names them.
     /// </summary>
     [RelayCommand]
     private async Task Delete(ProjectTreeNode? node)
@@ -622,7 +621,7 @@ public sealed partial class ExplorerViewModel
 
     /// <summary>
     /// Close the open documents at or under <paramref name="path"/> before it moves, remembering their unsaved
-    /// changes, so <see cref="Reopen"/> can open them at the new place with those changes (VS Code keeps them too).
+    /// changes, so <see cref="Reopen"/> can open them at the new place with those changes.
     /// </summary>
     private ClosedDocuments ReleaseOpenDocuments(string path)
     {

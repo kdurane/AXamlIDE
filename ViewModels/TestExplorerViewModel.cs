@@ -21,7 +21,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The Tests panel: Visual Studio's Test Explorer. Finds the workspace's test projects (TestProjectDetector), lists
+/// The Tests panel (Test Explorer). Finds the workspace's test projects (TestProjectDetector), lists
 /// their tests (<c>dotnet test --list-tests</c>) and runs all, the failed, or the selected ones, with each result in
 /// the tree (TestExplorerViewModel.Tree.cs). Double-click goes to the test's code; a failure's stack trace links to
 /// its lines. "New Test Project" sets up tests for a project that has none.
@@ -404,7 +404,7 @@ public sealed partial class TestExplorerViewModel : ObservableObject
     // ------------------------------------------------------------- new test project
 
     /// <summary>
-    /// Visual Studio's "Create Unit Tests" / Add > New Project > Test Project: make an xUnit, NUnit or MSTest
+    /// "Create Unit Tests" / Add > New Project > Test Project: make an xUnit, NUnit or MSTest
     /// project beside the project under test, referencing it, and add it to the solution.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanStart))]

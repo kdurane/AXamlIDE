@@ -14,7 +14,7 @@ using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
-/// <summary>Which list the NuGet manager shows (Visual Studio's tabs; Consolidate only for a solution).</summary>
+/// <summary>Which list the NuGet manager shows (Consolidate only for a solution).</summary>
 public enum NuGetTab { Browse, Installed, Updates, Consolidate }
 
 /// <summary>A choice in the package source box: one source, or "All".</summary>
@@ -24,7 +24,7 @@ public sealed record NuGetSourceChoice(string Name, IReadOnlyList<NuGetSource> S
 }
 
 /// <summary>
-/// The NuGet package manager, as a document tab (Views/NuGetView), like Visual Studio's, for one project or for
+/// The NuGet package manager, as a document tab (Views/NuGetView), for one project or for
 /// the whole solution ("Manage NuGet Packages for Solution", with a Consolidate tab and a project list):
 ///
 ///   [Browse] [Installed (4)] [Updates (1)] [Consolidate (1)]   search...   [ ] Include prerelease   Source: [nuget.org v]
@@ -101,7 +101,7 @@ public sealed partial class NuGetDockable : PageDockable
     [ObservableProperty] public partial string SearchText { get; set; } = "";
     [ObservableProperty] public partial bool IncludePrerelease { get; set; }
 
-    /// <summary>The Installed tab lists only packages with known vulnerabilities (Visual Studio's "Show only vulnerable").</summary>
+    /// <summary>The Installed tab lists only packages with known vulnerabilities ("Show only vulnerable").</summary>
     [ObservableProperty] public partial bool ShowOnlyVulnerable { get; set; }
 
     [ObservableProperty] public partial NuGetSourceChoice? SelectedSource { get; set; }
@@ -331,8 +331,8 @@ public sealed partial class NuGetDockable : PageDockable
 
     /// <summary>
     /// The installed packages for the tab (Updates: those with a newer version; Consolidate: those on different
-    /// versions in different projects). The Installed tab then lists the transitive ones under their own heading,
-    /// as Visual Studio does (Updates leaves them out: updating the top-level package brings its dependencies along).
+    /// versions in different projects). The Installed tab then lists the transitive ones under their own heading.
+    /// (Updates leaves them out: updating the top-level package brings its dependencies along).
     /// </summary>
     private List<NuGetPackageRow> InstalledRows()
     {

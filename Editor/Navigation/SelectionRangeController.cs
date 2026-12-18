@@ -6,7 +6,7 @@ using AXamlIDE.Services.Lsp;
 namespace AXamlIDE.Editor.Navigation;
 
 /// <summary>
-/// Expand Selection / Shrink Selection (VS's Shift+Alt+= / Shift+Alt+-, VS Code's Shift+Alt+Right / Left, Rider's
+/// Expand Selection / Shrink Selection (Shift+Alt+= / Shift+Alt+-, or
 /// Ctrl+W): each Expand grows the selection to the next piece of C# around it (word, argument, expression, statement,
 /// block, member, type), as Roslyn's selection ranges give them. Shrink steps back through the selections Expand
 /// made, as long as nothing else moved the selection since.

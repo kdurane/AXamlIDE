@@ -30,7 +30,7 @@ public partial class GitView : UserControl
             viewModel.SetSelection(stagedSide, selected.OfType<GitChangeItem>());
     }
 
-    /// <summary>Clicking a row of the graph, as in VS Code: a commit opens or closes its files; a file opens its diff.</summary>
+    /// <summary>Clicking a row of the graph: a commit opens or closes its files; a file opens its diff.</summary>
     private void OnGraphTapped(object? sender, TappedEventArgs e)
         => OpenGraphItem((e.Source as StyledElement)?.DataContext);
 

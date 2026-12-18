@@ -13,7 +13,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Rider's "updates available" balloon for the dotnet new templates: at startup (Settings > Environment > Startup)
+/// The "updates available" balloon for the dotnet new templates: at startup (Settings > Environment > Startup)
 /// and from Tools > Check for Template Updates, asks NuGet whether an installed template package (Avalonia.Templates...)
 /// has a newer version, and shows a notice in the corner of the start and main windows offering to update. Update
 /// installs the new versions; Skip This Version doesn't offer those versions again; the X just closes it.

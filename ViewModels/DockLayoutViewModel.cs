@@ -31,7 +31,7 @@ namespace AXamlIDE.ViewModels;
 ///   - <see cref="ShowToolTabMessage"/> brings a tool panel to the front (putting it back if needed);
 ///     Search opens in its own window, which remembers where it was;
 ///   - the bottom panel comes back as it was left (showing or not, Terminal and Tests open or not: Settings.Panel);
-///   - the side bar has a Debug tab while debugging (VS Code's Run and Debug view);
+///   - the side bar has a Debug tab while debugging;
 ///   - the layout's sizes can be captured and re-applied (WorkspaceSession keeps them per workspace).
 ///
 /// Nothing else talks to the dock model; the views (DockControl, DockViewCache) only show it.
@@ -195,7 +195,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     }
 
     /// <summary>
-    /// VS Code's Toggle Panel: hide or show the bottom panel (Problems, Output, Terminal...) as it was. If nothing is
+    /// Toggle Panel: hide or show the bottom panel (Problems, Output, Terminal...) as it was. If nothing is
     /// left in it, showing it brings the Output back.
     /// </summary>
     public void TogglePanel()
@@ -217,7 +217,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     }
 
     /// <summary>
-    /// Debugging started: the Debug tab joins the side bar, in front (VS Code's Run and Debug view). A hidden side
+    /// Debugging started: the Debug tab joins the side bar, in front. A hidden side
     /// bar stays hidden until the program first pauses (Locals is shown then). The Debug Console brings up the
     /// bottom panel. Debugging ended: the Debug tab leaves, the side bar goes back to the tab it showed before, and
     /// the side bar and bottom panel are hidden again if debugging is what showed them.
@@ -369,7 +369,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     }
 
     /// <summary>
-    /// New documents open in the main window, as in Visual Studio: beside the selected tab when it's there, else in
+    /// New documents open in the main window: beside the selected tab when it's there, else in
     /// the main window's strip the user was last in (with the editor split), else the main strip. A tab dragged out to
     /// its own window keeps that window to itself.
     /// </summary>
@@ -571,7 +571,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     }
 
     /// <summary>
-    /// A floating window's close button closes the tabs in it, as in Visual Studio: documents (asking about unsaved
+    /// A floating window's close button closes the tabs in it: documents (asking about unsaved
     /// changes; Cancel keeps the window open), pages, and tools (hidden: the View menu brings them back home).
     /// </summary>
     private void OnWindowClosing(object? sender, WindowClosingEventArgs e)
@@ -645,7 +645,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
     }
 
     /// <summary>
-    /// Window > Reset Window Layout (Visual Studio's): tabs in floating windows come back to the main window
+    /// Window > Reset Window Layout: tabs in floating windows come back to the main window
     /// (documents and diffs into its document tabs, tools to their own docks), tools dragged elsewhere go home,
     /// every dock gets its first size back, and the side bar and bottom panel are shown. Which tools are open, which
     /// side the side bar is on, and document tabs split within the main window are kept; Search keeps its window.

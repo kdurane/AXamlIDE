@@ -9,8 +9,8 @@ namespace AXamlIDE.Services.Xaml;
 
 /// <summary>
 /// The IDE's own checks on an AXAML file's xmlns declarations, which Avalonia's compiler and previewer don't report:
-///   - an xmlns prefix that nothing uses: faded, like an unused C# using (Rider and Visual Studio do the same);
-///   - a prefix in mc:Ignorable that isn't declared (Avalonia builds it anyway; WPF and Rider call it an error);
+///   - an xmlns prefix that nothing uses: faded, like an unused C# using;
+///   - a prefix in mc:Ignorable that isn't declared (Avalonia builds it anyway; WPF calls it an error);
 ///   - an element or attribute whose prefix isn't declared.
 ///
 /// Declarations are treated as covering the whole file. AXAML nearly always declares them on the root; when one is

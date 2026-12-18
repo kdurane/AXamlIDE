@@ -41,7 +41,7 @@ public sealed class TerminalRun(TerminalLaunch launch)
 
 /// <summary>
 /// The Run panel: the program the IDE started (Start Without Debugging, or Debug with a debugger that can run it in a
-/// terminal), in a real terminal, as VS Code runs it in its integrated terminal and Rider in its Run window. The program
+/// terminal), in a real terminal. The program
 /// gets a proper console: it can read the keyboard (Console.ReadLine, ReadKey), and colours and cursor movement show.
 /// The view's TerminalControl runs it; this says what to run and passes back when it started and ended. Starting a
 /// program doesn't take the keyboard focus: click in the panel to type to it.

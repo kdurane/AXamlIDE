@@ -10,7 +10,7 @@ namespace AXamlIDE.Services.Git;
 /// <summary>
 /// Sets up Git Credential Manager (GCM), so pushing to and pulling from HTTPS remotes such as GitHub signs in
 /// through the browser (GCM's window, then GitHub's "authorise" page) and remembers the token in the system
-/// keyring, as Visual Studio does. Git runs without a terminal here, so without a credential helper it can't
+/// keyring. Git runs without a terminal here, so without a credential helper it can't
 /// ask for a password at all.
 ///
 ///   1. Install GCM if it isn't there: <c>dotnet tool install -g git-credential-manager</c>. (On Windows it comes

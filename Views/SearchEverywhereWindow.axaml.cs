@@ -14,7 +14,7 @@ namespace AXamlIDE.Views;
 /// <summary>
 /// The Search Everywhere window. DataContext: <see cref="SearchEverywhereViewModel"/>. One window, hidden rather than
 /// closed, so it opens again where it was dragged to. It closes on Escape, when a row is chosen, or when the IDE is
-/// clicked (it loses activation), as Rider's does. A chosen row runs after the main window has the focus back.
+/// clicked (it loses activation). A chosen row runs after the main window has the focus back.
 /// </summary>
 public partial class SearchEverywhereWindow : Window
 {

@@ -31,7 +31,7 @@ public sealed partial class DebugValueProvider
     private const string ResultsView = "Results View";
 
     /// <summary>
-    /// Objects that are IEnumerable&lt;T&gt; (LINQ queries, custom collections) get VS's Results View. netcoredbg has
+    /// Objects that are IEnumerable&lt;T&gt; (LINQ queries, custom collections) get a Results View. netcoredbg has
     /// no "is", so ask the type for the interface.
     /// </summary>
     private async Task<List<DebugValue>> WithResultsViewAsync(List<DebugValue> members, MemberChildren source, string? expression, CancellationToken ct)
@@ -132,9 +132,9 @@ public sealed partial class DebugValueProvider
     }
 
     /// <summary>
-    /// A child from an adapter that shows values as VS does (SharpDbg), as it comes, with what it leaves out: an
+    /// A child from an adapter that formats values itself (SharpDbg), as it comes, with what it leaves out: an
     /// expression for it (its own are only the last step, "Name" for person.Name), the Raw View as a group, and a
-    /// dictionary entry named by its key (VS's ["Ada"] = 36; the adapter gives [0] = ["Ada"] = 36).
+    /// dictionary entry named by its key (["Ada"] = 36; the adapter gives [0] = ["Ada"] = 36).
     /// </summary>
     private DebugValue AdapterMember(DebugVariable variable, string? parent, string? parentType)
     {
@@ -161,13 +161,13 @@ public sealed partial class DebugValueProvider
         => CollectionShapes.IsArray(type)
            || CollectionShapes.For(type) is CollectionShape.List or CollectionShape.Wrapper or CollectionShape.ImmutableArray or null;
 
-    /// <summary>Rows VS doesn't show: explicit interface members, indexers ("Item" fails with a parameter count error), hidden members.</summary>
+    /// <summary>Rows left out: explicit interface members, indexers ("Item" fails with a parameter count error), hidden members.</summary>
     private bool IsNoise(DebugVariable variable, string? type)
         => variable.Name.Contains('.')
            || variable.Type == "System.Reflection.TargetParameterCountException"
            || attributes?.IsHidden(type, variable.Name) == true;
 
-    /// <summary>Framework types' private fields (_items, _version...): VS groups them as non-public.</summary>
+    /// <summary>Framework types' private fields (_items, _version...): grouped as non-public.</summary>
     private static bool IsNonPublic(string name) => name.Length > 0 && (name[0] == '_' || name[0] == '<' || char.IsLower(name[0]));
 
     /// <summary>
@@ -300,7 +300,7 @@ public sealed partial class DebugValueProvider
         return used;
     }
 
-    /// <summary>Dictionary items as VS Code / Rider show them: ["Ada"] = 36, expanding to the value's members.</summary>
+    /// <summary>Dictionary items: ["Ada"] = 36, expanding to the value's members.</summary>
     private async Task<List<DebugValue>> DictionaryItemsAsync(IReadOnlyList<DebugVariable> fields, string? expression, int limit, CancellationToken ct)
     {
         var count = Int(Field(fields, "_count")) - (Int(Field(fields, "_freeCount")) ?? 0) ?? 0;
@@ -350,7 +350,7 @@ public sealed partial class DebugValueProvider
             return [];
         var raw = await debugger.GetVariablesAsync(array.VariablesReference, ct);
         var items = new List<DebugValue>();
-        for (var i = 0; i < size && i < limit && size - 1 - i < raw.Count; i++)   // top of the stack first, as VS shows it
+        for (var i = 0; i < size && i < limit && size - 1 - i < raw.Count; i++)   // top of the stack first
             items.Add(Classify(raw[size - 1 - i], $"[{i}]", raw[size - 1 - i].EvaluateName));
         AddMore(items, size, limit);
         return items;

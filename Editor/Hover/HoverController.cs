@@ -28,7 +28,7 @@ namespace AXamlIDE.Editor.Hover;
 ///   - It's a popup that never takes focus, so Enter and typing stay with the editor; any key, click, scroll or
 ///     edit closes it, and so does a click outside it (light dismiss).
 ///   - It stays open while the pointer is over the hovered text or the card itself (so its text can be selected
-///     and the link clicked), and closes as soon as the pointer is over neither (VS Code). No hide timer: every
+///     and the link clicked), and closes as soon as the pointer is over neither. No hide timer: every
 ///     pointer move - in the editor, elsewhere in the window, or leaving the card - just checks where it is.
 ///   - It closes when the window is deactivated or the pointer leaves the IDE: on Linux the card is its own
 ///     always-on-top window, and the IDE sees no more pointer moves once the pointer is over another app.
@@ -38,7 +38,7 @@ namespace AXamlIDE.Editor.Hover;
 /// </summary>
 public sealed class HoverController
 {
-    /// <summary>How long the pointer rests before the hover is asked for (VS Code's editor.hover.delay default).
+    /// <summary>How long the pointer rests before the hover is asked for.
     /// Without it, sweeping across a line would ask the language server about every character on the way.</summary>
     private static readonly TimeSpan ShowDelay = TimeSpan.FromMilliseconds(300);
 
@@ -213,7 +213,7 @@ public sealed class HoverController
         _hoverCts?.Cancel();
         var cts = _hoverCts = new CancellationTokenSource();
 
-        // Paused in the debugger: the value of the expression under the pointer (Visual Studio's DataTip).
+        // Paused in the debugger: the value of the expression under the pointer (a DataTip).
         if (await _dataTips.CreateAsync(document, offset, _ctx.Editor.FontSize, () => Hide(resetOffset: true)) is { } dataTip)
         {
             if (cts.IsCancellationRequested || offset != _hoverOffset || !ReferenceEquals(document, _ctx.Active) || !_ctx.Editor.IsPointerOver)

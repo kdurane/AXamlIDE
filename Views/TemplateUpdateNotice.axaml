@@ -1,5 +1,5 @@
 <!--
-    Rider's "updates available" balloon for the dotnet new templates (ViewModels/TemplateUpdatesViewModel): sits in the
+    The "updates available" balloon for the dotnet new templates (ViewModels/TemplateUpdatesViewModel): sits in the
     bottom-right corner of the start window and the main window, over what's there, without taking the focus. Its look
     is Border.Notice in Styles/BorderStyles.axaml.
 -->

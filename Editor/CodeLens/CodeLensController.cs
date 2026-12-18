@@ -21,11 +21,11 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.Editor.CodeLens;
 
 /// <summary>
-/// Code lenses for C# (Visual Studio's / VS Code's "3 references" above declarations), from the C# language server.
+/// Code lenses for C# ("3 references" above declarations), from the C# language server.
 /// Fetched when a document is shown or connected, a moment after typing stops, and when the server says they
 /// changed (workspace/codeLens/refresh). Clicking one lists the references (EditorPaneView.axaml's
-/// ReferencesPopup), grouped by file as VS Code's peek and Rider's usages list do; clicking a reference, or Enter,
-/// goes there. Beside the count, who last changed the member and when (Visual Studio's "Kieron, 28 days ago"):
+/// ReferencesPopup), grouped by file; clicking a reference, or Enter,
+/// goes there. Beside the count, who last changed the member and when ("Kieron, 28 days ago"):
 /// <c>git blame</c> of the editor's text, the latest change within the member's whole span (from the server's
 /// document symbols).
 /// </summary>
@@ -79,7 +79,7 @@ public sealed class CodeLensController : IDisposable
         ctx.Languages.ClientAttached += OnClientAttached;
         // Reference counts depend on other files, and Roslyn doesn't send codeLens/refresh for edits to files the IDE
         // has open. So ask again when this tab comes back into view (a background tab is out of the visual tree),
-        // and when another file is saved while this one is on screen (side by side), as Rider and VS keep them current.
+        // and when another file is saved while this one is on screen (side by side), so they stay current.
         ctx.Editor.AttachedToVisualTree += OnEditorShown;
         ctx.Documents.Saved += OnOtherDocumentSaved;
 

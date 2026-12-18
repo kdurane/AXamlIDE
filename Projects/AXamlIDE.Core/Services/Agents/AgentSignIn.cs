@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace AXamlIDE.Services.Agents;
 
 /// <summary>
-/// Runs one of the agent's sign-in commands (<see cref="AcpAuthMethod"/>) out of sight, the way VS Code's Claude
+/// Runs one of the agent's sign-in commands (<see cref="AcpAuthMethod"/>) out of sight. How the
 /// sign-in works: the command opens the browser itself, the user signs in there, the browser hands the result back to
 /// the command on localhost, and the command exits 0 having saved the login (for Claude Code, in ~/.claude).
 ///

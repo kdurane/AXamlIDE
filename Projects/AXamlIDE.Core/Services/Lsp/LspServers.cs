@@ -58,7 +58,7 @@ public static class LspServers
         InstallHint: "expected in ~/.dotnet/tools, or set AXAMLIDE_LSP");
 
     /// <summary>
-    /// Microsoft's Roslyn language server (the engine behind the VS Code C# extension).
+    /// Microsoft's Roslyn language server (the engine behind the C# extensions of other editors).
     ///   dotnet tool install -g roslyn-language-server --prerelease
     /// Check `roslyn-language-server --help`: if it exits straight away complaining about a required
     /// option (e.g. --extensionLogDirectory), add it to the arguments below. The reason shows in the

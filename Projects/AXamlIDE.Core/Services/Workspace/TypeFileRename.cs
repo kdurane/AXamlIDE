@@ -7,7 +7,7 @@ using AXamlIDE.Services.Lsp;
 namespace AXamlIDE.Services.Workspace;
 
 /// <summary>
-/// A type and the file named after it, renamed together (Visual Studio and Rider): renaming class Foo in Foo.cs
+/// A type and the file named after it, renamed together: renaming class Foo in Foo.cs
 /// offers to rename the file, and renaming Foo.cs in the explorer offers to rename class Foo. A view's class lives in
 /// Foo.axaml.cs, so the pair is Foo.axaml (with its code-behind) and its x:Class.
 /// </summary>

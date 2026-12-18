@@ -3,8 +3,8 @@ using AXamlIDE.CompletionEngine.Completion;
 namespace AXamlIDE.Services.Lsp;
 
 /// <summary>
-/// Which code-symbol icon (Icon.Symbol.X in Styles/IconResources.axaml) goes with a completion's kind, as Visual
-/// Studio and VS Code show one beside each item: class, method, property, field, event...
+/// Which code-symbol icon (Icon.Symbol.X in Styles/IconResources.axaml) goes with a completion's kind; one shows
+/// beside each item: class, method, property, field, event...
 /// </summary>
 public static class SymbolIcons
 {
@@ -58,7 +58,7 @@ public static class SymbolIcons
             Has(CompletionKind.Class | CompletionKind.TargetTypeClass | CompletionKind.MarkupExtension) ? "Class"
             : Has(CompletionKind.Event | CompletionKind.AttachedEvent) ? "Event"
             : Has(CompletionKind.Property | CompletionKind.AttachedProperty | CompletionKind.StaticProperty | CompletionKind.DataProperty) ? "Property"
-            : Has(CompletionKind.Enum) ? "EnumMember"   // the enum's values, as in Visual Studio
+            : Has(CompletionKind.Enum) ? "EnumMember"   // the enum's values
             : Has(CompletionKind.Namespace) ? "Namespace"
             : null);
 

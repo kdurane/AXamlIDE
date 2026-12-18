@@ -63,7 +63,7 @@ public sealed class WorkspaceEditService
                     document.Document.Replace(Start, End - Start, Text);
             });
 
-        // The caret and the view stay where they are, as in Visual Studio and VS Code: a quick fix that adds a
+        // The caret and the view stay where they are: a quick fix that adds a
         // using at the top doesn't take you there (the editor's ScrollAnchorController keeps the view still).
     }
 

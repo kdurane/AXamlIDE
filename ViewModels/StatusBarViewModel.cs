@@ -16,10 +16,10 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The status bar along the bottom of the main window, like Rider's and Visual Studio's. From left to right:
-///  - the last message (<see cref="StatusMessage"/>), which goes back to "Ready" after a while, as in Visual Studio;
+/// The status bar along the bottom of the main window. From left to right:
+///  - the last message (<see cref="StatusMessage"/>), which goes back to "Ready" after a while;
 ///    its tooltip lists the recent ones, so a message that went by too fast can still be read;
-///  - solution-wide analysis: "4 errors in 3 files" (Rider), or that it's off; click for its menu;
+///  - solution-wide analysis: "4 errors in 3 files", or that it's off; click for its menu;
 ///  - the language server: an icon while it's running, what it's doing while it's busy, why it stopped if it did.
 /// </summary>
 public sealed partial class StatusBarViewModel : ObservableObject,
@@ -133,7 +133,7 @@ public sealed partial class StatusBarViewModel : ObservableObject,
     [RelayCommand]
     private void ToggleSolutionAnalysis() => _settings.SolutionWideAnalysis = !_settings.SolutionWideAnalysis;
 
-    /// <summary>Analyze > Run Code Analysis on Solution (Visual Studio's, Alt+F11): every analyzer over every file, once.
+    /// <summary>Analyze > Run Code Analysis on Solution (Alt+F11): every analyzer over every file, once.
     /// Its results go in the Problems list, which it shows.</summary>
     [RelayCommand(CanExecute = nameof(CanRunCodeAnalysis))]
     private async Task RunCodeAnalysis()

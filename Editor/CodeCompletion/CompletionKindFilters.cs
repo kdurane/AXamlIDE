@@ -9,16 +9,16 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace AXamlIDE.Editor.CodeCompletion;
 
 /// <summary>
-/// Visual Studio's filters under the completion list (the DataContext of its template, Styles/EditorStyles.axaml):
-/// a toggle per kind the language has (classes, methods, properties...), all shown as in VS, those with nothing in
+/// The filters under the completion list (the DataContext of its template, Styles/EditorStyles.axaml):
+/// a toggle per kind the language has (classes, methods, properties...), all shown, those with nothing in
 /// the list dimmed. With some on, only those kinds show; with none on, everything does. It owns the full item list and gives the CompletionList the filtered one, which
 /// AvaloniaEdit then filters again by what's typed.
 /// </summary>
 public sealed partial class CompletionKindFilters : ObservableObject
 {
     /// <summary>
-    /// The kinds that get a filter, in Visual Studio's order: icon key's last part, tooltip, and the letter that
-    /// toggles it with Alt while the list is open (VS's, where it has one; none is '\0').
+    /// The kinds that get a filter, in order: icon key's last part, tooltip, and the letter that
+    /// toggles it with Alt while the list is open (none is '\0').
     /// </summary>
     private static readonly (string Kind, string Name, char Key)[] Order =
     [

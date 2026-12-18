@@ -3,7 +3,7 @@ using System.Text;
 
 namespace AXamlIDE.Services.Settings;
 
-/// <summary>How Settings names a theme or an editor font: as VS Code does, not as they're stored.</summary>
+/// <summary>How Settings names a theme or an editor font: their display names, not as they're stored.</summary>
 public static class SettingsDisplayNames
 {
     /// <summary>

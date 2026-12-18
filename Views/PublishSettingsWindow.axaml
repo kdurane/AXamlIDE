@@ -1,5 +1,5 @@
 <!--
-Profile settings (DataContext: ViewModels/PublishSettingsViewModel): Visual Studio's "Show all settings" dialog,
+Profile settings (DataContext: ViewModels/PublishSettingsViewModel): the "Show all settings" dialog,
 the Profile settings page with its File publish options underneath.
 -->
 <Window
@@ -105,7 +105,7 @@ the Profile settings page with its File publish options underneath.
                 </Grid>
             </Grid>
 
-            <!--  VS's File publish options  -->
+            <!--  File publish options  -->
             <Expander
                 Header="File publish options"
                 HorizontalAlignment="Stretch"

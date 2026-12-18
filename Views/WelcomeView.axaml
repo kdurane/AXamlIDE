@@ -23,7 +23,7 @@
     </UserControl.Styles>
 
     <!--
-    Shown by the main document area while it has no tabs and a workspace is open: the main shortcuts, as VS Code does.
+    Shown by the main document area while it has no tabs and a workspace is open: the main shortcuts.
     With nothing open it's empty: the start window (File > Start Window) is where things are opened from.
     -->
     <Panel>

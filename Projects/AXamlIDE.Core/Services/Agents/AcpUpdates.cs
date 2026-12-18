@@ -85,7 +85,7 @@ public sealed record AcpSession(string Id, IReadOnlyList<AcpConfigOption> Option
 
 /// <summary>
 /// A past conversation, from session/list: its id, title (the agent's name for it; may be null) and when it last
-/// changed. Claude Code's sessions are shared, so this includes ones started in VS Code or the terminal.
+/// changed. Claude Code's sessions are shared, so this includes ones started in other editors or the terminal.
 /// </summary>
 /// <summary>
 /// A way to sign in that the agent offers (initialize's authMethods): a command the IDE runs, which signs in through

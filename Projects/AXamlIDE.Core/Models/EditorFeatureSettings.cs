@@ -2,7 +2,7 @@ namespace AXamlIDE.Models;
 
 /// <summary>
 /// The editor's helpers that people like to switch off: things that type for you, pop up, or add to what's shown.
-/// All on by default, as in Visual Studio and Rider. Errors and warnings aren't here on purpose: they always show.
+/// All on by default. Errors and warnings aren't here on purpose: they always show.
 ///
 /// Saved as it is in settings.json ("Features"); one missing from the file (added in a later version) keeps its default.
 /// </summary>
@@ -10,22 +10,22 @@ public sealed record EditorFeatureSettings
 {
     // ---- Typing
 
-    /// <summary>Typing { adds the } (C#, and in an AXAML attribute value). VS: "Automatic brace completion".</summary>
+    /// <summary>Typing { adds the } (C#, and in an AXAML attribute value).</summary>
     public bool AutoCloseBraces { get; init; } = true;
 
-    /// <summary>Enter inside a C# string splits it into two joined by +: <c>"ab" +</c> and <c>"cd"</c>. VS: "Split string literals on enter".</summary>
+    /// <summary>Enter inside a C# string splits it into two joined by +: <c>"ab" +</c> and <c>"cd"</c>.</summary>
     public bool SplitStringsOnEnter { get; init; } = true;
 
-    /// <summary>Typing a quote or an opening bracket with text selected puts the pair around it. VS Code: "Auto Surround".</summary>
+    /// <summary>Typing a quote or an opening bracket with text selected puts the pair around it.</summary>
     public bool SurroundSelection { get; init; } = true;
 
-    /// <summary>Typing the > of an AXAML start tag adds its end tag. VS: "Auto insert close tag".</summary>
+    /// <summary>Typing the > of an AXAML start tag adds its end tag.</summary>
     public bool AutoCloseXamlTags { get; init; } = true;
 
-    /// <summary>Editing an AXAML tag's name edits its end (or start) tag's name too. VS Code: "Linked Editing".</summary>
+    /// <summary>Editing an AXAML tag's name edits its end (or start) tag's name too.</summary>
     public bool LinkedXamlTagEditing { get; init; } = true;
 
-    /// <summary>Typing { after a property's name in a class suggests "get; set; }" in faded text; Tab takes it. Rider does it.</summary>
+    /// <summary>Typing { after a property's name in a class suggests "get; set; }" in faded text; Tab takes it.</summary>
     public bool SuggestPropertyAccessors { get; init; } = true;
 
     /// <summary>Typing ; after "namespace X" makes the namespace file-scoped.</summary>
@@ -33,21 +33,21 @@ public sealed record EditorFeatureSettings
 
     // ---- Indentation (an .editorconfig's indent_style / indent_size win over these)
 
-    /// <summary>Spaces per indent level, and how wide a tab shows. VS: "Indent size" / "Tab size"; VS Code: editor.tabSize.</summary>
+    /// <summary>Spaces per indent level, and how wide a tab shows.</summary>
     public int IndentSize { get; init; } = 4;
 
-    /// <summary>Tab and new lines indent with tabs rather than spaces. VS: "Keep tabs"; VS Code: !editor.insertSpaces.</summary>
+    /// <summary>Tab and new lines indent with tabs rather than spaces.</summary>
     public bool IndentWithTabs { get; init; }
 
-    /// <summary>A file that's already indented keeps its own tabs-or-spaces and size. VS Code: editor.detectIndentation; VS: "Adaptive formatting".</summary>
+    /// <summary>A file that's already indented keeps its own tabs-or-spaces and size.</summary>
     public bool DetectIndentation { get; init; } = true;
 
     // ---- Formatting
 
-    /// <summary>Typing } formats the block it closes (the language server's on-type formatting). VS: "Automatically format completed block on }".</summary>
+    /// <summary>Typing } formats the block it closes (the language server's on-type formatting).</summary>
     public bool FormatBlockOnBrace { get; init; } = true;
 
-    /// <summary>Typing ; formats the statement it ends. VS: "Automatically format completed statement on ;".</summary>
+    /// <summary>Typing ; formats the statement it ends.</summary>
     public bool FormatStatementOnSemicolon { get; init; } = true;
 
     /// <summary>Format-on-save includes AXAML (when format-on-save is on). Off: AXAML is formatted only by Format Document.</summary>
@@ -62,13 +62,13 @@ public sealed record EditorFeatureSettings
     /// Go to Definition and Find All References include code a source generator wrote (CommunityToolkit.Mvvm's
     /// commands and properties, Regex, JSON contexts). Off: F12 goes to what was written instead (the [RelayCommand]
     /// method, the [ObservableProperty] field, your half of a partial member) and the generated code is left out of
-    /// Find All References; it's only shown when there's nothing else. On: as Visual Studio, which asks which one.
+    /// Find All References; it's only shown when there's nothing else. On: it asks which one.
     /// </summary>
     public bool NavigateToGeneratedCode { get; init; }
 
     // ---- IntelliSense
 
-    /// <summary>The completion list opens as a name is typed (else: Ctrl+Space, or after a '.'). VS: "Show completion list after a character is typed".</summary>
+    /// <summary>The completion list opens as a name is typed (else: Ctrl+Space, or after a '.').</summary>
     public bool CompletionWhileTyping { get; init; } = true;
 
     /// <summary>Completion offers types from namespaces that aren't imported yet, adding the using.</summary>
@@ -78,12 +78,12 @@ public sealed record EditorFeatureSettings
     public bool ParameterInfoWhileTyping { get; init; } = true;
 
     /// <summary>
-    /// Snippets (class, prop, ctor...) are offered in the completion list. Rider: "Show live templates in completion";
-    /// VS Code: editor.snippetSuggestions. Insert Snippet (Ctrl+J) still lists them.
+    /// Snippets (class, prop, ctor...) are offered in the completion list.
+    /// Insert Snippet (Ctrl+J) still lists them.
     /// </summary>
     public bool SnippetsInCompletion { get; init; } = true;
 
-    /// <summary>Tab right after a snippet's shortcut ("prop" + Tab) expands it. VS Code: editor.tabCompletion.</summary>
+    /// <summary>Tab right after a snippet's shortcut ("prop" + Tab) expands it.</summary>
     public bool TabExpandsSnippets { get; init; } = true;
 
     /// <summary>Resting the pointer on a name shows what it is (Quick Info). Errors under the pointer still show.</summary>
@@ -97,7 +97,7 @@ public sealed record EditorFeatureSettings
     /// <summary>"3 references" above declarations (C#).</summary>
     public bool CodeLens { get; init; } = true;
 
-    /// <summary>With CodeLens: who last changed each member, and when ("Kieron, 28 days ago"), from Git, as VS shows.</summary>
+    /// <summary>With CodeLens: who last changed each member, and when ("Kieron, 28 days ago"), from Git.</summary>
     public bool CodeLensAuthor { get; init; } = true;
 
     /// <summary>Parameter names before literal arguments: Process(force: true).</summary>
@@ -119,7 +119,7 @@ public sealed record EditorFeatureSettings
 
     /// <summary>
     /// Every file in the solution is analysed, not just the open ones: the Problems list and the status bar show the
-    /// errors in closed files too. Off by default, as in Visual Studio and Rider ("solution-wide analysis"): on a big
+    /// errors in closed files too. Off by default: on a big
     /// solution it keeps the language server busy and uses a lot of memory.
     /// </summary>
     public bool SolutionWideAnalysis { get; init; }
@@ -148,8 +148,8 @@ public sealed record EditorFeatureSettings
     // ---- Solution Explorer
 
     /// <summary>
-    /// The explorer selects the file of the tab being edited, opening folders to show it. VS: "Track Active Item in
-    /// Solution Explorer", off by default there too. Off, the header's Sync with Active Document does it on demand.
+    /// The explorer selects the file of the tab being edited, opening folders to show it. Off by default.
+    /// Off, the header's Sync with Active Document does it on demand.
     /// </summary>
     public bool TrackActiveItem { get; init; }
 
@@ -159,18 +159,18 @@ public sealed record EditorFeatureSettings
     public bool InlineDebugValues { get; init; } = true;
 
     /// <summary>
-    /// Just My Code, as in Visual Studio: stepping and stops stay in the project's own code. Off, Step Into goes into
+    /// Just My Code: stepping and stops stay in the project's own code. Off, Step Into goes into
     /// the framework and packages too, and Call Stack lists their frames; with SharpDbg their code is decompiled to
     /// read and step through (DecompiledSources). Takes effect when debugging next starts.
     /// </summary>
     public bool JustMyCode { get; init; } = true;
 
-    /// <summary>Break as soon as any exception is thrown; off: only when user code doesn't handle it (VS's default).</summary>
+    /// <summary>Break as soon as any exception is thrown; off: only when user code doesn't handle it.</summary>
     public bool BreakOnAllExceptions { get; init; }
 
     /// <summary>
-    /// Keep each workspace's breakpoints when the IDE closes (in its .axamlide/workspace.json), as Visual Studio and
-    /// VS Code do. Off, they last until the workspace is closed. Either way a closed file keeps its breakpoints.
+    /// Keep each workspace's breakpoints when the IDE closes (in its .axamlide/workspace.json).
+    /// Off, they last until the workspace is closed. Either way a closed file keeps its breakpoints.
     /// </summary>
     public bool RememberBreakpoints { get; init; } = true;
 
@@ -183,19 +183,19 @@ public sealed record EditorFeatureSettings
     public bool ResourceBrowser { get; init; } = true;
 
     /// <summary>
-    /// The Live Visual Tree panel (VS's, and Avalonia's DevTools): the running app's controls, read through a hook
+    /// The Live Visual Tree panel (like Avalonia's DevTools): the running app's controls, read through a hook
     /// loaded into it when it's started from the IDE. Off, nothing is added to a program the IDE runs.
     /// </summary>
     public bool LiveVisualTree { get; init; } = true;
 
     /// <summary>
-    /// XAML hot reload (VS's XAML Hot Reload): saving an .axaml file while its app runs from the IDE (Run or Debug)
+    /// XAML hot reload: saving an .axaml file while its app runs from the IDE (Run or Debug)
     /// updates the controls on screen built from it, through the same hook. Off, saving does nothing to the app.
     /// </summary>
     public bool XamlHotReload { get; init; } = true;
 
     /// <summary>
-    /// C# hot reload (VS's Hot Reload): a program started with Run in Debug takes saved C# changes (method bodies, added
+    /// C# hot reload: a program started with Run in Debug takes saved C# changes (method bodies, added
     /// members) while it runs, through the same hook and Roslyn's Edit and Continue engine. Not under the debugger.
     /// Off, Run starts programs as before.
     /// </summary>
@@ -204,7 +204,7 @@ public sealed record EditorFeatureSettings
     // ---- Editing
 
     /// <summary>
-    /// Multiple carets: Alt+click adds one, Ctrl+D (VS Code; Shift+Alt+. in VS) adds the next match of the selection,
+    /// Multiple carets: Alt+click adds one, Add Next Match (Ctrl+D or Shift+Alt+., by keymap) adds the next match of the selection,
     /// Ctrl+Alt+Up/Down add one above or below, and typing goes to all of them. Escape goes back to one.
     /// </summary>
     public bool MultipleCarets { get; init; } = true;
@@ -213,7 +213,7 @@ public sealed record EditorFeatureSettings
 
     /// <summary>
     /// At startup, ask NuGet (dotnet new update --check-only) whether the installed project templates (Avalonia's...)
-    /// have a newer version, and offer to update them, as Rider does.
+    /// have a newer version, and offer to update them.
     /// </summary>
     public bool CheckTemplateUpdates { get; init; } = true;
 

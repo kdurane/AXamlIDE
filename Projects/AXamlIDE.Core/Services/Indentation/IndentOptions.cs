@@ -8,7 +8,7 @@ public enum IndentSource
     /// <summary>Settings > Text Editor's indent size and tabs-or-spaces.</summary>
     Settings,
 
-    /// <summary>Looked at in the file when it opened (VS Code's "Detect Indentation").</summary>
+    /// <summary>Looked at in the file when it opened.</summary>
     Detected,
 
     /// <summary>An .editorconfig's indent_style / indent_size.</summary>

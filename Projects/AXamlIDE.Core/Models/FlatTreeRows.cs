@@ -8,7 +8,7 @@ using System.Linq;
 namespace AXamlIDE.Models;
 
 /// <summary>
-/// A tree shown as a flat list (as VS Code's and Visual Studio's explorers do): every node that's showing, in order,
+/// A tree shown as a flat list: every node that's showing, in order,
 /// each knowing its depth. A virtualizing list shows it, so only the rows on screen are ever built (an Avalonia
 /// TreeView builds every expanded row, and again each time it's shown).
 ///

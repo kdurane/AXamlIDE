@@ -141,7 +141,7 @@ public sealed partial class TestExplorerViewModel
         }
     }
 
-    /// <summary>A C# file was saved: its tests may have changed (Visual Studio updates its Test Explorer on save too).</summary>
+    /// <summary>A C# file was saved: its tests may have changed.</summary>
     private void OnDocumentSaved(OpenDocument document)
     {
         if (_shown && Path.GetExtension(document.Path).Equals(".cs", StringComparison.OrdinalIgnoreCase))

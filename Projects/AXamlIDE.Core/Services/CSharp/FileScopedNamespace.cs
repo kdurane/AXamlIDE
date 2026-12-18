@@ -58,7 +58,7 @@ public static partial class FileScopedNamespace
                 if (!IsBlank(text, start, LineEnd(text, start)))
                     edits.Add(new TextEdit(start, unit.Length, ""));
 
-        // The '{' (and blank lines after it): one empty line after the namespace, as Visual Studio leaves.
+        // The '{' (and blank lines after it): one empty line after the namespace.
         var firstCode = bodyStart;
         while (firstCode < bodyEnd && IsBlank(text, firstCode, LineEnd(text, firstCode)) && LineEnd(text, firstCode) < bodyEnd)
             firstCode = AfterNewline(text, LineEnd(text, firstCode));

@@ -10,7 +10,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The Locals window (Visual Studio's): the selected stack frame's variables, `this` included, as an expandable
+/// The Locals window: the selected stack frame's variables, `this` included, as an expandable
 /// tree. Re-read at every stop and frame change; values that changed since the last step in the same method are
 /// marked; expansion is kept.
 /// </summary>

@@ -4,7 +4,7 @@ namespace AXamlIDE.Models;
 
 public enum DependencyKind { Framework, Package, Project, Analyzer, Assembly }
 
-/// <summary>One entry a project declares under VS's Dependencies node (from evaluating the project file).</summary>
+/// <summary>One entry a project declares under its Dependencies node (from evaluating the project file).</summary>
 /// <param name="Version">Packages: the requested version (or range).</param>
 /// <param name="Path">Projects, analyzers and assemblies: the file on disk, when known.</param>
 /// <param name="IsImplicit">Added by the SDK rather than written in the project.</param>

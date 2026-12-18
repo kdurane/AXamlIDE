@@ -305,10 +305,10 @@ public sealed partial class NavigationCommands(EditorContext ctx, IDialogService
 
     /// <summary>
     /// Rename the C# symbol at the caret and every reference to it (through Roslyn), after showing the changes.
-    /// Roslyn's edits outside C# files are dropped. Renaming a type also renames it in the workspace's .axaml, as
-    /// Rider does: its prefixed uses (&lt;local:Foo&gt;, x:DataType="vm:Foo", local|Foo) and, for a view's class, the
+    /// Roslyn's edits outside C# files are dropped. Renaming a type also renames it in the workspace's .axaml:
+    /// its prefixed uses (&lt;local:Foo&gt;, x:DataType="vm:Foo", local|Foo) and, for a view's class, the
     /// view's x:Class; and renaming the type a file is named after offers to rename the file (Foo.cs, or Foo.axaml
-    /// with its code-behind), as in Visual Studio. Other XAML (binding paths) isn't touched.
+    /// with its code-behind). Other XAML (binding paths) isn't touched.
     /// </summary>
     public async Task RenameSymbolAsync()
     {

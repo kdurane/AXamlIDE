@@ -1,5 +1,5 @@
 ﻿<!--
-    The NuGet package manager tab (DataContext: ViewModels/NuGetDockable), laid out like Visual Studio's:
+    The NuGet package manager tab (DataContext: ViewModels/NuGetDockable):
     tabs, search and source along the top; the package list on the left; the chosen package on the right.
 -->
 <UserControl
@@ -26,7 +26,7 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,12,0,4" />
         </Style>
-        <!--  Fluent's tab strip is sized for page headers; these are VS-sized tabs.  -->
+        <!--  Fluent's tab strip is sized for page headers; these are smaller.  -->
         <Style Selector="TabStripItem">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Padding" Value="10,4" />
@@ -418,7 +418,7 @@
                         Text="{Binding ActionError}"
                         TextWrapping="Wrap" />
 
-                    <!--  Deprecation and vulnerabilities first, as VS does  -->
+                    <!--  Deprecation and vulnerabilities first  -->
                     <SelectableTextBlock
                         Foreground="{DynamicResource DiagnosticWarningBrush}"
                         IsVisible="{Binding Details.DeprecationMessage, Converter={x:Static ObjectConverters.IsNotNull}}"

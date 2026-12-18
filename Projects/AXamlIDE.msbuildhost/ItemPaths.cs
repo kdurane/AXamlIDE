@@ -2,7 +2,7 @@ using Microsoft.Build.Construction;
 using Microsoft.Build.Evaluation;
 
 /// <summary>
-/// Keeps a project file in step when a file or folder is moved, renamed or deleted, as Visual Studio does. Globs
+/// Keeps a project file in step when a file or folder is moved, renamed or deleted. Globs
 /// pick up most files wherever they are; this fixes the paths the project names one by one:
 ///
 ///   item elements     Include / Update / Remove / Exclude:   &lt;AvaloniaResource Include="Assets/icon.ico"&gt;

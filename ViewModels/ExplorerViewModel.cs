@@ -19,7 +19,7 @@ namespace AXamlIDE.ViewModels;
 /// The Explorer panel: the workspace tree plus what you can do to a node (open, refresh, build,
 /// run, debug; cut/copy/paste, rename and delete are in ExplorerViewModel.Files.cs).
 /// The workspace itself (open/close, selection) is <see cref="WorkspaceViewModel"/>.
-/// Like Visual Studio's Solution Explorer, it can follow the document being edited (Track Active Item, a setting).
+/// It can follow the document being edited (Track Active Item, a setting).
 /// </summary>
 public sealed partial class ExplorerViewModel
 {
@@ -122,7 +122,7 @@ public sealed partial class ExplorerViewModel
 
     /// <summary>
     /// Right-click a project > Open Project File, or the solution > Open Solution File: the .csproj or .sln/.slnx behind
-    /// the node, in the editor (also how an unloaded project gets edited, as in Visual Studio).
+    /// the node, in the editor (also how an unloaded project gets edited).
     /// </summary>
     [RelayCommand]
     private void OpenProjectFile(ProjectTreeNode? node)
@@ -148,7 +148,7 @@ public sealed partial class ExplorerViewModel
     private bool HasSolution(ProjectTreeNode? node) => Workspace.SolutionPath is not null;
 
     /// <summary>
-    /// Right-click the solution > Add > New Project... (also File > Add): Visual Studio's "Add a new project", a project
+    /// Right-click the solution > Add > New Project... (also File > Add): "Add a new project", a project
     /// from a template, made in the solution's folder (or where chosen) and added to the solution.
     /// </summary>
     [RelayCommand(CanExecute = nameof(HasSolution))]
@@ -176,7 +176,7 @@ public sealed partial class ExplorerViewModel
     private Task UnloadProject(ProjectTreeNode? node) => node is null ? Task.CompletedTask : Workspace.UnloadProjectAsync(node);
 
     /// <summary>
-    /// Right-click a solution's project > Remove (or Delete on it), as in Visual Studio: out of the solution file after
+    /// Right-click a solution's project > Remove (or Delete on it): out of the solution file after
     /// asking, files left on disk.
     /// </summary>
     [RelayCommand]
@@ -195,7 +195,7 @@ public sealed partial class ExplorerViewModel
     [RelayCommand]
     private Task ReloadProject(ProjectTreeNode? node) => node is null ? Task.CompletedTask : Workspace.ReloadProjectAsync(node);
 
-    /// <summary>Visual Studio's Open Containing Folder: the system file manager on the node's folder.</summary>
+    /// <summary>Open Containing Folder: the system file manager on the node's folder.</summary>
     [RelayCommand]
     private async Task OpenContainingFolder(ProjectTreeNode? node)
     {
@@ -211,7 +211,7 @@ public sealed partial class ExplorerViewModel
         }
     }
 
-    /// <summary>Visual Studio's Open in Terminal: the Terminal panel, with a shell in the node's folder.</summary>
+    /// <summary>Open in Terminal: the Terminal panel, with a shell in the node's folder.</summary>
     [RelayCommand]
     private void OpenInTerminal(ProjectTreeNode? node)
     {

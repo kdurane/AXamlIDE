@@ -3,7 +3,7 @@ using System;
 namespace AXamlIDE.Services.Search;
 
 /// <summary>
-/// How well a name matches what was typed in Search Everywhere, as Rider matches: the whole name, its start, its word
+/// How well a name matches what was typed in Search Everywhere: the whole name, its start, its word
 /// starts ("sev" or "SEV" finds SearchEverywhereViewModel, "tc" finds Toggle Comment), or anywhere in it. Letters
 /// merely in order ("main" in "seMAntIc highlightiNg") don't count: they swamp the list with noise.
 /// Higher is better; null is no match. Case is ignored.

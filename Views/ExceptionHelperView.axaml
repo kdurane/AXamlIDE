@@ -1,5 +1,5 @@
 <!--
-    Visual Studio's Exception Helper (ExceptionHelperViewModel), drawn over the editor under the line the debugger
+    The Exception Helper (ExceptionHelperViewModel), drawn over the editor under the line the debugger
     stopped on for an exception (Editor/Debugging/ExceptionHelperController). Red for unhandled, yellow for thrown.
     It never takes focus: the links and the close button aren't focusable.
 -->

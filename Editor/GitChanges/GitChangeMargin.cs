@@ -11,7 +11,7 @@ using AXamlIDE.Views;
 namespace AXamlIDE.Editor.GitChanges;
 
 /// <summary>
-/// The thin change bars between the line numbers and the folding arrows, as in VS Code, Visual Studio and Rider:
+/// The thin change bars between the line numbers and the folding arrows:
 /// green for added lines, blue for changed ones, and a small red wedge where lines were deleted.
 /// What to draw comes from <see cref="GitChangeController"/>. Colours: GitGutter*Brush
 /// (editorGutter.addedBackground / modifiedBackground / deletedBackground theme keys).

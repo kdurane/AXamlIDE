@@ -18,7 +18,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Search Everywhere, as Rider's (double Shift): a window that finds types, files, symbols, IDE actions and options
+/// Search Everywhere (double Shift): a window that finds types, files, symbols, IDE actions and options
 /// as you type, with tabs to narrow it down, and Text sends the words to the Search window. Choosing a row closes it
 /// and clears the box. The window is Views/SearchEverywhereWindow; the top bar's button opens it.
 /// </summary>
@@ -123,7 +123,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
             Rebuild();
     }
 
-    /// <summary>Tab / Shift+Tab: the next or previous tab, as in Rider.</summary>
+    /// <summary>Tab / Shift+Tab: the next or previous tab.</summary>
     public void NextTab(int step)
         => SelectedTab = Tabs[(Array.IndexOf(Tabs, SelectedTab) + step + Tabs.Length) % Tabs.Length];
 
@@ -254,7 +254,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
         SelectedIndex = kept >= 0 ? kept : results.Count > 0 ? 0 : -1;
     }
 
-    /// <summary>Files by name; with nothing typed, the open tabs (Rider shows recent files).</summary>
+    /// <summary>Files by name; with nothing typed, the open tabs.</summary>
     private IEnumerable<SearchEverywhereItem> FileRows(string query)
     {
         if (query.Length == 0)
@@ -346,7 +346,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
             _navigator.ToGeneratedLocation(symbol, text);
     }
 
-    /// <summary>IDE commands and on/off options; with nothing typed, all of them (Rider's Find Action lists them too).</summary>
+    /// <summary>IDE commands and on/off options; with nothing typed, all of them.</summary>
     private IEnumerable<SearchEverywhereItem> ActionRows(string query)
     {
         var commands = Actions().Select(action => new SearchEverywhereItem

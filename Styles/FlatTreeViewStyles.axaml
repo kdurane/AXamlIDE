@@ -10,7 +10,7 @@
     </Design.PreviewWith>
 
     <Styles.Resources>
-        <!--  The expander arrow: a small line chevron, 4x8 (right when closed, down when open; VS Code's size), in a
+        <!--  The expander arrow: a small line chevron, 4x8 (right when closed, down when open), in a
               20 px wide, row-high click area, not focusable. Fluent's filled one stretched to the whole box (the user found it too big).  -->
         <ControlTheme x:Key="FlatTreeChevron" TargetType="ToggleButton">
             <!--  Clickable over the whole gap before the icon and the full row height; the arrow sits in the middle.  -->

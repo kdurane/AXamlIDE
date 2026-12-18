@@ -8,7 +8,7 @@ using System.Xml.Linq;
 namespace AXamlIDE.Services.Testing;
 
 /// <summary>
-/// Which projects hold tests, read from the project file the way Visual Studio decides: &lt;IsTestProject&gt;true,
+/// Which projects hold tests, read from the project file the way the test SDK decides: &lt;IsTestProject&gt;true,
 /// the MSTest SDK, or a reference to the test SDK or a test framework.
 /// </summary>
 public static class TestProjectDetector

@@ -21,7 +21,7 @@ public sealed partial class GitViewModel
     [RelayCommand]
     private Task Pull() => RunRemoteAsync(_git.PullAsync, "Pulling...", "Pulled.");
 
-    /// <summary>VS Code's Pull (Rebase): the branch's own commits go on top of the remote's, with no merge commit.</summary>
+    /// <summary>Pull (Rebase): the branch's own commits go on top of the remote's, with no merge commit.</summary>
     [RelayCommand]
     private Task PullRebase() => RunRemoteAsync(_git.PullRebaseAsync, "Pulling (rebase)...", "Pulled.");
 
@@ -47,7 +47,7 @@ public sealed partial class GitViewModel
     [RelayCommand]
     private Task Fetch() => RunRemoteAsync(_git.FetchAsync, "Fetching...", "Fetched.");
 
-    /// <summary>Pull, then push (VS Code's Sync).</summary>
+    /// <summary>Pull, then push (Sync).</summary>
     [RelayCommand]
     private async Task Sync()
     {
@@ -146,7 +146,7 @@ public sealed partial class GitViewModel
 
     private Task<bool> ConfirmSignInSetupAsync(string title) => _dialogs.ConfirmAsync(title,
         "Git needs to sign in to the remote (e.g. GitHub), and has nowhere to keep a sign-in yet. Set up Git Credential " +
-        "Manager, as Visual Studio does? Then the first push or pull opens a sign-in window and your browser, and the " +
+        "Manager? Then the first push or pull opens a sign-in window and your browser, and the " +
         "token is kept in your system keyring.\n\n" +
         "This will:\n" +
         "  - install it, if needed: dotnet tool install -g git-credential-manager\n" +

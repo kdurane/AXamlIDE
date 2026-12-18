@@ -1,5 +1,5 @@
 <!--
-    The look of a CollapsiblePane (a section of a PaneStack), as VS Code draws its side bar sections: a line above
+    The look of a CollapsiblePane (a section of a PaneStack), drawn as a side bar section: a line above
     each header but the first, the chevron and an upper-case title, and the header's buttons on the right while it's open.
 -->
 <Styles
@@ -60,7 +60,7 @@
             </ControlTemplate>
         </Setter>
     </Style>
-    <!--  VS Code has no line above the first section.  -->
+    <!--  No line above the first section.  -->
     <Style Selector="views|PaneStack > views|CollapsiblePane:nth-child(1) /template/ Border#PART_HeaderBorder">
         <Setter Property="BorderThickness" Value="0" />
     </Style>

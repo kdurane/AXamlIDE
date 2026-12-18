@@ -15,7 +15,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.Services.Preview;
 
 /// <summary>
-/// C# hot reload for a program started with Run (VS's Hot Reload without the debugger): saving a .cs file works out
+/// C# hot reload for a program started with Run (no debugger needed): saving a .cs file works out
 /// what changed with Roslyn's Edit and Continue engine (our extension in the C# language server, HotReloadHandlers.cs)
 /// and sends the deltas to the hook in the program, which applies them (CodeReload.cs). Changed method bodies and
 /// added members take effect; edits a running program can't take say "restart" in the status bar.

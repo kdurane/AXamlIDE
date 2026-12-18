@@ -9,7 +9,7 @@ namespace AXamlIDE.ViewModels;
 public enum TestNodeKind { Project, Namespace, Class, Method, Case }
 
 /// <summary>
-/// A row of the Test Explorer's tree, grouped as Visual Studio does: project, namespace, class, test method, and
+/// A row of the Test Explorer's tree, grouped by: project, namespace, class, test method, and
 /// the data cases of a [Theory] / [TestCase] method. The tree is rebuilt after discovery and each run; rows keep
 /// their expanded state across rebuilds by <see cref="Key"/>.
 /// </summary>
@@ -44,7 +44,7 @@ public sealed partial class TestNode : ObservableObject
 
     public TestOutcome Outcome { get; set; }
 
-    /// <summary>The result is from an earlier run than the latest (Visual Studio shows those with outline icons).</summary>
+    /// <summary>The result is from an earlier run than the latest (shown with outline icons).</summary>
     public bool IsStale { get; set; }
 
     /// <summary>How many tests are under it (1 for a single test).</summary>

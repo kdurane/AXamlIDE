@@ -9,9 +9,9 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The Debug tab's Diagnostics section (Visual Studio's Diagnostic Tools): the debugged program's memory and CPU,
+/// The Debug tab's Diagnostics section: the debugged program's memory and CPU,
 /// read once a second while it runs and drawn as running graphs of the last two minutes. It keeps reading while the
-/// program is paused (VS does too), so you can see the memory a step used. The graphs clear when a new session starts.
+/// program is paused, so you can see the memory a step used. The graphs clear when a new session starts.
 /// </summary>
 public sealed partial class DiagnosticsViewModel : ObservableObject,
     IRecipient<DebuggeeStartedMessage>, IRecipient<DebugSessionChangedMessage>
@@ -62,7 +62,7 @@ public sealed partial class DiagnosticsViewModel : ObservableObject,
         _timer.Start();
     }
 
-    /// <summary>A session ended: stop reading, but leave the last graphs up (as VS does).</summary>
+    /// <summary>A session ended: stop reading, but leave the last graphs up.</summary>
     public void Receive(DebugSessionChangedMessage message)
     {
         if (!message.IsDebugging)

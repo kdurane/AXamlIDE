@@ -3,7 +3,7 @@ using Avalonia.Input;
 
 namespace AXamlIDE.Views;
 
-/// <summary>The start window (DataContext: <see cref="ViewModels.StartViewModel"/>). Alt+S goes to the recent search box, as in Visual Studio.</summary>
+/// <summary>The start window (DataContext: <see cref="ViewModels.StartViewModel"/>). Alt+S goes to the recent search box.</summary>
 public partial class StartWindow : Window
 {
     public StartWindow()

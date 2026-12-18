@@ -1,5 +1,5 @@
 <!--
-    The Debug tab's Diagnostics section (DiagnosticsViewModel), as Visual Studio's Diagnostic Tools: the debugged
+    The Debug tab's Diagnostics section (DiagnosticsViewModel): the debugged
     program's memory and CPU as running graphs of the last two minutes, the newest reading at the right.
 -->
 <UserControl

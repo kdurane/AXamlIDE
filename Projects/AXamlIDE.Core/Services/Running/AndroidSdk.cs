@@ -7,7 +7,7 @@ namespace AXamlIDE.Services.Running;
 
 /// <summary>
 /// Where the Android tools are: the SDK (for adb and the build) and a JDK (the Android build needs javac). Looked
-/// for where Android Studio puts them, as Visual Studio and Rider find an existing install rather than asking.
+/// for where Android Studio puts them, so an existing install is found rather than asked for.
 /// </summary>
 /// <param name="SdkDirectory">The Android SDK (has platform-tools/adb).</param>
 /// <param name="JavaDirectory">A JDK (has bin/javac), or null to leave it to the .NET Android build to find one.</param>

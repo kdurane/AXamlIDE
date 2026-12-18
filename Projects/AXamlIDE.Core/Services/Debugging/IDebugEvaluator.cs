@@ -6,7 +6,7 @@ namespace AXamlIDE.Services.Debugging;
 
 /// <summary>
 /// A variable as the debug adapter gives it: raw (List&lt;T&gt; shows its _items array, objects show as {Type}).
-/// <see cref="DebugValueProvider"/> turns these into what Visual Studio shows.
+/// <see cref="DebugValueProvider"/> turns these into what the debugger views show.
 /// </summary>
 /// <param name="VariablesReference">Non-zero when it has children (valid only while paused at this stop).</param>
 /// <param name="EvaluateName">An expression that evaluates to this variable (person.Home.City), when the adapter knows one.</param>
@@ -51,7 +51,7 @@ public interface IDebugEvaluator
     int? ProcessId { get; }
 
     /// <summary>
-    /// The adapter shows values as Visual Studio does ([DebuggerDisplay], type proxies, "Count = 3", ToString, Raw View):
+    /// The adapter formats values itself ([DebuggerDisplay], type proxies, "Count = 3", ToString, Raw View):
     /// SharpDbg. Then <see cref="DebugValueProvider"/> takes them as they come; for netcoredbg it does that work itself.
     /// </summary>
     bool FormatsValues => false;

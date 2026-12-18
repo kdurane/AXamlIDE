@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.Services.Preview;
 
 /// <summary>
-/// XAML hot reload (VS's XAML Hot Reload for WPF), our own: when an .axaml file is saved while its app runs from the
+/// XAML hot reload, our own: when an .axaml file is saved while its app runs from the
 /// IDE (Run or Debug), its text goes to the hook in the app (<see cref="LiveTreeService"/>), which fills the controls
 /// on screen built from it in again from the new XAML (Projects/AXamlIDE.PreviewHook/HotReload.cs). Debug &gt; Hot
 /// Reload (Alt+F10) sends the active file without saving. What happened goes to the status bar. Off with

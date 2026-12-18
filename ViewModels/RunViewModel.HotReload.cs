@@ -9,7 +9,7 @@ namespace AXamlIDE.ViewModels;
 public partial class RunViewModel
 {
     /// <summary>
-    /// Debug &gt; Hot Reload (Alt+F10, VS's key) and the top bar's flame button: sends the active file's changes to the
+    /// Debug &gt; Hot Reload (Alt+F10) and the top bar's flame button: sends the active file's changes to the
     /// running app without saving: an .axaml file through XAML hot reload (Run or Debug), a .cs file through C# hot
     /// reload (Run only). Saving does the same by itself.
     /// </summary>

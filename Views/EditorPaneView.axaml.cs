@@ -83,7 +83,7 @@ public partial class EditorPaneView : UserControl,
     {
         // Clicking a document tab leaves the keyboard focus on the tab itself (Dock's DocumentTabStripItem). Switching
         // tabs focuses the new editor anyway (FocusIfSwitchedTo), but clicking the tab already selected didn't, so the
-        // caret stayed hidden. Visual Studio, VS Code and Rider put the focus in the editor: so do we, once the click
+        // caret stayed hidden. The focus belongs in the editor, once the click
         // is over. Not on the press: taking the focus then stopped Dock switching to the clicked tab.
         PointerReleasedEvent.AddClassHandler<DocumentTabStripItem>((item, _) =>
             Dispatcher.UIThread.Post(() => FocusEditorOfTab(item), DispatcherPriority.Background), handledEventsToo: true);
@@ -181,7 +181,7 @@ public partial class EditorPaneView : UserControl,
 
         // Tunnel: seen before the editor's ScrollViewer, so Ctrl+wheel zooms without scrolling too.
         Editor.AddHandler(PointerWheelChangedEvent, OnPointerWheelChanged, RoutingStrategies.Tunnel);
-        // A right-click puts the caret where it was clicked (unless it's in the selection), as in VS: the menu's
+        // A right-click puts the caret where it was clicked (unless it's in the selection): the menu's
         // Run To Cursor, Rename, Add Watch... are then about the clicked spot.
         Editor.TextArea.TextView.AddHandler(PointerPressedEvent, OnTextRightPressed, RoutingStrategies.Tunnel);
 
@@ -191,7 +191,7 @@ public partial class EditorPaneView : UserControl,
         Editor.TextArea.LeftMargins.Insert(0, _breakpointMargin);
 
         _codeActions = new CodeActionController(_ctx, services.WorkspaceEdits, services.XamlQuickFixes); // inserts its margin at index 1
-        // After the line numbers; the folding arrows are added after it when a document is attached (as VS Code).
+        // After the line numbers; the folding arrows are added after it when a document is attached.
         var gitMargin = new GitChangeMargin(_gitChanges);
         Editor.TextArea.LeftMargins.Add(gitMargin);
         _gitPeek = new GitChangePeek(_ctx, _gitChanges, gitMargin, GitChangePopup, GitChangeTitle, GitChangeOldText, GitChangeOldBorder,
@@ -350,7 +350,7 @@ public partial class EditorPaneView : UserControl,
 
     /// <summary>
     /// The tab was switched to (its tab clicked, Ctrl+Tab, or the tab before it closed): put the keyboard focus in
-    /// the editor, as Visual Studio, VS Code and Rider do, so the caret shows and typing goes there. Not when the
+    /// the editor, so the caret shows and typing goes there. Not when the
     /// focus is in another panel, such as a single click in the Explorer opening a file: that keeps the focus there.
     /// </summary>
     private void FocusIfSwitchedTo(TopLevel? topLevel)
@@ -493,9 +493,9 @@ public partial class EditorPaneView : UserControl,
     }
 
     /// <summary>
-    /// The margin's Conditions... and Actions...: Visual Studio's Breakpoint Settings for the line's breakpoint, at
+    /// The margin's Conditions... and Actions...: Breakpoint Settings for the line's breakpoint, at
     /// the log message for Actions. Cancel keeps the old settings, and takes out a breakpoint the menu's Insert ...
-    /// just added (<paramref name="inserted"/>), as VS does.
+    /// just added (<paramref name="inserted"/>).
     /// </summary>
     private async System.Threading.Tasks.Task EditBreakpointSettingsAsync(int line, bool actions, bool inserted)
     {
@@ -531,7 +531,7 @@ public partial class EditorPaneView : UserControl,
         Dispatcher.UIThread.Post(panel.Reactivate, DispatcherPriority.Input);
     }
 
-    /// <summary>Ctrl+G: Visual Studio's Go To Line box.</summary>
+    /// <summary>Ctrl+G: the Go To Line box.</summary>
     private async System.Threading.Tasks.Task GoToLineAsync()
     {
         if (_ctx.Active is not { } document)

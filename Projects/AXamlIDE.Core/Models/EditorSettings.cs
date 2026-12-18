@@ -47,8 +47,8 @@ public sealed record EditorSettings
     public const int MaxScrollPastLastLine = 100;
 
     /// <summary>
-    /// How many lines the editor scrolls past the last line, as Visual Studio and Rider leave a few (VS Code's
-    /// "Scroll Beyond Last Line", but a number). 0 stops at the last line.
+    /// How many lines the editor scrolls past the last line, so the end of the file isn't stuck
+    /// at the bottom edge. 0 stops at the last line.
     /// </summary>
     public int ScrollPastLastLine { get; init; } = 5;
 
@@ -61,7 +61,7 @@ public sealed record EditorSettings
     /// <summary>The bottom panel as it was left: showing or hidden, and the optional tabs that are open.</summary>
     public PanelSettings Panel { get; init; } = new();
 
-    /// <summary>What shows when the IDE starts: the start window (the default, as in Visual Studio), the last workspace, or nothing.</summary>
+    /// <summary>What shows when the IDE starts: the start window (the default), the last workspace, or nothing.</summary>
     public StartupAction Startup { get; init; } = StartupAction.StartWindow;
 
     /// <summary>

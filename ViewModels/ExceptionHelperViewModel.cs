@@ -13,7 +13,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Visual Studio's Exception Helper (Views/ExceptionHelperView), shown at the line the debugger stopped on for an
+/// The Exception Helper (Views/ExceptionHelperView), shown at the line the debugger stopped on for an
 /// exception:
 ///
 ///   (x) Exception User-Unhandled                         [x]
@@ -32,7 +32,7 @@ public sealed partial class ExceptionHelperViewModel(
 
     public string TypeName => info.Exception.TypeName;
 
-    /// <summary>After the type, the message in quotes as Visual Studio shows it (": 'Loading failed'"); empty when there's none.</summary>
+    /// <summary>After the type, the message in quotes (": 'Loading failed'"); empty when there's none.</summary>
     public string MessageAfterType => info.Exception.Message.Length == 0 ? "" : $": '{info.Exception.Message}'";
 
     /// <summary>The exceptions inside it, outermost first (InnerException, then its InnerException...).</summary>
@@ -52,7 +52,7 @@ public sealed partial class ExceptionHelperViewModel(
     [RelayCommand]
     private void ShowCallStack() => messenger.Send(new ShowToolTabMessage(ToolTab.CallStack));
 
-    /// <summary>View Details: the exception object in the Watch window, to expand (Visual Studio opens QuickWatch).</summary>
+    /// <summary>View Details: the exception object in the Watch window, to expand.</summary>
     [RelayCommand]
     private void ViewDetails()
     {

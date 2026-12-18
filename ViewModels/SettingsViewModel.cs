@@ -200,7 +200,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         }
     }
 
-    /// <summary>The choices for <see cref="Startup"/>, worded as Visual Studio's Options > Environment > Startup.</summary>
+    /// <summary>The choices for <see cref="Startup"/>.</summary>
     public IReadOnlyList<StartupChoice> StartupChoices { get; } =
     [
         new(StartupAction.StartWindow, "Show start window"),
@@ -267,7 +267,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { FormatXamlOnSave = value });
     }
 
-    /// <summary>The choices for <see cref="XamlIndentSize"/> (what VS offers is 1 and up; nobody indents XAML by more than 8).</summary>
+    /// <summary>The choices for <see cref="XamlIndentSize"/> (1 and up; nobody indents XAML by more than 8).</summary>
     public IReadOnlyList<int> AvailableIndentSizes { get; } = [.. Enumerable.Range(1, 8)];
 
     public int IndentSize

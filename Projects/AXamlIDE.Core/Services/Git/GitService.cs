@@ -25,7 +25,7 @@ public enum GitResetMode
 }
 
 /// <summary>
-/// Git through the <c>git</c> command line (as VS Code does): it follows the user's git config, hooks and
+/// Git through the <c>git</c> command line: it follows the user's git config, hooks and
 /// credential helpers, and needs no native library. Every method runs one git process; nothing is cached.
 /// </summary>
 public sealed class GitService
@@ -109,7 +109,7 @@ public sealed class GitService
         => RunAsync(repositoryRoot, ["restore", "--worktree", "--", .. fullPaths]);
 
     /// <summary>
-    /// The Staged list's Undo Changes (Visual Studio's): put files back as they are in the last commit, staged and
+    /// The Staged list's Undo Changes: put files back as they are in the last commit, staged and
     /// not. A file the commit doesn't have (added) is deleted; a rename goes back to its old name, so pass both paths.
     /// </summary>
     public async Task UndoChangesAsync(string repositoryRoot, IEnumerable<string> fullPaths)
@@ -144,7 +144,7 @@ public sealed class GitService
     }
 
     /// <summary>
-    /// Resolve conflicted files by taking one side whole (Visual Studio's Take Current / Take Incoming), then mark
+    /// Resolve conflicted files by taking one side whole (Take Current / Take Incoming), then mark
     /// them resolved (staged).
     /// </summary>
     public async Task TakeConflictSideAsync(string repositoryRoot, IReadOnlyList<string> fullPaths, bool current)
@@ -154,7 +154,7 @@ public sealed class GitService
     }
 
     /// <summary>
-    /// VS Code's Undo Last Commit: take the last commit away, keeping its changes staged. The first commit leaves
+    /// Undo Last Commit: take the last commit away, keeping its changes staged. The first commit leaves
     /// the branch with no commits again.
     /// </summary>
     public async Task UndoLastCommitAsync(string repositoryRoot)
@@ -190,12 +190,12 @@ public sealed class GitService
     /// <summary>Pull the current branch (merging or rebasing as the user's git config says).</summary>
     public Task PullAsync(string repositoryRoot) => RunAsync(repositoryRoot, ["pull", "--no-edit"]);
 
-    /// <summary>Pull, putting the branch's own commits on top of the remote's (VS Code's Pull (Rebase)).</summary>
+    /// <summary>Pull, putting the branch's own commits on top of the remote's (Pull (Rebase)).</summary>
     public Task PullRebaseAsync(string repositoryRoot) => RunAsync(repositoryRoot, ["pull", "--rebase"]);
 
     /// <summary>
     /// Push the current branch. A branch with no upstream is published to <paramref name="remoteForNewBranch"/>
-    /// (and tracks it from then on), as VS Code's "Publish Branch" does.
+    /// (and tracks it from then on) ("Publish Branch").
     /// </summary>
     public Task PushAsync(string repositoryRoot, bool hasUpstream, string? remoteForNewBranch)
         => hasUpstream || remoteForNewBranch is null
@@ -353,7 +353,7 @@ public sealed class GitService
 
     // ------------------------------------------------------------- commits (the graph's right-click menu)
 
-    /// <summary>Check out a commit on its own (a detached HEAD), as VS Code's graph does.</summary>
+    /// <summary>Check out a commit on its own (a detached HEAD).</summary>
     public Task CheckoutCommitAsync(string repositoryRoot, string commit) => RunAsync(repositoryRoot, ["switch", "--detach", commit]);
 
     /// <summary>Copy a commit onto the current branch.</summary>

@@ -15,7 +15,7 @@
 
     <!--
     The Terminal panel (DataContext: TerminalViewModel): the shell in a real terminal (Iciclecreek.Avalonia.Terminal,
-    styled in Styles/TerminalStyles.axaml). Copy and paste are Ctrl+Shift+C / Ctrl+Shift+V, as in VS Code on Linux;
+    styled in Styles/TerminalStyles.axaml). Copy and paste are Ctrl+Shift+C / Ctrl+Shift+V, as Linux terminals have them;
     Ctrl+C goes to the program. Which IDE shortcuts still work while it has focus: Shell/KeyMap.
     -->
     <Grid RowDefinitions="Auto,*">
@@ -56,7 +56,7 @@
                 FontFamily="{Binding FontFamily}"
                 Name="Terminal">
                 <term:TerminalControl.ContextMenu>
-                    <!--  VS Code's terminal menu (the parts we have).  -->
+                    <!--  The terminal's right-click menu.  -->
                     <ContextMenu>
                         <MenuItem
                             Click="OnCopyClick"

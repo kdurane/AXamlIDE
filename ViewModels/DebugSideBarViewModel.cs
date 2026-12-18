@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The side bar's Debug tab, as VS Code's Run and Debug view: Diagnostics (Visual Studio's Diagnostic Tools graph),
+/// The side bar's Debug tab: Diagnostics (memory and CPU graphs),
 /// Variables (Locals), Watch, Call Stack and Breakpoints, as sections that open and close and share the height. The tab is there
 /// while debugging (DockLayoutViewModel adds and removes it); Debug > Windows > Locals and the rest bring it to the
 /// front with their section open.

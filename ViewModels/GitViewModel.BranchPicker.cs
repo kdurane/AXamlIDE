@@ -44,7 +44,7 @@ public sealed record CreateBranchRow(string Name) : BranchPickerRow
 }
 
 /// <summary>
-/// The status bar's branch picker, as Visual Studio's: click the branch (or Git > Branch > Switch Branch) for a
+/// The status bar's branch picker: click the branch (or Git > Branch > Switch Branch) for a
 /// filterable list of local and remote branches, the current one ticked, ones in another worktree marked. Enter or
 /// a click switches; typing a name no branch has offers to create it. When local changes are in the way, it asks
 /// whether to stash or discard them rather than just failing.
@@ -189,7 +189,7 @@ public sealed partial class GitViewModel
         if (error is not { Length: > 0 })
             return;
 
-        // Changed files the other branch would overwrite: offer to stash or discard them (Visual Studio's choice).
+        // Changed files the other branch would overwrite: offer to stash or discard them.
         var blocking = FilesInTheWay(error);
         if (blocking.Count == 0)
         {

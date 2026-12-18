@@ -10,7 +10,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// "Convert to .slnx" (the solution's right-click menu and the File menu), as Visual Studio's "Save As .slnx":
+/// "Convert to .slnx" (the solution's right-click menu and the File menu):
 /// <c>dotnet sln migrate</c> writes the .slnx beside the .sln, the IDE reopens the solution from it (asking about
 /// unsaved changes as any reopen does; the session is kept per folder, so the tabs come back), and only then is the
 /// old .sln moved to the trash, if asked for, with Rider's settings files renamed to follow it. If the reopen is
@@ -45,7 +45,7 @@ public sealed partial class SolutionConverter(
         var target = SolutionEditor.SlnxPathFor(solution);
         var choice = await dialogs.ChooseAsync("Convert to .slnx",
             $"Convert {name} to {Path.GetFileName(target)}, the newer XML solution format?\n\n" +
-            "It lists the same projects and folders, without the GUIDs. Visual Studio, Rider and dotnet all open it. " +
+            "It lists the same projects and folders, without the GUIDs, and current .NET tools all open it. " +
             "The solution is reopened from the new file.",
             [ConvertAndTrash, ConvertAndKeep]);
         if (choice is null)

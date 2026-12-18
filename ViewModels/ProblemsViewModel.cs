@@ -23,7 +23,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The Problems tool tab, like Visual Studio's Error List: every diagnostic in every open document, the errors and
+/// The Problems tool tab: every diagnostic in every open document, the errors and
 /// warnings of the last build (in any file, open or not), with solution-wide analysis on the live errors of every
 /// file in the solution, after Run Code Analysis what every analyzer found in every file, and the preview's error for
 /// an AXAML file. The scope box
@@ -157,12 +157,12 @@ public sealed partial class ProblemsViewModel : ObservableObject,
             _messenger.Send(new NavigateToProblemMessage(problem));
     }
 
-    /// <summary>Visual Studio's Copy (Ctrl+C): just the description, the part people paste into a search or a chat.</summary>
+    /// <summary>Copy (Ctrl+C): just the description, the part people paste into a search or a chat.</summary>
     [RelayCommand]
     private Task CopyProblem(ProblemItem? problem)
         => problem is null ? Task.CompletedTask : _clipboard.SetTextAsync(problem.Message);
 
-    /// <summary>Visual Studio's Copy Row (Ctrl+Shift+C): every column, tab-separated under a header line.</summary>
+    /// <summary>Copy Row (Ctrl+Shift+C): every column, tab-separated under a header line.</summary>
     [RelayCommand]
     private Task CopyProblemRow(ProblemItem? problem)
     {
@@ -176,7 +176,7 @@ public sealed partial class ProblemsViewModel : ObservableObject,
         return _clipboard.SetTextAsync(text.ToString());
     }
 
-    /// <summary>Visual Studio's Search the Web for Help (Ctrl+F1): the code and description in a Bing search.</summary>
+    /// <summary>Search the Web for Help (Ctrl+F1): the code and description in a Bing search.</summary>
     [RelayCommand]
     private Task SearchWebForProblem(ProblemItem? problem)
     {
@@ -266,7 +266,7 @@ public sealed partial class ProblemsViewModel : ObservableObject,
 
         // Build problems: the same thing is usually already listed by the language server (the compiler's message, at
         // the same line) for open files, and for every file with solution-wide analysis on, so those are left out.
-        // A file changed since the build has its build problems dropped, as in Visual Studio and Rider: the language
+        // A file changed since the build has its build problems dropped: the language
         // server's list for it is the current one, and fixing an error takes it off the list without building again.
         foreach (var diagnostic in _buildDiagnostics)
         {
@@ -306,7 +306,7 @@ public sealed partial class ProblemsViewModel : ObservableObject,
 
     /// <summary>
     /// Shows the rows that pass the scope, the three kind buttons and the text filter. The counts on the buttons
-    /// are of the rows in scope, so hiding a kind doesn't zero its own count (as in Visual Studio).
+    /// are of the rows in scope, so hiding a kind doesn't zero its own count.
     /// </summary>
     private void Refilter()
     {
@@ -343,7 +343,7 @@ public sealed partial class ProblemsViewModel : ObservableObject,
                 return problem => active is not null && ReferenceEquals(problem.Document, active);
 
             case ProblemScope.CurrentProject:
-                // A file outside every project (or no file open): nothing is listed, as in Visual Studio.
+                // A file outside every project (or no file open): nothing is listed.
                 if (active is null || ProjectOf(active.Path) is not { } project)
                     return _ => false;
                 return problem => problem.Project is { } owner && GitStatus.PathComparer.Equals(owner, project);

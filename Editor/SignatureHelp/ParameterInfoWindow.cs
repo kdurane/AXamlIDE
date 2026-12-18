@@ -14,7 +14,7 @@ using AvaloniaEdit.Rendering;
 namespace AXamlIDE.Editor.SignatureHelp;
 
 /// <summary>
-/// Parameter info's popup, above the line being typed on (as VS and Rider place it), so it doesn't cover the
+/// Parameter info's popup, above the line being typed on, so it doesn't cover the
 /// completion list that opens below the line. AvaloniaEdit only places these windows below the line, and puts the
 /// popup back there whenever the editor scrolls, so every placement it makes is moved up by the line's height.
 /// Where there's no room above (the first line on screen), the popup flips below as usual.

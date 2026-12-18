@@ -71,7 +71,7 @@ public static class GitClone
     /// <summary>
     /// What to open after cloning (or creating) into <paramref name="folder"/>: its solution when there's exactly one
     /// at the top, else its project when there's no solution and exactly one project at the top, else the folder
-    /// (Visual Studio opens the folder and lists the solutions in it).
+    /// (the folder opens and lists the solutions in it).
     /// </summary>
     public static string PathToOpen(string folder)
     {

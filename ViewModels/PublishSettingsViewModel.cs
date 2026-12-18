@@ -7,14 +7,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Visual Studio's Profile settings dialog (Views/PublishSettingsWindow, the Publish page's "Show all settings"):
+/// The Profile settings dialog (Views/PublishSettingsWindow, the Publish page's "Show all settings"):
 ///
 ///   Configuration     [Release v]           Target runtime   [Portable v]
 ///   Target framework  [net10.0 v]           Target location  [bin/Release/net10.0/publish/] [...]
 ///   Deployment mode   [Framework-dependent v]
 ///   File publish options: [ ] Delete all existing files  [ ] Produce single file  [ ] ReadyToRun  [ ] Trim
 ///
-/// The rules are VS's: self-contained needs a runtime (choosing it picks this machine's), Portable is always
+/// The rules: self-contained needs a runtime (choosing it picks this machine's), Portable is always
 /// framework-dependent; single file and ReadyToRun need a runtime, trimming a self-contained app.
 /// <see cref="Accept"/> gives the edited profile.
 /// </summary>

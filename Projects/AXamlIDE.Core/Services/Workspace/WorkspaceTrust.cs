@@ -7,7 +7,7 @@ using System.Text.Json;
 namespace AXamlIDE.Services.Workspace;
 
 /// <summary>
-/// Rider's "Trust and Open Project": the folders whose code may run. Opening a solution runs code from it before
+/// "Trust and Open Project": the folders whose code may run. Opening a solution runs code from it before
 /// anything is clicked (MSBuild evaluates its project files, the language server loads its analyzers and source
 /// generators, previews load its assemblies), so a solution or folder that isn't under a trusted folder is asked about
 /// first (MainWindowViewModel.OpenWorkspaceAsync). Trusting a folder trusts everything under it.

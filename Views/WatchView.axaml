@@ -1,6 +1,6 @@
 <!--
     The Watch window: watched expressions (WatchViewModel) in the shared value view, and a box to add one
-    (Visual Studio's "Add item to watch" row). Delete removes the selected watch.
+    (the "Add item to watch" row). Delete removes the selected watch.
 -->
 <UserControl
     x:Class="AXamlIDE.Views.WatchView"

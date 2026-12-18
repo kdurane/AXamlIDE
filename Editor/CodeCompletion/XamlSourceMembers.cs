@@ -9,7 +9,7 @@ using AXamlIDE.Services.Xaml;
 namespace AXamlIDE.Editor.CodeCompletion;
 
 /// <summary>
-/// Keeps AXAML binding completion up to date with the view models' C# source, as Rider does. The AXAML engine reads
+/// Keeps AXAML binding completion up to date with the view models' C# source. The AXAML engine reads
 /// the built DLL, so a property added since the last build was missing from {Binding ...}; above all the ones the
 /// CommunityToolkit.Mvvm generators make ([ObservableProperty] Title, [RelayCommand] SaveCommand). This asks the C#
 /// server for the properties of each x:DataType type, in every file the type is in (the generated ones too), and hands

@@ -7,7 +7,7 @@ namespace AXamlIDE.Services.Workspace;
 
 /// <summary>
 /// A solution filter (.slnf): the solution with only some of its projects, which <c>dotnet build</c> takes in place of
-/// the .sln. Building a solution with unloaded projects builds this, so they're skipped as in Visual Studio (a loaded
+/// the .sln. Building a solution with unloaded projects builds this, so they're skipped (a loaded
 /// project that references one still builds it, as MSBuild follows references).
 /// </summary>
 public static class SolutionFilter

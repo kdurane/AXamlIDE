@@ -8,7 +8,7 @@ namespace AXamlIDE.Services.Terminal;
 public sealed record ShellProgram(string Path, IReadOnlyList<string> Arguments, string Name);
 
 /// <summary>
-/// Which shell the Terminal panel runs, as VS Code picks its default: the user's login shell ($SHELL) on Linux and
+/// Which shell the Terminal panel runs: the user's login shell ($SHELL) on Linux and
 /// macOS, PowerShell on Windows (PowerShell 7 when it's installed, then Windows PowerShell, then cmd).
 /// </summary>
 public static class ShellLocator
@@ -32,7 +32,7 @@ public static class ShellLocator
             ? userShell
             : File.Exists("/bin/bash") ? "/bin/bash" : "/bin/sh";
         // macOS terminals start a login shell (it reads ~/.zprofile, where Homebrew puts itself on the PATH);
-        // Linux ones start an interactive shell that reads ~/.bashrc. VS Code does the same.
+        // Linux ones start an interactive shell that reads ~/.bashrc.
         IReadOnlyList<string> arguments = OperatingSystem.IsMacOS() ? ["-l"] : [];
         return new ShellProgram(path, arguments, System.IO.Path.GetFileName(path));
     }

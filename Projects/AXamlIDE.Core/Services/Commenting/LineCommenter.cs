@@ -13,7 +13,7 @@ public enum CommentMode
 }
 
 /// <summary>
-/// Line comments (C#'s <c>//</c>), the way VS Code and Rider do them: every line the selection touches (or the
+/// Line comments (C#'s <c>//</c>): every line the selection touches (or the
 /// caret's line) gets <c>// </c> at the smallest indent of those lines, so the markers line up. Toggle removes
 /// them instead when every non-blank line already starts with the marker. Blank lines are left alone.
 /// </summary>

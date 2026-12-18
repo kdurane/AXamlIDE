@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Visual Studio's Breakpoint Settings for one breakpoint (the margin's Conditions... and Actions...): a condition
+/// Breakpoint Settings for one breakpoint (the margin's Conditions... and Actions...): a condition
 /// that must be true, a hit count, and a message to log. With a message it's a tracepoint (DAP's logpoint): it
 /// prints the message, {expressions} filled in, and goes on instead of stopping.
 /// </summary>

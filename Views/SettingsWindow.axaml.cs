@@ -31,7 +31,7 @@ public partial class SettingsWindow : Window
             if (option is not null && Index().FirstOrDefault(entry => entry.Name == option) is { } found)
                 GoTo(found);
             else
-                SearchBox.Focus();   // as VS Code's Settings: type to find one
+                SearchBox.Focus();   // type to find a setting
         }, DispatcherPriority.Loaded);
     }
 

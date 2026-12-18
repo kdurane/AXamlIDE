@@ -39,7 +39,7 @@ public enum AgentChatState
 }
 
 /// <summary>
-/// The Claude panel: a chat with Claude Code about the workspace, like VS Code's chat view. Claude reads and edits
+/// The Claude panel: a chat with Claude Code about the workspace. Claude reads and edits
 /// files and runs commands in the workspace folder itself; the panel shows what it says and does, asks the user when
 /// a tool needs permission, and opens the files it touches. Open tabs reload its edits from disk.
 ///
@@ -175,7 +175,7 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// The Claude panel is a page tab, and going to a page tab leaves no active document, so the chip follows the
-    /// last editor instead (VS Code's "current file" is the last editor too): only another editor changes it.
+    /// last editor instead: only another editor changes it.
     /// </summary>
     private void OnActiveDocumentChanged(OpenDocument? document)
     {

@@ -123,7 +123,7 @@ public sealed partial class TestExplorerViewModel
 
     private readonly Dictionary<string, ProjectTests> _projects = new(StringComparer.Ordinal);
 
-    /// <summary>Counts the runs; results from before the latest show as out of date (Visual Studio's outline icons).</summary>
+    /// <summary>Counts the runs; results from before the latest show as out of date (outline icons).</summary>
     private int _runNumber;
 
     private ProjectTests ProjectFor(string path)
@@ -180,7 +180,7 @@ public sealed partial class TestExplorerViewModel
 
     private static IEnumerable<TestNode> Flatten(TestNode node) => node.Children.SelectMany(Flatten).Prepend(node);
 
-    /// <summary>Project → namespace → class → method → data cases, alphabetically, as Visual Studio groups them.</summary>
+    /// <summary>Project → namespace → class → method → data cases, alphabetically.</summary>
     private static TestNode BuildProject(ProjectTests project, int latestRun)
     {
         var name = System.IO.Path.GetFileNameWithoutExtension(project.Path) + (project.BuildFailed ? " (didn't build)" : "");
@@ -249,7 +249,7 @@ public sealed partial class TestExplorerViewModel
     }
 
     /// <summary>
-    /// A group's outcome, count and time from its tests, by Visual Studio's rule: running, then failed (any test
+    /// A group's outcome, count and time from its tests, by this rule: running, then failed (any test
     /// failed), passed (some passed, none failed: running a few of a class's tests makes it green, not "not run"),
     /// skipped, and not run only when nothing under it has run. Out of date when every result under it is.
     /// </summary>

@@ -38,7 +38,7 @@ public sealed record StopSnapshot(
 /// <summary>
 /// Listens to DebugSession events. On "stopped" it gathers the stack, locals and `this` members and raises
 /// <see cref="Stopped"/> (on the thread pool - marshal to UI yourself). The Console pane only hears about exceptions
-/// (as VS's Output says "Exception thrown"): the stack is the Call Stack window's job.
+/// ("Exception thrown" in the Output): the stack is the Call Stack window's job.
 /// </summary>
 public sealed class DebugInspector
 {

@@ -28,7 +28,7 @@ public static class ToolTab
     /// <summary>The running app's controls (View &gt; Live Visual Tree): LiveTreeViewModel. Off with Features.LiveVisualTree.</summary>
     public const string LiveTree = "livetree";
 
-    /// <summary>VS Code's Run and Debug view: a side bar tab while debugging (DebugSideBarViewModel).</summary>
+    /// <summary>The Debug view: a side bar tab while debugging (DebugSideBarViewModel).</summary>
     public const string Debug = "debug";
 
     // Sections of the Debug tab rather than panels of their own: showing one brings the Debug tab to the front and

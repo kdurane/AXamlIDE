@@ -21,7 +21,7 @@ public sealed record HeapFingerprint(string Type, int Count, int? Version);
 /// <summary>
 /// Reads a collection straight from the paused debuggee's memory with ClrMD (Microsoft.Diagnostics.Runtime, MIT), for
 /// the table visualizer: netcoredbg reads one object per request (~2-4 ms each, 40 s for 8,000), ClrMD reads the heap
-/// directly (8,000 objects in ~0.1 s). Visual Studio's engine reads fields from memory the same way.
+/// directly (8,000 objects in ~0.1 s).
 ///
 /// The process is held paused by netcoredbg, so its heap is stable; ClrMD attaches without suspending (it reads the
 /// memory, it doesn't trace), and netcoredbg carries on as before. There's no object address in DAP, so the
@@ -200,7 +200,7 @@ public static partial class HeapTables
     private static ClrValueType ReadStruct(object owner, string field)
         => owner is ClrObject o ? o.ReadValueTypeField(field) : ((ClrValueType)owner).ReadValueTypeField(field);
 
-    /// <summary>The items as (index name, key, value), in the order VS shows them; null for a shape we don't read.</summary>
+    /// <summary>The items as (index name, key, value), in their own order; null for a shape we don't read.</summary>
     private static List<(string Name, Slot? Key, Slot Value)>? Items(ClrObject collection, int maxRows)
     {
         if (collection.IsArray)

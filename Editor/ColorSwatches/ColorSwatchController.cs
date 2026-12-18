@@ -9,7 +9,7 @@ using AXamlIDE.Services.Lsp;
 namespace AXamlIDE.Editor.ColorSwatches;
 
 /// <summary>
-/// Colour swatches in AXAML and C# (VS Code's colour decorators, Rider's colour previews), and the colour
+/// Colour swatches in AXAML and C#, and the colour
 /// picker behind them: click a swatch and EditorPaneView.axaml's ColorPopup opens on that colour. Picking
 /// rewrites the colour in place as it changes, in the same style (Core's ColorLiterals.Format), and the whole
 /// visit to the picker is one undo step.

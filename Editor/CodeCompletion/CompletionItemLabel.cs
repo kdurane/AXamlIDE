@@ -9,7 +9,7 @@ namespace AXamlIDE.Editor.CodeCompletion;
 
 /// <summary>
 /// A completion row's text (Styles/EditorStyles.axaml's CompletionList template): the item's name with the letters
-/// that match what was typed in bold and the theme's highlight colour (CompletionMatch), as Visual Studio shows them,
+/// that match what was typed in bold and the theme's highlight colour (CompletionMatch),
 /// then its note dimmed. What was typed is <see cref="QueryProperty"/>, set once on the list and inherited by every row.
 /// Items that aren't ours show their Content as text.
 /// </summary>

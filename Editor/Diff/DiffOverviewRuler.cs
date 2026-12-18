@@ -10,7 +10,7 @@ using AXamlIDE.Views;
 namespace AXamlIDE.Editor.Diff;
 
 /// <summary>
-/// The diff view's one vertical scrollbar, at its far right, with every change mapped on it (as VS Code's diff):
+/// The diff view's one vertical scrollbar, at its far right, with every change mapped on it:
 ///
 ///   ▒   the thumb: the part on screen
 ///   ─   the caret line

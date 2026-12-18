@@ -9,8 +9,8 @@ using AXamlIDE.Views;
 namespace AXamlIDE.Editor.GhostText;
 
 /// <summary>
-/// A suggestion drawn in the line as code would be (same font and size) but faded, as Rider and Visual Studio show
-/// inline suggestions. A click on it goes to the text underneath.
+/// A suggestion drawn in the line as code would be (same font and size) but faded, as an
+/// inline suggestion. A click on it goes to the text underneath.
 /// </summary>
 internal sealed class GhostTextControl : Control, ICustomHitTest
 {

@@ -2,7 +2,7 @@
 The UI colours for every theme in Settings, switched by Avalonia's theme variants.
 
 1. ThemeDictionaries: one entry per theme (Views/ThemeVariants), each a Styles/Themes/<Id>.axaml file of
-colours named after VS Code's theme keys ("editor.background", "sideBar.background"...). Selecting a
+colours named by the VS Code theme format's keys ("editor.background", "sideBar.background"...). Selecting a
 theme sets Application.RequestedThemeVariant (Views/ThemeSwitcher); Avalonia does the rest.
 Each theme is based on Dark or Light, so Dock's matching preset and Fluent's matching look fill in
 anything not set here.
@@ -19,7 +19,7 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
         <!--  The base looks: what a theme falls back to.  -->
         <!--  Dark+ / Light+ come first (so Dock's preset still wins where both set a key): plain Dark and Light, which the  -->
         <!--  previewer and render_xaml use (they don't run ThemeSwitcher), get real colours, not missing brushes.  -->
-        <!--  Also VS Code's defaults for the Git graph and test result colours, which no theme here sets (a theme file can override them).  -->
+        <!--  Also defaults for the Git graph and test result colours, which no theme here sets (a theme file can override them).  -->
         <ResourceDictionary x:Key="Dark">
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="/Styles/Themes/DarkPlus.axaml" />
@@ -33,12 +33,12 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
             <Color x:Key="scmGraph.historyItemRefColor">#3794FF</Color>
             <Color x:Key="scmGraph.historyItemRemoteRefColor">#B180D7</Color>
             <Color x:Key="app.scmGraph.tagColor">#D18616</Color>   
-            <!--  ours: VS Code's chart orange  -->
+            <!--  ours: chart orange  -->
             <Color x:Key="app.scmGraph.labelForeground">#FFFFFF</Color>
             <Color x:Key="testing.iconPassed">#73C991</Color>
             <Color x:Key="testing.iconFailed">#F14C4C</Color>
             <Color x:Key="testing.iconSkipped">#848484</Color>
-            <!--  The Debug tab's Diagnostics graphs (VS Code's chart colours)  -->
+            <!--  The Debug tab's Diagnostics graphs  -->
             <Color x:Key="charts.yellow">#CCA700</Color>
             <Color x:Key="charts.blue">#3794FF</Color>
             <Color x:Key="charts.green">#89D185</Color>
@@ -46,22 +46,22 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
             <Color x:Key="charts.purple">#B180D7</Color>
             <Color x:Key="charts.orange">#D18616</Color>
             <Color x:Key="app.icon.folder">#DCB67A</Color>   
-            <!--  ours: Visual Studio's folder tan  -->
-            <!--  The Claude panel (VS Code's chat keys, with its defaults; app.chat.* are ours)  -->
+            <!--  ours: folder tan  -->
+            <!--  The Claude panel (the theme format's chat keys, with their defaults; app.chat.* are ours)  -->
             <Color x:Key="textPreformat.foreground">#D7BA7D</Color>
             <Color x:Key="textPreformat.background">#1AFFFFFF</Color>
             <Color x:Key="textCodeBlock.background">#660A0A0A</Color>
             <Color x:Key="chat.requestBackground">#0DFFFFFF</Color>
             <Color x:Key="chat.requestBorder">#1AFFFFFF</Color>
             <Color x:Key="focusBorder">#007FD4</Color>
-            <!--  ours: Visual Studio's framed panes (Styles/DockStyles.axaml) and its dark status bar  -->
+            <!--  ours: the framed panes (Styles/DockStyles.axaml) and the dark status bar  -->
             <Color x:Key="app.pane.border">#3C3C3C</Color>
             <Color x:Key="app.pane.focusBorder">#0068B8</Color>
             <Color x:Key="app.paneGap.background">#181818</Color>
             <Color x:Key="app.statusBar.background">#000000</Color>
             <Color x:Key="app.statusBar.foreground">#CCCCCC</Color>
             <Color x:Key="app.toggle.checkedBackground">#1A0068B8</Color>
-            <!--  The explorer row a dragged file would drop into (VS Code's default).  -->
+            <!--  The explorer row a dragged file would drop into.  -->
             <Color x:Key="list.dropBackground">#383B3D</Color>
             <Color x:Key="app.chat.inputBorder">#2EFFFFFF</Color>
             <Color x:Key="app.chat.timeline">#33FFFFFF</Color>
@@ -69,7 +69,7 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
             <Color x:Key="app.chat.sendBackground">#D97757</Color>   
             <!--  Claude's coral  -->
             <Color x:Key="app.chat.sendForeground">#FFFFFF</Color>
-            <!--  The Terminal panel's 16 ANSI colours (VS Code's defaults for a dark theme)  -->
+            <!--  The Terminal panel's 16 ANSI colours (the usual defaults for a dark theme)  -->
             <Color x:Key="terminal.ansiBlack">#000000</Color>
             <Color x:Key="terminal.ansiRed">#CD3131</Color>
             <Color x:Key="terminal.ansiGreen">#0DBC79</Color>
@@ -123,14 +123,14 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
             <Color x:Key="app.statusBar.background">#E4E4E4</Color>
             <Color x:Key="app.statusBar.foreground">#333333</Color>
             <Color x:Key="app.toggle.checkedBackground">#1A0068B8</Color>
-            <!--  The explorer row a dragged file would drop into (VS Code's default).  -->
+            <!--  The explorer row a dragged file would drop into.  -->
             <Color x:Key="list.dropBackground">#D6EBFF</Color>
             <Color x:Key="app.chat.inputBorder">#2E000000</Color>
             <Color x:Key="app.chat.timeline">#2E000000</Color>
             <Color x:Key="app.chat.timelineDot">#80555555</Color>
             <Color x:Key="app.chat.sendBackground">#D97757</Color>
             <Color x:Key="app.chat.sendForeground">#FFFFFF</Color>
-            <!--  The Terminal panel's 16 ANSI colours (VS Code's defaults for a light theme)  -->
+            <!--  The Terminal panel's 16 ANSI colours (the usual defaults for a light theme)  -->
             <Color x:Key="terminal.ansiBlack">#000000</Color>
             <Color x:Key="terminal.ansiRed">#CD3131</Color>
             <Color x:Key="terminal.ansiGreen">#107C10</Color>
@@ -236,7 +236,7 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="AppTitleBarForegroundBrush" Color="{DynamicResource titleBar.activeForeground}" />
     <SolidColorBrush x:Key="AppActivityBarBackgroundBrush" Color="{DynamicResource activityBar.background}" />
     <SolidColorBrush x:Key="AppActivityBarForegroundBrush" Color="{DynamicResource activityBar.foreground}" />
-    <!--  Visual Studio's quiet status bar, not VS Code's coloured one (the theme's statusBar.* keys aren't used).  -->
+    <!--  A quiet status bar, not a coloured one (the theme's statusBar.* keys aren't used).  -->
     <SolidColorBrush x:Key="AppStatusBarBackgroundBrush" Color="{DynamicResource app.statusBar.background}" />
     <SolidColorBrush x:Key="AppStatusBarForegroundBrush" Color="{DynamicResource app.statusBar.foreground}" />
 
@@ -246,7 +246,7 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="PaneGapBackgroundBrush" Color="{DynamicResource app.paneGap.background}" />
 
     <!--
-        A checked toggle (Problems' filters, Code/Split/Design...): Visual Studio's outline in the pane focus blue
+        A checked toggle (Problems' filters, Code/Split/Design...): an outline in the pane focus blue
         and a faint tint, not Fluent's solid accent fill. The text keeps its colour.
     -->
     <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{DynamicResource app.toggle.checkedBackground}" />
@@ -258,7 +258,7 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{DynamicResource sideBar.foreground}" />
     <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{DynamicResource sideBar.foreground}" />
     <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{DynamicResource sideBar.foreground}" />
-    <!--  A status bar item under the mouse / pressed: the bar's text colour, faint, so it shows on any bar (VS Code's).  -->
+    <!--  A status bar item under the mouse / pressed: the bar's text colour, faint, so it shows on any bar.  -->
     <SolidColorBrush
         x:Key="AppStatusBarItemHoverBrush"
         Opacity="0.22"
@@ -351,7 +351,7 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
 
     <!--  Hover card and diagnostics (Editor/Hover/HoverCard)  -->
     <SolidColorBrush x:Key="HoverBackgroundBrush" Color="{DynamicResource editorHoverWidget.background}" />
-    <!--  Tooltips (Fluent's keys) look like VS Code's hovers: the Git graph's commit card, and every other tooltip  -->
+    <!--  Tooltips (Fluent's keys) look like the editor's hovers: the Git graph's commit card, and every other tooltip  -->
     <SolidColorBrush x:Key="ToolTipBackground" Color="{DynamicResource editorHoverWidget.background}" />
     <SolidColorBrush x:Key="ToolTipForeground" Color="{DynamicResource editorHoverWidget.foreground}" />
     <SolidColorBrush x:Key="ToolTipBorderBrush" Color="{DynamicResource editorHoverWidget.border}" />
@@ -367,7 +367,7 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="LightBulbBrush" Color="{DynamicResource editorLightBulb.foreground}" />
     <SolidColorBrush x:Key="InlineValueForegroundBrush" Color="{DynamicResource editor.inlineValuesForeground}" />
     <SolidColorBrush x:Key="WordHighlightBrush" Color="{DynamicResource editor.wordHighlightBackground}" />
-    <!--  Where the symbol at the caret is written to (assigned): VS Code's strong word highlight  -->
+    <!--  Where the symbol at the caret is written to (assigned): the strong word highlight  -->
     <SolidColorBrush x:Key="WordHighlightStrongBrush" Color="{DynamicResource editor.wordHighlightStrongBackground}" />
     <SolidColorBrush x:Key="EditorSplitterBrush" Color="{DynamicResource editorGroup.border}" />
     <SolidColorBrush x:Key="EditorLinkBrush" Color="{DynamicResource editorLink.activeForeground}" />
@@ -399,7 +399,7 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="StackFrameHighlightBrush" Color="{DynamicResource editor.stackFrameHighlightBackground}" />
     <SolidColorBrush x:Key="FocusedStackFrameHighlightBrush" Color="{DynamicResource editor.focusedStackFrameHighlightBackground}" />
     <SolidColorBrush x:Key="CurrentStatementArrowBrush" Color="{DynamicResource debugIcon.breakpointCurrentStackframeForeground}" />
-    <!--  Bookmarks in the gutter: the theme's link colour (VS Code has no bookmark colour of its own).  -->
+    <!--  Bookmarks in the gutter: the theme's link colour (theme files have no bookmark colour of their own).  -->
     <SolidColorBrush x:Key="BookmarkBrush" Color="{DynamicResource textLink.foreground}" />
     <SolidColorBrush x:Key="StackFrameArrowBrush" Color="{DynamicResource debugIcon.breakpointStackframeForeground}" />
     <SolidColorBrush x:Key="WidgetShadowBrush" Color="{DynamicResource widget.shadow}" />
@@ -426,12 +426,12 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
 
     <!--  Run and debug buttons (the toolbar's play/stop, the debug toolbar)  -->
     <SolidColorBrush x:Key="DebugStartBrush" Color="{DynamicResource debugIcon.startForeground}" />
-    <!--  XAML Hot Reload's flame (VS's Hot Reload button is one too)  -->
+    <!--  XAML Hot Reload's flame  -->
     <SolidColorBrush x:Key="HotReloadBrush" Color="{DynamicResource charts.orange}" />
-    <!--  The Debug tab's Diagnostics graphs (Visual Studio's Diagnostic Tools: memory in yellow, CPU in blue)  -->
+    <!--  The Debug tab's Diagnostics graphs (memory in yellow, CPU in blue)  -->
     <SolidColorBrush x:Key="DiagnosticsMemoryBrush" Color="{DynamicResource charts.yellow}" />
     <SolidColorBrush x:Key="DiagnosticsCpuBrush" Color="{DynamicResource charts.blue}" />
-    <!--  Two-colour icons' accents (Views/TwoToneIcon): VS Code's chart colours, so a theme can set them  -->
+    <!--  Two-colour icons' accents (Views/TwoToneIcon): the theme's chart colours, so a theme can set them  -->
     <SolidColorBrush x:Key="IconAccentGreenBrush" Color="{DynamicResource charts.green}" />
     <SolidColorBrush x:Key="IconAccentRedBrush" Color="{DynamicResource charts.red}" />
     <!--  Icons by name (TwoToneIcon.IconKey): Icon.X.Brush colours the shape, Icon.X.AccentBrush its second shape  -->
@@ -457,7 +457,7 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="DebugRestartBrush" Color="{DynamicResource debugIcon.restartForeground}" />
     <SolidColorBrush x:Key="DebugContinueBrush" Color="{DynamicResource debugIcon.continueForeground}" />
 
-    <!--  Code symbols (Icon.Symbol.X), coloured as VS Code's symbolIcon.* defaults: types orange, members blue, methods purple  -->
+    <!--  Code symbols (Icon.Symbol.X), coloured by the theme's symbolIcon.* keys: types orange, members blue, methods purple  -->
     <SolidColorBrush x:Key="Icon.Symbol.Class.Brush" Color="{DynamicResource charts.orange}" />
     <SolidColorBrush x:Key="Icon.Symbol.Enum.Brush" Color="{DynamicResource charts.orange}" />
     <SolidColorBrush x:Key="Icon.Symbol.Event.Brush" Color="{DynamicResource charts.orange}" />

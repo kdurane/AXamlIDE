@@ -32,7 +32,7 @@ public sealed record WorkspaceState
 
     /// <summary>
     /// The collapsed fold lines of files that were closed (open files keep theirs in <see cref="OpenFiles"/>), by path,
-    /// so a file reopens folded as it was left, as in Rider. Only folds: closed files don't keep a caret or scroll.
+    /// so a file reopens folded as it was left. Only folds: closed files don't keep a caret or scroll.
     /// </summary>
     public Dictionary<string, List<int>> ClosedFileFolds { get; init; } = [];
 

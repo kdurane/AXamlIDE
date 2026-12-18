@@ -8,7 +8,7 @@ using AXamlIDE.Views;
 namespace AXamlIDE.Editor.Debugging;
 
 /// <summary>
-/// Highlights the paused statement, as Visual Studio does: yellow for the current statement, green when another
+/// Highlights the paused statement: yellow for the current statement, green when another
 /// frame is picked in the Call Stack (theme keys editor.stackFrameHighlightBackground and
 /// editor.focusedStackFrameHighlightBackground). With the debugger's columns (<see cref="Span"/>) only the part
 /// that's running is marked, so a stop in a lambda shows its body, not the whole line; without them, the line.

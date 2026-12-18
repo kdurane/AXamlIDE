@@ -24,7 +24,7 @@ namespace AXamlIDE.ViewModels;
 ///
 /// Every AXAML tab has its own (made by <see cref="PreviewSessions"/>), so each tab keeps showing its own
 /// preview whichever tab is selected, even when it's dragged out to another window. Its host starts when the
-/// tab is first shown and is killed when the tab closes (as Avalonia's own Visual Studio and VS Code
+/// tab is first shown and is killed when the tab closes (as Avalonia's own IDE
 /// extensions do). A host compiles every update it is sent and never frees that memory, so a host per file
 /// keeps the cost to the file's lifetime. Updates run one at a time and only the newest one counts.
 ///

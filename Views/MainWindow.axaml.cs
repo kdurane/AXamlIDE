@@ -114,7 +114,7 @@ public partial class MainWindow : Window
             if (e.Property == WindowStateProperty && WindowState != WindowState.Minimized)
                 _shownState = WindowState;
         };
-        // The debugger stopped while you were in another program (often the one being debugged): come forward, as VS does.
+        // The debugger stopped while you were in another program (often the one being debugged): come forward.
         messenger.Register<MainWindow, DebugSnapshotChangedMessage>(this, (window, message) =>
         {
             if (message.Snapshot is not null)

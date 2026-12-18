@@ -9,8 +9,8 @@ namespace AXamlIDE.Services.Publishing;
 /// How a profile is published: the <c>dotnet</c> command line, and the folder it ends up in.
 ///
 /// A folder profile is <c>dotnet publish project -p:PublishProfile=Name</c>: the SDK reads the .pubxml itself, so
-/// the files VS writes behave the same here. Configuration and framework are passed too, because they pick what
-/// gets built before the profile is read. One thing the SDK doesn't do for a plain (non-web) project is VS's
+/// the files other IDEs write behave the same here. Configuration and framework are passed too, because they pick what
+/// gets built before the profile is read. One thing the SDK doesn't do for a plain (non-web) project is
 /// "Delete all existing files prior to publish"; <see cref="ClearFolder"/> does that.
 /// </summary>
 public static class PublishCommandLine

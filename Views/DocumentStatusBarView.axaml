@@ -1,5 +1,5 @@
 <!--
-    The bar along the bottom of one editor, as Visual Studio's: on the left the file's errors and warnings (a tick and
+    The bar along the bottom of one editor: on the left the file's errors and warnings (a tick and
     "No issues found" when there are none), arrows to the previous and next one, and Format Document; on the right
     Ln/Col (click: Go To Line), indentation, line endings and the encoding (click: reopen as, or save in, another).
     DataContext: DocumentStatusViewModel. Placed under the editor by DocumentView.

@@ -9,7 +9,7 @@ namespace AXamlIDE.Views;
 
 /// <summary>
 /// The branch picker's keys and clicks: the filter box keeps the focus, Up/Down move through the list and Enter
-/// picks, as in VS Code's quick pick; a click on a row picks it. DataContext: <see cref="GitViewModel"/>.
+/// picks; a click on a row picks it. DataContext: <see cref="GitViewModel"/>.
 /// </summary>
 public partial class BranchPickerView : UserControl
 {

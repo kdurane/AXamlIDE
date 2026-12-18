@@ -14,7 +14,7 @@ using static AXamlIDE.Editor.NameChars;
 namespace AXamlIDE.Editor.Snippets;
 
 /// <summary>
-/// Code snippets in the editor, as in Visual Studio: a snippet's prefix shows in the completion list (picking it
+/// Code snippets in the editor: a snippet's prefix shows in the completion list (picking it
 /// inserts the snippet), typing a prefix and pressing Tab expands it, and Insert Snippet (Ctrl+J) picks one from a
 /// list, around the selection if there is one. Snippets come from <see cref="SnippetLibrary"/>.
 /// </summary>

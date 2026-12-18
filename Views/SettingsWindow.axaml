@@ -26,7 +26,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-    Visual Studio's Tools > Options and VS Code's Settings: a page per area on the left, and a search box over them
+    Settings: a page per area on the left, and a search box over them
     that lists every setting whose name or description has the words (SettingsWindow.axaml.cs reads them off the
     pages, so a new setting is found without listing it anywhere). Picking one opens its page at it.
     Each setting is a CheckBox (its text is its name), or a label TextBlock over a ComboBox; a SettingHint TextBlock
@@ -72,7 +72,7 @@
                     </Style>
                 </TabControl.Styles>
 
-                <!--  How the editor looks (VS: Environment > Fonts and Colors, Text Editor > General)  -->
+                <!--  How the editor looks  -->
                 <TabItem Header="Appearance">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
@@ -130,7 +130,7 @@
                                     Value="{Binding ScrollPastLastLine, Mode=TwoWay}" />
                                 <TextBlock Text="lines" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Classes="SettingHint" Text="0 stops at the last line. Visual Studio and Rider leave a few lines; VS Code a whole page." />
+                            <TextBlock Classes="SettingHint" Text="0 stops at the last line. A few lines leaves some room under it, so the end of the file is easy to see." />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -154,7 +154,7 @@
                     </ScrollViewer>
                 </TabItem>
 
-                <!--  What happens as you type (VS: Text Editor > C# > Advanced, and the brace/tag options)  -->
+                <!--  What happens as you type  -->
                 <TabItem Header="Typing">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
@@ -174,7 +174,7 @@
 
                             <TextBlock Classes="SettingsHeading" Text="Carets" />
                             <CheckBox Content="Multiple carets" IsChecked="{Binding MultipleCarets, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="Alt+click adds a caret; Add Next Match (Ctrl+D in the VS Code keymap, Shift+Alt+. in Visual Studio's) selects the next copy of the selected word; Add Caret Above/Below (Ctrl+Alt+Up/Down). Typing, Backspace and Delete then happen at every caret. Escape goes back to one." />
+                            <TextBlock Classes="SettingHint" Text="Alt+click adds a caret; Add Next Match (its key depends on the keymap) selects the next copy of the selected word; Add Caret Above/Below (Ctrl+Alt+Up/Down). Typing, Backspace and Delete then happen at every caret. Escape goes back to one." />
 
                             <TextBlock Classes="SettingsHeading" Text="C#" />
                             <CheckBox Content="Suggest get; set; after a property's name" IsChecked="{Binding SuggestPropertyAccessors, Mode=TwoWay}" />
@@ -185,7 +185,7 @@
                     </ScrollViewer>
                 </TabItem>
 
-                <!--  Indentation and the formatter (VS: Text Editor > C# > Tabs, Code Style > Formatting)  -->
+                <!--  Indentation and the formatter  -->
                 <TabItem Header="Formatting">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
@@ -229,7 +229,7 @@
                                     MinWidth="100"
                                     SelectedItem="{Binding XamlIndentSize, Mode=TwoWay}" />
                             </StackPanel>
-                            <TextBlock Classes="SettingHint" Text="Spaces per level. A Settings.XamlStyler file in the project overrides this, as in Visual Studio and Rider." />
+                            <TextBlock Classes="SettingHint" Text="Spaces per level. A Settings.XamlStyler file in the project overrides this." />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -240,12 +240,12 @@
                         <StackPanel Margin="20,12" Spacing="10">
                             <TextBlock Classes="SettingsHeading" Text="Generated code" />
                             <CheckBox Content="Go to source-generated code" IsChecked="{Binding NavigateToGeneratedCode, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="Off: Go to Definition takes you to the code that was written (a [RelayCommand] method, an [ObservableProperty] field) and Find All References leaves generated code out. On: generated code is listed too, as in Visual Studio." />
+                            <TextBlock Classes="SettingHint" Text="Off: Go to Definition takes you to the code that was written (a [RelayCommand] method, an [ObservableProperty] field) and Find All References leaves generated code out. On: generated code is listed too." />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
 
-                <!--  What pops up as you type or point (VS: Text Editor > C# > IntelliSense)  -->
+                <!--  What pops up as you type or point  -->
                 <TabItem Header="IntelliSense">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
@@ -270,7 +270,7 @@
                     </ScrollViewer>
                 </TabItem>
 
-                <!--  Text shown in the code that isn't in the file (VS: C# > Advanced > Inline Hints, and CodeLens)  -->
+                <!--  Text shown in the code that isn't in the file (inlay hints and CodeLens)  -->
                 <TabItem Header="Inline Hints">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
@@ -289,7 +289,7 @@
                     </ScrollViewer>
                 </TabItem>
 
-                <!--  Errors in closed files, and Analyze > Run Code Analysis on Solution (VS: Text Editor > C# > Advanced > Analysis)  -->
+                <!--  Errors in closed files, and Analyze > Run Code Analysis on Solution  -->
                 <TabItem Header="Code Analysis">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
@@ -312,7 +312,7 @@
                     </ScrollViewer>
                 </TabItem>
 
-                <!--  VS: Debugging > General  -->
+                <!--  Debugging  -->
                 <TabItem Header="Debugging">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
@@ -331,7 +331,7 @@
 
                             <TextBlock Classes="SettingsHeading" Text="Stepping" />
                             <CheckBox Content="Just My Code" IsChecked="{Binding JustMyCode, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="Step and stop only in your own code, as Visual Studio does. Off: Step Into goes into the framework and packages too, and Call Stack lists their frames; with SharpDbg their code is decompiled so you can read it, step through it and set breakpoints in it. Applies the next time debugging starts." />
+                            <TextBlock Classes="SettingHint" Text="Step and stop only in your own code. Off: Step Into goes into the framework and packages too, and Call Stack lists their frames; with SharpDbg their code is decompiled so you can read it, step through it and set breakpoints in it. Applies the next time debugging starts." />
 
                             <TextBlock Classes="SettingsHeading" Text="While paused" />
                             <CheckBox Content="Show inline values" IsChecked="{Binding InlineDebugValues, Mode=TwoWay}" />
@@ -339,16 +339,16 @@
 
                             <TextBlock Classes="SettingsHeading" Text="Exceptions" />
                             <CheckBox Content="Break when any exception is thrown" IsChecked="{Binding BreakOnAllExceptions, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="Off: break only when an exception isn't handled by your code, as Visual Studio does by default. Applies at once, even while debugging." />
+                            <TextBlock Classes="SettingHint" Text="Off: break only when an exception isn't handled by your code. Applies at once, even while debugging." />
 
                             <TextBlock Classes="SettingsHeading" Text="Breakpoints" />
                             <CheckBox Content="Remember breakpoints between sessions" IsChecked="{Binding RememberBreakpoints, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="Each workspace keeps its breakpoints when the IDE closes, as Visual Studio and VS Code do. Off: they last until the workspace is closed. Either way, closing a file keeps its breakpoints." />
+                            <TextBlock Classes="SettingHint" Text="Each workspace keeps its breakpoints when the IDE closes. Off: they last until the workspace is closed. Either way, closing a file keeps its breakpoints." />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
 
-                <!--  The IDE around the editor (VS: Environment > General, Startup)  -->
+                <!--  The IDE around the editor  -->
                 <TabItem Header="Environment">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
@@ -399,7 +399,7 @@
                 </TabItem>
 
                 <!--
-                Visual Studio's Tools > Options > Environment > Keyboard: the mapping scheme, then every command
+                Keyboard: the mapping scheme, then every command
                 with its keys. The schemes are Services/Keymaps/*.json in AXamlIDE.Core.
                 -->
                 <TabItem Header="Keyboard">

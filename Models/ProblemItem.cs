@@ -17,7 +17,7 @@ public static class ProblemSource
 }
 
 /// <summary>
-/// Which problems the Problems panel lists, like the scope box in Visual Studio's Error List. Shown in the box as
+/// Which problems the Problems panel lists (the scope box). Shown in the box as
 /// they read here.
 /// </summary>
 public static class ProblemScope

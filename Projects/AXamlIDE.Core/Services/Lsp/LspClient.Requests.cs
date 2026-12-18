@@ -276,7 +276,7 @@ public sealed partial class LspClient
         return ParseLocations(result);
     }
 
-    /// <param name="includeDeclaration">False for usages only (the code lens list), as Visual Studio shows them.</param>
+    /// <param name="includeDeclaration">False for usages only (the code lens list).</param>
     public async Task<IReadOnlyList<LspLocation>> ReferencesAsync(
         string uri, int line, int character, CancellationToken ct = default, bool includeDeclaration = true)
     {
@@ -505,7 +505,7 @@ public sealed partial class LspClient
     }
 
     /// <summary>
-    /// Roslyn's textDocument/_vs_onAutoInsert (Visual Studio's, also used by VS Code's C# extension):
+    /// Roslyn's textDocument/_vs_onAutoInsert:
     /// <paramref name="character"/> was just typed at <paramref name="line"/>/<paramref name="column"/>; the edit it
     /// makes then, or null. For "/" making "///" above a member it's the doc comment skeleton, as a snippet whose $0 is
     /// where the caret goes (<see cref="LspAutoInsert.IsSnippet"/>).

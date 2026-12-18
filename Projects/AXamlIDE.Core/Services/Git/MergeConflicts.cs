@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace AXamlIDE.Services.Git;
 
-/// <summary>Which side of a conflict to keep (VS Code's Accept Current / Incoming / Both Changes).</summary>
+/// <summary>Which side of a conflict to keep (Accept Current / Incoming / Both Changes).</summary>
 public enum ConflictChoice
 {
     Current,
@@ -22,7 +22,7 @@ public readonly record struct MergeConflict(int StartLine, int? BaseLine, int Se
     public bool Contains(int line) => line >= StartLine && line <= EndLine;
 }
 
-/// <summary>Finds conflict markers in a text and resolves them, as VS Code's inline merge actions do.</summary>
+/// <summary>Finds conflict markers in a text and resolves them (the inline merge actions).</summary>
 public static class MergeConflicts
 {
     public static IReadOnlyList<MergeConflict> Find(string text)

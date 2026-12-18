@@ -191,7 +191,7 @@ public sealed class TypingController
                && document.GetText(caret, line.EndOffset - caret).Trim().Length == 0;
     }
 
-    /// <summary>Visual Studio's /// skeleton from Roslyn (LanguageSessionService.DocCommentAsync), caret into the summary.</summary>
+    /// <summary>The /// skeleton from Roslyn (LanguageSessionService.DocCommentAsync), caret into the summary.</summary>
     private async Task InsertDocCommentAsync(OpenDocument doc)
     {
         if (await _ctx.Languages.DocCommentAsync(doc, _ctx.Editor.CaretOffset) is { } caret
@@ -224,7 +224,7 @@ public sealed class TypingController
             editor.CaretOffset = caret + 1;
             e.Handled = true;   // the '}' is never inserted, so TextEntered doesn't fire either
             if (_ctx.Active is { } doc)
-                FormatOnType(doc, "}");   // still the block being finished, as in Visual Studio
+                FormatOnType(doc, "}");   // still the block being finished
             return;
         }
 
@@ -300,7 +300,7 @@ public sealed class TypingController
     }
 
     /// <summary>
-    /// '/' typed in a start tag (not in an attribute value): add the '>' to make it "/>", as Visual Studio does, with
+    /// '/' typed in a start tag (not in an attribute value): add the '>' to make it "/>", with
     /// the caret after it; a '>' typed next is dropped (see <see cref="_selfClosedAt"/>). Typed just before the '>' of
     /// an empty element (&lt;Grid/|&gt;&lt;/Grid&gt;), the end tag goes instead.
     /// </summary>
@@ -351,7 +351,7 @@ public sealed class TypingController
     }
 
     /// <summary>
-    /// '{' typed after a property's name in a class: suggest <c>{ get; set; }</c> in faded text, as Rider does. Tab
+    /// '{' typed after a property's name in a class: suggest <c>{ get; set; }</c> in faded text. Tab
     /// takes it (and joins a '{' typed on the line under the name); typing anything else just carries on.
     /// </summary>
     private void TrySuggestAccessors(TextDocument document)

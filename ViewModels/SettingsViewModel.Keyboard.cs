@@ -7,7 +7,7 @@ using AXamlIDE.Services.Keymaps;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Settings > Keyboard, like Visual Studio's Tools > Options > Environment > Keyboard: pick a keymap (the
+/// Settings > Keyboard: pick a keymap (the
 /// mapping scheme), and look up commands and their keys. Choosing a keymap takes effect straight away
 /// (Shell/KeyMap.cs listens for <see cref="SelectedKeymap"/>).
 /// </summary>

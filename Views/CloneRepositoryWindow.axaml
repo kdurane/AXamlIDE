@@ -1,5 +1,5 @@
 <!--
-Clone a repository (DataContext: ViewModels/CloneRepositoryViewModel), as in Visual Studio: the repository location,
+Clone a repository (DataContext: ViewModels/CloneRepositoryViewModel): the repository location,
 the path to clone into (it follows the repository's name until edited), and git's progress while cloning.
 -->
 <Window

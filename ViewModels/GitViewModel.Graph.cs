@@ -12,7 +12,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The Git tab's Graph section (VS Code's Source Control Graph): the history as a graph, newest first, with branch
+/// The Git tab's Graph section: the history as a graph, newest first, with branch
 /// and tag labels. Clicking a commit lists the files it changed; clicking a file opens what the commit did to it.
 ///
 /// It shows HEAD and its upstream, or every branch with <see cref="ShowAllBranches"/>, a page of commits at a time
@@ -136,7 +136,7 @@ public sealed partial class GitViewModel
             await _clipboard.SetTextAsync(item.Commit.Subject);
     }
 
-    // ------------------------------------------------------------- a commit's right-click menu (VS Code's graph)
+    // ------------------------------------------------------------- a commit's right-click menu
 
     /// <summary>Check out the commit on its own (a detached HEAD), to look at or build it.</summary>
     [RelayCommand]
@@ -168,7 +168,7 @@ public sealed partial class GitViewModel
         => item is null ? Task.CompletedTask
             : RunAsync(root => _git.CherryPickAsync(root, item.Commit.Hash), null, $"Cherry-picked {item.Commit.ShortHash}.");
 
-    /// <summary>A new commit that undoes this one (Visual Studio's Revert): history is kept, so it's safe once pushed.</summary>
+    /// <summary>A new commit that undoes this one (Revert): history is kept, so it's safe once pushed.</summary>
     [RelayCommand]
     private async Task RevertCommit(GitGraphCommitItem? item)
     {
@@ -179,7 +179,7 @@ public sealed partial class GitViewModel
     }
 
     /// <summary>
-    /// Visual Studio's Reset: move the current branch back to the commit, keeping the later changes (staged with
+    /// Reset: move the current branch back to the commit, keeping the later changes (staged with
     /// Soft, unstaged with Mixed) or deleting them and every uncommitted change (Hard).
     /// </summary>
     [RelayCommand]
@@ -202,7 +202,7 @@ public sealed partial class GitViewModel
         await RunAsync(root => _git.ResetAsync(root, item.Commit.Hash, mode), null, $"Reset {branch} to {item.Commit.ShortHash}.");
     }
 
-    /// <summary>The current branch's line is drawn in its label's colour from its label down, and so is its upstream's (VS Code).</summary>
+    /// <summary>The current branch's line is drawn in its label's colour from its label down, and so is its upstream's.</summary>
     private static int? LabelColor(GitCommit commit, string? upstream)
         => commit.Refs.Any(label => label.Kind is GitRefKind.CurrentBranch or GitRefKind.DetachedHead) ? GitGraphLayout.CurrentBranchColor
             : commit.Refs.Any(label => label.Kind == GitRefKind.RemoteBranch && label.Name == upstream) ? GitGraphLayout.UpstreamColor

@@ -1,5 +1,5 @@
 ﻿<!--
-    The bottom panel (Problems, Output, Debug Console, Terminal...), made to look like VS Code's: the tabs along the top,
+    The bottom panel (Problems, Output, Debug Console, Terminal...): the tabs along the top,
     with an X on the right that hides the whole panel (View.TogglePanel), and an X on the tabs that can be closed
     (Terminal, Tests, the debugger windows). Only the dock with Id "BottomTools" (ViewModels/DockFactory) gets this;
     Dock's ToolDockControl puts the dock's Id in AutomationId, which is what the selectors match.
@@ -27,7 +27,7 @@
     </Design.PreviewWith>
 
     <!--
-        A document tab's right-click menu, Visual Studio's. The tab's DataContext is its dockable: a DocumentDockable for
+        A document tab's right-click menu. The tab's DataContext is its dockable: a DocumentDockable for
         a file (every item), a PageDockable for NuGet, a diff or a visualizer (only Close and Float: the file items bind
         by reflection and hide when the property isn't there).
     -->
@@ -91,12 +91,12 @@
     </Style>
 
     <!--
-        Panes framed as in Visual Studio: each pane's content has a rounded frame on the gap colour (the tab strip sits
+        Framed panes: each pane's content has a rounded frame on the gap colour (the tab strip sits
         outside it), and the selected tab is outlined in the same colour, open on the frame's side, so the two join.
         The pane with keyboard focus is framed in blue (Views/PaneFocusTracker sets .paneFocus on its dock).
         Joining: the frame reaches 1px under the tab strip (which Dock draws above it), and the selected tab's
         background covers that line. Dock's own lines (the tab strip's fills, the separator under document tabs)
-        are switched off. Radius 4 with 1px padding keeps the content inside the curve; the corner the tabs start from is square, as in VS.
+        are switched off. Radius 4 with 1px padding keeps the content inside the curve; the corner the tabs start from is square.
         Every tab, selected or not, is on the gap colour: the outline is what marks the selected one.
     -->
 
@@ -302,7 +302,7 @@
     </Style>
 
     <!--
-        A document tab's header: its title, then its pin, as in Visual Studio (with "Show pin button in unpinned tabs"):
+        A document tab's header: its title, then its pin:
         a pin outline that pins the tab while the pointer is over it, and the solid pin, always there, on a pinned tab,
         which unpins it. The space is kept, so tabs don't jump about under the pointer. Page tabs (NuGet, a diff) have
         no IsFileTab, so never show it.

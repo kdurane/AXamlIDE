@@ -36,7 +36,7 @@ public sealed class SnippetTests : IDisposable
     {
         var snippets = SnippetLibrary.Parse("""
             {
-                // comments are allowed, as in VS Code
+                // comments are allowed
                 "Property": { "prefix": ["prop", "p"], "body": ["line 1", "line 2"], "description": "A property", },
                 "Broken": "not an object"
             }

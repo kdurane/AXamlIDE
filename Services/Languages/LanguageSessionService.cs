@@ -39,12 +39,12 @@ public sealed partial class LanguageSessionService
 
     /// <summary>
     /// A pause in typing C#: Roslyn reruns the source generators (see <see cref="LspClient.RefreshSourceGenerators"/>),
-    /// so a new [RelayCommand] method's SaveCommand is in the completion list without saving first, as in Rider.
+    /// so a new [RelayCommand] method's SaveCommand is in the completion list without saving first.
     /// </summary>
     private readonly DispatcherTimer _generatorRefresh = new() { Interval = TimeSpan.FromMilliseconds(600) };
     private LspClient? _generatorClient;
     // An edit can change other files' errors (a property's type changed in a model), but Roslyn only tells us about
-    // the file edited: once typing pauses, the other open files are asked again, as VS Code does.
+    // the file edited: once typing pauses, the other open files are asked again.
     private readonly DispatcherTimer _othersRefresh = new() { Interval = TimeSpan.FromSeconds(1) };
     private OpenDocument? _othersEdited;
 
@@ -263,7 +263,7 @@ public sealed partial class LanguageSessionService
     private void ApplyDiagnostics(OpenDocument document, IReadOnlyList<LspDiagnostic> diagnostics, int? version)
     {
         // Late (the user has typed since the server analysed): move each one through the edits made since, as
-        // Visual Studio's tracking spans do, so squiggles keep up while typing; ones an edit touched are dropped
+        // tracking spans do, so squiggles keep up while typing; ones an edit touched are dropped
         // until the server's next answer. Without a version (or one too old) the text it was about is unknown:
         // wait for the server to publish again after it has seen the newer text.
         if (ConnectionFor(document)?.Sync is { } sync && (sync.HasPendingChanges || version is { } sent && sent != sync.Version))
@@ -398,7 +398,7 @@ public sealed partial class LanguageSessionService
 
     /// <summary>
     /// <paramref name="character"/> was just typed, leaving the caret at <paramref name="caret"/>: let the language
-    /// server format what it completed ('}' its block, ';' its statement), as Visual Studio does, in one undo step
+    /// server format what it completed ('}' its block, ';' its statement), in one undo step
     /// of its own (so Ctrl+Z takes the formatting back and leaves the character). Quiet: nothing happens when the
     /// server doesn't do it for that character, has nothing to change, or the text changed while it was asked.
     /// </summary>
@@ -430,7 +430,7 @@ public sealed partial class LanguageSessionService
 
     /// <summary>
     /// "///" typed above a C# member: Roslyn's doc comment skeleton (summary, a param per parameter, returns) goes in
-    /// as one undo step, as in Visual Studio. Returns where the caret goes (inside the summary), or null when the
+    /// as one undo step. Returns where the caret goes (inside the summary), or null when the
     /// server had nothing to add or the text changed while it was asked.
     /// </summary>
     public async Task<int?> DocCommentAsync(OpenDocument document, int caret)

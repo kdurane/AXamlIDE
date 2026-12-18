@@ -11,7 +11,7 @@ namespace AXamlIDE.Services.Documents;
 
 /// <summary>
 /// Hands a table to the spreadsheet app: writes it as .xlsx (ClosedXML) or .csv to a file under the temp folder and
-/// opens that with the system's default app (Excel, LibreOffice Calc...), like VS's "Export to Excel". Each export gets
+/// opens that with the system's default app (Excel, LibreOffice Calc...). Each export gets
 /// its own file, since an open workbook is locked. Used by the debugger's visualizer (ViewModels/VisualizerDockable).
 /// </summary>
 public sealed class ExcelService

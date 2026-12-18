@@ -124,8 +124,8 @@ public static class CommandCatalog
         new("Git.AcceptBothChanges", "Git: Accept Both Changes", "In the merge conflict at the caret, keep both sides, current first.", Editor),
 
         // ---- Navigate
-        new("Navigate.SearchEverywhere", "Search Everywhere", "Find types, files, symbols, actions and options by name, as Rider's (also double Shift)."),
-        new("Navigate.FindAction", "Find Action", "Find an IDE command or option by name and run it (VS Code's Command Palette)."),
+        new("Navigate.SearchEverywhere", "Search Everywhere", "Find types, files, symbols, actions and options by name (also double Shift)."),
+        new("Navigate.FindAction", "Find Action", "Find an IDE command or option by name and run it."),
         new("Navigate.GoToFile", "Go to File", "Find a file by name and open it."),
         new("Navigate.GoToSymbol", "Go to Symbol", "Find a type or member anywhere in the workspace."),
         new("Navigate.GoToDefinition", "Go to Definition", "Jump to where the symbol at the caret is declared.", Editor),
@@ -171,7 +171,7 @@ public static class CommandCatalog
         new("Test.RunAll", "Run All Tests", "Run every test in the workspace's test projects."),
         new("Test.RunFailed", "Run Failed Tests", "Run the tests that failed last time."),
 
-        // ---- Analyze (Visual Studio's menu)
+        // ---- Analyze menu
         new("Analyze.RunCodeAnalysisOnSolution", "Run Code Analysis on Solution", "Run every analyzer (IDE0005, CA1822...) over every file in the solution, once, and list what they find in Problems."),
 
         // ---- Tools

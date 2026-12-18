@@ -13,7 +13,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-    The Live Visual Tree (DataContext: LiveTreeViewModel): Visual Studio's Live Visual Tree and Live Property Explorer
+    The Live Visual Tree (DataContext: LiveTreeViewModel): the Live Visual Tree and its property explorer
     side by side. A toolbar (Pick in App, Go to XAML, template parts, Refresh), the running app's controls as a tree,
     and the selected control's properties with where each value comes from.
     -->
@@ -40,7 +40,7 @@
                     Content="Show template parts"
                     IsChecked="{Binding ShowTemplateParts}"
                     Margin="8,0,0,0"
-                    ToolTip.Tip="The full visual tree, with the parts of each control's template (VS: Just My XAML off)" />
+                    ToolTip.Tip="The full visual tree, with the parts of each control's template" />
                 <Button
                     AutomationProperties.Name="Refresh"
                     Classes="icon"
@@ -109,7 +109,7 @@
 
             <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
 
-            <!--  VS's Live Property Explorer: the selected control's properties, set ones first  -->
+            <!--  The property explorer: the selected control's properties, set ones first  -->
             <DockPanel Grid.Column="2">
                 <TextBlock
                     DockPanel.Dock="Top"

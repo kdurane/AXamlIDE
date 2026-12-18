@@ -34,7 +34,7 @@ public partial class NewProjectWindow : Window
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
-    /// <summary>On to step 2: ready to type the project's name, all of it selected (as Visual Studio does).</summary>
+    /// <summary>On to step 2: ready to type the project's name, all of it selected.</summary>
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(NewProjectViewModel.IsConfiguring) || ViewModel?.IsConfiguring != true)

@@ -1,5 +1,5 @@
 <!--
-    The start window (DataContext: ViewModels/StartViewModel), laid out like Visual Studio 2022's: "Open recent" on the
+    The start window (DataContext: ViewModels/StartViewModel): "Open recent" on the
     left (a search box, then the pinned entries and the rest by when they were last opened), "Get started" on the right
     (clone, open a solution, open a folder, create a project), and "Continue without code" under them.
 -->
@@ -220,7 +220,7 @@
             </Grid>
         </DockPanel>
 
-        <!--  "Template updates are available" (Rider's balloon), in the bottom-right corner.  -->
+        <!--  "Template updates are available", in the bottom-right corner.  -->
         <views:TemplateUpdateNotice DataContext="{Binding TemplateUpdates}" />
     </Panel>
 </Window>

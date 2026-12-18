@@ -7,7 +7,7 @@ using AvaloniaEdit.Editing;
 namespace AXamlIDE.Editor;
 
 /// <summary>
-/// Double-clicking a run of spaces/tabs selects that run (as in Visual Studio and Rider). AvaloniaEdit on its own
+/// Double-clicking a run of spaces/tabs selects that run. AvaloniaEdit on its own
 /// selects the word to the left of the gap. Double-clicks on anything else are left to AvaloniaEdit.
 /// </summary>
 public sealed class WhitespaceSelectionController

@@ -30,10 +30,10 @@ namespace AXamlIDE.Views;
 /// side's own line numbers, coloured added/removed lines, and scrolling kept together. Each side's text is that
 /// version as it is: the lines one side doesn't have are space on the other (Editor/Diff/DiffSpacing), not blank
 /// lines, so copying gives the real text, and the right side of the unstaged changes is the file itself, editable
-/// (DiffDockable.RightDocument), as in Visual Studio and VS Code.
+/// (DiffDockable.RightDocument).
 /// While its tab is the active one it takes the Edit menu's actions an editor would (Find, Copy, Select All,
 /// next/previous change, and Undo, Cut, Paste... on the editable side), on the side last clicked into: each side
-/// has its own find panel, as in Visual Studio.
+/// has its own find panel.
 /// Made by Views/DockViewCache; <see cref="Shutdown"/> when the tab is closed.
 /// </summary>
 public partial class DiffView : UserControl, IRecipient<EditorActionMessage>

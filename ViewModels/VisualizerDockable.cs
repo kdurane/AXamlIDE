@@ -19,7 +19,7 @@ namespace AXamlIDE.ViewModels;
 public enum TextVisualizerFormat { Text, Json, Xml, Table }
 
 /// <summary>
-/// A debugger visualizer as a document tab (Views/VisualizerView), like Visual Studio's magnifier:
+/// A debugger visualizer as a document tab (Views/VisualizerView):
 ///   - a collection (array, List, Dictionary, a LINQ Results View...) as a sortable table: one row per item, a
 ///     column per member for objects, a grid for a 2D array; filter box; Open in Excel / as CSV. Objects are read one request
 ///     per row (~2 ms each in netcoredbg), so rows stream in while the rest load;
@@ -318,7 +318,7 @@ public sealed partial class VisualizerDockable : PageDockable
         _ => cell.ToString() ?? ""
     };
 
-    /// <summary>The visible rows in a new workbook, opened in the spreadsheet app (VS's Export to Excel).</summary>
+    /// <summary>The visible rows in a new workbook, opened in the spreadsheet app (Export to Excel).</summary>
     [RelayCommand]
     private void OpenInExcel() => Export(() => _excel.OpenAsExcel(Expression, Columns, Rows));
 

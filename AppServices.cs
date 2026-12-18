@@ -131,14 +131,14 @@ public static class AppServices
             trust.StartWith(new RecentWorkspaces().Load().Select(item => item.Path));   // first run: what was already opened
             return trust;
         });
-        services.AddSingleton<TemplateUpdatesViewModel>(); // "template updates available" (Avalonia.Templates...), as Rider
+        services.AddSingleton<TemplateUpdatesViewModel>(); // "template updates available" (Avalonia.Templates...)
         services.AddSingleton<StartViewModel>();          // the start window, File > Recent / New Project / Clone
         services.AddSingleton<LocalsViewModel>();          // the debugger's views (Locals, Watch, Call Stack, visualizers)
         services.AddSingleton<WatchViewModel>();
         services.AddSingleton<CallStackViewModel>();
         services.AddSingleton<BreakpointsViewModel>();     // every breakpoint in the open documents
         services.AddSingleton<DiagnosticsViewModel>();     // the Debug tab's memory and CPU graphs
-        services.AddSingleton<DebugSideBarViewModel>();    // the side bar's Debug tab (VS Code's Run and Debug view)
+        services.AddSingleton<DebugSideBarViewModel>();    // the side bar's Debug tab
         services.AddSingleton<VisualizerManager>();
         services.AddSingleton<BreakModeManager>();         // the Break Mode tab, for stops with no source to show
         services.AddSingleton<DockLayoutViewModel>();

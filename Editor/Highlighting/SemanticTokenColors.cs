@@ -10,7 +10,7 @@ namespace AXamlIDE.Editor.Highlighting;
 /// theme. Themes colour TextMate scopes, so a token type is looked up under the scopes VS Code uses for it (its
 /// standard fallbacks, plus the C# extension's for Roslyn's own types): a class is coloured like
 /// entity.name.type.class, a parameter like variable.parameter. A kind of name the theme has no colour for gets its
-/// plain text colour, as in VS Code.
+/// plain text colour.
 ///
 /// Only names (and directive text, see below) are coloured. Keywords, strings, comments, numbers and punctuation are left to TextMate, which already
 /// gets them right (and the theme's rules for them were written against TextMate's scopes).
@@ -73,7 +73,7 @@ public sealed class SemanticTokenColors
                 _brushes[type] = plainText;
 
         // A #region's name (and other directive text). The C# grammar scopes it as a string, so it came out string
-        // coloured; Visual Studio and Rider show it as plain text.
+        // coloured; it reads better as plain text.
         if (plainText is not null)
             _brushes["preprocessorText"] = plainText;
     }
@@ -99,7 +99,7 @@ public sealed class SemanticTokenColors
         return null;
     }
 
-    // Visual Studio colours only locals and parameters; members are plain text. These themes have one broad
+    // The Visual Studio themes colour only locals and parameters; members are plain text. These themes have one broad
     // "variable" rule that would otherwise colour them all, since theme rules match by scope prefix.
     private static readonly HashSet<string> PlainMembers = ["property", "field", "event", "enumMember", "constant"];
     private static readonly HashSet<string> VisualStudioThemes = ["Visual Studio Dark", "Visual Studio Light"];

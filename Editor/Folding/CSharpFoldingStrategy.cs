@@ -68,7 +68,7 @@ internal static class CSharpFoldingStrategy
     /// <summary>
     /// Read the preprocessor directive starting at <paramref name="hash"/> and return the offset of its
     /// last character. The whole line is skipped so a quote or brace in a region's name can't throw
-    /// the scanner off. A <c>#region</c> folds to its matching <c>#endregion</c> and, as in Visual Studio,
+    /// the scanner off. A <c>#region</c> folds to its matching <c>#endregion</c> and
     /// shows the region's name when collapsed.
     /// </summary>
     private static int ReadDirective(TextDocument document, string text, int hash,

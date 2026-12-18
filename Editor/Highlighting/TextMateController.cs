@@ -68,7 +68,7 @@ public sealed class TextMateController
          {
              editor.TextArea.TextView.CurrentLineBackground = brush;
              editor.TextArea.TextView.CurrentLineBorder = new Pen(brush);
-             // VS Code has no current-line border; use the same colour so it doesn't show.
+             // Theme files have no current-line border; use the same colour so it doesn't show.
          }))
         {
             // AvaloniaEdit's defaults, for themes without "editor.lineHighlightBackground".

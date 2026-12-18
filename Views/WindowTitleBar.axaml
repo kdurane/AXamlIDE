@@ -1,6 +1,6 @@
 <!--
-    The top bar of a window that draws its own chrome (Classes="customChrome", Styles/WindowStyles.axaml), as Visual
-    Studio and Rider do: drag the empty part to move the window, double-click it to maximize, and minimize / maximize /
+    The top bar of a window that draws its own chrome (Classes="customChrome", Styles/WindowStyles.axaml):
+    drag the empty part to move the window, double-click it to maximize, and minimize / maximize /
     close on the right. BarContent (the main window's menu and toolbar) fills the left; without it the window's title
     shows. Which buttons show comes from the window and ShowCaptionButtons (WindowTitleBar.axaml.cs sets the classes).
 -->

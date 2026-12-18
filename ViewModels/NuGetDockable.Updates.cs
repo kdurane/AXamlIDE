@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The NuGet manager's Updates tab, as in Visual Studio: a check box per package, "Select all packages" above the
+/// The NuGet manager's Updates tab: a check box per package, "Select all packages" above the
 /// list (click to tick them all, click again to clear), "Update Selected (n)" and "Update All".
 /// Ticks are kept by package id, so they survive the search filter and refreshes.
 /// </summary>

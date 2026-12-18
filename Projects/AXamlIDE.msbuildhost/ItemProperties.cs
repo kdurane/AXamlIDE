@@ -3,7 +3,7 @@ using Microsoft.Build.Construction;
 using Microsoft.Build.Evaluation;
 
 /// <summary>
-/// Reads and changes one file's build action (its item type) and metadata, as Visual Studio's Properties window
+/// Reads and changes one file's build action (its item type) and metadata, as the Properties window
 /// does, keeping the project file's formatting. SDK-style projects include most files through globs, so a file
 /// often has no element of its own; then:
 ///

@@ -9,8 +9,8 @@ using AvaloniaEdit.Search;
 namespace AXamlIDE.Editor.Highlighting;
 
 /// <summary>
-/// Where the find panel's matches are while it's open (Ctrl+F), for the overview ruler (VS Code marks them there
-/// too). AvaloniaEdit keeps its own results private, so they're found again here with its public search, using
+/// Where the find panel's matches are while it's open (Ctrl+F), for the overview ruler.
+/// AvaloniaEdit keeps its own results private, so they're found again here with its public search, using
 /// the panel's text and options (case, whole word, regex): the same matches it highlights. Found again when those
 /// change, when the panel opens, and a moment after the text changes; cleared when the panel closes.
 /// </summary>

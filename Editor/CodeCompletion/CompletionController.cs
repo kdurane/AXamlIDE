@@ -59,7 +59,7 @@ public sealed class CompletionController
             return;
 
         // Nothing typed into the list (it opened on a trigger, or what was typed was deleted again): a character
-        // that isn't part of a name is just typed, as in VS Code. Otherwise "p", Backspace, "{" would put in the
+        // that isn't part of a name is just typed. Otherwise "p", Backspace, "{" would put in the
         // first "p" item, and "</" straight after the "<" list would put in its first element.
         if (_ctx.Editor.CaretOffset <= window.StartOffset)
         {
@@ -67,7 +67,7 @@ public sealed class CompletionController
             return;
         }
 
-        // A snippet only goes in with Tab or Enter, as in Visual Studio: typing anything else just carries on typing.
+        // A snippet only goes in with Tab or Enter: typing anything else just carries on typing.
         if (window.CompletionList.SelectedItem is SnippetCompletionData)
             window.Close();
         // Not one of the item's commit characters (or a suggestion-mode list, where none are): just type it.
@@ -154,7 +154,7 @@ public sealed class CompletionController
         var items = list.Items;
         if (items.Count == 0)
             return;
-        // Roslyn opens a list for "(", "," and so on in an argument list. As in Visual Studio, it only shows when there is
+        // Roslyn opens a list for "(", "," and so on in an argument list. It only shows when there is
         // something that fits the parameter (an enum's members...); otherwise parameter info is enough, not every type A-Z.
         var preselected = items.FirstOrDefault(i => i.Preselect);
         if (preselected is null && IsArgumentListTrigger(doc.Document, caret, triggerChar))
@@ -276,7 +276,7 @@ public sealed class CompletionController
             if (ReferenceEquals(_incompleteWindow, window)) _incompleteWindow = null;
         };
 
-        // VS's kind filters under the list, and the typed letters highlighted in each row (CompletionItemLabel).
+        // The kind filters under the list, and the typed letters highlighted in each row (CompletionItemLabel).
         var list = window.CompletionList;
         var filters = new CompletionKindFilters(list, doc.LanguageId);
         list.DataContext = filters;
@@ -293,7 +293,7 @@ public sealed class CompletionController
         _ctx.Editor.TextArea.Caret.PositionChanged += OnCaretMoved;
         window.Closed += (_, _) => _ctx.Editor.TextArea.Caret.PositionChanged -= OnCaretMoved;
 
-        // Alt+letter toggles a kind filter, as in VS (before the window's own menus see Alt+letter).
+        // Alt+letter toggles a kind filter (before the window's own menus see Alt+letter).
         void OnKeyDown(object? sender, KeyEventArgs e)
         {
             if (e.KeyModifiers == KeyModifiers.Alt && e.Key is >= Key.A and <= Key.Z && filters.Toggle((char)('A' + (e.Key - Key.A))))

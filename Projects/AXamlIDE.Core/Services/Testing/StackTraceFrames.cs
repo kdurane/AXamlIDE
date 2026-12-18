@@ -8,7 +8,7 @@ public sealed record StackFrameLine(string Text, string? Path, int Line);
 
 /// <summary>
 /// Splits a .NET stack trace into lines and finds the source location in each, from the
-/// "at Ns.Class.Method() in /src/File.cs:line 42" form, so the Test Explorer can link them as Visual Studio does.
+/// "at Ns.Class.Method() in /src/File.cs:line 42" form, so the Test Explorer can link them.
 /// </summary>
 public static class StackTraceFrames
 {

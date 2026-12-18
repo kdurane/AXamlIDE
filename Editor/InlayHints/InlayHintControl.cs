@@ -13,7 +13,7 @@ using AXamlIDE.Views;
 namespace AXamlIDE.Editor.InlayHints;
 
 /// <summary>
-/// One inlay hint ("count:", "List&lt;int&gt;") drawn in the line, as VS Code draws them: a little smaller than the code,
+/// One inlay hint ("count:", "List&lt;int&gt;") drawn in the line: a little smaller than the code,
 /// dimmed, on a faint rounded background, with a gap on the side the server asks for. It can't be clicked: a click on it
 /// goes to the text, so the caret lands there as if the hint weren't there.
 /// </summary>

@@ -52,7 +52,7 @@
             Grid.Row="3"
             HorizontalScrollBarVisibility="Disabled"
             VerticalScrollBarVisibility="Auto">
-            <!--  VS Code's layout: a header per file (name, folder, count), its matching lines under it.  -->
+            <!--  A header per file (name, folder, count), its matching lines under it.  -->
             <ItemsControl ItemsSource="{Binding SearchResults}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SearchResultGroup">

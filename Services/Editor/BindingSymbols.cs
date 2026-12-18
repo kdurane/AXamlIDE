@@ -18,7 +18,7 @@ public static partial class BindingSymbols
 {
     /// <summary>
     /// Where the property is written in the workspace: its declaration; for an [ObservableProperty] field (the
-    /// property only exists in generated code) the field, as Rider does; else the generated declaration. Null when
+    /// property only exists in generated code) the field; else the generated declaration. Null when
     /// there's no C# server or no match. Comes with the client that found them.
     /// </summary>
     public static async Task<(LspClient Client, IReadOnlyList<LspLocation> Declarations)?> FindAsync(

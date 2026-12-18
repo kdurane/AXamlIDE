@@ -5,7 +5,7 @@ using Avalonia.Interactivity;
 namespace AXamlIDE.Editor.GhostText;
 
 /// <summary>
-/// An inline suggestion, as Rider and Visual Studio show them: faded text at the caret that isn't in the document.
+/// An inline suggestion: faded text at the caret that isn't in the document.
 /// Tab takes it; anything else (typing, Enter, moving the caret, Escape) just carries on and it goes away.
 /// One at a time; <see cref="TypingController"/> offers them (<c>{ get; set; }</c> after a property's name).
 /// </summary>

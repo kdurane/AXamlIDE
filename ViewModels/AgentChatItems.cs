@@ -105,7 +105,7 @@ public sealed partial class AgentTextItem(bool isThought, string? messageId) : A
     [ObservableProperty]
     public partial string Text { get; set; } = "";
 
-    /// <summary>Thinking is shown folded, like VS Code's chat.</summary>
+    /// <summary>Thinking is shown folded.</summary>
     [ObservableProperty]
     public partial bool IsExpanded { get; set; }
 }
@@ -188,7 +188,7 @@ public sealed partial class ToolCallItem : AgentChatItem
     private bool IsCommand => Kind == "execute";
 
     /// <summary>
-    /// The command, shown only when the row is expanded, as VS Code does: a script can be many lines of shorthand.
+    /// The command, shown only when the row is expanded: a script can be many lines of shorthand.
     /// The agent puts the command in the title too, so that's used when the input didn't come with it.
     /// </summary>
     public string? ShownCommand => IsCommand ? Command is { Length: > 0 } command ? command : Title : null;
@@ -431,7 +431,7 @@ public sealed partial class AgentSettingItem : ObservableObject
 
     /// <summary>
     /// Shown before the drop-down ("Effort:"), so "Default" says what it's the default of.
-    /// Mode and Model need none: their choices say what they are, as in VS Code's chat.
+    /// Mode and Model need none: their choices say what they are.
     /// </summary>
     public string Label => Id is "mode" or "model" ? "" : Name + ":";
 

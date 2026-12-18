@@ -12,13 +12,13 @@ using CommunityToolkit.Mvvm.Input;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The Terminal panel (VS Code's integrated terminal; View > Terminal, Ctrl+`): the user's shell
+/// The Terminal panel (View > Terminal, Ctrl+`): the user's shell
 /// (<see cref="ShellLocator"/>) in a real pseudo-terminal, so vim, less, htop, ssh and password prompts work.
 ///
 /// The view's TerminalControl owns the running shell. This class decides what to start and where, and asks the view
 /// through <see cref="LaunchRequested"/>: when the panel is first shown, after Restart, after Open in Terminal, and
 /// when a key is pressed after the shell has exited. Until something has been typed, opening a workspace moves the
-/// shell to its folder (as a new VS Code window would start there).
+/// shell to its folder.
 /// </summary>
 public sealed partial class TerminalViewModel : ObservableObject, IDisposable
 {
@@ -40,7 +40,7 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
     /// <summary>The shell program, its arguments and the name the panel's header shows ("bash", "pwsh").</summary>
     public ShellProgram Shell { get; }
 
-    /// <summary>The editor's font (VS Code's terminal uses it too), without ligatures: they'd join "->" in output.</summary>
+    /// <summary>The editor's font, without ligatures: they'd join "->" in output.</summary>
     public string FontFamily => EditorSettings.ResolveFontFamily(_settings.EditorFontFamily, ligatures: false);
 
     /// <summary>The view should start <see cref="Shell"/> in this folder, stopping any shell that's running.</summary>
@@ -104,7 +104,7 @@ public sealed partial class TerminalViewModel : ObservableObject, IDisposable
     /// <summary>The shell has exited (the user typed <c>exit</c>, or it was stopped).</summary>
     public void OnShellExited() => _launchedIn = null;
 
-    /// <summary>A key was pressed while no shell is running: start a new one, as VS Code does.</summary>
+    /// <summary>A key was pressed while no shell is running: start a new one.</summary>
     public void OnKeyAfterExit() => Launch(StartFolder());
 
     // ------------------------------------------------------------- the shell

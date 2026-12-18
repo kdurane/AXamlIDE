@@ -9,9 +9,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Chat history (the header's clock button, like VS Code's "Show Chats..."): the past conversations in the workspace
+/// Chat history (the header's clock button): the past conversations in the workspace
 /// folder, from the agent (session/list), and reopening one (session/load), which replays it into the conversation.
-/// Claude Code keeps sessions per folder in ~/.claude, so chats from VS Code or the terminal are listed too.
+/// Claude Code keeps sessions per folder in ~/.claude, so chats from other editors or the terminal are listed too.
 /// </summary>
 public sealed partial class AgentChatViewModel
 {

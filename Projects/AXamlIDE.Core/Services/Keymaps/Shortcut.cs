@@ -20,7 +20,7 @@ public enum ShortcutModifiers
 /// </summary>
 public sealed record KeyStroke(ShortcutModifiers Modifiers, string Key)
 {
-    /// <summary>"Ctrl+Shift+B": modifiers in Visual Studio's order (Ctrl, Shift, Alt), then the key.</summary>
+    /// <summary>"Ctrl+Shift+B": modifiers in the usual order (Ctrl, Shift, Alt), then the key.</summary>
     public override string ToString()
     {
         var parts = new List<string>();
@@ -35,7 +35,7 @@ public sealed record KeyStroke(ShortcutModifiers Modifiers, string Key)
 
 /// <summary>
 /// A keyboard shortcut: one key stroke ("Ctrl+/"), or a chord of two, pressed one after the other
-/// ("Ctrl+K, Ctrl+C", Visual Studio's Comment Selection). Written in keymap files the way VS shows them.
+/// ("Ctrl+K, Ctrl+C", Comment Selection). Written in keymap files the way menus show them.
 /// </summary>
 public sealed class Shortcut : IEquatable<Shortcut>
 {
@@ -105,7 +105,7 @@ public sealed class Shortcut : IEquatable<Shortcut>
     /// <summary>The symbol keys a shortcut can use (the US layout's).</summary>
     public const string Symbols = "/,.`;'[]\\-=+";
 
-    /// <summary>"Ctrl+K, Ctrl+C", the same way Visual Studio writes it.</summary>
+    /// <summary>"Ctrl+K, Ctrl+C", as menus write it.</summary>
     public override string ToString() => string.Join(", ", Strokes);
 
     public bool Equals(Shortcut? other)

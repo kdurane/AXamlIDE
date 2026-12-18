@@ -19,7 +19,7 @@ App-wide button looks, picked with a class (Classes="icon"). Colours come from S
     </Design.PreviewWith>
 
     <!--
-    Every button's text in the middle, as in Visual Studio (Fluent leaves it at the left of a button wider than its
+    Every button's text in the middle (Fluent leaves it at the left of a button wider than its
     text: OK and Cancel with a MinWidth). First, so the class styles below (row, startAction...) still win.
     -->
     <Style Selector="Button">
@@ -157,7 +157,7 @@ App-wide button looks, picked with a class (Classes="icon"). Colours come from S
     </Style>
 
     <!--
-    startAction: one of the start window's "Get started" choices, Visual Studio style: a large tile with an icon, a
+    startAction: one of the start window's "Get started" choices: a large tile with an icon, a
     title and a line about it.
     -->
     <Style Selector="Button.startAction">
@@ -188,7 +188,7 @@ App-wide button looks, picked with a class (Classes="icon"). Colours come from S
     </Style>
 
     <!--  clear: the small x that empties a box (TextBox.SearchBox shows it once there's text).  -->
-    <!--  searchLauncher: looks like a search box but opens a window (the top bar's Search Everywhere, as VS's and Rider's).  -->
+    <!--  searchLauncher: looks like a search box but opens a window (the top bar's Search Everywhere).  -->
     <Style Selector="Button.searchLauncher">
         <Setter Property="Background" Value="{DynamicResource AppWindowBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource ComboBoxBorderBrush}" />
@@ -243,7 +243,7 @@ App-wide button looks, picked with a class (Classes="icon"). Colours come from S
     </Style>
 
     <!--
-    startButton: the toolbar's Visual Studio start button (MainWindow): play + startup project name, and an arrow that
+    startButton: the toolbar's start button (MainWindow): play + startup project name, and an arrow that
     lists the startup projects. Coloured like the configuration box beside it (SplitButton* in ThemeResources).
     -->
     <Style Selector="SplitButton.startButton">

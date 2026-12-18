@@ -59,7 +59,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// An exception nobody caught on the UI thread (an event handler, an async void method): as Visual Studio does,
+    /// An exception nobody caught on the UI thread (an event handler, an async void method):
     /// log it and carry on, telling the user in the status bar where the details are. The app only dies for
     /// exceptions off the UI thread (Program.cs logs those too).
     /// </summary>
@@ -77,8 +77,8 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// What shows first (Settings > Environment > Startup, as in Visual Studio): the start window, which hands over to
-    /// the main window once something is chosen (closing it with its X quits, as Visual Studio's does); the main window with
+    /// What shows first (Settings > Environment > Startup): the start window, which hands over to
+    /// the main window once something is chosen (closing it with its X quits); the main window with
     /// the last solution or folder reopened; or the main window empty.
     /// </summary>
     private static void Start(IClassicDesktopStyleApplicationLifetime desktop, ServiceProvider services)

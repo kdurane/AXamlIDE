@@ -6,14 +6,14 @@ using AXamlIDE.ViewModels;
 namespace AXamlIDE.Views;
 
 /// <summary>
-/// How a <see cref="TestOutcome"/> looks in the Test Explorer, as in VS Code's Testing view: a green tick, a red
+/// How a <see cref="TestOutcome"/> looks in the Test Explorer: a green tick, a red
 /// cross, a grey dash for skipped, a circle for not run, and a clock while running (outlined when out of date). Colours are the
-/// Test*Brush resources (Styles/ThemeResources.axaml), from VS Code's testing.icon* theme colours.
+/// Test*Brush resources (Styles/ThemeResources.axaml), from the theme's testing.icon* colours.
 /// </summary>
 public static class TestConverters
 {
     /// <summary>A <see cref="TestNode"/>'s icon (a result from an earlier run than the latest gets the outline version,
-    /// as in Visual Studio's Test Explorer), or a bare <see cref="TestOutcome"/>'s.</summary>
+    /// as the Test Explorer shows them), or a bare <see cref="TestOutcome"/>'s.</summary>
     public static readonly IValueConverter Icon = new FuncValueConverter<object?, object?>(value =>
     {
         var (outcome, stale) = value switch

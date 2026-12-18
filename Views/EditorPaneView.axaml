@@ -35,7 +35,7 @@
                         Header="Paste"
                         InputGesture="ctrl+V" />
                     <MenuItem Header="-" />
-                    <!--  Symbol navigation, as VS's menu has it. Definition and references in C# and AXAML; the rest C# only (OnContextMenuOpening)  -->
+                    <!--  Symbol navigation. Definition and references in C# and AXAML; the rest C# only (OnContextMenuOpening)  -->
                     <MenuItem
                         Click="OnGoToDefinitionClick"
                         Header="Go to Definition"
@@ -125,7 +125,7 @@
                         Header="Revert Change"
                         Name="RevertChangeMenuItem"
                         shell:KeyMap.CommandId="Git.RevertChange" />
-                    <!--  In a merge conflict's markers (shown by OnContextMenuOpening), as VS Code's inline actions  -->
+                    <!--  In a merge conflict's markers (shown by OnContextMenuOpening)  -->
                     <MenuItem Header="Merge Conflict" Name="ConflictMenuItem">
                         <MenuItem
                             Click="OnAcceptCurrentClick"
@@ -203,7 +203,7 @@
 
         <!--
         A git change bar clicked (Editor/GitChanges/GitChangePeek fills and places it): what the lines were in git,
-        as VS Code's quick diff peek and Rider's change popup, with Previous / Next change and Revert (Ctrl+Z undoes it).
+        with Previous / Next change and Revert (Ctrl+Z undoes it).
         -->
         <Popup
             IsLightDismissEnabled="True"
@@ -286,7 +286,7 @@
                         FontWeight="SemiBold"
                         Margin="8,4,8,6"
                         Name="ReferencesTitle" />
-                    <!--  By file (Editor/CodeLens/CodeLensController.GroupAsync), as VS Code's peek and Rider's usages list  -->
+                    <!--  By file (Editor/CodeLens/CodeLensController.GroupAsync)  -->
                     <TreeView
                         Classes="compact"
                         MaxHeight="360"

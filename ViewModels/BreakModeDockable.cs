@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Visual Studio's Break Mode tab (Views/BreakModeView): the debugger stopped where there's no code of yours to show,
+/// The Break Mode tab (Views/BreakModeView): the debugger stopped where there's no code of yours to show,
 /// e.g. an exception thrown in framework code from a binding, or Pause while the app sits in its message loop.
 /// Without it the stop would show nowhere but the Console. It carries the Exception Helper and the stack, and goes
 /// when the program runs on. Opened, refreshed and closed by BreakModeManager; there's only ever one.
@@ -28,7 +28,7 @@ public sealed partial class BreakModeDockable : PageDockable
     public ICommand ContinueCommand { get; }
     public ICommand StopCommand { get; }
 
-    /// <summary>Why there's nothing to show, worded as Visual Studio does.</summary>
+    /// <summary>Why there's nothing to show.</summary>
     [ObservableProperty] public partial string Explanation { get; set; } = "";
 
     /// <summary>The exception it stopped on; null for another stop, or once its card is closed.</summary>

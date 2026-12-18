@@ -1,5 +1,5 @@
 <!--
-Windows that draw their own chrome, as Visual Studio and Rider do: Classes="customChrome" on the Window and a
+Windows that draw their own chrome: Classes="customChrome" on the Window and a
 views:WindowTitleBar (Views/WindowTitleBar.axaml) at the top of its content. The client area extends into the title
 bar. On Linux the system keeps only the border (resize grips and shadow drawn by AppWindowDecorations), since Avalonia
 can't put its caption buttons there yet. On Windows and macOS the system frame stays, but the title bar is ours; macOS

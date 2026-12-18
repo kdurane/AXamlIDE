@@ -90,8 +90,7 @@ public sealed partial class GitViewModel : ObservableObject
           + (status.Ahead > 0 ? $"  ↑{status.Ahead}" : "")
           + (status.Behind > 0 ? $"  ↓{status.Behind}" : "");
 
-    /// <summary>How many files differ from the last commit (staged, changed or new): the status bar's pencil count,
-    /// as Visual Studio's.</summary>
+    /// <summary>How many files differ from the last commit (staged, changed or new): the status bar's pencil count.</summary>
     public int ChangedFileCount => _tracker.Current?.Changes.Count ?? 0;
 
     public string StagedHeader => $"Staged Changes ({Staged.Count})";
@@ -101,7 +100,7 @@ public sealed partial class GitViewModel : ObservableObject
 
     /// <summary>
     /// The branch isn't on a remote under its own name yet: it tracks nothing, or another branch (one made from
-    /// origin/main tracks origin/main, and git won't push it there). Push publishes it, as Visual Studio does.
+    /// origin/main tracks origin/main, and git won't push it there). Push publishes it.
     /// </summary>
     private bool NeedsPublish => _tracker.Current is { Branch: { } branch } status && !IsPublished(status.Upstream, branch);
 
@@ -112,21 +111,21 @@ public sealed partial class GitViewModel : ObservableObject
 
     /// <summary>
     /// Nothing left to commit, but the branch has commits to send or fetch, or isn't on a remote yet: the commit
-    /// button becomes Sync Changes / Publish Branch, as VS Code's does.
+    /// button becomes Sync Changes / Publish Branch.
     /// </summary>
     private bool ShowsSync => Staged.Count + Changes.Count == 0
                               && _tracker.Current is { Branch: not null } status
                               && (!IsPublished(status.Upstream, status.Branch) || status.Ahead > 0 || status.Behind > 0);
 
     /// <summary>
-    /// The commit button (Visual Studio's): "Commit Staged" when something is staged, else "Commit All"; once
+    /// The commit button: "Commit Staged" when something is staged, else "Commit All"; once
     /// committed, "Sync Changes ↑1 ↓0" or "Publish Branch".
     /// </summary>
     public string CommitButtonText => ShowsSync
         ? NeedsPublish ? "Publish Branch" : $"Sync Changes  ↑{_tracker.Current?.Ahead} ↓{_tracker.Current?.Behind}"
         : Staged.Count > 0 ? "Commit Staged" : "Commit All";
 
-    /// <summary>The big button shows the sync icon (Sync Changes / Publish Branch), as VS Code's does.</summary>
+    /// <summary>The big button shows the sync icon (Sync Changes / Publish Branch).</summary>
     public bool ShowsSyncIcon => ShowsSync;
 
     /// <summary>A pull, push, fetch or sync is talking to the remote: the button's sync icon turns meanwhile.</summary>
@@ -211,8 +210,8 @@ public sealed partial class GitViewModel : ObservableObject
     }
 
     /// <summary>
-    /// What a row's button or menu acts on: every selected row on its side when it's one of them (as VS Code
-    /// does), else just that row.
+    /// What a row's button or menu acts on: every selected row on its side when it's one of them
+    /// else just that row.
     /// </summary>
     private IReadOnlyList<GitChangeItem> Targets(GitChangeItem item)
     {
@@ -235,11 +234,11 @@ public sealed partial class GitViewModel : ObservableObject
 
     // ------------------------------------------------------------- merge conflicts
 
-    /// <summary>Visual Studio's Take Current: the conflicted files as the current branch has them, marked resolved.</summary>
+    /// <summary>Take Current: the conflicted files as the current branch has them, marked resolved.</summary>
     [RelayCommand]
     private Task TakeCurrent(GitChangeItem? item) => TakeSideAsync(item, current: true);
 
-    /// <summary>Visual Studio's Take Incoming: the conflicted files as the branch being merged has them, marked resolved.</summary>
+    /// <summary>Take Incoming: the conflicted files as the branch being merged has them, marked resolved.</summary>
     [RelayCommand]
     private Task TakeIncoming(GitChangeItem? item) => TakeSideAsync(item, current: false);
 
@@ -338,7 +337,7 @@ public sealed partial class GitViewModel : ObservableObject
     public partial bool IsGeneratingMessage { get; set; }
 
     /// <summary>
-    /// The commit box's sparkle button (VS Code's "Generate Commit Message"): Claude describes what the commit button
+    /// The commit box's sparkle button ("Generate Commit Message"): Claude describes what the commit button
     /// would commit (the staged changes, or everything) and the message box gets its answer, ready to edit.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanGenerateCommitMessage))]

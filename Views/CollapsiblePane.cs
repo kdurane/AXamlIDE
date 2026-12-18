@@ -5,7 +5,7 @@ using Avalonia.Data;
 namespace AXamlIDE.Views;
 
 /// <summary>
-/// One section of a <see cref="PaneStack"/>, like VS Code's side bar sections (Changes, Graph): a header with a
+/// One section of a <see cref="PaneStack"/>, a side bar section (Changes, Graph): a header with a
 /// chevron that opens and closes it, buttons on the right of the header (<see cref="Actions"/>, shown while open),
 /// and the content below. Its look is in Styles/PaneStyles.axaml.
 /// </summary>

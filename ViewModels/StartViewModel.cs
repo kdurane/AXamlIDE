@@ -15,7 +15,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Visual Studio's start window (Views/StartWindow): "Open recent" on the left (pinned, then by when each was last
+/// The start window (Views/StartWindow): "Open recent" on the left (pinned, then by when each was last
 /// opened, with a search box), and "Get started" on the right: clone a repository, open a solution, open a folder,
 /// create a new project, or continue without code. Also behind File > Recent, New Project and Clone Repository.
 ///
@@ -72,7 +72,7 @@ public sealed partial class StartViewModel : ObservableObject
 
     /// <summary>
     /// Where new projects and clones go by default: beside the last thing opened (its parent folder), as most people
-    /// keep their projects together; else ~/source/repos, Visual Studio's default.
+    /// keep their projects together; else ~/source/repos, the usual default.
     /// </summary>
     public string DefaultLocation
     {
@@ -212,7 +212,7 @@ public sealed class RecentItemViewModel(RecentWorkspace item, DateTime now, int 
 
     public string Name => Item.Name;
 
-    /// <summary>The folder it's in, with the home folder as ~ (as VS Code does), dimmed under the name.</summary>
+    /// <summary>The folder it's in, with the home folder as ~, dimmed under the name.</summary>
     public string Location => Tidy(Path.GetDirectoryName(Item.Path.TrimEnd(Path.DirectorySeparatorChar)) ?? Item.Path);
 
     /// <summary>The icon's resource key: a solution, a project or a folder.</summary>

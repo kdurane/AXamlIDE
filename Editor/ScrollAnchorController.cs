@@ -8,7 +8,7 @@ namespace AXamlIDE.Editor;
 /// <summary>
 /// Keeps the text on screen still when an edit lands wholly above it, such as a quick fix adding a using at the
 /// top of the file. AvaloniaEdit keeps the pixel scroll offset, so on its own the view would slide down by the
-/// lines inserted. Visual Studio and VS Code instead keep the top visible line where it was.
+/// lines inserted. The top visible line should stay where it was.
 /// Only for edits made through <see cref="OpenDocument.EditKeepingView"/> (code actions): undo, redo and the
 /// like must still scroll to what they changed, which keeping the view still would fight (and flicker).
 /// </summary>

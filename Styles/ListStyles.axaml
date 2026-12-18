@@ -9,7 +9,7 @@
         </ListBox>
     </Design.PreviewWith>
 
-    <!--  compact: dense rows for tool panels (Problems, Call Stack, Git changes), as in VS's tool windows.  -->
+    <!--  compact: dense rows for tool panels (Problems, Call Stack, Git changes).  -->
     <Style Selector="ListBox.compact">
         <Setter Property="Background" Value="Transparent" />
     </Style>
@@ -22,7 +22,7 @@
         <Setter Property="Padding" Value="0,0,6,0" />
         <Setter Property="MinHeight" Value="22" />
     </Style>
-    <!--  tabs: a row of words to pick from, the picked one underlined (Search Everywhere's All / Types / Files..., as Rider's).  -->
+    <!--  tabs: a row of words to pick from, the picked one underlined (Search Everywhere's All / Types / Files...).  -->
     <Style Selector="ListBox.tabs">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="ItemsPanel">

@@ -169,7 +169,7 @@ public sealed class PublishProfileTests : IDisposable
             @"bin\Release\net10.0\publish\", ("Release", "net10.0", null), ("Release", "net10.0", "linux-x64")));
         Assert.Equal("bin/Debug/net10.0/publish/", PublishProfileStore.FollowDefaultLocation(
             "bin/Release/net10.0/linux-x64/publish/", ("Release", "net10.0", "linux-x64"), ("Debug", "net10.0", null)));
-        // Visual Studio's layout (runtime after publish/) keeps its layout.
+        // The other layout (runtime after publish/) keeps its layout.
         Assert.Equal("bin/Release/net10.0/publish/linux-x64/", PublishProfileStore.FollowDefaultLocation(
             @"bin\Release\net10.0\publish\win-x64\", ("Release", "net10.0", "win-x64"), ("Release", "net10.0", "linux-x64")));
         Assert.Equal("bin/Release/net10.0/publish/", PublishProfileStore.FollowDefaultLocation(

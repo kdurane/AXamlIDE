@@ -12,8 +12,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// The startup project and build configuration (the toolbar's configuration box and the play button's drop-down,
-/// like Visual Studio's).
+/// The startup project and build configuration (the toolbar's configuration box and the play button's drop-down).
 /// Run and Debug start the startup project; when there's more than one candidate and none is chosen, they ask.
 /// The startup project is offered from the projects that build an executable, is remembered per workspace
 /// (WorkspaceSession, in .axamlide/) and shown bold in the explorer (ExplorerView compares paths).
@@ -58,7 +57,7 @@ public partial class RunViewModel
     }
 
     /// <summary>
-    /// The toolbar's play button (Visual Studio's): Start Debugging the startup project, or Stop while it runs.
+    /// The toolbar's play button: Start Debugging the startup project, or Stop while it runs.
     /// </summary>
     [RelayCommand]
     private Task StartOrStop()
@@ -72,7 +71,7 @@ public partial class RunViewModel
         return StartDebuggingCommand.ExecuteAsync(null);
     }
 
-    /// <summary>A project picked from the play button's drop-down (Visual Studio's startup project list).</summary>
+    /// <summary>A project picked from the play button's drop-down (the startup project list).</summary>
     [RelayCommand]
     private void SelectStartupProject(StartupProjectItem? item)
     {
@@ -106,7 +105,7 @@ public partial class RunViewModel
     private void OnWorkspaceClosed()
     {
         ClearBuildProblems();
-        BuildOutput.Clear();     // the closed solution's builds and runs don't carry over to the next one (VS)
+        BuildOutput.Clear();     // the closed solution's builds and runs don't carry over to the next one
         ConsoleOutput.Clear();
         _startupProjectsGeneration++;
         _rememberedStartupProject = null;

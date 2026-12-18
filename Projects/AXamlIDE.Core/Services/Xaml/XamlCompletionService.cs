@@ -80,7 +80,7 @@ public sealed class XamlCompletionService
     /// The properties a project type has in its source right now, from the C# language server. Metadata is read from
     /// the built DLL, so without these a property added since the last build isn't offered in {Binding ...}: an
     /// [ObservableProperty], a [RelayCommand]'s SaveCommand (both made by a source generator), or a plain new one.
-    /// Rider offers them straight away. Ones the DLL already has are left as they are.
+    /// They're offered straight away. Ones the DLL already has are left as they are.
     /// </summary>
     public void SetSourceProperties(string typeFullName, IReadOnlyList<string> propertyNames)
         => _sourceProperties[typeFullName] = propertyNames;

@@ -9,7 +9,7 @@ using Dock.Avalonia.Controls;
 namespace AXamlIDE.Views;
 
 /// <summary>
-/// Visual Studio's focused pane: the document or tool dock holding the keyboard focus gets the .paneFocus class,
+/// The focused pane: the document or tool dock holding the keyboard focus gets the .paneFocus class,
 /// which colours its frame (Styles/DockStyles.axaml). One pane across all windows (the main one and the floating
 /// ones). Focus going somewhere outside the panes (a menu, a popup, the title bar) leaves the last pane marked.
 /// </summary>

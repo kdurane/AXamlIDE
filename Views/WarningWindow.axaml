@@ -1,5 +1,5 @@
 <!--
-A warning before something that can't be undone (DataContext: ViewModels/WarningViewModel), as VS Code asks before
+A warning before something that can't be undone (DataContext: ViewModels/WarningViewModel), asked before
 discarding: a warning sign, the question, the files it touches, a button per choice and Cancel. Cancel is the
 default, so Enter or Escape never throws anything away. Closes with the choice clicked (null for Cancel).
 It's 460 wide, wider when the buttons need it (Reset's three choices). The text and the list take the button row's

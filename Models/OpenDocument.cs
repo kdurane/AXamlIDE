@@ -14,7 +14,7 @@ namespace AXamlIDE.Models;
 /// <summary>Everything the IDE knows about one open file.</summary>
 public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
 {
-    /// <summary>A breakpoint: anchored to its line's start so it moves with edits, plus VS's Conditions and enabled state.</summary>
+    /// <summary>A breakpoint: anchored to its line's start so it moves with edits, plus its Conditions and enabled state.</summary>
     private sealed class BreakpointEntry(ITextAnchor anchor)
     {
         public ITextAnchor Anchor { get; } = anchor;
@@ -25,7 +25,7 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
     }
 
     private readonly List<BreakpointEntry> _breakpoints = [];
-    // Bookmarks (VS's Ctrl+K, Ctrl+K): anchored to their line's start, so they move with edits.
+    // Bookmarks: anchored to their line's start, so they move with edits.
     private readonly List<ITextAnchor> _bookmarks = [];
 
     public string Path { get; }
@@ -67,7 +67,7 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
         => _breakpoints.FirstOrDefault(entry => !entry.Anchor.IsDeleted && LineOf(entry) == lineNumber);
 
     /// <summary>
-    /// The breakpoint's settings (VS's Conditions and Actions): an expression that must be true, a hit count, and a
+    /// The breakpoint's settings (Conditions and Actions): an expression that must be true, a hit count, and a
     /// message to log, which makes it a logpoint that doesn't stop. Empty or null clears that part.
     /// </summary>
     public void SetBreakpointSettings(int lineNumber, string? condition, string? hitCondition, string? logMessage)
@@ -80,7 +80,7 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
         BreakpointsChanged?.Invoke();
     }
 
-    /// <summary>VS's Disable / Enable Breakpoint: a disabled one stays in the margin but doesn't stop.</summary>
+    /// <summary>Disable / Enable Breakpoint: a disabled one stays in the margin but doesn't stop.</summary>
     public void SetBreakpointEnabled(int lineNumber, bool enabled)
     {
         if (EntryAt(lineNumber) is not { } entry || entry.IsEnabled == enabled)
@@ -142,7 +142,7 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
 
     /// <summary>
     /// The lines whose fold is collapsed, kept current by the editor's folding (saved with the workspace session,
-    /// as VS and Rider remember outlining). Null until an editor has shown the file: its default folds apply.
+    /// as outlining is remembered). Null until an editor has shown the file: its default folds apply.
     /// </summary>
     public IReadOnlyList<int>? CollapsedFolds { get; set; }
 
@@ -326,8 +326,8 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
 
         foreach (var d in list)
         {
-            // Hints are left out (Visual Studio's "hidden" severity), except unnecessary code: an unused using or
-            // private member is faded in the editor and listed under Messages, as Visual Studio and Rider do.
+            // Hints are left out ("hidden" severity), except unnecessary code: an unused using or
+            // private member is faded in the editor and listed under Messages.
             var unnecessary = LspHelpers.HasDiagnosticTag(d.Raw, LspDiagnosticTag.Unnecessary);
             if (d.Severity >= LspDiagnosticSeverity.Hint && !unnecessary) continue;
 
@@ -420,7 +420,7 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
     private void Raise([CallerMemberName] string? name = null)
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
-    /// <summary>Its tab is pinned (VS, VS Code, Rider): it stays where it is, and is left open by Close All
+    /// <summary>Its tab is pinned: it stays where it is, and is left open by Close All
     /// But This and Close All But Pinned. Saved with the workspace.</summary>
     public bool IsPinned
     {
@@ -488,7 +488,7 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
 
 /// <summary>
 /// One breakpoint as the margin and menus see it: its line, whether it's on, its Conditions, and the message it logs
-/// (a logpoint, VS's tracepoint: prints and goes on instead of stopping).
+/// (a logpoint, a tracepoint: prints and goes on instead of stopping).
 /// </summary>
 public sealed record BreakpointInfo(int Line, bool IsEnabled, string? Condition, string? HitCondition, string? LogMessage = null)
 {

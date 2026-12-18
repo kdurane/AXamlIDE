@@ -62,8 +62,8 @@ public sealed class ResourceFileGroup(string fileName, string folder, IReadOnlyL
 }
 
 /// <summary>
-/// The Resources panel: every x:Key the active file's project defines in AXAML (Rider's and Blend's resource
-/// views), grouped by file with the active file first, with colour swatches (one per theme) and how often each is
+/// The Resources panel: every x:Key the active file's project defines in AXAML
+/// grouped by file with the active file first, with colour swatches (one per theme) and how often each is
 /// used. Double-click inserts {DynamicResource Key} at the caret; F12 goes to the definition. Follows the active
 /// tab, and reads again on save. Switched off in Settings &gt; Environment (Features.ResourceBrowser).
 /// </summary>

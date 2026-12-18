@@ -9,7 +9,7 @@ public class FileUrisTests
     [Theory]
     [InlineData("file:///c:/src/App/Program.cs", @"C:\src\App\Program.cs")]
     [InlineData("file:///C:/src/App/Program.cs", @"C:\src\App\Program.cs")]
-    [InlineData("file:///c%3A/src/App/Program.cs", @"C:\src\App\Program.cs")]   // VS Code / Roslyn's spelling
+    [InlineData("file:///c%3A/src/App/Program.cs", @"C:\src\App\Program.cs")]   // Roslyn's spelling
     [InlineData("file:///c%3a/Users/Me/My%20App/a.cs", @"C:\Users\Me\My App\a.cs")]
     [InlineData("file://server/share/a.cs", @"\\server\share\a.cs")]
     [InlineData("file:///c:/src/a.cs#L10", @"C:\src\a.cs")]

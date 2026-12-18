@@ -9,7 +9,7 @@ using AXamlIDE.Shell;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// Visual Studio's Set Next Statement (Ctrl+Shift+F10): while paused, the caret's line becomes the next to run, in
+/// Set Next Statement (Ctrl+Shift+F10): while paused, the caret's line becomes the next to run, in
 /// the same method, skipping or repeating code without running anything in between. Only debuggers that can move
 /// the instruction pointer (SharpDbg: DebugCapabilities.GotoTargets); the adapter then reports a stop at the new line,
 /// which refreshes the arrow and the values as any stop does.

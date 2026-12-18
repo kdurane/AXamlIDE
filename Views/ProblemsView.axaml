@@ -1,7 +1,7 @@
 <!--
-    The Problems panel, like Visual Studio's Error List (DataContext: ProblemsViewModel): a toolbar with the scope box, filter
+    The Problems panel (DataContext: ProblemsViewModel): a toolbar with the scope box, filter
     buttons with counts and a search box, then the rows. Double-click or Enter opens the problem in the editor; the
-    right-click menu (and its keys) copy the description or the whole row, or search the web for it, as in Visual Studio.
+    right-click menu (and its keys) copy the description or the whole row, or search the web for it.
 -->
 <UserControl
     x:Class="AXamlIDE.Views.ProblemsView"
@@ -18,7 +18,7 @@
     xmlns:vm="using:AXamlIDE.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
-        <!--  Visual Studio's Error List filters: an outline when on (ToggleButtonBorderBrushChecked), none when off.  -->
+        <!--  The filters: an outline when on (ToggleButtonBorderBrushChecked), none when off.  -->
         <Style Selector="ToggleButton.filter">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="1" />

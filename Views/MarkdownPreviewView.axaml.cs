@@ -11,7 +11,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.Views;
 
 /// <summary>
-/// The preview of a Markdown tab (made by DockViewCache for .md files). Links open as VS Code's preview does: web
+/// The preview of a Markdown tab (made by DockViewCache for .md files). Links: web
 /// links in the browser, "#heading" scrolls to the heading, and other files open in the IDE.
 /// </summary>
 public partial class MarkdownPreviewView : UserControl
