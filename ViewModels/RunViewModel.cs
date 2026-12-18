@@ -48,6 +48,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
     private readonly ClosedFileBreakpoints _closedBreakpoints;
     private readonly RunTerminalViewModel _runTerminal;
     private readonly Services.Preview.LiveTreeService _liveTree;   // the Live Visual Tree's hook, for programs run or debugged
+    private readonly Services.Preview.XamlHotReloadService _hotReload;
     private bool _runStopRequested;
 
     public RunViewModel(
@@ -61,9 +62,11 @@ public partial class RunViewModel : ObservableObject, IDisposable
         RunTerminalViewModel runTerminal,
         IMessenger messenger,
         Services.Editor.DebugSnapshotTracker debugSnapshots,
-        Services.Preview.LiveTreeService liveTree)
+        Services.Preview.LiveTreeService liveTree,
+        Services.Preview.XamlHotReloadService hotReload)
     {
         _liveTree = liveTree;
+        _hotReload = hotReload;
         _runTerminal = runTerminal;
         _settings = settings;
         settings.PropertyChanged += OnSettingsChanged;
@@ -96,7 +99,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
     public DebugConsoleInputViewModel ConsoleInput { get; }
 
     /// <summary>A Run or Debug session is going (the toolbar's play button is a stop button then).</summary>
-    [ObservableProperty] public partial bool IsRunning { get; set; }
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(ApplyXamlChangesCommand))] public partial bool IsRunning { get; set; }
     [ObservableProperty] private partial bool IsBusy { get; set; }
 
     /// <summary>The last build's result this session, or null before the first.</summary>

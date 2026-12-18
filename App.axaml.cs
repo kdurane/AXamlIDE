@@ -47,6 +47,7 @@ public partial class App : Application
             services.GetRequiredService<XamlCacheKeeper>();    // keeps XAML completion's caches current (nothing else needs it)
             services.GetRequiredService<XamlAnalysisService>(); // AXAML files' own diagnostics (nothing else needs it)
             services.GetRequiredService<PreviewCrashExplainer>(); // hears every build, for when a preview crashes
+            services.GetRequiredService<Services.Preview.XamlHotReloadService>(); // saving .axaml updates the running app (nothing else needs it first)
             services.GetRequiredService<IdeMcpServer>().Start();   // render_xaml, get_problems... for Claude (panel and terminal)
             UseDockViews(services);
             Start(desktop, services);

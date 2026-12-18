@@ -444,6 +444,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { LiveVisualTree = value });
     }
 
+    public bool XamlHotReload
+    {
+        get => Features.XamlHotReload;
+        set => SetFeatures(Features with { XamlHotReload = value });
+    }
+
     public bool MultipleCarets
     {
         get => Features.MultipleCarets;

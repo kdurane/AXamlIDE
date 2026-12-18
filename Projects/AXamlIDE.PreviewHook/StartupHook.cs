@@ -26,8 +26,10 @@ internal static class StartupHook
         ForgetSelf();
         if (Environment.GetEnvironmentVariable(LiveTree.ChannelVariable) is not null)
         {
-            // In an app the IDE ran: only the Live Visual Tree (nothing that changes how the app behaves).
+            // In an app the IDE ran: the Live Visual Tree, and XAML hot reload when the IDE asks for it (nothing that
+            // changes how the app behaves until then).
             LiveTree.Register();
+            HotReload.Register();
             PreviewChannel.Start(LiveTree.ChannelVariable, () => LiveTree.Dispatcher, LiveTree.Answer);
             return;
         }

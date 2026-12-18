@@ -64,6 +64,7 @@ internal static class PreviewChannel
             StartupHook.Guard(() => answer = _answer(request));
             done.Set();
         });
-        return done.Wait(TimeSpan.FromSeconds(5)) ? answer : "none";
+        // A hot reload's first compile loads Avalonia's XAML compiler, which takes a few seconds.
+        return done.Wait(TimeSpan.FromSeconds(request[0] == "reload" ? 60 : 5)) ? answer : "none";
     }
 }

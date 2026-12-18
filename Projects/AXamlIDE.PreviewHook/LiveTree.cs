@@ -23,7 +23,8 @@ namespace AXamlIDE.PreviewHook;
 ///   "highlight id|none"    → "ok";
 ///   "pick on|off"          → "ok": while on, the control under the pointer is outlined, and a click picks it
 ///                            (the click goes no further);
-///   "picked"               → the picked control's id, once ("none" until there is one).
+///   "picked"               → the picked control's id, once ("none" until there is one);
+///   "reload path xaml [before]" → XAML hot reload (see <see cref="HotReload"/>).
 /// Controls are known by an id given the first time they're listed; the IDE refers to them by it.
 /// </summary>
 internal static class LiveTree
@@ -72,6 +73,10 @@ internal static class LiveTree
                 if (!_picking)
                     Outline(null);
                 return "ok";
+            case ["reload", var path, var xaml]:
+                return HotReload.Reload(path, xaml, null, LiveTopLevels());
+            case ["reload", var path, var xaml, var before]:
+                return HotReload.Reload(path, xaml, before, LiveTopLevels());
             case ["picked"]:
                 var picked = _picked;
                 _picked = null;
@@ -79,6 +84,13 @@ internal static class LiveTree
             default:
                 return "none";
         }
+    }
+
+    private static IEnumerable<TopLevel> LiveTopLevels()
+    {
+        foreach (var weak in TopLevels)
+            if (weak.TryGetTarget(out var topLevel))
+                yield return topLevel;
     }
 
     // ------------------------------------------------------------------ the tree

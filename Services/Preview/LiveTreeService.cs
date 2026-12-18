@@ -7,14 +7,18 @@ using AXamlIDE.Services.Settings;
 namespace AXamlIDE.Services.Preview;
 
 /// <summary>
-/// The IDE's end of the Live Visual Tree: when an Avalonia program is run or debugged from the IDE, it's started with
+/// The IDE's end of the hook in programs it runs, for the Live Visual Tree and XAML hot reload
+/// (<see cref="XamlHotReloadService"/>): when an Avalonia program is run or debugged from the IDE, it's started with
 /// our hook (Projects/AXamlIDE.PreviewHook, in its live mode: LiveTree) in DOTNET_STARTUP_HOOKS and a channel to talk
-/// to it (<see cref="PreviewHookChannel"/>, port and token in AXAMLIDE_LIVE_CHANNEL). Nothing is added when
-/// Features.LiveVisualTree is off, or the program isn't an Avalonia app (no Avalonia.Base.dll beside it).
+/// to it (<see cref="PreviewHookChannel"/>, port and token in AXAMLIDE_LIVE_CHANNEL). For hot reload it also gets the
+/// path of Avalonia's designer host (AXAMLIDE_XAML_LOADER), whose XAML compiler the hook borrows. Nothing is added when
+/// both Features.LiveVisualTree and Features.XamlHotReload are off, or the program isn't an Avalonia app (no
+/// Avalonia.Base.dll beside it).
 /// </summary>
 public sealed class LiveTreeService(IEditorSettings settings)
 {
     public const string ChannelVariable = "AXAMLIDE_LIVE_CHANNEL";
+    public const string XamlLoaderVariable = "AXAMLIDE_XAML_LOADER";
 
     private PreviewHookChannel? _channel;
 
@@ -36,7 +40,7 @@ public sealed class LiveTreeService(IEditorSettings settings)
         End();
         var hook = Path.Combine(AppContext.BaseDirectory, "previewhook", "AXamlIDE.PreviewHook.dll");
         var folder = Path.GetDirectoryName(programPath);
-        if (!settings.Features.LiveVisualTree || folder is null || !File.Exists(hook)
+        if (!(settings.Features.LiveVisualTree || settings.Features.XamlHotReload) || folder is null || !File.Exists(hook)
             || !File.Exists(Path.Combine(folder, "Avalonia.Base.dll")))
             return new Dictionary<string, string?>();
 
@@ -44,11 +48,15 @@ public sealed class LiveTreeService(IEditorSettings settings)
         ProjectPath = projectPath;
         var existing = Environment.GetEnvironmentVariable("DOTNET_STARTUP_HOOKS");
         SessionChanged?.Invoke();
-        return new Dictionary<string, string?>
+        var environment = new Dictionary<string, string?>
         {
             ["DOTNET_STARTUP_HOOKS"] = string.IsNullOrEmpty(existing) ? hook : existing + Path.PathSeparator + hook,
             [ChannelVariable] = _channel.EnvironmentValue
         };
+        if (settings.Features.XamlHotReload
+            && XamlPreviewTargetResolver.FindDesignerHostFor(projectPath, programPath) is { } loader)
+            environment[XamlLoaderVariable] = loader;
+        return environment;
     }
 
     /// <summary>The program ended.</summary>
@@ -63,6 +71,6 @@ public sealed class LiveTreeService(IEditorSettings settings)
     }
 
     /// <summary>The hook's answer, or null when nothing is running or it doesn't answer (not connected yet).</summary>
-    public Task<string?> RequestAsync(string request)
-        => _channel?.RequestAsync(request) ?? Task.FromResult<string?>(null);
+    public Task<string?> RequestAsync(string request, TimeSpan? timeout = null)
+        => _channel?.RequestAsync(request, timeout) ?? Task.FromResult<string?>(null);
 }

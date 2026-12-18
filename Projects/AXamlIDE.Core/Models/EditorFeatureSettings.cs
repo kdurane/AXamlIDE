@@ -188,6 +188,12 @@ public sealed record EditorFeatureSettings
     /// </summary>
     public bool LiveVisualTree { get; init; } = true;
 
+    /// <summary>
+    /// XAML hot reload (VS's XAML Hot Reload): saving an .axaml file while its app runs from the IDE (Run or Debug)
+    /// updates the controls on screen built from it, through the same hook. Off, saving does nothing to the app.
+    /// </summary>
+    public bool XamlHotReload { get; init; } = true;
+
     // ---- Editing
 
     /// <summary>

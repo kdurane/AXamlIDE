@@ -426,6 +426,8 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
 
     <!--  Run and debug buttons (the toolbar's play/stop, the debug toolbar)  -->
     <SolidColorBrush x:Key="DebugStartBrush" Color="{DynamicResource debugIcon.startForeground}" />
+    <!--  XAML Hot Reload's flame (VS's Hot Reload button is one too)  -->
+    <SolidColorBrush x:Key="HotReloadBrush" Color="{DynamicResource charts.orange}" />
     <!--  The Debug tab's Diagnostics graphs (Visual Studio's Diagnostic Tools: memory in yellow, CPU in blue)  -->
     <SolidColorBrush x:Key="DiagnosticsMemoryBrush" Color="{DynamicResource charts.yellow}" />
     <SolidColorBrush x:Key="DiagnosticsCpuBrush" Color="{DynamicResource charts.blue}" />

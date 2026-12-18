@@ -340,6 +340,10 @@
                                 Header="S_top"
                                 IsEnabled="{Binding Run.IsRunning}" />
                             <MenuItem Command="{Binding Run.RestartDebuggingCommand}" Header="_Restart" />
+                            <MenuItem
+                                Command="{Binding Run.ApplyXamlChangesCommand}"
+                                Header="Apply _XAML Changes"
+                                IsVisible="{Binding Settings.XamlHotReload}" />
                             <Separator />
                             <MenuItem Command="{Binding Run.StepOverCommand}" Header="Step _Over" />
                             <MenuItem Command="{Binding Run.StepIntoCommand}" Header="Step _Into" />
@@ -569,6 +573,21 @@
                                 Height="16"
                                 Data="{StaticResource Icon.PlayOutline}"
                                 Foreground="{DynamicResource DebugStartBrush}" />
+                        </Button>
+                        <!--  Visual Studio's Hot Reload flame: XAML Hot Reload for the active .axaml file (saving does it too).  -->
+                        <Button
+                            Padding="6,0"
+                            VerticalAlignment="Stretch"
+                            shell:KeyMap.ShortcutTip="Apply XAML Changes"
+                            AutomationProperties.Name="Apply XAML Changes"
+                            Background="Transparent"
+                            Command="{Binding Run.ApplyXamlChangesCommand}"
+                            IsVisible="{Binding Settings.XamlHotReload}">
+                            <PathIcon
+                                Width="16"
+                                Height="16"
+                                Data="{StaticResource Icon.Fire}"
+                                Foreground="{DynamicResource HotReloadBrush}" />
                         </Button>
                     </StackPanel>
 

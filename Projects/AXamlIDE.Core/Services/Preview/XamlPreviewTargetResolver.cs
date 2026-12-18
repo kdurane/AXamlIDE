@@ -142,6 +142,23 @@ public sealed class XamlPreviewTargetResolver(MsBuildHostClient host)
                    || major <= requiredRuntimeMajor))
            ?? throw new FileNotFoundException($"Build '{Path.GetFileName(projectPath)}' first to enable the AXAML preview.");
 
+    /// <summary>
+    /// The designer host from the Avalonia package <paramref name="projectPath"/> restored, for a built program of it,
+    /// or null when there's none (not restored, not Avalonia, no runtime config). XAML hot reload borrows its runtime
+    /// XAML compiler, which so always matches the app's Avalonia.
+    /// </summary>
+    public static string? FindDesignerHostFor(string projectPath, string programPath, string? assetsPath = null)
+    {
+        try
+        {
+            return GetRuntimeMajor(programPath) is { } runtimeMajor ? FindDesignerHost(projectPath, assetsPath, runtimeMajor) : null;
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
     private static string FindDesignerHost(string projectPath, string? assetsPath, int runtimeMajor)
     {
         var projectDirectory = Path.GetDirectoryName(Path.GetFullPath(projectPath))!;

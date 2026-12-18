@@ -40,7 +40,7 @@ public sealed class PreviewHookChannel : IDisposable
     public string EnvironmentValue => $"{((IPEndPoint)_listener.LocalEndpoint).Port} {_token}";
 
     /// <summary>The hook's answer, or null when it isn't connected (yet) or doesn't answer in time.</summary>
-    public async Task<string?> RequestAsync(string request)
+    public async Task<string?> RequestAsync(string request, TimeSpan? timeout = null)
     {
         if (_writer is not { } writer)
             return null;
@@ -51,7 +51,7 @@ public sealed class PreviewHookChannel : IDisposable
         {
             lock (writer)
                 writer.WriteLine(id + " " + request);
-            return await answer.Task.WaitAsync(Timeout, _closed.Token);
+            return await answer.Task.WaitAsync(timeout ?? Timeout, _closed.Token);
         }
         catch (Exception ex) when (ex is IOException or ObjectDisposedException or TimeoutException or OperationCanceledException)
         {

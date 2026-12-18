@@ -437,6 +437,7 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
             new("Remember breakpoints between sessions", "Debugging", () => s.RememberBreakpoints, v => s.RememberBreakpoints = v),
             new("Resources panel", "Environment", () => s.ResourceBrowser, v => s.ResourceBrowser = v),
             new("Live Visual Tree", "Environment", () => s.LiveVisualTree, v => s.LiveVisualTree = v),
+            new("XAML Hot Reload", "Environment", () => s.XamlHotReload, v => s.XamlHotReload = v),
             new("Multiple carets", "Typing", () => s.MultipleCarets, v => s.MultipleCarets = v),
             new("Track active item in Solution Explorer", "Environment", () => s.TrackActiveItem, v => s.TrackActiveItem = v),
             new("Show Solution Explorer on the right", "Environment", () => s.SolutionExplorerOnRight, v => s.SolutionExplorerOnRight = v),
