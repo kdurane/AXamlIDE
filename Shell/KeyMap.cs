@@ -218,7 +218,7 @@ public sealed class KeyMap
             ["Debug.RunToCursor"] = (run.RunToCursorCommand, null),
             ["Debug.ForceRunToCursor"] = (run.ForceRunToCursorCommand, null),
             ["Debug.SetNextStatement"] = (run.SetNextStatementCommand, null),
-            ["Debug.ApplyXamlChanges"] = (run.ApplyXamlChangesCommand, null),
+            ["Debug.HotReload"] = (run.HotReloadCommand, null),
             ["Debug.ToggleBreakpoint"] = (editor.ToggleBreakpoint, null),
             ["Debug.DeleteAllBreakpoints"] = (shell.Breakpoints.DeleteAllCommand, null),
             ["Debug.AddWatch"] = (editor.AddWatch, null),

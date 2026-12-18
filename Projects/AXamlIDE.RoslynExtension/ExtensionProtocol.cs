@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
@@ -16,6 +17,9 @@ public static class ExtensionMessages
     public const string ProjectCompilationDiagnostics = "AXamlIDE.RoslynExtension.ProjectCompilationDiagnosticsHandler";
     public const string ProjectTests = "AXamlIDE.RoslynExtension.ProjectTestsHandler";
     public const string UnusedSymbols = "AXamlIDE.RoslynExtension.UnusedSymbolsHandler";
+    public const string HotReloadStart = "AXamlIDE.RoslynExtension.HotReloadStartHandler";
+    public const string HotReloadUpdate = "AXamlIDE.RoslynExtension.HotReloadUpdateHandler";
+    public const string HotReloadEnd = "AXamlIDE.RoslynExtension.HotReloadEndHandler";
 }
 
 /// <summary>
@@ -143,3 +147,54 @@ public sealed record UnusedSymbol(
     [property: JsonPropertyName("accessibility")] string Accessibility,
     [property: JsonPropertyName("containingType")] string? ContainingType,
     [property: JsonPropertyName("range")] ExtensionRange Range);
+
+/// <summary>
+/// C# hot reload: start a session for a program just started from its build (the solution now is what it was built
+/// from). <see cref="Capabilities"/> are the edits its runtime can take (MetadataUpdater's: "Baseline
+/// AddMethodToExistingType ..."). A session already going is ended first.
+/// </summary>
+public sealed record HotReloadStartRequest(
+    [property: JsonPropertyName("capabilities")] IReadOnlyList<string> Capabilities);
+
+public sealed record HotReloadStartResponse(
+    [property: JsonPropertyName("started")] bool Started,
+    [property: JsonPropertyName("error")] string? Error);
+
+/// <summary>Work out the changes since the session started (or the last update) as deltas for the running program.</summary>
+public sealed record HotReloadUpdateRequest(
+    [property: JsonPropertyName("unused")] bool Unused = false);
+
+/// <summary>
+/// <see cref="Status"/>: "ready" (apply <see cref="Updates"/>; they're taken as applied from now on), "none" (nothing
+/// changed that the program runs), "blocked" (an error or an edit a running program can't take, in
+/// <see cref="Problems"/>: needs a restart, or fixing), "nosession", or "failed" (<see cref="Error"/>).
+/// </summary>
+public sealed record HotReloadUpdateResponse(
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("updates")] IReadOnlyList<HotReloadModuleUpdate> Updates,
+    [property: JsonPropertyName("problems")] IReadOnlyList<HotReloadProblem> Problems,
+    [property: JsonPropertyName("error")] string? Error = null);
+
+/// <summary>One assembly's changes (MetadataUpdater.ApplyUpdate's arguments, base64), and the types they touch (tokens).</summary>
+public sealed record HotReloadModuleUpdate(
+    [property: JsonPropertyName("module")] Guid Module,
+    [property: JsonPropertyName("metadata")] string MetadataDelta,
+    [property: JsonPropertyName("il")] string ILDelta,
+    [property: JsonPropertyName("pdb")] string PdbDelta,
+    [property: JsonPropertyName("types")] IReadOnlyList<int> UpdatedTypes);
+
+/// <summary>Why an update can't be applied (or a warning about it); lines and columns from 1, 0 when it has no place.</summary>
+public sealed record HotReloadProblem(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("message")] string Message,
+    [property: JsonPropertyName("path")] string? Path,
+    [property: JsonPropertyName("line")] int Line,
+    [property: JsonPropertyName("column")] int Column,
+    [property: JsonPropertyName("isError")] bool IsError);
+
+/// <summary>The program ended: end its session.</summary>
+public sealed record HotReloadEndRequest(
+    [property: JsonPropertyName("unused")] bool Unused = false);
+
+public sealed record HotReloadEndResponse(
+    [property: JsonPropertyName("ended")] bool Ended);

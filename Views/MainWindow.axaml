@@ -341,9 +341,8 @@
                                 IsEnabled="{Binding Run.IsRunning}" />
                             <MenuItem Command="{Binding Run.RestartDebuggingCommand}" Header="_Restart" />
                             <MenuItem
-                                Command="{Binding Run.ApplyXamlChangesCommand}"
-                                Header="Apply _XAML Changes"
-                                IsVisible="{Binding Settings.XamlHotReload}" />
+                                Command="{Binding Run.HotReloadCommand}"
+                                Header="_Hot Reload" />
                             <Separator />
                             <MenuItem Command="{Binding Run.StepOverCommand}" Header="Step _Over" />
                             <MenuItem Command="{Binding Run.StepIntoCommand}" Header="Step _Into" />
@@ -574,15 +573,14 @@
                                 Data="{StaticResource Icon.PlayOutline}"
                                 Foreground="{DynamicResource DebugStartBrush}" />
                         </Button>
-                        <!--  Visual Studio's Hot Reload flame: XAML Hot Reload for the active .axaml file (saving does it too).  -->
+                        <!--  Visual Studio's Hot Reload flame: the active .axaml or .cs file's changes to the running app (saving does it too).  -->
                         <Button
                             Padding="6,0"
                             VerticalAlignment="Stretch"
-                            shell:KeyMap.ShortcutTip="Apply XAML Changes"
-                            AutomationProperties.Name="Apply XAML Changes"
+                            shell:KeyMap.ShortcutTip="Hot Reload"
+                            AutomationProperties.Name="Hot Reload"
                             Background="Transparent"
-                            Command="{Binding Run.ApplyXamlChangesCommand}"
-                            IsVisible="{Binding Settings.XamlHotReload}">
+                            Command="{Binding Run.HotReloadCommand}">
                             <PathIcon
                                 Width="16"
                                 Height="16"

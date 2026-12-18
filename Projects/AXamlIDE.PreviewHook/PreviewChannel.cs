@@ -65,6 +65,6 @@ internal static class PreviewChannel
             done.Set();
         });
         // A hot reload's first compile loads Avalonia's XAML compiler, which takes a few seconds.
-        return done.Wait(TimeSpan.FromSeconds(request[0] == "reload" ? 60 : 5)) ? answer : "none";
+        return done.Wait(TimeSpan.FromSeconds(request[0] is "reload" or "csharp" ? 60 : 5)) ? answer : "none";
     }
 }

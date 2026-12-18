@@ -194,6 +194,13 @@ public sealed record EditorFeatureSettings
     /// </summary>
     public bool XamlHotReload { get; init; } = true;
 
+    /// <summary>
+    /// C# hot reload (VS's Hot Reload): a program started with Run in Debug takes saved C# changes (method bodies, added
+    /// members) while it runs, through the same hook and Roslyn's Edit and Continue engine. Not under the debugger.
+    /// Off, Run starts programs as before.
+    /// </summary>
+    public bool CSharpHotReload { get; init; } = true;
+
     // ---- Editing
 
     /// <summary>

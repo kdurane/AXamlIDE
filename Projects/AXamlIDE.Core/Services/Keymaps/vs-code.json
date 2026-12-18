@@ -74,7 +74,7 @@
     "Debug.StartWithoutDebugging": "Ctrl+F5",
     "Debug.Stop": "Shift+F5",
     "Debug.Restart": "Ctrl+Shift+F5",
-    "Debug.ApplyXamlChanges": "Alt+F10",
+    "Debug.HotReload": "Alt+F10",
     "Debug.Pause": "F6",
     "Debug.StepOver": "F10",
     "Debug.StepInto": "F11",

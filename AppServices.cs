@@ -118,6 +118,7 @@ public static class AppServices
         services.AddSingleton<TestExplorerViewModel>();   // the Tests panel (Test Explorer)
         services.AddSingleton<Services.Preview.LiveTreeService>();   // the Live Visual Tree's hook in programs the IDE runs
         services.AddSingleton<Services.Preview.XamlHotReloadService>();   // saved .axaml → the running app, through that hook
+        services.AddSingleton<Services.Preview.CSharpHotReloadService>();   // saved .cs → the app started with Run, same hook
         services.AddSingleton<LiveTreeViewModel>();       // the Live Visual Tree panel
         services.AddSingleton<ResourcesViewModel>();      // the Resources panel (the project's x:Keys)
         services.AddSingleton<HierarchyViewModel>();      // the Hierarchy panel (call and type hierarchy)

@@ -29,12 +29,16 @@ public sealed class RoslynExtensionClient
     // Each server's loading of it, shared by everything that uses it (it's loaded into a server once).
     private static readonly ConditionalWeakTable<LspClient, Task<(RoslynExtensionClient? Extension, string? Reason)>> Loaded = new();
 
-    private RoslynExtensionClient(LspClient client, bool supportsTests, bool supportsUnusedSymbols)
+    private RoslynExtensionClient(LspClient client, bool supportsTests, bool supportsUnusedSymbols, bool supportsHotReload)
     {
         _client = client;
         SupportsTests = supportsTests;
         SupportsUnusedSymbols = supportsUnusedSymbols;
+        SupportsHotReload = supportsHotReload;
     }
+
+    /// <summary>It answers the C# hot reload messages (<see cref="HotReloadStartAsync"/>...).</summary>
+    public bool SupportsHotReload { get; }
 
     /// <summary>It answers <see cref="TestsAsync"/> (an extension built before that was added doesn't).</summary>
     public bool SupportsTests { get; }
@@ -70,7 +74,7 @@ public sealed class RoslynExtensionClient
         var missing = needed.Except(handlers).ToList();
         return missing.Count == 0
             ? (new RoslynExtensionClient(client, handlers.Contains(ExtensionMessages.ProjectTests),
-                handlers.Contains(ExtensionMessages.UnusedSymbols)), null)
+                handlers.Contains(ExtensionMessages.UnusedSymbols), handlers.Contains(ExtensionMessages.HotReloadUpdate)), null)
             : (null, $"the server didn't register {string.Join(", ", missing)} (built empty, or its extension API changed)");
     }
 
@@ -105,6 +109,26 @@ public sealed class RoslynExtensionClient
             JsonSerializer.Serialize(new UnusedSymbolsRequest([])), ct);
         return JsonSerializer.Deserialize<UnusedSymbolsResponse>(json) ?? new UnusedSymbolsResponse([], 0, 0);
     }
+
+    /// <summary>C# hot reload: start a session for a program just built from the code as it is now.</summary>
+    public async Task<HotReloadStartResponse> HotReloadStartAsync(IReadOnlyList<string> capabilities, CancellationToken ct)
+    {
+        var json = await _client.DispatchExtensionMessageAsync(ExtensionMessages.HotReloadStart,
+            JsonSerializer.Serialize(new HotReloadStartRequest(capabilities)), ct);
+        return JsonSerializer.Deserialize<HotReloadStartResponse>(json) ?? new HotReloadStartResponse(false, "no answer");
+    }
+
+    /// <summary>C# hot reload: the changes since the session started (or the last update), as deltas for the program.</summary>
+    public async Task<HotReloadUpdateResponse> HotReloadUpdateAsync(CancellationToken ct)
+    {
+        var json = await _client.DispatchExtensionMessageAsync(ExtensionMessages.HotReloadUpdate,
+            JsonSerializer.Serialize(new HotReloadUpdateRequest()), ct);
+        return JsonSerializer.Deserialize<HotReloadUpdateResponse>(json) ?? new HotReloadUpdateResponse("failed", [], [], "no answer");
+    }
+
+    /// <summary>C# hot reload: the program ended.</summary>
+    public Task HotReloadEndAsync(CancellationToken ct)
+        => _client.DispatchExtensionMessageAsync(ExtensionMessages.HotReloadEnd, JsonSerializer.Serialize(new HotReloadEndRequest()), ct);
 
     private async Task<RoslynProjectDiagnostics?> DiagnosticsAsync(string message, string projectId, CancellationToken ct)
         => ParseDiagnostics(await _client.DispatchExtensionMessageAsync(message,

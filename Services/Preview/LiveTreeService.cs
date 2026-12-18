@@ -35,12 +35,13 @@ public sealed class LiveTreeService(IEditorSettings settings)
     /// The environment variables to start <paramref name="programPath"/> with, so the hook loads: empty when it
     /// shouldn't. Starts a new session (ending any earlier one).
     /// </summary>
-    public IReadOnlyDictionary<string, string?> Prepare(string projectPath, string programPath)
+    /// <param name="codeChanges">Start it so its running code can be changed (C# hot reload, Run only).</param>
+    public IReadOnlyDictionary<string, string?> Prepare(string projectPath, string programPath, bool codeChanges = false)
     {
         End();
         var hook = Path.Combine(AppContext.BaseDirectory, "previewhook", "AXamlIDE.PreviewHook.dll");
         var folder = Path.GetDirectoryName(programPath);
-        if (!(settings.Features.LiveVisualTree || settings.Features.XamlHotReload) || folder is null || !File.Exists(hook)
+        if (!(settings.Features.LiveVisualTree || settings.Features.XamlHotReload || codeChanges) || folder is null || !File.Exists(hook)
             || !File.Exists(Path.Combine(folder, "Avalonia.Base.dll")))
             return new Dictionary<string, string?>();
 
@@ -56,6 +57,8 @@ public sealed class LiveTreeService(IEditorSettings settings)
         if (settings.Features.XamlHotReload
             && XamlPreviewTargetResolver.FindDesignerHostFor(projectPath, programPath) is { } loader)
             environment[XamlLoaderVariable] = loader;
+        if (codeChanges)
+            environment[Running.CSharpHotReloadProtocol.ModifiableAssembliesVariable] = "debug";
         return environment;
     }
 

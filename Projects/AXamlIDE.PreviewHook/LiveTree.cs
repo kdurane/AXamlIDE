@@ -24,7 +24,8 @@ namespace AXamlIDE.PreviewHook;
 ///   "pick on|off"          → "ok": while on, the control under the pointer is outlined, and a click picks it
 ///                            (the click goes no further);
 ///   "picked"               → the picked control's id, once ("none" until there is one);
-///   "reload path xaml [before]" → XAML hot reload (see <see cref="HotReload"/>).
+///   "reload path xaml [before]" → XAML hot reload (see <see cref="HotReload"/>);
+///   "csharp updates"       → C# hot reload (see <see cref="CodeReload"/>).
 /// Controls are known by an id given the first time they're listed; the IDE refers to them by it.
 /// </summary>
 internal static class LiveTree
@@ -77,6 +78,8 @@ internal static class LiveTree
                 return HotReload.Reload(path, xaml, null, LiveTopLevels());
             case ["reload", var path, var xaml, var before]:
                 return HotReload.Reload(path, xaml, before, LiveTopLevels());
+            case ["csharp", var updates]:
+                return CodeReload.Apply(updates);
             case ["picked"]:
                 var picked = _picked;
                 _picked = null;

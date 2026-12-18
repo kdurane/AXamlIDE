@@ -363,7 +363,9 @@
                             <CheckBox Content="Live Visual Tree" IsChecked="{Binding LiveVisualTree, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="View &gt; Live Visual Tree: the controls of the Avalonia app you started from the IDE (Run or Debug), with their properties; picking one outlines it in the app, and Go to XAML opens where it's written. Works through a small hook the IDE loads into the app. Off: nothing is added to the programs it runs." />
                             <CheckBox Content="XAML Hot Reload" IsChecked="{Binding XamlHotReload, Mode=TwoWay}" />
-                            <TextBlock Classes="SettingHint" Text="Saving an .axaml file while its app runs from the IDE (Run or Debug) updates the windows and controls on screen built from it, keeping their data. Debug &gt; Apply XAML Changes (Alt+F10) sends the file without saving. Lost on a reload: what the code-behind did after InitializeComponent. App.axaml and style files still need a restart." />
+                            <TextBlock Classes="SettingHint" Text="Saving an .axaml file while its app runs from the IDE (Run or Debug) updates the windows and controls on screen built from it, keeping their data. Debug &gt; Hot Reload (Alt+F10) sends the file without saving. Lost on a reload: what the code-behind did after InitializeComponent. App.axaml and style files still need a restart." />
+                            <CheckBox Content="C# Hot Reload" IsChecked="{Binding CSharpHotReload, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Saving a .cs file while its app runs from Run (Start Without Debugging, Debug configuration) changes the running code: new method bodies and added members take effect, without a restart. Edits a running app can't take (a changed signature, a removed member, constructor changes for objects already made) need a restart; the status bar says so. Not while debugging." />
 
                             <TextBlock Classes="SettingsHeading" Text="Startup" />
                             <StackPanel Spacing="6">

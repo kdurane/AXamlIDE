@@ -49,6 +49,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
     private readonly RunTerminalViewModel _runTerminal;
     private readonly Services.Preview.LiveTreeService _liveTree;   // the Live Visual Tree's hook, for programs run or debugged
     private readonly Services.Preview.XamlHotReloadService _hotReload;
+    private readonly Services.Preview.CSharpHotReloadService _codeReload;
     private bool _runStopRequested;
 
     public RunViewModel(
@@ -63,10 +64,12 @@ public partial class RunViewModel : ObservableObject, IDisposable
         IMessenger messenger,
         Services.Editor.DebugSnapshotTracker debugSnapshots,
         Services.Preview.LiveTreeService liveTree,
-        Services.Preview.XamlHotReloadService hotReload)
+        Services.Preview.XamlHotReloadService hotReload,
+        Services.Preview.CSharpHotReloadService codeReload)
     {
         _liveTree = liveTree;
         _hotReload = hotReload;
+        _codeReload = codeReload;
         _runTerminal = runTerminal;
         _settings = settings;
         settings.PropertyChanged += OnSettingsChanged;
@@ -99,7 +102,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
     public DebugConsoleInputViewModel ConsoleInput { get; }
 
     /// <summary>A Run or Debug session is going (the toolbar's play button is a stop button then).</summary>
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(ApplyXamlChangesCommand))] public partial bool IsRunning { get; set; }
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(HotReloadCommand))] public partial bool IsRunning { get; set; }
     [ObservableProperty] private partial bool IsBusy { get; set; }
 
     /// <summary>The last build's result this session, or null before the first.</summary>
@@ -233,9 +236,13 @@ public partial class RunViewModel : ObservableObject, IDisposable
             var name = Path.GetFileNameWithoutExtension(programPath);
             IsRunning = true;
             ShowStatus($"Running {name} ({configuration}).");
+            var environment = _liveTree.Prepare(projectPath, programPath, codeChanges: _codeReload.WantsFor(configuration));
+            // C# hot reload: its session starts from the code now, which is what was just built.
+            if (environment.ContainsKey(Services.Running.CSharpHotReloadProtocol.ModifiableAssembliesVariable))
+                _codeReload.Start();
             var exitCode = await RunInTerminalAsync(
                 new TerminalLaunch(workingDirectory, [DotNetRuntimes.DotNetPath() ?? "dotnet", programPath],
-                    _liveTree.Prepare(projectPath, programPath), name),
+                    environment, name),
                 $"{name} ({configuration})");
             ShowStatus(_runStopRequested ? $"{name} stopped."
                 : exitCode is null ? $"{name} couldn't be started."
@@ -249,6 +256,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
         finally
         {
             _liveTree.End();
+            _codeReload.End();
             IsRunning = false;
             _runStopRequested = false;
             IsBusy = false;

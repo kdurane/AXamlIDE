@@ -450,6 +450,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { XamlHotReload = value });
     }
 
+    public bool CSharpHotReload
+    {
+        get => Features.CSharpHotReload;
+        set => SetFeatures(Features with { CSharpHotReload = value });
+    }
+
     public bool MultipleCarets
     {
         get => Features.MultipleCarets;
