@@ -271,7 +271,7 @@ public sealed class BreakpointMargin : AbstractMargin
             var radius = Math.Clamp(TextView.DefaultLineHeight * 0.34, 4, 8);
             foreach (var visualLine in TextView.VisualLines)
             {
-                double y = visualLine.VisualTop - TextView.VerticalOffset + visualLine.Height / 2;
+                double y = visualLine.FirstRowMiddle - TextView.VerticalOffset;
                 var centre = new Point(10, y);
 
                 var lineNumber = visualLine.FirstDocumentLine.LineNumber;

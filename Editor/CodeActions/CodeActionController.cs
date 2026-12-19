@@ -41,7 +41,7 @@ public sealed class CodeActionController
 
         // AXAML has no language server: the lightbulb shows where our own checks have something to offer.
         _margin = new CodeActionMargin(
-            (line, anchor) => ShowCodeActionsAsync(line),
+            (line, anchor) => ShowCodeActionsAsync(line, fromLightbulb: true),
             () => IsAxaml(_ctx.Active) || _ctx.Languages.ClientFor(_ctx.Active)?.SupportsCodeActions == true,
             segment => !IsAxaml(_ctx.Active) || XamlQuickFixService.IsLintDiagnostic(segment));
         _ctx.Editor.TextArea.LeftMargins.Insert(1, _margin);
@@ -52,12 +52,13 @@ public sealed class CodeActionController
     /// <summary>Called when the active document's diagnostics change, to redraw the lightbulbs.</summary>
     public void RefreshMargin(OpenDocument document) => _margin.SetDocument(document);
 
-    public async Task<bool> ShowCodeActionsAsync(int? requestedLine = null, string? diagnosticHeader = null)
+    /// <param name="fromLightbulb">The margin's lightbulb was clicked: the menu opens under it.</param>
+    public async Task<bool> ShowCodeActionsAsync(int? requestedLine = null, string? diagnosticHeader = null, bool fromLightbulb = false)
     {
         var editor = _ctx.Editor;
 
         if (IsAxaml(_ctx.Active))
-            return await ShowXamlFixesAsync(_ctx.Active!, requestedLine);
+            return await ShowXamlFixesAsync(_ctx.Active!, requestedLine, fromLightbulb);
 
         if (_ctx.Active is not { } document
             || _ctx.Languages.ConnectionFor(document) is not { Client: var client, Sync: var sync })
@@ -115,7 +116,7 @@ public sealed class CodeActionController
                 diagnostics.Select(diagnostic => diagnostic.Message).Distinct(StringComparer.Ordinal));
             FlyoutOpening?.Invoke();
             ShowCodeActionFlyout(new CodeActionMenu(fixes, refactorings, usingsElsewhere, NoFixHere: hasError && fixes.Count == 0),
-                client, header, startOffset);
+                client, header, startOffset, fromLightbulb);
             return true;
         }
         catch (Exception ex)
@@ -128,7 +129,7 @@ public sealed class CodeActionController
     private static bool IsAxaml(OpenDocument? document) => document?.LanguageId == LanguageIds.Axaml;
 
     /// <summary>The AXAML checks' fixes for the caret's line, the selection, or the lightbulb's line (XamlQuickFixService).</summary>
-    private async Task<bool> ShowXamlFixesAsync(OpenDocument document, int? requestedLine)
+    private async Task<bool> ShowXamlFixesAsync(OpenDocument document, int? requestedLine, bool fromLightbulb)
     {
         var editor = _ctx.Editor;
         var text = document.Document;
@@ -174,7 +175,7 @@ public sealed class CodeActionController
             flyout.Items.Add(item);
         }
         FlyoutOpening?.Invoke();
-        ShowFlyoutAt(flyout, start);
+        ShowFlyoutAt(flyout, start, fromLightbulb);
         return true;
     }
 
@@ -261,7 +262,7 @@ public sealed class CodeActionController
     /// elsewhere in the file (when the problem here has no fix), then the refactorings. A MenuFlyout, so it's light
     /// dismissable and keyboard-driven (it takes focus on purpose: it was asked for).
     /// </summary>
-    private void ShowCodeActionFlyout(CodeActionMenu menu, LspClient client, string? diagnosticHeader, int offset)
+    private void ShowCodeActionFlyout(CodeActionMenu menu, LspClient client, string? diagnosticHeader, int offset, bool fromLightbulb)
     {
         var flyout = new MenuFlyout();
         if (!string.IsNullOrWhiteSpace(diagnosticHeader))
@@ -301,26 +302,50 @@ public sealed class CodeActionController
         foreach (var action in menu.Refactorings)
             flyout.Items.Add(CreateActionItem(action, client));
 
-        ShowFlyoutAt(flyout, offset);
+        ShowFlyoutAt(flyout, offset, fromLightbulb);
     }
 
-    /// <summary>Opens the menu under the start of the offset's line.</summary>
-    private void ShowFlyoutAt(MenuFlyout flyout, int offset)
+    /// <summary>
+    /// Opens the menu under the first row of the offset's line: below the lightbulb when that was clicked, else below
+    /// the line's first character. Anchored to that row, so where there's no room below it opens above the row.
+    /// </summary>
+    private void ShowFlyoutAt(MenuFlyout flyout, int offset, bool fromLightbulb)
     {
         var editor = _ctx.Editor;
         var view = editor.TextArea.TextView;
         var document = editor.Document;
         var line = document.GetLineByOffset(offset);
-        var textStart = line.Offset + TextUtilities.GetLeadingWhitespace(document, line).Length;
-        var position = view.GetVisualPosition(new TextViewPosition(document.GetLocation(textStart)), VisualYPosition.LineBottom)
-                       - view.ScrollOffset;
-        var point = view.TranslatePoint(position, editor) ?? default;
+        var visualLine = view.GetOrConstructVisualLine(line);
+        var firstRow = visualLine.TextLines[0];
+        var top = visualLine.GetTextLineVisualYPosition(firstRow, VisualYPosition.LineTop) - view.VerticalOffset;
+        var bottom = visualLine.GetTextLineVisualYPosition(firstRow, VisualYPosition.LineBottom) - view.VerticalOffset;
 
-        flyout.Placement = PlacementMode.AnchorAndGravity;
-        flyout.PlacementAnchor = PopupAnchor.TopLeft;     // measured from the editor's top-left corner...
-        flyout.PlacementGravity = PopupGravity.BottomRight; // ...the menu opens down and to the right of that point
-        flyout.HorizontalOffset = point.X;
-        flyout.VerticalOffset = point.Y;
+        double left, width;
+        if (fromLightbulb && _margin.TranslatePoint(default, view) is { } marginTopLeft)
+            (left, width) = (marginTopLeft.X, _margin.Bounds.Width);
+        else
+        {
+            var textStart = line.Offset + TextUtilities.GetLeadingWhitespace(document, line).Length;
+            left = view.GetVisualPosition(new TextViewPosition(document.GetLocation(textStart)), VisualYPosition.LineTop).X
+                   - view.HorizontalOffset;
+            width = 1;
+        }
+        var row = view.TranslatePoint(new Point(left, top), editor) is { } rowTopLeft
+            ? new Rect(rowTopLeft, new Size(width, bottom - top))
+            : new Rect(0, 0, width, bottom - top);
+
+        // The positioner is handed the editor's own rectangle: the row is moved to where it sits inside that.
+        flyout.Placement = PlacementMode.Custom;
+        flyout.CustomPopupPlacementCallback = placement =>
+        {
+            placement.AnchorRectangle = new Rect(placement.AnchorRectangle.TopLeft + row.TopLeft, row.Size);
+            placement.Anchor = PopupAnchor.BottomLeft;
+            placement.Gravity = PopupGravity.BottomRight;
+            placement.Offset = default;
+            placement.ConstraintAdjustment |= PopupPositionerConstraintAdjustment.FlipY
+                                              | PopupPositionerConstraintAdjustment.SlideX
+                                              | PopupPositionerConstraintAdjustment.SlideY;
+        };
         flyout.ShowAt(editor);
     }
 
@@ -471,7 +496,7 @@ public sealed class CodeActionController
                     var flyout = new MenuFlyout();
                     AddNestedItems(flyout.Items, selected.Title, RoslynCodeActions.Nested(selected), client);
                     if (flyout.Items.Count > 0)
-                        flyout.ShowAt(_ctx.Editor);
+                        ShowFlyoutAt(flyout, _ctx.Editor.CaretOffset, fromLightbulb: false);
                     return;
                 }
                 if (name == RoslynCodeActions.FixAllCommand)

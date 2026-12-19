@@ -77,7 +77,7 @@ internal sealed class CodeActionMargin : AbstractMargin
             if (!LineHasDiagnostic(line))
                 continue;
 
-            var centerY = visualLine.VisualTop - TextView.VerticalOffset + visualLine.Height / 2;
+            var centerY = visualLine.FirstRowMiddle - TextView.VerticalOffset;
             using (context.PushTransform(Matrix.CreateTranslation(Bounds.Width / 2 - 8, centerY - 8)))
                 context.DrawGeometry(markerBrush, null, MarkerGeometry);
         }

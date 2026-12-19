@@ -149,6 +149,12 @@ namespace AvaloniaEdit.Rendering
         public double TextTop => VisualTop + SpaceAbove;
 
         /// <summary>
+        /// The middle of the first text row, from the top of the document: where a margin marks the line (not the
+        /// middle of <see cref="Height"/>, which takes in the bands and any wrapped rows).
+        /// </summary>
+        public double FirstRowMiddle => GetTextLineVisualYPosition(TextLines[0], VisualYPosition.LineMiddle);
+
+        /// <summary>
         /// Gets the Y position of the line. This is measured in device-independent pixels relative to the start of the document.
         /// </summary>
         public double VisualTop { get; internal set; }

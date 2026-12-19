@@ -127,7 +127,7 @@ internal sealed class FoldingCaretMargin(FoldingManager foldingManager, Action t
                 continue;
 
             var x = Bounds.Width / 2;
-            var y = visualLine.VisualTop - TextView.VerticalOffset + visualLine.Height / 2;
+            var y = visualLine.FirstRowMiddle - TextView.VerticalOffset;
             var brush = lineNumber == _hoveredLine ? hoverBrush : markerBrush;
 
             // Down = 0°, folded = -90° (counter-clockwise, so it points right).
