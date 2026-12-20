@@ -127,6 +127,18 @@ namespace AvaloniaEdit.Indentation.CSharp
 
         private char _lastRealChar; // last non-comment char
 
+        /// <summary>The indentation of the last non-empty line, as it ended up.</summary>
+        private string _lastLineIndent = "";
+
+        /// <summary>The last non-empty line ended with "=>" (a lambda whose body starts on the next line).</summary>
+        private bool _lastLineEndsWithArrow;
+
+        /// <summary>
+        /// The current line opened a '{' inside '(' or '[' after its first character ("Where(x => {"): that block is based
+        /// on the line's own indentation, known only once the line is done.
+        /// </summary>
+        private bool _braceInBracketsOnLine;
+
         public void Reformat(IDocumentAccessor doc, IndentationSettings set)
         {
             Init();
@@ -162,9 +174,23 @@ namespace AvaloniaEdit.Indentation.CSharp
             _blockComment = false;
 
             _lastRealChar = ' '; // last non-comment char
+            _lastLineIndent = "";
+            _lastLineEndsWithArrow = false;
         }
 
         public void Step(IDocumentAccessor doc, IndentationSettings set)
+        {
+            _braceInBracketsOnLine = false;
+            StepLine(doc, set);
+            var text = doc.Text;
+            if (text.Trim().Length > 0)
+            {
+                _lastLineIndent = LeadingWhitespace(text);
+                _lastLineEndsWithArrow = text.TrimEnd().EndsWith("=>", StringComparison.Ordinal);
+            }
+        }
+
+        private void StepLine(IDocumentAccessor doc, IndentationSettings set)
         {
             var line = doc.Text;
             if (set.LeaveEmptyLines && line.Length == 0) return; // leave empty lines empty
@@ -176,7 +202,7 @@ namespace AvaloniaEdit.Indentation.CSharp
                 // Special treatment for empty lines:
                 if (_blockComment || (_inString && _verbatim))
                     return;
-                indent.Append(_block.InnerIndent);
+                indent.Append(InnerIndent(_block, set));
                 indent.Append(Repeat(set.IndentString, _block.OneLineBlock));
 
                 if (doc.Text != indent.ToString())
@@ -297,6 +323,7 @@ namespace AvaloniaEdit.Indentation.CSharp
                 switch (c)
                 {
                     case '{':
+                        var inBrackets = _block.Bracket != '{';
                         _block.ResetOneLineBlock();
                         _blocks.Push(_block);
                         _block.StartLine = doc.LineNumber;
@@ -315,6 +342,14 @@ namespace AvaloniaEdit.Indentation.CSharp
                             if (i == 0) {
                                 oldBlock.InnerIndent += set.IndentString;
                             }*/
+                        }
+                        else if (inBrackets)
+                        {
+                            // A lambda body or initializer inside "(" or "[": one level in from the line it starts on
+                            // (or from the line above when the '{' starts its own line), not from the bracket's column.
+                            _block.InnerIndent = i == 0 && !doc.IsReadOnly ? _lastLineIndent : LeadingWhitespace(doc.Text);
+                            _block.Indent(set);
+                            _braceInBracketsOnLine = i > 0;
                         }
                         else
                         {
@@ -399,9 +434,13 @@ namespace AvaloniaEdit.Indentation.CSharp
                 oldBlock.ResetOneLineBlock();
                 oldBlock.Continuation = false;
             }
+            else if (line[0] == '{' && oldBlock.Bracket != '{')
+            {
+                indent.Append(_lastLineIndent);   // level with the line that opened the lambda / initializer
+            }
             else
             {
-                indent.Append(oldBlock.InnerIndent);
+                indent.Append(InnerIndent(oldBlock, set));
             }
 
             if (indent.Length > 0 && oldBlock.Bracket == '(' && line[0] == ')')
@@ -477,6 +516,12 @@ namespace AvaloniaEdit.Indentation.CSharp
             if (startInComment)
                 indent.Append(' ');
 
+            if (_braceInBracketsOnLine && _block.Bracket == '{' && _block.StartLine == doc.LineNumber)
+            {
+                _block.OuterIndent = indent.ToString();
+                _block.InnerIndent = _block.OuterIndent + set.IndentString;
+            }
+
             if (indent.Length != (doc.Text.Length - line.Length) ||
                 !doc.Text.StartsWith(indent.ToString(), StringComparison.Ordinal) ||
                 char.IsWhiteSpace(doc.Text[indent.Length]))
@@ -484,6 +529,16 @@ namespace AvaloniaEdit.Indentation.CSharp
                 doc.Text = indent + line;
             }
         }
+
+        /// <summary>
+        /// Where a line inside <paramref name="block"/> starts: a lambda body on the line after its "=>" inside "(" or "["
+        /// goes one level in from that line rather than out at the bracket's column.
+        /// </summary>
+        private string InnerIndent(Block block, IndentationSettings set)
+            => block.Bracket != '{' && _lastLineEndsWithArrow ? _lastLineIndent + set.IndentString : block.InnerIndent;
+
+        private static string LeadingWhitespace(string text)
+            => text.Substring(0, text.Length - text.TrimStart().Length);
 
         private static string Repeat(string text, int count)
         {
