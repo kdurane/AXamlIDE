@@ -55,12 +55,6 @@ public static partial class ColorLiterals
     [GeneratedRegex(@"(?<![\w#&])#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3,4})(?!\w)")]
     private static partial Regex HexPattern();
 
-    [GeneratedRegex(@"(?<attr>[\w:.]+)\s*=\s*""\s*(?<name>[A-Za-z]+)\s*""")]
-    private static partial Regex XamlNamedAttributePattern();
-
-    [GeneratedRegex(@">\s*(?<name>[A-Za-z]+)\s*</")]
-    private static partial Regex XamlNamedContentPattern();
-
     [GeneratedRegex(@"(?<="")#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3,4})(?="")")]
     private static partial Regex CSharpHexStringPattern();
 
@@ -78,11 +72,32 @@ public static partial class ColorLiterals
 
     // ------------------------------------------------------------------ finding
 
+    // Property names that take a brush or colour, by how they end: Background, BorderBrush, Fill, GradientStop.Color...
+    private static readonly string[] ColorPropertyEndings = ["Background", "Foreground", "Brush", "Fill", "Stroke", "Color", "Mask"];
+
+    /// <summary>
+    /// Whether a property (Background, Border.BorderBrush, (TextBlock.Foreground)) or an element (Color,
+    /// SolidColorBrush, Border.Background) takes a colour or brush, going by its name.
+    /// </summary>
+    public static bool TakesColor(string name)
+    {
+        var local = name.Trim().Trim('(', ')');
+        local = local[(local.LastIndexOf(':') + 1)..];
+        local = local[(local.LastIndexOf('.') + 1)..];
+        foreach (var ending in ColorPropertyEndings)
+            if (local.EndsWith(ending, StringComparison.Ordinal))
+                return true;
+        return false;
+    }
+
     /// <summary>
     /// Colours in a line of AXAML: hex in attribute values (not text ones like Text="Issue #123") and as an
-    /// element's whole content, names as whole values. Not entities (&amp;#123;).
+    /// element's whole content; names only as the whole value of something that takes a colour (Background="Red",
+    /// a Setter's Value for a brush property, &lt;Color&gt;Red&lt;/Color&gt;), not TriggerValue="Red" or
+    /// &lt;x:String&gt;Red&lt;/x:String&gt;. Not entities (&amp;#123;). <paramref name="tagBefore"/> is the
+    /// start of the tag this line continues, if any, so a Setter's Property on an earlier line still counts.
     /// </summary>
-    public static IReadOnlyList<ColorLiteral> FindInXaml(string line)
+    public static IReadOnlyList<ColorLiteral> FindInXaml(string line, string? tagBefore = null)
     {
         var found = new List<ColorLiteral>();
         var attributes = XamlAttributeValues(line);
@@ -90,14 +105,59 @@ public static partial class ColorLiterals
             if (!IsXamlText(line, attributes, match.Index, match.Length) && TryParseHex(match.Value, out var color))
                 found.Add(new ColorLiteral(match.Index, match.Length, color, ColorLiteralKind.Hex, match.Value));
 
-        foreach (Match match in XamlNamedAttributePattern().Matches(line))
-            if (!TextAttributes.Contains(match.Groups["attr"].Value))
-                AddName(found, match.Groups["name"], ColorLiteralKind.Name);
+        foreach (var (name, start, end) in attributes)
+            if (end < line.Length && AttributeTakesColor(name, line, attributes, tagBefore))
+                AddWholeName(found, line, start, end);
 
-        foreach (Match match in XamlNamedContentPattern().Matches(line))
-            AddName(found, match.Groups["name"], ColorLiteralKind.Name);
-
+        AddContentNames(found, line);
         return Sorted(found);
+    }
+
+    /// <summary>Whether an attribute's value is a colour: a colour property, or a Setter's Value for one.</summary>
+    private static bool AttributeTakesColor(string name, string line, List<(string Name, int Start, int End)> attributes, string? tagBefore)
+    {
+        if (name != "Value")
+            return !TextAttributes.Contains(name) && TakesColor(name);
+
+        foreach (var (otherName, start, end) in attributes)
+            if (otherName == "Property")
+                return TakesColor(line[start..end]);
+        if (tagBefore is null)
+            return false;
+        foreach (var (otherName, start, end) in XamlAttributeValues(tagBefore))
+            if (otherName == "Property")
+                return TakesColor(tagBefore[start..end]);
+        return false;
+    }
+
+    /// <summary>Names that are all of an element's content, when the element takes a colour: &lt;Color&gt;Red&lt;/Color&gt;.</summary>
+    private static void AddContentNames(List<ColorLiteral> found, string line)
+    {
+        for (var open = line.IndexOf('>'); open >= 0; open = line.IndexOf('>', open + 1))
+        {
+            var close = line.IndexOf("</", open + 1, StringComparison.Ordinal);
+            if (close < 0)
+                return;
+            if (line.IndexOf('<', open + 1) != close)
+                continue;   // another tag starts first
+            var nameEnd = close + 2;
+            while (nameEnd < line.Length && line[nameEnd] is not ('>' or ' ' or '\t'))
+                nameEnd++;
+            if (TakesColor(line[(close + 2)..nameEnd]))
+                AddWholeName(found, line, open + 1, close);
+        }
+    }
+
+    /// <summary>The colour name that is all of line[start..end] apart from spaces around it, if it is one.</summary>
+    private static void AddWholeName(List<ColorLiteral> found, string line, int start, int end)
+    {
+        while (start < end && char.IsWhiteSpace(line[start]))
+            start++;
+        while (end > start && char.IsWhiteSpace(line[end - 1]))
+            end--;
+        var name = line[start..end];
+        if (name.Length > 0 && name.All(char.IsAsciiLetter) && NamedColors.TryGet(name, out var color))
+            found.Add(new ColorLiteral(start, name.Length, color, ColorLiteralKind.Name, name));
     }
 
     /// <summary>Colours in a line of C#: "#hex" strings, Color.Parse("Name"), Colors.X / Brushes.X, Color.FromRgb/FromArgb/FromUInt32.</summary>

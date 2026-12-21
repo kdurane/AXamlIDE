@@ -40,6 +40,18 @@ public class ColorLiteralsTests
     }
 
     [Fact]
+    public void Xaml_names_only_where_a_colour_goes()
+    {
+        Assert.Empty(ColorLiterals.FindInXaml("    <x:String>Green</x:String>"));
+        Assert.Empty(ColorLiterals.FindInXaml("    TriggerValue=\"Red\" />"));
+        Assert.Empty(ColorLiterals.FindInXaml("<Setter Property=\"Tag\" Value=\"Red\" />"));
+        Assert.Equal(["Red"], ColorLiterals.FindInXaml("<Setter Property=\"Background\" Value=\"Red\" />").Select(literal => literal.Text));
+        Assert.Equal(["Red"], ColorLiterals.FindInXaml("    Value=\"Red\" />", "<Setter Property=\"Border.BorderBrush\"\n").Select(literal => literal.Text));
+        Assert.Equal(["Red", "Blue"], ColorLiterals.FindInXaml("<SolidColorBrush>Red</SolidColorBrush><Border.Background>Blue</Border.Background>").Select(literal => literal.Text));
+        Assert.Equal(["Gold"], ColorLiterals.FindInXaml("<Rectangle Fill=\"Gold\" Tag=\"Red\" />").Select(literal => literal.Text));
+    }
+
+    [Fact]
     public void Xaml_skips_hex_in_text()
     {
         Assert.Empty(ColorLiterals.FindInXaml("<TextBlock Text=\"Issue #123\" ToolTip.Tip='See #FFF' />"));

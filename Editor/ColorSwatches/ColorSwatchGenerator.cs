@@ -10,7 +10,8 @@ namespace AXamlIDE.Editor.ColorSwatches;
 /// <summary>
 /// Puts a <see cref="ColorSwatch"/> before every colour in the text. The colours
 /// come from <see cref="Find"/> (Core's ColorLiterals, for the document's language); null turns swatches off.
-/// One line is looked at a time, and its colours are kept until its text changes.
+/// One line is looked at a time (Find may look back at the tag it continues), and its colours are kept until its
+/// text changes.
 /// </summary>
 internal sealed class ColorSwatchGenerator(Func<DocumentLine, ColorLiteral, ColorSwatch> createSwatch) : VisualLineElementGenerator
 {
@@ -18,8 +19,8 @@ internal sealed class ColorSwatchGenerator(Func<DocumentLine, ColorLiteral, Colo
     private string? _cachedText;
     private IReadOnlyList<ColorLiteral> _cachedColors = [];
 
-    /// <summary>Finds the colours in a line of text; null when the document's language has none.</summary>
-    public Func<string, IReadOnlyList<ColorLiteral>>? Find
+    /// <summary>Finds the colours in a line of the document; null when the document's language has none.</summary>
+    public Func<TextDocument, DocumentLine, IReadOnlyList<ColorLiteral>>? Find
     {
         get;
         set
@@ -50,16 +51,17 @@ internal sealed class ColorSwatchGenerator(Func<DocumentLine, ColorLiteral, Colo
 
     /// <summary>The colour starting at <paramref name="column"/> of <paramref name="line"/> as the text is now.</summary>
     public ColorLiteral? ColorAt(TextDocument document, DocumentLine line, int column)
-        => Find is null || line.IsDeleted ? null : Find(document.GetText(line)).FirstOrDefault(color => color.Start == column);
+        => Find is null || line.IsDeleted ? null : Find(document, line).FirstOrDefault(color => color.Start == column);
 
     private IReadOnlyList<ColorLiteral> ColorsIn(DocumentLine line)
     {
-        var text = CurrentContext.Document.GetText(line);
+        var document = CurrentContext.Document;
+        var text = document.GetText(line);
         if (!ReferenceEquals(line, _cachedLine) || text != _cachedText)
         {
             _cachedLine = line;
             _cachedText = text;
-            _cachedColors = Find!(text);
+            _cachedColors = Find!(document, line);
         }
         return _cachedColors;
     }

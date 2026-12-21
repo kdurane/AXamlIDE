@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -52,11 +53,23 @@ public sealed class ColorSwatchController
     {
         _generator.Find = !_ctx.Settings.Features.ColorSwatches ? null : _ctx.Active?.LanguageId switch
         {
-            LanguageIds.Axaml => ColorLiterals.FindInXaml,
-            LanguageIds.CSharp => ColorLiterals.FindInCSharp,
+            LanguageIds.Axaml => (document, line) => ColorLiterals.FindInXaml(document.GetText(line), TagBefore(document, line)),
+            LanguageIds.CSharp => (document, line) => ColorLiterals.FindInCSharp(document.GetText(line)),
             _ => null
         };
         _ctx.Editor.TextArea.TextView.Redraw();
+    }
+
+    /// <summary>
+    /// The start of the tag a line continues (&lt;Setter Property="Background" on the line before), from the last
+    /// '&lt;' before it; null when there's none close by. '&lt;' can't appear in attribute values, so it's a tag start.
+    /// </summary>
+    private static string? TagBefore(TextDocument document, DocumentLine line)
+    {
+        const int lookBack = 2000;
+        var from = Math.Max(0, line.Offset - lookBack);
+        var tagStart = document.LastIndexOf('<', from, line.Offset - from);
+        return tagStart < 0 ? null : document.GetText(tagStart, line.Offset - tagStart);
     }
 
     private void OpenPicker(ColorSwatch swatch)

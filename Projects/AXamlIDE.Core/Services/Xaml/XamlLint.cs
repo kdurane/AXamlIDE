@@ -241,9 +241,6 @@ public static class XamlLint
 
     // ------------------------------------------------------------------ AX1002: hard-coded colours
 
-    // Property names that take a brush or colour, by how they end: Background, BorderBrush, Fill, GradientStop.Color...
-    private static readonly string[] ColorPropertyEndings = ["Background", "Foreground", "Brush", "Fill", "Stroke", "Color", "Mask"];
-
     private static void HardcodedColors(XamlElement element, List<XamlLintFinding> found)
     {
         if (InResources(element) || IsDesignOnly(element.Name) || element.Ancestors().Any(a => IsDesignOnly(a.Name)))
@@ -251,7 +248,7 @@ public static class XamlLint
         foreach (var attribute in element.Attributes)
         {
             if (attribute is not { Value: { } value, ValueStart: >= 0 } || IsDesignOnly(attribute.Name)
-                || attribute.Name.StartsWith("xmlns", StringComparison.Ordinal) || !IsColorProperty(attribute.Name))
+                || attribute.Name.StartsWith("xmlns", StringComparison.Ordinal) || !ColorLiterals.TakesColor(attribute.Name))
                 continue;
             var trimmed = value.Trim();
             if (trimmed.Length == 0 || trimmed.Equals("Transparent", StringComparison.OrdinalIgnoreCase))
@@ -268,15 +265,6 @@ public static class XamlLint
                 Color = color
             });
         }
-    }
-
-    private static bool IsColorProperty(string attributeName)
-    {
-        var local = attributeName[(attributeName.LastIndexOf('.') + 1)..];
-        foreach (var ending in ColorPropertyEndings)
-            if (local.EndsWith(ending, StringComparison.Ordinal))
-                return true;
-        return false;
     }
 
     /// <summary>Inside a resource dictionary, a style or a theme (or a style file): where colours are meant to be written.</summary>
