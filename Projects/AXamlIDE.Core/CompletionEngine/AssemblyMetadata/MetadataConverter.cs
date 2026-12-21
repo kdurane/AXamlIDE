@@ -464,8 +464,8 @@ public static class MetadataConverter
 
     /// <summary>
     /// Enum-like classes (TextTrimming, GridLength...) get their own-type static values as hints, e.g.
-    /// TextTrimming.CharacterEllipsis -> "CharacterEllipsis". Only when the type parses from a string,
-    /// so the name is something XAML accepts.
+    /// TextTrimming.CharacterEllipsis -> "CharacterEllipsis", DataGridLength.Auto -> "Auto". Only when the type
+    /// parses from a string (a static Parse or a [TypeConverter]), so the name is something XAML accepts.
     /// </summary>
     private static void AddStaticValueHints(Dictionary<string, MetadataType> types, Dictionary<MetadataType, ITypeInformation> typeDefs)
     {
@@ -473,7 +473,7 @@ public static class MetadataConverter
         {
             if (type.HasHintValues || type.IsEnum || type.IsNullable || !typeDefs.TryGetValue(type, out var typeDef))
                 continue;
-            if (!typeDef.Methods.Any(m => m is { IsPublic: true, IsStatic: true, Name: "Parse" }))
+            if (!typeDef.HasTypeConverter && !typeDef.Methods.Any(m => m is { IsPublic: true, IsStatic: true, Name: "Parse" }))
                 continue;
 
             var values = type.Properties

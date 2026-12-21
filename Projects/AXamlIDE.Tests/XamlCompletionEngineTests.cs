@@ -86,6 +86,16 @@ public class XamlCompletionEngineTests(AvaloniaMetadataFixture fixture) : IClass
         Assert.Contains("None", items);
     }
 
+    // DataGridColumn.Width's shape: a struct XAML reads through a [TypeConverter], with no Parse method
+    [Fact]
+    public void Type_converter_class_values_are_offered()
+    {
+        var items = Complete("<local:TypeConverterTestColumn Width=\"").Items;
+
+        Assert.Contains("Auto", items);
+        Assert.Contains("SizeToCells", items);
+    }
+
     [Fact]
     public void Attribute_after_a_single_quoted_value()
         => Assert.Contains("Width", Complete("<Button Content='Hi' Wi").Items);
@@ -370,6 +380,22 @@ public sealed class ClassesPropertyTestColumn : Avalonia.AvaloniaObject
 {
     public Avalonia.Controls.Classes CellStyleClasses { get; } = new();
 }
+
+/// <summary>Like DataGridColumn: Width is a struct read from a string by a type converter.</summary>
+public sealed class TypeConverterTestColumn : Avalonia.AvaloniaObject
+{
+    public TypeConverterTestLength Width { get; set; }
+}
+
+/// <summary>Like DataGridLength: named static values, a [TypeConverter] and no Parse.</summary>
+[System.ComponentModel.TypeConverter(typeof(TypeConverterTestLengthConverter))]
+public readonly struct TypeConverterTestLength
+{
+    public static TypeConverterTestLength Auto => default;
+    public static TypeConverterTestLength SizeToCells => default;
+}
+
+public sealed class TypeConverterTestLengthConverter : System.ComponentModel.TypeConverter;
 
 public sealed class BindingPathTestRow
 {

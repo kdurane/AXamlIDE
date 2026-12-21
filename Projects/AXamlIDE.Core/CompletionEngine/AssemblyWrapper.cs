@@ -98,6 +98,8 @@ namespace AXamlIDE.CompletionEngine;
         public bool HasDefaultConstructor => _type.FindDefaultConstructor() is { } ctor
             && (ctor.IsPublic || (ctor.IsAssembly && _session.IsTargetAssembly(_type.DefinitionAssembly)));
 
+        public bool HasTypeConverter => _type.CustomAttributes.Find("System.ComponentModel.TypeConverterAttribute") is not null;
+
         public IEnumerable<string> AssignableTypeNames
             => _session.GetHierarchy(_type).Names.Distinct();
 

@@ -53,6 +53,8 @@ public interface ITypeInformation
     bool IsValueType { get; }
     /// <summary>Has a parameterless constructor XAML can call (public, or internal in the project's own assembly).</summary>
     bool HasDefaultConstructor { get; }
+    /// <summary>Has a [TypeConverter] attribute, so XAML can make it from a string (DataGridLength's "Auto").</summary>
+    bool HasTypeConverter { get; }
     IEnumerable<string> EnumValues { get; }
     IEnumerable<ITypeInformation> NestedTypes { get; }
 
