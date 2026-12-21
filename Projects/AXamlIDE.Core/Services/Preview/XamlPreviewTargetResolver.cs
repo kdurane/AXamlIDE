@@ -136,7 +136,8 @@ public sealed class XamlPreviewTargetResolver(MsBuildHostClient host)
         string? evaluatedOutputPath,
         int? requiredRuntimeMajor = null)
         => BuiltAssemblies.FindNewest(projectPath, assemblyName, evaluatedOutputPath, file =>
-               (!requireRuntimeConfig || File.Exists(Path.ChangeExtension(file.FullName, ".runtimeconfig.json")))
+               !BuiltAssemblies.IsForOtherOs(file.FullName)
+               && (!requireRuntimeConfig || File.Exists(Path.ChangeExtension(file.FullName, ".runtimeconfig.json")))
                && (requiredRuntimeMajor is null
                    || GetTargetFrameworkMajor(file.Directory?.Name) is not { } major
                    || major <= requiredRuntimeMajor))
