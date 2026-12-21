@@ -325,7 +325,9 @@ public partial class RunViewModel
 
         if (_runStopRequested)
             await adb.ForceStopAsync(device.Serial, applicationId);
-        ShowStatus(_runStopRequested ? $"{name} stopped." : appClosed ? $"{name} closed on {device.DisplayName}." : $"{name}'s log ended.");
+        var ending = _runStopRequested ? $"{name} stopped." : appClosed ? $"{name} closed on {device.DisplayName}." : $"{name}'s log ended.";
+        ShowStatus(ending);
+        AppendBuildOutput(ending);
         return false;
     }
 

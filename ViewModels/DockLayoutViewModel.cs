@@ -243,6 +243,7 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
         var sideBar = debug.Owner as IDock;
         var wasInFront = ReferenceEquals(sideBar?.ActiveDockable, debug);
         _factory.RemoveTool(debug);
+        _factory.RemoveTool(_factory.Tools[ToolTab.Run]);   // the program it ran there ended with the session
         if (sideBar is { VisibleDockables: { Count: > 0 } tabs } && (wasInFront || !tabs.Contains(sideBar.ActiveDockable!)))
             sideBar.ActiveDockable = _sideBarTabBeforeDebugging is { } before && tabs.Contains(before) ? before : tabs[0];
         _sideBarTabBeforeDebugging = null;
@@ -259,8 +260,9 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
 
     /// <summary>
     /// Run (without debugging) started: remember the bottom panel. It ended: the Run tab goes (only running a program
-    /// brings it) and the panel is put back as it was, hidden again if it was hidden (as after debugging). Not when the program failed, or its
-    /// build did: the output is what the user needs to see then.
+    /// brings it; how it ended is in the Output) and the panel is put back as it was, hidden again if it was hidden (as
+    /// after debugging). When the program failed, or its build did, the Output comes to the front instead: that's
+    /// what the user needs to see then.
     /// </summary>
     public void Receive(RunSessionChangedMessage message)
     {
@@ -273,14 +275,18 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
             return;
         }
 
+        var wasOpen = _factory.IsOpen(run);
+        _factory.RemoveTool(run);
         if (_panelBeforeRun is not { } before || message.KeepOutput)
         {
             _panelBeforeRun = null;
+            if (message.KeepOutput && wasOpen)
+                ShowTool(ToolTab.Output);   // the Run tab was in front: the failure is in the Output now
+            SavePanel();
             return;
         }
         _panelBeforeRun = null;
 
-        _factory.RemoveTool(run);
         if (before.FrontTab is { } front && panel?.VisibleDockables?.Contains(front) == true)
             panel.ActiveDockable = front;
         if (!before.PanelShown && !_debugging)

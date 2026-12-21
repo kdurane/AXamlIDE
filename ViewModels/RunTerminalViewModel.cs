@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using AXamlIDE.Models;
@@ -25,6 +26,12 @@ public sealed class TerminalRun(TerminalLaunch launch)
     /// <summary>Its exit code once it has ended (null: unknown, or it never started).</summary>
     public Task<int?> Exited => _exited.Task;
 
+    /// <summary>
+    /// What the terminal showed when it ended, one string per line (no colours), so it can go to the Output after the
+    /// Run panel closes. Empty until then, or when there was no terminal.
+    /// </summary>
+    public IReadOnlyList<string> Transcript { get; private set; } = [];
+
     public void OnStarted(int? processId)
     {
         _started.TrySetResult(processId);
@@ -32,8 +39,10 @@ public sealed class TerminalRun(TerminalLaunch launch)
             _exited.TrySetResult(null);
     }
 
-    public void OnExited(int? exitCode)
+    public void OnExited(int? exitCode, IReadOnlyList<string>? transcript = null)
     {
+        if (transcript is not null && !_exited.Task.IsCompleted)
+            Transcript = transcript;
         _started.TrySetResult(null);
         _exited.TrySetResult(exitCode);
     }

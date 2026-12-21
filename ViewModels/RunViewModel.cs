@@ -51,6 +51,7 @@ public partial class RunViewModel : ObservableObject, IDisposable
     private readonly Services.Preview.XamlHotReloadService _hotReload;
     private readonly Services.Preview.CSharpHotReloadService _codeReload;
     private bool _runStopRequested;
+    private bool _debugStopRequested;   // Stop pressed while debugging: the program's exit code is ours, not a failure
 
     public RunViewModel(
         WorkspaceModel workspace,
@@ -240,14 +241,17 @@ public partial class RunViewModel : ObservableObject, IDisposable
             // C# hot reload: its session starts from the code now, which is what was just built.
             if (environment.ContainsKey(Services.Running.CSharpHotReloadProtocol.ModifiableAssembliesVariable))
                 _codeReload.Start();
-            var exitCode = await RunInTerminalAsync(
+            var run = await RunInTerminalAsync(
                 new TerminalLaunch(workingDirectory, [DotNetRuntimes.DotNetPath() ?? "dotnet", programPath],
                     environment, name),
                 $"{name} ({configuration})");
-            ShowStatus(_runStopRequested ? $"{name} stopped."
+            var exitCode = run.Started.Result is null ? null : run.Exited.Result;
+            var ending = _runStopRequested ? $"{name} stopped."
                 : exitCode is null ? $"{name} couldn't be started."
-                : exitCode == 0 ? $"{name} exited." : $"{name} exited with code {exitCode}.");
+                : exitCode == 0 ? $"{name} exited." : $"{name} exited with code {exitCode}.";
+            ShowStatus(ending);
             keepOutput = exitCode is null || (exitCode != 0 && !_runStopRequested);
+            AppendRunEnding(run, ending, failed: keepOutput);
         }
         catch (Exception ex)
         {
@@ -353,19 +357,57 @@ public partial class RunViewModel : ObservableObject, IDisposable
         AppendBuildOutput(message);
     }
 
-    /// <summary>Start a program in the Run panel (shown first, so it starts at once); its exit code, null if it never started.</summary>
-    private async Task<int?> RunInTerminalAsync(TerminalLaunch launch, string title)
+    /// <summary>Start a program in the Run panel (shown first, so it starts at once); the run, once it has ended.</summary>
+    private async Task<TerminalRun> RunInTerminalAsync(TerminalLaunch launch, string title)
     {
         _messenger.Send(new ShowToolTabMessage(ToolTab.Run));
         var run = _runTerminal.Start(launch, title);
-        return await run.Started is null ? null : await run.Exited;
+        if (await run.Started is not null)
+            await run.Exited;
+        return run;
     }
 
-    /// <summary>Start a program in the Run panel for the debugger (runInTerminal); its process id once it's running.</summary>
+    // How much of a failed program's terminal is copied to the Output: the end, where the error is.
+    private const int TranscriptLinesKept = 200;
+
+    /// <summary>
+    /// The Run panel closes when the program ends, so the Output says how it ended; when it failed, what the program
+    /// printed (the end of it) comes first, so an unhandled exception's message and stack are still there to read.
+    /// </summary>
+    private void AppendRunEnding(TerminalRun run, string ending, bool failed)
+    {
+        if (failed && run.Transcript.Count > 0)
+        {
+            var lines = run.Transcript;
+            AppendBuildOutput("");
+            AppendBuildOutput(lines.Count > TranscriptLinesKept
+                ? $"The program's output (last {TranscriptLinesKept} of {lines.Count} lines):"
+                : "The program's output:");
+            foreach (var line in lines.Skip(Math.Max(0, lines.Count - TranscriptLinesKept)))
+                AppendBuildOutput(line);
+            AppendBuildOutput("");
+        }
+        AppendBuildOutput(ending);
+    }
+
+    /// <summary>
+    /// Start a program in the Run panel for the debugger (runInTerminal); its process id once it's running. The panel
+    /// closes with the debug session, so if the program fails on its own, what it printed goes to the Debug Console.
+    /// </summary>
     private Task<int?> StartInTerminalAsync(TerminalLaunch launch, string title)
     {
         _messenger.Send(new ShowToolTabMessage(ToolTab.Run));
-        return _runTerminal.Start(launch, title).Started;
+        var run = _runTerminal.Start(launch, title);
+        run.Exited.ContinueWith(exited =>
+        {
+            if (exited.Result is not (null or 0) && !_debugStopRequested && run.Transcript.Count > 0)
+            {
+                AppendConsoleOutput($"The program exited with code {exited.Result}. Its output:");
+                foreach (var line in run.Transcript.Skip(Math.Max(0, run.Transcript.Count - TranscriptLinesKept)))
+                    AppendConsoleOutput(line);
+            }
+        }, TaskScheduler.Default);
+        return run.Started;
     }
 
     private void ShowBuildMessage(string message) => BeginBuildOutput(message);

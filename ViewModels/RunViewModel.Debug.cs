@@ -107,6 +107,7 @@ public partial class RunViewModel
                 ShowStatus(note);
             var programName = Path.GetFileNameWithoutExtension(programPath);
             var session = new DebugSession(adapter) { ProgramEnvironment = _liveTree.Prepare(projectPath, programPath) };
+            _debugStopRequested = false;
             if (adapter.RunsInTerminal)   // the program gets the Run panel's terminal: it can read input
                 session.RunInTerminal = launch => Dispatcher.UIThread.InvokeAsync(
                     () => StartInTerminalAsync(launch, $"{programName} ({configuration}, debugging)"));
@@ -265,6 +266,7 @@ public partial class RunViewModel
     private async Task StopDebugSessionAsync(DebugSession session)
     {
         DebugStatus = "Stopping debug session...";
+        _debugStopRequested = true;
         try
         {
             await session.StopAsync();

@@ -109,7 +109,22 @@ public partial class RunTerminalView : UserControl
     }
 
     private void OnProcessExited(object? sender, ProcessExitedEventArgs e)
-        => _current?.OnExited(e.ExitCodeKnown ? e.ExitCode : null);
+        => _current?.OnExited(e.ExitCodeKnown ? e.ExitCode : null, Transcript());
+
+    /// <summary>The terminal's lines (scrollback too) as plain text, without the blank ones at the end.</summary>
+    private System.Collections.Generic.List<string> Transcript()
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        if (!_templateApplied)
+            return lines;   // the control's Terminal getter throws until then
+        var terminal = Terminal.Terminal;
+        var buffer = terminal.Buffer;
+        for (var row = 0; row < buffer.Length; row++)
+            lines.Add(buffer.GetLine(row)?.TranslateToString(true, 0, terminal.Cols) ?? "");
+        while (lines.Count > 0 && string.IsNullOrWhiteSpace(lines[^1]))
+            lines.RemoveAt(lines.Count - 1);
+        return lines;
+    }
 
     /// <summary>What to say when the program ends.</summary>
     private void OnWritingMessage(object? sender, TerminalMessageEventArgs e)
