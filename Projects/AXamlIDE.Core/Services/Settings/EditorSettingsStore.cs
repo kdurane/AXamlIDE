@@ -101,6 +101,9 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
             ThemeId = themeId,
             FontFamily = fontFamily,
             FontSize = fontSize,
+            UiFontSize = persisted.UiFontSize is { } ui && double.IsFinite(ui) && ui is >= EditorSettings.MinUiFontSize and <= EditorSettings.MaxUiFontSize
+                ? ui
+                : defaults.UiFontSize,
             ShowLineNumbers = persisted.ShowLineNumbers ?? defaults.ShowLineNumbers,
             HighlightCurrentLine = persisted.HighlightCurrentLine ?? defaults.HighlightCurrentLine,
             FontLigatures = persisted.FontLigatures ?? defaults.FontLigatures,
@@ -128,6 +131,8 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
             throw new ArgumentException("Editor font family must contain 1 to 256 non-control characters.", nameof(settings));
         if (!double.IsFinite(settings.FontSize) || settings.FontSize is < 6 or > 72)
             throw new ArgumentOutOfRangeException(nameof(settings), "Editor font size must be between 6 and 72.");
+        if (!double.IsFinite(settings.UiFontSize) || settings.UiFontSize is < EditorSettings.MinUiFontSize or > EditorSettings.MaxUiFontSize)
+            throw new ArgumentOutOfRangeException(nameof(settings), $"Interface text size must be between {EditorSettings.MinUiFontSize} and {EditorSettings.MaxUiFontSize}.");
         if (settings.ScrollPastLastLine is < 0 or > EditorSettings.MaxScrollPastLastLine)
             throw new ArgumentOutOfRangeException(nameof(settings), $"Lines past the last line must be between 0 and {EditorSettings.MaxScrollPastLastLine}.");
         if (!ThemeIds.IsKnown(settings.ThemeId!))
@@ -143,6 +148,7 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
             Theme = settings.ThemeId,
             FontFamily = settings.FontFamily,
             FontSize = settings.FontSize,
+            UiFontSize = settings.UiFontSize,
             ShowLineNumbers = settings.ShowLineNumbers,
             HighlightCurrentLine = settings.HighlightCurrentLine,
             FontLigatures = settings.FontLigatures,
@@ -175,6 +181,7 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
         public string? Theme { get; init; }
         public string? FontFamily { get; init; }
         public double? FontSize { get; init; }
+        public double? UiFontSize { get; init; }
         public bool? ShowLineNumbers { get; init; }
         public bool? HighlightCurrentLine { get; init; }
         public bool? FontLigatures { get; init; }

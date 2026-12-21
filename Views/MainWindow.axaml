@@ -523,7 +523,7 @@
                             VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             AutomationProperties.Name="Configuration"
-                            FontSize="11"
+                            FontSize="{DynamicResource UiFontSize11}"
                             IsEnabled="{Binding !Run.IsRunning}"
                             ItemsSource="{Binding Run.Configurations}"
                             SelectedItem="{Binding Run.Configuration}"
@@ -540,7 +540,7 @@
                             VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             AutomationProperties.Name="Android device"
-                            FontSize="11"
+                            FontSize="{DynamicResource UiFontSize11}"
                             IsEnabled="{Binding !Run.IsRunning}"
                             IsVisible="{Binding Run.IsAndroidStartup}"
                             ItemsSource="{Binding Run.AndroidDevices}"
@@ -628,7 +628,7 @@
                     <!--  Search Everywhere (double Shift): types, files, symbols, actions, and Text for the Search window.  -->
                     <Button
                         Grid.Column="2"
-                        Width="135"
+                        MinWidth="135"
                         Margin="4,3"
                         VerticalAlignment="Stretch"
                         Classes="searchLauncher"

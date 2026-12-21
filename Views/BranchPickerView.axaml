@@ -64,7 +64,7 @@
                 <DataTemplate x:DataType="vm:BranchHeadingRow">
                     <TextBlock
                         Classes="dim"
-                        FontSize="11"
+                        FontSize="{DynamicResource UiFontSize11}"
                         FontWeight="SemiBold"
                         Text="{Binding Text}" />
                 </DataTemplate>
@@ -115,7 +115,7 @@
                             BorderThickness="1"
                             CornerRadius="3"
                             IsVisible="{Binding InOtherWorktree}">
-                            <TextBlock FontSize="11" Text="other worktree" />
+                            <TextBlock FontSize="{DynamicResource UiFontSize11}" Text="other worktree" />
                         </Border>
                         <TextBlock
                             Grid.Column="4"

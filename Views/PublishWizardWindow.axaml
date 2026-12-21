@@ -59,7 +59,7 @@ left (the current one marked), the step's question on the right, Back / Next / F
             Margin="16"
             RowDefinitions="Auto,*,Auto">
             <TextBlock
-                FontSize="20"
+                FontSize="{DynamicResource UiFontSize20}"
                 FontWeight="SemiBold"
                 Grid.ColumnSpan="2"
                 Margin="0,0,0,4"
@@ -84,7 +84,7 @@ left (the current one marked), the step's question on the right, Back / Next / F
                 Margin="8,12,0,0"
                 RowDefinitions="Auto,*">
                 <TextBlock
-                    FontSize="15"
+                    FontSize="{DynamicResource UiFontSize15}"
                     FontWeight="SemiBold"
                     Margin="0,0,0,10"
                     Text="{Binding Heading}" />

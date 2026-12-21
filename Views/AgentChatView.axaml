@@ -43,7 +43,7 @@
                         Opacity="0.7" />
                     <TextBlock
                         VerticalAlignment="Center"
-                        FontSize="11"
+                        FontSize="{DynamicResource UiFontSize11}"
                         Text="{Binding Name}" />
                 </StackPanel>
             </Border>
@@ -59,28 +59,28 @@
         </Style>
         <!--  Chat-sized Markdown: 13px text, smaller headings, code in its own colour.  -->
         <Style Selector="views|MarkdownText StackPanel.md-body SelectableTextBlock">
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize13}" />
             <Setter Property="LineHeight" Value="20" />
         </Style>
         <Style Selector="views|MarkdownText SelectableTextBlock.md-p">
             <Setter Property="Margin" Value="0,0,0,8" />
         </Style>
         <Style Selector="views|MarkdownText SelectableTextBlock.md-h1, views|MarkdownText SelectableTextBlock.md-h2, views|MarkdownText SelectableTextBlock.md-h3">
-            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize15}" />
             <Setter Property="Margin" Value="0,8,0,6" />
         </Style>
         <Style Selector="views|MarkdownText SelectableTextBlock.md-h4, views|MarkdownText SelectableTextBlock.md-h5, views|MarkdownText SelectableTextBlock.md-h6">
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize13}" />
             <Setter Property="Margin" Value="0,6,0,4" />
         </Style>
         <Style Selector="views|MarkdownText TextBlock.md-marker">
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize13}" />
             <Setter Property="LineHeight" Value="20" />
             <Setter Property="MinWidth" Value="16" />
             <Setter Property="Margin" Value="2,0,4,0" />
         </Style>
         <Style Selector="views|MarkdownText Run.md-code">
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize12}" />
             <Setter Property="Foreground" Value="{DynamicResource ChatInlineCodeForegroundBrush}" />
             <Setter Property="Background" Value="{DynamicResource ChatInlineCodeBackgroundBrush}" />
         </Style>
@@ -92,7 +92,7 @@
             <Setter Property="Margin" Value="0,0,0,8" />
         </Style>
         <Style Selector="views|MarkdownText SelectableTextBlock.md-code-block">
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize12}" />
         </Style>
 
         <!--
@@ -216,7 +216,7 @@
         </Style>
         <Style Selector="TextBlock.mono">
             <Setter Property="FontFamily" Value="Cascadia Code,Consolas,Menlo,Monospace" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize12}" />
         </Style>
         <!--  The history menu's entries (AgentChatViewModel.History): a past chat, or a disabled note.  -->
         <Style x:DataType="vm:ChatHistoryItem" Selector="MenuFlyoutPresenter.chatHistory &gt; MenuItem">
@@ -232,13 +232,13 @@
             <Border Classes="request">
                 <StackPanel Spacing="6">
                     <SelectableTextBlock
-                        FontSize="13"
+                        FontSize="{DynamicResource UiFontSize13}"
                         LineHeight="20"
                         Text="{Binding Text}"
                         TextWrapping="Wrap" />
                     <TextBlock
                         Classes="dim"
-                        FontSize="11"
+                        FontSize="{DynamicResource UiFontSize11}"
                         IsVisible="{Binding HasDelivery}"
                         Text="{Binding Delivery}"
                         TextWrapping="Wrap" />
@@ -270,7 +270,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <TextBlock
                                     Classes="dim"
-                                    FontSize="13"
+                                    FontSize="{DynamicResource UiFontSize13}"
                                     Text="Thinking" />
                                 <PathIcon
                                     Width="9"
@@ -281,7 +281,7 @@
                         </ToggleButton>
                         <SelectableTextBlock
                             Classes="dim"
-                            FontSize="12"
+                            FontSize="{DynamicResource UiFontSize12}"
                             IsVisible="{Binding IsExpanded}"
                             Text="{Binding Text}"
                             TextWrapping="Wrap" />
@@ -367,7 +367,7 @@
                                         Command="{Binding $parent[ItemsControl].((vm:ToolCallItem)DataContext).OpenLocationCommand}"
                                         CommandParameter="{Binding}"
                                         Content="{Binding Path, Converter={x:Static views:AgentChatConverters.FileName}}"
-                                        FontSize="11"
+                                        FontSize="{DynamicResource UiFontSize11}"
                                         ToolTip.Tip="{Binding Path}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -393,12 +393,12 @@
                                                     Command="{Binding $parent[ItemsControl].((vm:ToolCallItem)DataContext).OpenDiffFileCommand}"
                                                     CommandParameter="{Binding}"
                                                     Content="{Binding FileName}"
-                                                    FontSize="11"
+                                                    FontSize="{DynamicResource UiFontSize11}"
                                                     ToolTip.Tip="{Binding Path}" />
                                                 <TextBlock
                                                     VerticalAlignment="Center"
                                                     Classes="dim"
-                                                    FontSize="11"
+                                                    FontSize="{DynamicResource UiFontSize11}"
                                                     IsVisible="{Binding IsNewFile}"
                                                     Text="new file" />
                                             </StackPanel>
@@ -420,7 +420,7 @@
                                             </ItemsControl>
                                             <TextBlock
                                                 Classes="dim"
-                                                FontSize="11"
+                                                FontSize="{DynamicResource UiFontSize11}"
                                                 IsVisible="{Binding HasMoreLines}"
                                                 Text="{Binding MoreLines}" />
                                         </StackPanel>
@@ -574,7 +574,7 @@
                 VerticalAlignment="Center"
                 Classes="dim"
                 DockPanel.Dock="Right"
-                FontSize="11"
+                FontSize="{DynamicResource UiFontSize11}"
                 Text="{Binding UsageText}" />
             <TextBlock
                 VerticalAlignment="Center"
@@ -802,7 +802,7 @@
                         Grid.Column="1"
                         VerticalAlignment="Center"
                         Classes.pulsing="{Binding IsTurnRunning}"
-                        FontSize="13"
+                        FontSize="{DynamicResource UiFontSize13}"
                         Text="Working..." />
                 </Grid>
             </Grid>
@@ -840,7 +840,7 @@
                                 Data="{StaticResource Icon.FileOutline}" />
                             <TextBlock
                                 Classes.dim="{Binding !IncludeActiveFile}"
-                                FontSize="11"
+                                FontSize="{DynamicResource UiFontSize11}"
                                 Text="{Binding ActiveFileName}" />
                         </StackPanel>
                     </ToggleButton>
@@ -868,7 +868,7 @@
                                         <TextBlock
                                             MaxWidth="160"
                                             VerticalAlignment="Center"
-                                            FontSize="11"
+                                            FontSize="{DynamicResource UiFontSize11}"
                                             Text="{Binding Name}"
                                             TextTrimming="CharacterEllipsis" />
                                         <Button
@@ -897,7 +897,7 @@
                     AcceptsReturn="True"
                     AutomationProperties.Name="Message to Claude"
                     BorderThickness="0"
-                    FontSize="13"
+                    FontSize="{DynamicResource UiFontSize13}"
                     PlaceholderText="Ask Claude (Enter to send, Shift+Enter for a new line)"
                     Text="{Binding PromptText}"
                     TextWrapping="Wrap" />
@@ -930,7 +930,7 @@
                                 Data="{StaticResource Icon.Wrench}" />
                             <TextBlock
                                 Classes.dim="{Binding !UseIdeTools}"
-                                FontSize="11"
+                                FontSize="{DynamicResource UiFontSize11}"
                                 Text="IDE" />
                         </StackPanel>
                     </ToggleButton>
@@ -970,14 +970,14 @@
                                         Margin="0,0,3,0"
                                         VerticalAlignment="Center"
                                         Classes="dim"
-                                        FontSize="11"
+                                        FontSize="{DynamicResource UiFontSize11}"
                                         IsVisible="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                         Text="{Binding Label}" />
                                     <ComboBox
                                         MinHeight="22"
                                         Padding="6,0"
                                         AutomationProperties.Name="{Binding Name}"
-                                        FontSize="11"
+                                        FontSize="{DynamicResource UiFontSize11}"
                                         ItemsSource="{Binding Choices}"
                                         SelectedItem="{Binding Selected}"
                                         ToolTip.Tip="{Binding Name}">

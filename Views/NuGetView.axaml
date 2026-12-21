@@ -28,7 +28,7 @@
         </Style>
         <!--  Fluent's tab strip is sized for page headers; these are smaller.  -->
         <Style Selector="TabStripItem">
-            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize14}" />
             <Setter Property="Padding" Value="10,4" />
             <Setter Property="MinHeight" Value="0" />
         </Style>
@@ -258,19 +258,19 @@
                                             Spacing="2">
                                             <TextBlock HorizontalAlignment="Right" Text="{Binding VersionText}" />
                                             <TextBlock
-                                                FontSize="11"
+                                                FontSize="{DynamicResource UiFontSize11}"
                                                 Foreground="{DynamicResource GitAddedBrush}"
                                                 HorizontalAlignment="Right"
                                                 IsVisible="{Binding IsInstalled}"
                                                 Text="{Binding InstalledLabel}" />
                                             <TextBlock
-                                                FontSize="11"
+                                                FontSize="{DynamicResource UiFontSize11}"
                                                 Foreground="{DynamicResource DiagnosticWarningBrush}"
                                                 HorizontalAlignment="Right"
                                                 IsVisible="{Binding IsMixed}"
                                                 Text="multiple versions" />
                                             <TextBlock
-                                                FontSize="11"
+                                                FontSize="{DynamicResource UiFontSize11}"
                                                 Foreground="{DynamicResource LinkBrush}"
                                                 HorizontalAlignment="Right"
                                                 IsVisible="{Binding HasUpdate}"
@@ -278,7 +278,7 @@
                                             <TextBlock
                                                 Classes="vulnerable"
                                                 Classes.severe="{Binding IsSeverelyVulnerable}"
-                                                FontSize="11"
+                                                FontSize="{DynamicResource UiFontSize11}"
                                                 HorizontalAlignment="Right"
                                                 IsVisible="{Binding IsVulnerable}"
                                                 Text="{Binding VulnerableLabel}"
@@ -319,7 +319,7 @@
                             <Image Name="DetailsIconImage" Source="{Binding DetailsIcon, Converter={x:Static views:NuGetConverters.Icon}}" />
                         </Panel>
                         <TextBlock
-                            FontSize="18"
+                            FontSize="{DynamicResource UiFontSize18}"
                             FontWeight="SemiBold"
                             Text="{Binding SelectedPackage.Id}"
                             VerticalAlignment="Center" />

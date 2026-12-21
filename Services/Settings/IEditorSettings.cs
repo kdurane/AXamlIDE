@@ -9,6 +9,9 @@ public interface IEditorSettings : INotifyPropertyChanged
     string EditorFontFamily { get; }
     double EditorFontSize { get; set; }   // settable: Ctrl+wheel in the editor changes it
     bool ShowLineNumbers { get; }
+
+    /// <summary>The interface's text size (Views/UiFontSizes scales every UI font size from it); the editor has its own.</summary>
+    double UiFontSize { get; }
     bool HighlightCurrentLine { get; }
     bool FontLigatures { get; }
     bool WordWrap { get; }

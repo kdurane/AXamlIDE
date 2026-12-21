@@ -26,7 +26,7 @@
             <Setter Property="CornerRadius" Value="4" />
             <Setter Property="Padding" Value="6,2" />
             <Setter Property="MinHeight" Value="0" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize12}" />
         </Style>
         <Style Selector="ToggleButton.filter:not(:checked)">
             <Setter Property="Opacity" Value="0.5" />
@@ -52,7 +52,7 @@
             <ComboBox
                 AutomationProperties.Name="Problems scope"
                 DockPanel.Dock="Left"
-                FontSize="12"
+                FontSize="{DynamicResource UiFontSize12}"
                 ItemsSource="{Binding Scopes}"
                 Margin="0,0,6,0"
                 MinHeight="0"
@@ -64,7 +64,7 @@
             <TextBox
                 Classes="SearchBox"
                 DockPanel.Dock="Right"
-                FontSize="11"
+                FontSize="{DynamicResource UiFontSize11}"
                 MinHeight="0"
                 PlaceholderText="Filter"
                 Text="{Binding Filter}"

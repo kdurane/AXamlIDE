@@ -15,7 +15,7 @@
     -->
     <Style Selector="TextBox.SearchBox">
         <Setter Property="MinHeight" Value="22" />
-        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontSize" Value="{DynamicResource UiFontSize12.5}" />
         <Setter Property="PlaceholderText" Value="Search" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />

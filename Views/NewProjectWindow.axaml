@@ -41,7 +41,7 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), in two steps
             <DockPanel IsVisible="{Binding IsChoosingTemplate}">
                 <TextBlock
                     DockPanel.Dock="Top"
-                    FontSize="18"
+                    FontSize="{DynamicResource UiFontSize18}"
                     Margin="0,0,0,12"
                     Text="	Choose a template" />
                 <Grid
@@ -84,7 +84,7 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), in two steps
 
             <!--  Step 2: configure it  -->
             <StackPanel IsVisible="{Binding IsConfiguring}" Spacing="6">
-                <TextBlock FontSize="18" Text="	Name and location" />
+                <TextBlock FontSize="{DynamicResource UiFontSize18}" Text="	Name and location" />
                 <TextBlock
                     Margin="0,0,0,10"
                     Opacity="0.75"

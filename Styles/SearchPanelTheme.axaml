@@ -106,7 +106,7 @@ Colours: Styles/ThemeResources.axaml (SearchPanel*). Icons: Styles/IconResources
         <Setter Property="MinHeight" Value="24" />
         <Setter Property="Height" Value="24" />
         <Setter Property="Padding" Value="6,2" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="{DynamicResource UiFontSize12}" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </ControlTheme>
 
@@ -118,7 +118,7 @@ Colours: Styles/ThemeResources.axaml (SearchPanel*). Icons: Styles/IconResources
         <Setter Property="CornerRadius" Value="0,0,4,4" />
         <!--  Clear of the editor's vertical scroll bar.  -->
         <Setter Property="Margin" Value="0,0,18,0" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="{DynamicResource UiFontSize12}" />
         <Setter Property="Focusable" Value="True" />
         <Setter Property="Template">
             <ControlTemplate>

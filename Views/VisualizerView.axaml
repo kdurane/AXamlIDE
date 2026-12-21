@@ -95,7 +95,7 @@
                 CanUserReorderColumns="True"
                 CanUserResizeColumns="True"
                 CanUserSortColumns="True"
-                FontSize="11"
+                FontSize="{DynamicResource UiFontSize11}"
                 GridLinesVisibility="All"
                 IsReadOnly="True"
                 IsVisible="{Binding IsTable}"

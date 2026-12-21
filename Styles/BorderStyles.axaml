@@ -7,7 +7,7 @@
     </Design.PreviewWith>
 
      <Style Selector="Border#DocumentBar ToggleButton, Border#DocumentBar Button">
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize11}" />
             <Setter Property="MinHeight" Value="0" />
             <Setter Property="Padding" Value="8,2" />
             <Setter Property="Margin" Value="0" />
@@ -25,11 +25,11 @@
             <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
         <Style Selector="Border.DiskBanner TextBlock">
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize11}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="Border.DiskBanner Button">
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize11}" />
             <Setter Property="MinHeight" Value="0" />
             <Setter Property="Padding" Value="8,2" />
         </Style>
@@ -75,6 +75,6 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.CountBadge > TextBlock">
-        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontSize" Value="{DynamicResource UiFontSize11}" />
     </Style>
 </Styles>

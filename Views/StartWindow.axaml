@@ -32,7 +32,7 @@
 
     <Window.Styles>
         <Style Selector="TextBlock.startHeading">
-            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize18}" />
             <Setter Property="Margin" Value="0,0,0,12" />
         </Style>
         <Style Selector="TextBlock.dim">
@@ -50,7 +50,7 @@
                 <TextBlock
                     Grid.ColumnSpan="3"
                     Margin="0,0,0,24"
-                    FontSize="28"
+                    FontSize="{DynamicResource UiFontSize28}"
                     Text="AXamlIDE" />
 
                 <!--  Open recent  -->
@@ -166,7 +166,7 @@
                         <DockPanel>
                             <PathIcon Data="{StaticResource Icon.SourceBranch}" />
                             <StackPanel Spacing="2">
-                                <TextBlock FontSize="15" Text="Clone a repository" />
+                                <TextBlock FontSize="{DynamicResource UiFontSize15}" Text="Clone a repository" />
                                 <TextBlock
                                     Classes="dim"
                                     Text="Copy a Git repository from GitHub, GitLab or any server"
@@ -178,7 +178,7 @@
                         <DockPanel>
                             <PathIcon Data="{StaticResource Icon.Solution}" />
                             <StackPanel Spacing="2">
-                                <TextBlock FontSize="15" Text="Open a project or solution" />
+                                <TextBlock FontSize="{DynamicResource UiFontSize15}" Text="Open a project or solution" />
                                 <TextBlock
                                     Classes="dim"
                                     Text="Open a .sln or .slnx solution, or a .csproj on its own"
@@ -190,7 +190,7 @@
                         <DockPanel>
                             <PathIcon Data="{StaticResource Icon.FolderOutline}" />
                             <StackPanel Spacing="2">
-                                <TextBlock FontSize="15" Text="Open a folder" />
+                                <TextBlock FontSize="{DynamicResource UiFontSize15}" Text="Open a folder" />
                                 <TextBlock
                                     Classes="dim"
                                     Text="Work with the files in any folder, no solution needed"
@@ -202,7 +202,7 @@
                         <DockPanel>
                             <PathIcon Data="{StaticResource Icon.FilePlus}" />
                             <StackPanel Spacing="2">
-                                <TextBlock FontSize="15" Text="New project" />
+                                <TextBlock FontSize="{DynamicResource UiFontSize15}" Text="New project" />
                                 <TextBlock
                                     Classes="dim"
                                     Text="Start from a template: Avalonia, console, class library and more"

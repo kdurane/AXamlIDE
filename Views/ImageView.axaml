@@ -13,7 +13,7 @@
         <!--  pixel size and file size  -->
         <TextBlock
             DockPanel.Dock="Bottom"
-            FontSize="11"
+            FontSize="{DynamicResource UiFontSize11}"
             Margin="8,4"
             Opacity="0.7"
             Text="{Binding Info}" />

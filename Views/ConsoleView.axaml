@@ -23,7 +23,7 @@
             DataContext="{Binding ConsoleInput}"
             DockPanel.Dock="Bottom"
             FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
-            FontSize="11"
+            FontSize="{DynamicResource UiFontSize11}"
             IsEnabled="{Binding CanEvaluate}"
             Text="{Binding Text}"
             ToolTip.Tip="{Binding Hint}"
@@ -41,7 +41,7 @@
                     <DataTemplate>
                         <SelectableTextBlock
                             FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
-                            FontSize="11"
+                            FontSize="{DynamicResource UiFontSize11}"
                             Text="{Binding}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

@@ -54,7 +54,7 @@
     <Border
         Height="18"
         Background="{DynamicResource AppDocumentBarBackgroundBrush}"
-        TextElement.FontSize="10">
+        TextElement.FontSize="{DynamicResource UiFontSize10}">
         <DockPanel>
             <!--  The file's problems, and the arrows to them.  -->
             <StackPanel

@@ -7,8 +7,9 @@
     <Application.Styles>
         <FluentTheme />
         <DockFluentTheme DensityStyle="Compact" />
+        <!--  The interface text size (Settings > Appearance): Views/UiFontSizes  -->
         <Style Selector="Window">
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize12}" />
         </Style>
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
@@ -37,6 +38,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="/Styles/ThemeResources.axaml" />
                 <ResourceInclude Source="/Styles/IconResources.axaml" />
+                <ResourceInclude Source="/Styles/FontSizeResources.axaml" />
                 <!--  The editor's Find/Replace panel, replacing AvaloniaEdit's own look.  -->
                 <ResourceInclude Source="/Styles/SearchPanelTheme.axaml" />
                 <!--  Parameter info (Ctrl+Shift+Space), replacing AvaloniaEdit's overload viewer.  -->

@@ -38,6 +38,7 @@ public partial class App : Application
             PerfTimeline.Mark(PerfTimeline.Startup, "services-built");
             ReportUnhandledExceptions(services.GetRequiredService<IMessenger>());
             services.GetRequiredService<ThemeSwitcher>().Apply();
+            services.GetRequiredService<UiFontSizes>().Apply();   // Settings > Appearance > Interface text size
             TextBoxCaret.Install();   // every text box's caret clear of the last letter (Avalonia draws it over it)
             ToolTipCloser.Install();  // no tooltip left on top of other apps after leaving or switching away from a window
             UiStallWatcher.Install(); // each time the UI thread is stuck goes into the timings (get_timings, perf.log)

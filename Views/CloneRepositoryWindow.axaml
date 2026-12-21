@@ -27,7 +27,7 @@ the path to clone into (it follows the repository's name until edited), and git'
     <DockPanel>
         <views:WindowTitleBar DockPanel.Dock="Top" />
         <StackPanel Margin="20" Spacing="6">
-            <TextBlock FontSize="18" Margin="0,0,0,8" Text="Clone a repository" />
+            <TextBlock FontSize="{DynamicResource UiFontSize18}" Margin="0,0,0,8" Text="Clone a repository" />
 
             <TextBlock Text="Repository location" />
             <TextBox

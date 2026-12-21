@@ -304,10 +304,10 @@
                                     <Border Classes="CountBadge" DockPanel.Dock="Right">
                                         <TextBlock Text="{Binding Count}" />
                                     </Border>
-                                    <TextBlock FontSize="12" TextTrimming="CharacterEllipsis">
+                                    <TextBlock FontSize="{DynamicResource UiFontSize12}" TextTrimming="CharacterEllipsis">
                                         <Run FontWeight="SemiBold" Text="{Binding Name}" />
                                         <Run Text="  " />
-                                        <Run FontSize="11" Foreground="{DynamicResource CompletionDetailForegroundBrush}" Text="{Binding Folder}" />
+                                        <Run FontSize="{DynamicResource UiFontSize11}" Foreground="{DynamicResource CompletionDetailForegroundBrush}" Text="{Binding Folder}" />
                                     </TextBlock>
                                 </DockPanel>
                             </TreeDataTemplate>
@@ -318,7 +318,7 @@
                                         DockPanel.Dock="Left"
                                         Text="{Binding LineNumber}" />
                                     <!--  The Runs touch: whitespace between them in the XAML would show as spaces in the code  -->
-                                    <TextBlock FontFamily="{Binding #Editor.FontFamily}" FontSize="12" TextTrimming="CharacterEllipsis"><Run Text="{Binding Preview.Before}" /><Run Background="{DynamicResource WordHighlightBrush}" Text="{Binding Preview.Match}" /><Run Text="{Binding Preview.After}" /></TextBlock>
+                                    <TextBlock FontFamily="{Binding #Editor.FontFamily}" FontSize="{DynamicResource UiFontSize12}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Preview.Before}" /><Run Background="{DynamicResource WordHighlightBrush}" Text="{Binding Preview.Match}" /><Run Text="{Binding Preview.After}" /></TextBlock>
                                 </DockPanel>
                             </DataTemplate>
                         </TreeView.DataTemplates>

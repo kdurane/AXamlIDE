@@ -19,7 +19,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer Background="{DynamicResource DockSurfaceEditorBrush}">
         <StackPanel Margin="24,20" MaxWidth="760" HorizontalAlignment="Left" Spacing="14">
-            <TextBlock FontSize="18" FontWeight="SemiBold" Text="Break Mode" />
+            <TextBlock FontSize="{DynamicResource UiFontSize18}" FontWeight="SemiBold" Text="Break Mode" />
             <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" />
 
             <views:ExceptionHelperView

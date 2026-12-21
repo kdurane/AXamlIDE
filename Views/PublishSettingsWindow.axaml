@@ -45,7 +45,7 @@ the Profile settings page with its File publish options underneath.
         <StackPanel Margin="16" Spacing="10">
             <StackPanel Spacing="2">
                 <TextBlock
-                    FontSize="17"
+                    FontSize="{DynamicResource UiFontSize17}"
                     FontWeight="SemiBold"
                     Text="Profile settings" />
                 <TextBlock Opacity="0.7">

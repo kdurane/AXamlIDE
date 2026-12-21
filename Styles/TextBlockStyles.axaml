@@ -3,14 +3,14 @@
 
     <!--  A section of a settings page ("Typing", "IntelliSense").  -->
     <Style Selector="TextBlock.SettingsHeading">
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontSize" Value="{DynamicResource UiFontSize16}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Margin" Value="0,8,0,0" />
     </Style>
 
     <!--  What a setting does, under its checkbox (lined up with the checkbox's text).  -->
     <Style Selector="TextBlock.SettingHint">
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="{DynamicResource UiFontSize12}" />
         <Setter Property="Opacity" Value="0.7" />
         <Setter Property="Margin" Value="28,-4,0,0" />
         <Setter Property="TextWrapping" Value="Wrap" />
@@ -18,7 +18,7 @@
 
     <!--  A row's line number, dimmed, in a fixed column so the code lines up (references list).  -->
     <Style Selector="TextBlock.LineNumber">
-        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontSize" Value="{DynamicResource UiFontSize11}" />
         <Setter Property="Opacity" Value="0.6" />
         <Setter Property="MinWidth" Value="32" />
         <Setter Property="Margin" Value="0,0,8,0" />

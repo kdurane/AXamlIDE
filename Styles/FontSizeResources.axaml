@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Every UI font size, as designed at the 12 px interface text size: UiFontSizeN is N there. Views/UiFontSizes
+        replaces them at startup and when Settings > Appearance > Interface text size changes (N x size / 12); these
+        are what the previewer sees. Use {DynamicResource UiFontSizeN} for any new text size, never a number, and add
+        N to UiFontSizes.DesignSizes and here if it's new. The editor and terminal keep their own font settings.
+    -->
+    <x:Double x:Key="UiFontSize10">10</x:Double>
+    <x:Double x:Key="UiFontSize11">11</x:Double>
+    <x:Double x:Key="UiFontSize12">12</x:Double>
+    <x:Double x:Key="UiFontSize12.5">12.5</x:Double>
+    <x:Double x:Key="UiFontSize13">13</x:Double>
+    <x:Double x:Key="UiFontSize14">14</x:Double>
+    <x:Double x:Key="UiFontSize15">15</x:Double>
+    <x:Double x:Key="UiFontSize16">16</x:Double>
+    <x:Double x:Key="UiFontSize17">17</x:Double>
+    <x:Double x:Key="UiFontSize18">18</x:Double>
+    <x:Double x:Key="UiFontSize20">20</x:Double>
+    <x:Double x:Key="UiFontSize22">22</x:Double>
+    <x:Double x:Key="UiFontSize28">28</x:Double>
+</ResourceDictionary>

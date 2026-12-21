@@ -81,7 +81,7 @@
                     TextTrimming="CharacterEllipsis"
                     VerticalAlignment="Center" />
                 <TextBlock
-                    FontSize="11"
+                    FontSize="{DynamicResource UiFontSize11}"
                     Foreground="{Binding State, Converter={x:Static views:GitStateConverters.Brush}}"
                     Grid.Column="2"
                     Margin="6,0"
@@ -126,7 +126,7 @@
                 MaxWidth="120"
                 Padding="4,0">
                 <TextBlock
-                    FontSize="10"
+                    FontSize="{DynamicResource UiFontSize10}"
                     Foreground="{DynamicResource GitGraphLabelForegroundBrush}"
                     Text="{Binding Name}"
                     TextTrimming="CharacterEllipsis" />
@@ -248,7 +248,7 @@
                     TextTrimming="CharacterEllipsis"
                     VerticalAlignment="Center" />
                 <TextBlock
-                    FontSize="11"
+                    FontSize="{DynamicResource UiFontSize11}"
                     Foreground="{Binding State, Converter={x:Static views:GitStateConverters.Brush}}"
                     Grid.Column="3"
                     Margin="6,0,0,0"

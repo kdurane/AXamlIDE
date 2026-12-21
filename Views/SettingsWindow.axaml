@@ -44,7 +44,7 @@
         <Grid Margin="20,12,20,20" RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,12">
                 <TextBlock
-                    FontSize="18"
+                    FontSize="{DynamicResource UiFontSize18}"
                     FontWeight="SemiBold"
                     Margin="0,0,24,0"
                     Text="Settings"
@@ -67,7 +67,7 @@
                 TabStripPlacement="Left">
                 <TabControl.Styles>
                     <Style Selector="TabItem">
-                        <Setter Property="FontSize" Value="15" />
+                        <Setter Property="FontSize" Value="{DynamicResource UiFontSize15}" />
                         <Setter Property="MinHeight" Value="34" />
                     </Style>
                 </TabControl.Styles>
@@ -91,7 +91,17 @@
                                 </ComboBox>
                             </StackPanel>
 
-                            <TextBlock Classes="SettingsHeading" Text="Font" />
+                            <TextBlock Classes="SettingsHeading" Text="Interface" />
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Interface text size" />
+                                <ComboBox
+                                    ItemsSource="{Binding AvailableUiFontSizes}"
+                                    MinWidth="100"
+                                    SelectedItem="{Binding UiFontSize, Mode=TwoWay}" />
+                            </StackPanel>
+                            <TextBlock Classes="SettingHint" Text="Menus, panels, tabs and dialogs (12 as designed). The editor's font size is set below." />
+
+                            <TextBlock Classes="SettingsHeading" Text="Editor Font" />
                             <StackPanel Spacing="6">
                                 <TextBlock Text="Font family" />
                                 <ComboBox
@@ -437,11 +447,11 @@
                             Margin="0,8,0,0"
                             Spacing="2">
                             <TextBlock
-                                FontSize="12"
+                                FontSize="{DynamicResource UiFontSize12}"
                                 Opacity="0.7"
                                 Text="{Binding #ShortcutTable.((models:KeyboardShortcutRow)SelectedItem).Id, FallbackValue=''}" />
                             <TextBlock
-                                FontSize="13"
+                                FontSize="{DynamicResource UiFontSize13}"
                                 Text="{Binding #ShortcutTable.((models:KeyboardShortcutRow)SelectedItem).Description, FallbackValue=''}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
@@ -450,7 +460,7 @@
                             AutoGenerateColumns="False"
                             CanUserResizeColumns="True"
                             CanUserSortColumns="True"
-                            FontSize="13"
+                            FontSize="{DynamicResource UiFontSize13}"
                             GridLinesVisibility="Horizontal"
                             IsReadOnly="True"
                             ItemsSource="{Binding ShortcutRows}"
@@ -502,13 +512,13 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="views:SettingSearchResult">
                                 <StackPanel Margin="2,4" Spacing="2">
-                                    <TextBlock FontSize="14" Text="{Binding Name}" />
+                                    <TextBlock FontSize="{DynamicResource UiFontSize14}" Text="{Binding Name}" />
                                     <TextBlock
-                                        FontSize="12"
+                                        FontSize="{DynamicResource UiFontSize12}"
                                         Opacity="0.65"
                                         Text="{Binding Where}" />
                                     <TextBlock
-                                        FontSize="12"
+                                        FontSize="{DynamicResource UiFontSize12}"
                                         IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                         Opacity="0.8"
                                         Text="{Binding Hint}"

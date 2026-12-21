@@ -39,6 +39,13 @@ public sealed record EditorSettings
     public string ThemeId { get; init; } = nameof(ThemeName.VisualStudioDark);
     public string FontFamily { get; init; } = DefaultFontFamily;
     public double FontSize { get; init; } = 13;
+
+    /// <summary>The interface's text size (menus, panels, tabs...; not the editor): 12 as designed, up to <see cref="MaxUiFontSize"/>.</summary>
+    public double UiFontSize { get; init; } = DefaultUiFontSize;
+
+    public const double DefaultUiFontSize = 12;
+    public const double MinUiFontSize = 10;
+    public const double MaxUiFontSize = 20;
     public bool ShowLineNumbers { get; init; } = true;
     public bool HighlightCurrentLine { get; init; } = true;
     public bool FontLigatures { get; init; }

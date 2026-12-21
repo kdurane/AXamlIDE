@@ -38,7 +38,7 @@
                                         Width="10" />
                                     <ContentPresenter
                                         Content="{TemplateBinding Header}"
-                                        FontSize="11"
+                                        FontSize="{DynamicResource UiFontSize11}"
                                         FontWeight="Bold"
                                         VerticalAlignment="Center" />
                                 </StackPanel>

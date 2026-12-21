@@ -27,7 +27,7 @@ that must be true, a hit count) and Actions (a message to log, which makes it a 
     <DockPanel>
         <views:WindowTitleBar DockPanel.Dock="Top" />
         <StackPanel Margin="20" Spacing="6">
-            <TextBlock FontSize="18" Text="Breakpoint Settings" />
+            <TextBlock FontSize="{DynamicResource UiFontSize18}" Text="Breakpoint Settings" />
             <TextBlock
                 Margin="0,0,0,8"
                 Opacity="0.7"

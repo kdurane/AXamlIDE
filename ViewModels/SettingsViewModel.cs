@@ -61,6 +61,22 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
 
     public ObservableCollection<string> AvailableEditorFontFamilies { get; }
 
+    /// <summary>Settings > Appearance > Interface text size: 10 to 20 in half sizes (12 as designed).</summary>
+    public IReadOnlyList<double> AvailableUiFontSizes { get; } =
+        [.. Enumerable.Range(0, 21).Select(step => EditorSettings.MinUiFontSize + step * 0.5)];
+
+    public double UiFontSize
+    {
+        get => _editorSettings.UiFontSize;
+        set
+        {
+            value = Math.Clamp(value, EditorSettings.MinUiFontSize, EditorSettings.MaxUiFontSize);
+            if (_editorSettings.UiFontSize == value)
+                return;
+            UpdateEditorSettings(_editorSettings with { UiFontSize = value });
+        }
+    }
+
     public ObservableCollection<double> AvailableEditorFontSizes { get; } =
         [.. Enumerable.Range(6, 67).Select(size => (double)size)];
 
@@ -590,6 +606,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         _editorSettings = settings;
         if (old.FontFamily != settings.FontFamily) OnPropertyChanged(nameof(EditorFontFamily));
         if (old.FontSize != settings.FontSize) OnPropertyChanged(nameof(EditorFontSize));
+        if (old.UiFontSize != settings.UiFontSize) OnPropertyChanged(nameof(UiFontSize));
         if (old.ShowLineNumbers != settings.ShowLineNumbers) OnPropertyChanged(nameof(ShowLineNumbers));
         if (old.HighlightCurrentLine != settings.HighlightCurrentLine) OnPropertyChanged(nameof(HighlightCurrentLine));
         if (old.WordWrap != settings.WordWrap) OnPropertyChanged(nameof(WordWrap));
