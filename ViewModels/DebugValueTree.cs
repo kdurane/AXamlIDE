@@ -43,13 +43,17 @@ public sealed partial class DebugValueTree(IMessenger messenger, IClipboardServi
         var displays = new Dictionary<string, string>(StringComparer.Ordinal);
 
         Rows.Clear();
-        foreach (var root in roots)
-            Rows.Add(NewNode(root, 0, root.Name, previous, displays));
+        var rootNodes = roots.Select(root => NewNode(root, 0, root.Name, previous, displays)).ToList();
+        foreach (var node in rootNodes)
+            Rows.Add(node);
 
-        // Re-open what was open, top to bottom (children of re-opened rows included).
-        for (var i = 0; i < Rows.Count && provider is not null; i++)
+        // Re-open what was open. Only the roots: ExpandAsync re-opens open children itself. Walking all of Rows
+        // expanded those children a second time, putting the same rows in twice, and with three levels open the
+        // copies kept inserting more rows above the walk: the UI thread never got out.
+        foreach (var node in rootNodes)
         {
-            var node = Rows[i];
+            if (provider is null)
+                break;
             if (node.HasChildren && _expandedPaths.Contains(node.Path))
             {
                 await ExpandAsync(node, previous, displays);
@@ -99,8 +103,8 @@ public sealed partial class DebugValueTree(IMessenger messenger, IClipboardServi
 
     private async Task ExpandAsync(DebugValueNode node, IReadOnlyDictionary<string, string> previous, Dictionary<string, string>? displays)
     {
-        if (Provider is not { } provider)
-            return;
+        if (Provider is not { } provider || node.IsExpanded)
+            return;   // already open: its children are in Rows
         var generation = _generation;
         if (node.Children is null)
         {
@@ -123,8 +127,8 @@ public sealed partial class DebugValueTree(IMessenger messenger, IClipboardServi
         }
 
         var index = Rows.IndexOf(node);
-        if (index < 0)
-            return;
+        if (index < 0 || node.IsExpanded)
+            return;   // gone, or opened by another call while reading
         node.IsExpanded = true;
         var at = index + 1;
         foreach (var child in node.Children)
