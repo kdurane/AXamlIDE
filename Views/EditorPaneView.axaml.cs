@@ -38,6 +38,7 @@ using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Git;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Settings;
+using AXamlIDE.Services.Typing;
 using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.Messaging;
 using Dock.Avalonia.Controls;
@@ -118,6 +119,7 @@ public partial class EditorPaneView : UserControl,
     private CompletionController _completion = null!;
     private SnippetController _snippets = null!;
     private CommentController _comments = null!;
+    private LineEditController _lines = null!;
     private SelectionRangeController _selectionRanges = null!;
     private MultiCaretController _carets = null!;
 
@@ -224,6 +226,7 @@ public partial class EditorPaneView : UserControl,
         _ = new ScrollAnchorController(_ctx);
         _ = new LinkedTagController(_ctx);
         _comments = new CommentController(_ctx);
+        _lines = new LineEditController(_ctx);
 
         _textMate = Editor.InstallTextMate(_grammars);
         _textMateController = new TextMateController(_ctx, _textMate, _grammars, _breakpointMargin);
@@ -409,6 +412,10 @@ public partial class EditorPaneView : UserControl,
         Editor.FontSize = _settings.EditorFontSize;
         Editor.ShowLineNumbers = _settings.ShowLineNumbers;
         Editor.Options.HighlightCurrentLine = _settings.HighlightCurrentLine;
+        Editor.WordWrap = _settings.WordWrap;
+        Editor.Options.ShowSpaces = _settings.ShowWhitespace;
+        Editor.Options.ShowTabs = _settings.ShowWhitespace;
+        Editor.Options.ShowEndOfLine = _settings.ShowWhitespace;
         Editor.Options.AllowScrollBelowDocument = _settings.ScrollPastLastLine > 0;
         Editor.Options.ScrollBelowDocumentLines = _settings.ScrollPastLastLine;
         Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Background);   // so toggling the setting shows at once
@@ -485,11 +492,25 @@ public partial class EditorPaneView : UserControl,
             case EditorAction.AcceptCurrentChange: _conflicts.Resolve(ConflictChoice.Current); break;
             case EditorAction.AcceptIncomingChange: _conflicts.Resolve(ConflictChoice.Incoming); break;
             case EditorAction.AcceptBothChanges: _conflicts.Resolve(ConflictChoice.Both); break;
+            case EditorAction.MoveLinesUp: RunLineEdit(LineEdits.MoveUp); break;
+            case EditorAction.MoveLinesDown: RunLineEdit(LineEdits.MoveDown); break;
+            case EditorAction.DuplicateLines: RunLineEdit(LineEdits.Duplicate); break;
+            case EditorAction.DeleteLines: RunLineEdit(LineEdits.Delete); break;
+            case EditorAction.JoinLines: RunLineEdit(LineEdits.Join); break;
+            case EditorAction.MakeUppercase: RunLineEdit(LineEdits.ToUpper); break;
+            case EditorAction.MakeLowercase: RunLineEdit(LineEdits.ToLower); break;
             case EditorAction.ToggleBreakpoint:
                 if (_ctx.Active is { } breakpointDocument)
                     breakpointDocument.ToggleBreakpoint(Editor.TextArea.Caret.Line);
                 break;
         }
+    }
+
+    /// <summary>A line command on the main caret; extra carets go first, as the commands work on one selection.</summary>
+    private void RunLineEdit(System.Func<string, int, int, LineEdit?> edit)
+    {
+        _carets.Clear();
+        _lines.Run(edit);
     }
 
     /// <summary>

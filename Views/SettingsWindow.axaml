@@ -119,6 +119,8 @@
                             <TextBlock Classes="SettingsHeading" Text="Editor" />
                             <CheckBox Content="Show line numbers" IsChecked="{Binding ShowLineNumbers, Mode=TwoWay}" />
                             <CheckBox Content="Highlight current line" IsChecked="{Binding HighlightCurrentLine, Mode=TwoWay}" />
+                            <CheckBox Content="Word wrap" IsChecked="{Binding WordWrap, Mode=TwoWay}" />
+                            <CheckBox Content="Show whitespace" IsChecked="{Binding ShowWhitespace, Mode=TwoWay}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="Scroll past the last line by" VerticalAlignment="Center" />
                                 <NumericUpDown

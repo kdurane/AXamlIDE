@@ -11,6 +11,8 @@ public interface IEditorSettings : INotifyPropertyChanged
     bool ShowLineNumbers { get; }
     bool HighlightCurrentLine { get; }
     bool FontLigatures { get; }
+    bool WordWrap { get; }
+    bool ShowWhitespace { get; }
     int ScrollPastLastLine { get; }
     EditorTheme SelectedTheme { get; }
     bool FormatOnSave { get; }

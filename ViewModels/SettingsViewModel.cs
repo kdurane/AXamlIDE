@@ -9,6 +9,7 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Keymaps;
 using AXamlIDE.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using TextMateSharp.Grammars;
 
@@ -129,6 +130,64 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
             UpdateEditorSettings(_editorSettings with { ShowLineNumbers = value });
         }
     }
+
+    public bool WordWrap
+    {
+        get => _editorSettings.WordWrap;
+        set
+        {
+            if (_editorSettings.WordWrap == value)
+                return;
+            UpdateEditorSettings(_editorSettings with { WordWrap = value });
+        }
+    }
+
+    public bool ShowWhitespace
+    {
+        get => _editorSettings.ShowWhitespace;
+        set
+        {
+            if (_editorSettings.ShowWhitespace == value)
+                return;
+            UpdateEditorSettings(_editorSettings with { ShowWhitespace = value });
+        }
+    }
+
+    public bool ShowStandardToolbar
+    {
+        get => _editorSettings.ShowStandardToolbar;
+        set
+        {
+            if (_editorSettings.ShowStandardToolbar == value)
+                return;
+            UpdateEditorSettings(_editorSettings with { ShowStandardToolbar = value });
+        }
+    }
+
+    public bool ShowTextEditorToolbar
+    {
+        get => _editorSettings.ShowTextEditorToolbar;
+        set
+        {
+            if (_editorSettings.ShowTextEditorToolbar == value)
+                return;
+            UpdateEditorSettings(_editorSettings with { ShowTextEditorToolbar = value });
+        }
+    }
+
+    /// <summary>View > Toolbars: show or hide one.</summary>
+    [RelayCommand]
+    private void ToggleStandardToolbar() => ShowStandardToolbar = !ShowStandardToolbar;
+
+    [RelayCommand]
+    private void ToggleTextEditorToolbar() => ShowTextEditorToolbar = !ShowTextEditorToolbar;
+
+    /// <summary>View > Word Wrap and Show Whitespace (and their keys): flip the setting.</summary>
+    [RelayCommand]
+    private void ToggleWordWrap() => WordWrap = !WordWrap;
+
+    [RelayCommand]
+    private void ToggleShowWhitespace() => ShowWhitespace = !ShowWhitespace;
 
     public bool HighlightCurrentLine
     {
@@ -533,6 +592,10 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         if (old.FontSize != settings.FontSize) OnPropertyChanged(nameof(EditorFontSize));
         if (old.ShowLineNumbers != settings.ShowLineNumbers) OnPropertyChanged(nameof(ShowLineNumbers));
         if (old.HighlightCurrentLine != settings.HighlightCurrentLine) OnPropertyChanged(nameof(HighlightCurrentLine));
+        if (old.WordWrap != settings.WordWrap) OnPropertyChanged(nameof(WordWrap));
+        if (old.ShowStandardToolbar != settings.ShowStandardToolbar) OnPropertyChanged(nameof(ShowStandardToolbar));
+        if (old.ShowTextEditorToolbar != settings.ShowTextEditorToolbar) OnPropertyChanged(nameof(ShowTextEditorToolbar));
+        if (old.ShowWhitespace != settings.ShowWhitespace) OnPropertyChanged(nameof(ShowWhitespace));
         if (old.ScrollPastLastLine != settings.ScrollPastLastLine) OnPropertyChanged(nameof(ScrollPastLastLine));
         if (old.SolutionExplorerOnRight != settings.SolutionExplorerOnRight) OnPropertyChanged(nameof(SolutionExplorerOnRight));
         if (old.FormatOnSave != settings.FormatOnSave) OnPropertyChanged(nameof(FormatOnSave));

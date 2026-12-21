@@ -390,6 +390,8 @@ public sealed partial class SearchEverywhereViewModel(IDocumentHost documents, D
         [
             new("Show line numbers", "Appearance", () => s.ShowLineNumbers, v => s.ShowLineNumbers = v),
             new("Highlight current line", "Appearance", () => s.HighlightCurrentLine, v => s.HighlightCurrentLine = v),
+            new("Word wrap", "Appearance", () => s.WordWrap, v => s.WordWrap = v),
+            new("Show whitespace", "Appearance", () => s.ShowWhitespace, v => s.ShowWhitespace = v),
             new("Enable font ligatures", "Appearance", () => s.FontLigatures, v => s.FontLigatures = v),
             new("Semantic highlighting", "Highlighting", () => s.SemanticHighlighting, v => s.SemanticHighlighting = v),
             new("Colour swatches", "Highlighting", () => s.ColorSwatches, v => s.ColorSwatches = v),

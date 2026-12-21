@@ -27,6 +27,36 @@
         <Setter Property="MinHeight" Value="0" />
     </Style>
 
+    <!--
+        Ticked menu items (ToggleType="CheckBox"): Fluent's check mark is 16 wide, filling its 16 x 16 box, too big
+        beside the 12 px menu text. Same box (so headers stay lined up), smaller tick, centred.
+    -->
+    <Style Selector="MenuItem:checked:toggle /template/ ContentControl#PART_ToggleIconPresenter">
+        <Setter Property="Content">
+            <Template>
+                <Path
+                    Width="10"
+                    Height="10"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Data="{DynamicResource CheckMarkPathData}"
+                    Fill="{Binding $parent[MenuItem].Foreground}"
+                    Stretch="Uniform" />
+            </Template>
+        </Setter>
+    </Style>
+
+    <!--
+        The submenu arrow: Fluent's is 8 x 16, as heavy as the old tick. Smaller to match. Its size is set on the Path
+        in the template, which beats a plain style; a selector with a pseudo-class (:not(:empty), items with a
+        submenu: the only ones showing it) is a style trigger, which beats the template.
+    -->
+    <Style Selector="MenuItem:not(:empty) /template/ Path#PART_ChevronPath">
+        <Setter Property="Width" Value="5" />
+        <Setter Property="Height" Value="9" />
+        <Setter Property="Stretch" Value="Uniform" />
+    </Style>
+
     <Style Selector="MenuFlyoutPresenter.editorMenu">
         <Setter Property="MinWidth" Value="260" />
     </Style>

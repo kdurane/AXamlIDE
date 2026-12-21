@@ -129,6 +129,17 @@
                             <MenuItem Command="{Binding EditorCommands.FormatSelection}" Header="Format Selection" />
                             <MenuItem Command="{Binding EditorCommands.ExpandSelection}" Header="E_xpand Selection" />
                             <MenuItem Command="{Binding EditorCommands.ShrinkSelection}" Header="Shrin_k Selection" />
+                            <!--  Edit > Line  -->
+                            <MenuItem Header="Line">
+                                <MenuItem Command="{Binding EditorCommands.MoveLinesUp}" Header="Move Lines _Up" />
+                                <MenuItem Command="{Binding EditorCommands.MoveLinesDown}" Header="Move Lines _Down" />
+                                <MenuItem Command="{Binding EditorCommands.DuplicateLines}" Header="D_uplicate" />
+                                <MenuItem Command="{Binding EditorCommands.DeleteLines}" Header="De_lete Lines" />
+                                <MenuItem Command="{Binding EditorCommands.JoinLines}" Header="_Join Lines" />
+                                <Separator />
+                                <MenuItem Command="{Binding EditorCommands.MakeUppercase}" Header="Make Upperca_se" />
+                                <MenuItem Command="{Binding EditorCommands.MakeLowercase}" Header="Make Lo_wercase" />
+                            </MenuItem>
                             <!--  Edit > Multiple Carets  -->
                             <MenuItem Header="Multiple C_arets" IsVisible="{Binding Settings.MultipleCarets}">
                                 <MenuItem Command="{Binding EditorCommands.AddNextMatch}" Header="Add _Next Match" />
@@ -158,6 +169,29 @@
                             <MenuItem Command="{Binding Properties.ShowCommand}" Header="P_roperties" />
                             <MenuItem Command="{Binding DocumentCommands.TogglePreviewSelectCommand}" Header="Select Ele_ment in Preview" />
                             <MenuItem Command="{Binding DocumentCommands.RestartPreviewCommand}" Header="Restart Pre_view" />
+                            <Separator />
+                            <MenuItem Header="Toolbars">
+                                <MenuItem
+                                    Command="{Binding Settings.ToggleStandardToolbarCommand}"
+                                    Header="_Standard"
+                                    IsChecked="{Binding Settings.ShowStandardToolbar, Mode=OneWay}"
+                                    ToggleType="CheckBox" />
+                                <MenuItem
+                                    Command="{Binding Settings.ToggleTextEditorToolbarCommand}"
+                                    Header="_Text Editor"
+                                    IsChecked="{Binding Settings.ShowTextEditorToolbar, Mode=OneWay}"
+                                    ToggleType="CheckBox" />
+                            </MenuItem>
+                            <MenuItem
+                                Command="{Binding Settings.ToggleWordWrapCommand}"
+                                Header="_Word Wrap"
+                                IsChecked="{Binding Settings.WordWrap, Mode=OneWay}"
+                                ToggleType="CheckBox" />
+                            <MenuItem
+                                Command="{Binding Settings.ToggleShowWhitespaceCommand}"
+                                Header="Show Whitespa_ce"
+                                IsChecked="{Binding Settings.ShowWhitespace, Mode=OneWay}"
+                                ToggleType="CheckBox" />
                             <Separator />
                             <MenuItem
                                 Command="{Binding ShowToolCommand}"
@@ -630,7 +664,8 @@
         </views:WindowTitleBar>
 
         <!--
-            The standard toolbar: Navigate Backward / Forward, Save / Save All, Undo / Redo, Comment / Uncomment, then (on the right)
+            The toolbars (View > Toolbars): Standard (Navigate Backward / Forward, Save / Save All, Undo / Redo) and Text Editor
+            (Comment / Uncomment, bookmarks, line commands, Word Wrap / Show Whitespace), then (on the right)
             the window buttons that used to be an activity bar: side bar, search, tests, terminal, panel.
         -->
         <Border
@@ -671,10 +706,29 @@
                     <Setter Property="Width" Value="15" />
                     <Setter Property="Height" Value="15" />
                 </Style>
+                <Style Selector="ToggleButton.toolbar">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderThickness" Value="1" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                    <Setter Property="Padding" Value="4,2" />
+                    <Setter Property="MinHeight" Value="0" />
+                </Style>
+                <Style Selector="ToggleButton.toolbar views|TwoToneIcon">
+                    <Setter Property="Width" Value="15" />
+                    <Setter Property="Height" Value="15" />
+                </Style>
+                <!--  On: boxed like the search panel's option toggles  -->
+                <Style Selector="ToggleButton.toolbar:checked /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource SearchPanelOptionCheckedBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource SearchPanelOptionCheckedBorderBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+                </Style>
+                <!--  The text colour, faint: a theme colour like the activity bar's can match the toolbar (OneDark, Dracula).  -->
                 <Style Selector="Border.toolbarSeparator">
                     <Setter Property="Width" Value="1" />
                     <Setter Property="Margin" Value="4,3" />
-                    <Setter Property="Background" Value="{DynamicResource AppActivityBarBackgroundBrush}" />
+                    <Setter Property="Background" Value="{DynamicResource ThemeForegroundBrush}" />
+                    <Setter Property="Opacity" Value="0.25" />
                 </Style>
             </Border.Styles>
             <DockPanel>
@@ -735,124 +789,189 @@
                     </Button>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="1">
-                    <!--  Navigate Backward: the arrow goes back; the drop-down lists the places to jump back to.  -->
-                    <SplitButton
-                        x:Name="BackButton"
-                        shell:KeyMap.ShortcutTip="Navigate Backward"
-                        AutomationProperties.Name="Navigate Backward"
-                        Classes="toolbar"
-                        Command="{Binding NavigateBackCommand}">
-                        <PathIcon Data="{DynamicResource Icon.ArrowLeft}" />
-                        <SplitButton.Flyout>
-                            <MenuFlyout ItemsSource="{Binding BackHistory}" Placement="BottomEdgeAlignedLeft">
-                                <MenuFlyout.ItemContainerTheme>
-                                    <ControlTheme
-                                        x:DataType="models:NavigationEntry"
-                                        BasedOn="{StaticResource {x:Type MenuItem}}"
-                                        TargetType="MenuItem">
-                                        <Setter Property="Header" Value="{Binding Title}" />
-                                        <Setter Property="Command" Value="{Binding #BackButton.((vm:MainWindowViewModel)DataContext).NavigateBackToCommand}" />
-                                        <Setter Property="CommandParameter" Value="{Binding}" />
-                                    </ControlTheme>
-                                </MenuFlyout.ItemContainerTheme>
-                            </MenuFlyout>
-                        </SplitButton.Flyout>
-                    </SplitButton>
-                    <Button
-                        shell:KeyMap.ShortcutTip="Navigate Forward"
-                        AutomationProperties.Name="Navigate Forward"
-                        Classes="toolbar"
-                        Command="{Binding NavigateForwardCommand}">
-                        <PathIcon Data="{DynamicResource Icon.ArrowRight}" />
-                    </Button>
-                    <Border Classes="toolbarSeparator" />
-                    <Button
-                        shell:KeyMap.ShortcutTip="Save"
-                        AutomationProperties.Name="Save"
-                        Classes="toolbar"
-                        Command="{Binding DocumentCommands.SaveDocumentCommand}">
-                        <views:TwoToneIcon IconKey="Icon.ContentSaveOutline" />
-                    </Button>
-                    <Button
-                        shell:KeyMap.ShortcutTip="Save All"
-                        AutomationProperties.Name="Save All"
-                        Classes="toolbar"
-                        Command="{Binding DocumentCommands.SaveAllCommand}">
-                        <views:TwoToneIcon IconKey="Icon.ContentSaveAllOutline" />
-                    </Button>
-                    <Border Classes="toolbarSeparator" />
-                    <Button
-                        AutomationProperties.Name="Undo"
-                        Classes="toolbar"
-                        Command="{Binding EditorCommands.Undo}"
-                        ToolTip.Tip="Undo (Ctrl+Z)">
-                        <PathIcon Data="{DynamicResource Icon.Undo}">
-                            <PathIcon.RenderTransform>
-                                <RotateTransform Angle="-45" />
-                            </PathIcon.RenderTransform>
-                        </PathIcon>
-                    </Button>
-                    <Button
-                        AutomationProperties.Name="Redo"
-                        Classes="toolbar"
-                        Command="{Binding EditorCommands.Redo}"
-                        ToolTip.Tip="Redo (Ctrl+Y)">
-                        <PathIcon Data="{DynamicResource Icon.Redo}">
-                            <PathIcon.RenderTransform>
-                                <RotateTransform Angle="45" />
-                            </PathIcon.RenderTransform>
-                        </PathIcon>
-                    </Button>
-                    <Border Classes="toolbarSeparator" />
-                    <Button
-                        shell:KeyMap.ShortcutTip="Comment Selection"
-                        AutomationProperties.Name="Comment Selection"
-                        Classes="toolbar"
-                        Command="{Binding EditorCommands.CommentSelection}">
-                        <views:TwoToneIcon
-                            Accent="{DynamicResource IconAccentGreenBrush}"
-                            AccentData="{DynamicResource Icon.CommentSlashes}"
-                            Data="{DynamicResource Icon.CommentLines}" />
-                    </Button>
-                    <Button
-                        shell:KeyMap.ShortcutTip="Uncomment Selection"
-                        AutomationProperties.Name="Uncomment Selection"
-                        Classes="toolbar"
-                        Command="{Binding EditorCommands.UncommentSelection}">
-                        <views:TwoToneIcon
-                            Accent="{DynamicResource IconAccentRedBrush}"
-                            AccentData="{DynamicResource Icon.CommentStrike}"
-                            Data="{DynamicResource Icon.CommentLinesAndSlashes}" />
-                    </Button>
-                    <Border Classes="toolbarSeparator" />
-                    <Button
-                        shell:KeyMap.ShortcutTip="Toggle Bookmark"
-                        AutomationProperties.Name="Toggle Bookmark"
-                        Classes="toolbar"
-                        Command="{Binding DocumentCommands.ToggleBookmarkCommand}">
-                        <PathIcon Data="{DynamicResource Icon.BookmarkOutline}" />
-                    </Button>
-                    <Button
-                        shell:KeyMap.ShortcutTip="Previous Bookmark"
-                        AutomationProperties.Name="Previous Bookmark"
-                        Classes="toolbar"
-                        Command="{Binding DocumentCommands.PreviousBookmarkCommand}">
-                        <PathIcon Data="{DynamicResource Icon.BookmarkPrevious}" />
-                    </Button>
-                    <Button
-                        shell:KeyMap.ShortcutTip="Next Bookmark"
-                        AutomationProperties.Name="Next Bookmark"
-                        Classes="toolbar"
-                        Command="{Binding DocumentCommands.NextBookmarkCommand}">
-                        <PathIcon Data="{DynamicResource Icon.BookmarkNext}" />
-                    </Button>
-                    <Button
-                        shell:KeyMap.ShortcutTip="Clear Bookmarks"
-                        AutomationProperties.Name="Clear Bookmarks"
-                        Classes="toolbar"
-                        Command="{Binding DocumentCommands.ClearBookmarksCommand}">
-                        <PathIcon Data="{DynamicResource Icon.BookmarkRemoveOutline}" />
-                    </Button>
+                    <!--  View > Toolbars > Standard  -->
+                    <StackPanel
+                        IsVisible="{Binding Settings.ShowStandardToolbar}"
+                        Orientation="Horizontal"
+                        Spacing="1">
+                        <!--  Navigate Backward: the arrow goes back; the drop-down lists the places to jump back to.  -->
+                        <SplitButton
+                            x:Name="BackButton"
+                            shell:KeyMap.ShortcutTip="Navigate Backward"
+                            AutomationProperties.Name="Navigate Backward"
+                            Classes="toolbar"
+                            Command="{Binding NavigateBackCommand}">
+                            <PathIcon Data="{DynamicResource Icon.ArrowLeft}" />
+                            <SplitButton.Flyout>
+                                <MenuFlyout ItemsSource="{Binding BackHistory}" Placement="BottomEdgeAlignedLeft">
+                                    <MenuFlyout.ItemContainerTheme>
+                                        <ControlTheme
+                                            x:DataType="models:NavigationEntry"
+                                            BasedOn="{StaticResource {x:Type MenuItem}}"
+                                            TargetType="MenuItem">
+                                            <Setter Property="Header" Value="{Binding Title}" />
+                                            <Setter Property="Command" Value="{Binding #BackButton.((vm:MainWindowViewModel)DataContext).NavigateBackToCommand}" />
+                                            <Setter Property="CommandParameter" Value="{Binding}" />
+                                        </ControlTheme>
+                                    </MenuFlyout.ItemContainerTheme>
+                                </MenuFlyout>
+                            </SplitButton.Flyout>
+                        </SplitButton>
+                        <Button
+                            shell:KeyMap.ShortcutTip="Navigate Forward"
+                            AutomationProperties.Name="Navigate Forward"
+                            Classes="toolbar"
+                            Command="{Binding NavigateForwardCommand}">
+                            <PathIcon Data="{DynamicResource Icon.ArrowRight}" />
+                        </Button>
+                        <Border Classes="toolbarSeparator" />
+                        <Button
+                            shell:KeyMap.ShortcutTip="Save"
+                            AutomationProperties.Name="Save"
+                            Classes="toolbar"
+                            Command="{Binding DocumentCommands.SaveDocumentCommand}">
+                            <views:TwoToneIcon IconKey="Icon.ContentSaveOutline" />
+                        </Button>
+                        <Button
+                            shell:KeyMap.ShortcutTip="Save All"
+                            AutomationProperties.Name="Save All"
+                            Classes="toolbar"
+                            Command="{Binding DocumentCommands.SaveAllCommand}">
+                            <views:TwoToneIcon IconKey="Icon.ContentSaveAllOutline" />
+                        </Button>
+                        <Border Classes="toolbarSeparator" />
+                        <Button
+                            AutomationProperties.Name="Undo"
+                            Classes="toolbar"
+                            Command="{Binding EditorCommands.Undo}"
+                            ToolTip.Tip="Undo (Ctrl+Z)">
+                            <PathIcon Data="{DynamicResource Icon.Undo}">
+                                <PathIcon.RenderTransform>
+                                    <RotateTransform Angle="-45" />
+                                </PathIcon.RenderTransform>
+                            </PathIcon>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="Redo"
+                            Classes="toolbar"
+                            Command="{Binding EditorCommands.Redo}"
+                            ToolTip.Tip="Redo (Ctrl+Y)">
+                            <PathIcon Data="{DynamicResource Icon.Redo}">
+                                <PathIcon.RenderTransform>
+                                    <RotateTransform Angle="45" />
+                                </PathIcon.RenderTransform>
+                            </PathIcon>
+                        </Button>
+                    </StackPanel>
+                    <!--  View > Toolbars > Text Editor: comments, bookmarks, line commands, word wrap and whitespace  -->
+                    <StackPanel
+                        IsVisible="{Binding Settings.ShowTextEditorToolbar}"
+                        Orientation="Horizontal"
+                        Spacing="1">
+                        <Border Classes="toolbarSeparator" IsVisible="{Binding Settings.ShowStandardToolbar}" />
+                        <Button
+                            shell:KeyMap.ShortcutTip="Comment Selection"
+                            AutomationProperties.Name="Comment Selection"
+                            Classes="toolbar"
+                            Command="{Binding EditorCommands.CommentSelection}">
+                            <views:TwoToneIcon
+                                Accent="{DynamicResource IconAccentGreenBrush}"
+                                AccentData="{DynamicResource Icon.CommentSlashes}"
+                                Data="{DynamicResource Icon.CommentLines}" />
+                        </Button>
+                        <Button
+                            shell:KeyMap.ShortcutTip="Uncomment Selection"
+                            AutomationProperties.Name="Uncomment Selection"
+                            Classes="toolbar"
+                            Command="{Binding EditorCommands.UncommentSelection}">
+                            <views:TwoToneIcon
+                                Accent="{DynamicResource IconAccentRedBrush}"
+                                AccentData="{DynamicResource Icon.CommentStrike}"
+                                Data="{DynamicResource Icon.CommentLinesAndSlashes}" />
+                        </Button>
+                        <Border Classes="toolbarSeparator" />
+                        <Button
+                            shell:KeyMap.ShortcutTip="Toggle Bookmark"
+                            AutomationProperties.Name="Toggle Bookmark"
+                            Classes="toolbar"
+                            Command="{Binding DocumentCommands.ToggleBookmarkCommand}">
+                            <PathIcon Data="{DynamicResource Icon.BookmarkOutline}" />
+                        </Button>
+                        <Button
+                            shell:KeyMap.ShortcutTip="Previous Bookmark"
+                            AutomationProperties.Name="Previous Bookmark"
+                            Classes="toolbar"
+                            Command="{Binding DocumentCommands.PreviousBookmarkCommand}">
+                            <PathIcon Data="{DynamicResource Icon.BookmarkPrevious}" />
+                        </Button>
+                        <Button
+                            shell:KeyMap.ShortcutTip="Next Bookmark"
+                            AutomationProperties.Name="Next Bookmark"
+                            Classes="toolbar"
+                            Command="{Binding DocumentCommands.NextBookmarkCommand}">
+                            <PathIcon Data="{DynamicResource Icon.BookmarkNext}" />
+                        </Button>
+                        <Button
+                            shell:KeyMap.ShortcutTip="Clear Bookmarks"
+                            AutomationProperties.Name="Clear Bookmarks"
+                            Classes="toolbar"
+                            Command="{Binding DocumentCommands.ClearBookmarksCommand}">
+                            <PathIcon Data="{DynamicResource Icon.BookmarkRemoveOutline}" />
+                        </Button>
+                        <Border Classes="toolbarSeparator" />
+                        <Button
+                            shell:KeyMap.ShortcutTip="Move Lines Up"
+                            AutomationProperties.Name="Move Lines Up"
+                            Classes="toolbar"
+                            Command="{Binding EditorCommands.MoveLinesUp}">
+                            <views:TwoToneIcon IconKey="Icon.MoveLinesUp" />
+                        </Button>
+                        <Button
+                            shell:KeyMap.ShortcutTip="Move Lines Down"
+                            AutomationProperties.Name="Move Lines Down"
+                            Classes="toolbar"
+                            Command="{Binding EditorCommands.MoveLinesDown}">
+                            <views:TwoToneIcon IconKey="Icon.MoveLinesDown" />
+                        </Button>
+                        <Button
+                            shell:KeyMap.ShortcutTip="Duplicate"
+                            AutomationProperties.Name="Duplicate"
+                            Classes="toolbar"
+                            Command="{Binding EditorCommands.DuplicateLines}">
+                            <views:TwoToneIcon IconKey="Icon.DuplicateLines" />
+                        </Button>
+                        <Button
+                            shell:KeyMap.ShortcutTip="Delete Lines"
+                            AutomationProperties.Name="Delete Lines"
+                            Classes="toolbar"
+                            Command="{Binding EditorCommands.DeleteLines}">
+                            <views:TwoToneIcon IconKey="Icon.DeleteLines" />
+                        </Button>
+                        <Button
+                            shell:KeyMap.ShortcutTip="Join Lines"
+                            AutomationProperties.Name="Join Lines"
+                            Classes="toolbar"
+                            Command="{Binding EditorCommands.JoinLines}">
+                            <views:TwoToneIcon IconKey="Icon.JoinLines" />
+                        </Button>
+                        <Border Classes="toolbarSeparator" />
+                        <ToggleButton
+                            shell:KeyMap.ShortcutTip="Word Wrap"
+                            AutomationProperties.Name="Word Wrap"
+                            Classes="toolbar"
+                            Command="{Binding Settings.ToggleWordWrapCommand}"
+                            IsChecked="{Binding Settings.WordWrap, Mode=OneWay}">
+                            <views:TwoToneIcon IconKey="Icon.WordWrap" />
+                        </ToggleButton>
+                        <ToggleButton
+                            shell:KeyMap.ShortcutTip="Show Whitespace"
+                            AutomationProperties.Name="Show Whitespace"
+                            Classes="toolbar"
+                            Command="{Binding Settings.ToggleShowWhitespaceCommand}"
+                            IsChecked="{Binding Settings.ShowWhitespace, Mode=OneWay}">
+                            <views:TwoToneIcon IconKey="Icon.Whitespace" />
+                        </ToggleButton>
+                    </StackPanel>
                 </StackPanel>
             </DockPanel>
         </Border>

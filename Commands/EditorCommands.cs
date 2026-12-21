@@ -72,6 +72,15 @@ public sealed class EditorCommands(IMessenger messenger)
     public IRelayCommand AcceptIncomingChange { get; } = Make(messenger, EditorAction.AcceptIncomingChange);
     public IRelayCommand AcceptBothChanges { get; } = Make(messenger, EditorAction.AcceptBothChanges);
 
+    /// <summary>Line commands (Core LineEdits) on the selected lines or the caret's line.</summary>
+    public IRelayCommand MoveLinesUp { get; } = Make(messenger, EditorAction.MoveLinesUp);
+    public IRelayCommand MoveLinesDown { get; } = Make(messenger, EditorAction.MoveLinesDown);
+    public IRelayCommand DuplicateLines { get; } = Make(messenger, EditorAction.DuplicateLines);
+    public IRelayCommand DeleteLines { get; } = Make(messenger, EditorAction.DeleteLines);
+    public IRelayCommand JoinLines { get; } = Make(messenger, EditorAction.JoinLines);
+    public IRelayCommand MakeUppercase { get; } = Make(messenger, EditorAction.MakeUppercase);
+    public IRelayCommand MakeLowercase { get; } = Make(messenger, EditorAction.MakeLowercase);
+
     private static RelayCommand Make(IMessenger messenger, EditorAction action)
         => new(() => messenger.Send(new EditorActionMessage(action)));
 }

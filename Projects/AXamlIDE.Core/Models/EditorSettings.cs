@@ -43,6 +43,16 @@ public sealed record EditorSettings
     public bool HighlightCurrentLine { get; init; } = true;
     public bool FontLigatures { get; init; }
 
+    /// <summary>Long lines wrap at the editor's edge instead of scrolling sideways (View > Word Wrap).</summary>
+    public bool WordWrap { get; init; }
+
+    /// <summary>View > Toolbars: the Standard toolbar (back/forward, save, undo) and the Text Editor one (comment, bookmarks, lines).</summary>
+    public bool ShowStandardToolbar { get; init; } = true;
+    public bool ShowTextEditorToolbar { get; init; } = true;
+
+    /// <summary>Spaces, tabs and line ends drawn as faint marks (View > Show Whitespace).</summary>
+    public bool ShowWhitespace { get; init; }
+
     /// <summary>The most lines this can be (the Settings window's limit; the store rejects more).</summary>
     public const int MaxScrollPastLastLine = 100;
 

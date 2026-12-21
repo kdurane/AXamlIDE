@@ -13,6 +13,10 @@
     // ---- Edit
     "Edit.ToggleComment": "Ctrl+/",
     "Edit.CommentSelection": "Ctrl+K, Ctrl+C",
+    "Edit.MoveLinesUp": "Alt+Up",
+    "Edit.MoveLinesDown": "Alt+Down",
+    "Edit.DuplicateLines": "Shift+Alt+Down",   // Copy Line Down
+    "Edit.DeleteLines": "Ctrl+Shift+K",
     "Edit.ToggleBookmark": "Ctrl+K, Ctrl+K",
     "Edit.NextBookmark": "Ctrl+K, Ctrl+N",
     "Edit.PreviousBookmark": "Ctrl+K, Ctrl+P",
@@ -38,6 +42,7 @@
 
     // ---- View
     "View.ToggleSideBar": "Ctrl+B",
+    "View.WordWrap": "Alt+Z",
     "View.Explorer": "Ctrl+Shift+E",
     "View.Git": "Ctrl+Shift+G",
     "View.RunAndDebug": "Ctrl+Shift+D",

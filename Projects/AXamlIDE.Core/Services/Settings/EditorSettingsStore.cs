@@ -104,6 +104,10 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
             ShowLineNumbers = persisted.ShowLineNumbers ?? defaults.ShowLineNumbers,
             HighlightCurrentLine = persisted.HighlightCurrentLine ?? defaults.HighlightCurrentLine,
             FontLigatures = persisted.FontLigatures ?? defaults.FontLigatures,
+            WordWrap = persisted.WordWrap ?? defaults.WordWrap,
+            ShowStandardToolbar = persisted.ShowStandardToolbar ?? defaults.ShowStandardToolbar,
+            ShowTextEditorToolbar = persisted.ShowTextEditorToolbar ?? defaults.ShowTextEditorToolbar,
+            ShowWhitespace = persisted.ShowWhitespace ?? defaults.ShowWhitespace,
             ScrollPastLastLine = persisted.ScrollPastLastLine is >= 0 and <= EditorSettings.MaxScrollPastLastLine
                 ? persisted.ScrollPastLastLine.Value
                 : defaults.ScrollPastLastLine,
@@ -142,6 +146,10 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
             ShowLineNumbers = settings.ShowLineNumbers,
             HighlightCurrentLine = settings.HighlightCurrentLine,
             FontLigatures = settings.FontLigatures,
+            WordWrap = settings.WordWrap,
+            ShowStandardToolbar = settings.ShowStandardToolbar,
+            ShowTextEditorToolbar = settings.ShowTextEditorToolbar,
+            ShowWhitespace = settings.ShowWhitespace,
             ScrollPastLastLine = settings.ScrollPastLastLine,
             SolutionExplorerOnRight = settings.SolutionExplorerOnRight,
             FormatOnSave = settings.FormatOnSave,
@@ -170,6 +178,10 @@ public sealed class EditorSettingsStore(string? settingsPath = null)
         public bool? ShowLineNumbers { get; init; }
         public bool? HighlightCurrentLine { get; init; }
         public bool? FontLigatures { get; init; }
+        public bool? WordWrap { get; init; }
+        public bool? ShowStandardToolbar { get; init; }
+        public bool? ShowTextEditorToolbar { get; init; }
+        public bool? ShowWhitespace { get; init; }
         public int? ScrollPastLastLine { get; init; }
         public bool? SolutionExplorerOnRight { get; init; }
         public bool? FormatOnSave { get; init; }

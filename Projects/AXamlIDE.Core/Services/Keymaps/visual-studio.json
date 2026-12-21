@@ -18,6 +18,13 @@
     // ---- Edit (undo, cut, copy... are the editor's own keys)
     "Edit.ToggleComment": ["Ctrl+/", "Ctrl+K, Ctrl+/"],
     "Edit.CommentSelection": "Ctrl+K, Ctrl+C",
+    "Edit.MoveLinesUp": "Alt+Up",
+    "Edit.MoveLinesDown": "Alt+Down",
+    "Edit.DuplicateLines": "Ctrl+D",
+    "Edit.DeleteLines": "Ctrl+Shift+L",
+    "Edit.JoinLines": "Shift+Alt+L, Shift+Alt+J",
+    "Edit.MakeUppercase": "Ctrl+Shift+U",
+    "Edit.MakeLowercase": "Ctrl+U",
     "Edit.ToggleBookmark": "Ctrl+K, Ctrl+K",
     "Edit.NextBookmark": "Ctrl+K, Ctrl+N",
     "Edit.PreviousBookmark": "Ctrl+K, Ctrl+P",
@@ -44,6 +51,8 @@
 
     // ---- View
     "View.ToggleSideBar": "Alt+1",   // Rider's Project window key (Ctrl+B builds here)
+    "View.WordWrap": "Ctrl+E, Ctrl+W",
+    "View.ShowWhitespace": "Ctrl+E, S",   // VS's other key for it: Ctrl+R, Ctrl+W clashes with Rename's Ctrl+R here
     "View.Explorer": "Ctrl+Shift+E",
     "View.Git": "Ctrl+Shift+G",
     "View.GitGraph": "Ctrl+0, Ctrl+R",   // VS's View > Git Repository

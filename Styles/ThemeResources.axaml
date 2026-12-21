@@ -453,6 +453,13 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="Icon.CodeXml.Brush" Color="{DynamicResource charts.orange}" />
     <SolidColorBrush x:Key="Icon.ContentSaveOutline.Brush" Color="{DynamicResource charts.blue}" />
     <SolidColorBrush x:Key="Icon.ContentSaveAllOutline.Brush" Color="{DynamicResource charts.blue}" />
+    <!--  The Text Editor toolbar: arrows blue, delete red, join green  -->
+    <SolidColorBrush x:Key="Icon.WordWrap.AccentBrush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.DuplicateLines.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.MoveLinesUp.AccentBrush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.MoveLinesDown.AccentBrush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.DeleteLines.AccentBrush" Color="{DynamicResource charts.red}" />
+    <SolidColorBrush x:Key="Icon.JoinLines.AccentBrush" Color="{DynamicResource charts.green}" />
     <SolidColorBrush x:Key="DebugStopBrush" Color="{DynamicResource debugIcon.stopForeground}" />
     <SolidColorBrush x:Key="DebugRestartBrush" Color="{DynamicResource debugIcon.restartForeground}" />
     <SolidColorBrush x:Key="DebugContinueBrush" Color="{DynamicResource debugIcon.continueForeground}" />

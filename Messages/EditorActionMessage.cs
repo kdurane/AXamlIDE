@@ -43,7 +43,14 @@ public enum EditorAction
     RevertChange,
     AcceptCurrentChange,
     AcceptIncomingChange,
-    AcceptBothChanges
+    AcceptBothChanges,
+    MoveLinesUp,
+    MoveLinesDown,
+    DuplicateLines,
+    DeleteLines,
+    JoinLines,
+    MakeUppercase,
+    MakeLowercase
 }
 
 /// <summary>Ask the editor pane to perform an action on the active document. Handled by EditorPaneView.</summary>
