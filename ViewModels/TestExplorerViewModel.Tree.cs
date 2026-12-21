@@ -18,13 +18,13 @@ public sealed partial class TestExplorerViewModel
     private sealed class ProjectTests(string path)
     {
         public string Path { get; } = path;
-        public Dictionary<string, TestCaseName> Tests { get; } = new(StringComparer.Ordinal);
-        public Dictionary<string, TestResult> Results { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, TestCaseName> Tests { get; } = [with(StringComparer.Ordinal)];
+        public Dictionary<string, TestResult> Results { get; } = [with(StringComparer.Ordinal)];
         /// <summary>Which run each result came from (<see cref="TestExplorerViewModel"/>'s run number).</summary>
-        public Dictionary<string, int> ResultRuns { get; } = new(StringComparer.Ordinal);
-        public HashSet<string> Running { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, int> ResultRuns { get; } = [with(StringComparer.Ordinal)];
+        public HashSet<string> Running { get; } = [with(StringComparer.Ordinal)];
         /// <summary>Where each method is written ("Ns.Class.Method" to its file, line and column, 0-based), from the code.</summary>
-        public Dictionary<string, (string Path, int Line, int Column)> Locations { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, (string Path, int Line, int Column)> Locations { get; } = [with(StringComparer.Ordinal)];
         public bool BuildFailed { get; set; }
 
         /// <summary>A fresh list: tests that are gone are dropped (with their results).</summary>
@@ -97,7 +97,7 @@ public sealed partial class TestExplorerViewModel
         /// </summary>
         public void AddResults(IReadOnlyList<TestResult> results, IReadOnlyCollection<string>? ran, int run)
         {
-            foreach (var name in ran ?? Tests.Keys.ToList())
+            foreach (var name in ran ?? [.. Tests.Keys])
             {
                 Results.Remove(name);
                 ResultRuns.Remove(name);
@@ -121,7 +121,7 @@ public sealed partial class TestExplorerViewModel
                 : TestOutcome.NotRun;
     }
 
-    private readonly Dictionary<string, ProjectTests> _projects = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ProjectTests> _projects = [with(StringComparer.Ordinal)];
 
     /// <summary>Counts the runs; results from before the latest show as out of date (outline icons).</summary>
     private int _runNumber;
@@ -196,7 +196,8 @@ public sealed partial class TestExplorerViewModel
             {
                 var namespaceKey = $"{project.Path}|{byNamespace.Key}";
                 namespaceNode = new TestNode(TestNodeKind.Namespace, byNamespace.Key.Length == 0 ? "(no namespace)" : byNamespace.Key,
-                    project.Path, namespaceKey) { Prefix = byNamespace.Key };
+                    project.Path, namespaceKey)
+                { Prefix = byNamespace.Key };
                 root.Children.Add(namespaceNode);
             }
 
@@ -206,7 +207,7 @@ public sealed partial class TestExplorerViewModel
                 if (byClass.Key.Length > 0)
                 {
                     classNode = new TestNode(TestNodeKind.Class, ShortName(byClass.Key), project.Path, $"{project.Path}|{byClass.Key}")
-                        { Prefix = byClass.Key };
+                    { Prefix = byClass.Key };
                     namespaceNode.Children.Add(classNode);
                 }
 
@@ -262,7 +263,7 @@ public sealed partial class TestExplorerViewModel
 
         node.TestCount = node.Children.Sum(child => child.TestCount);
         node.Duration = node.Children.Aggregate(TimeSpan.Zero, (sum, child) => sum + child.Duration);
-        node.Outcome = GroupOutcome(node.Children.Select(child => child.Outcome).ToList());
+        node.Outcome = GroupOutcome([.. node.Children.Select(child => child.Outcome)]);
         var ran = node.Children.Where(child => child.Outcome is not (TestOutcome.Running or TestOutcome.NotRun)).ToList();
         node.IsStale = ran.Count > 0 && ran.All(child => child.IsStale);
     }

@@ -21,7 +21,7 @@ namespace AXamlIDE.Views;
 public partial class DocumentView : UserControl
 {
     private readonly DocumentDockable _tab = null!;
-    private OutlineView? _outline;
+    private readonly OutlineView? _outline;
 
     /// <summary>For the XAML designer only.</summary>
     public DocumentView()

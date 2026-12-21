@@ -367,7 +367,7 @@ public sealed class AcpClientTests : IAsyncDisposable
         Assert.Equal("mode", Assert.Single(session.Options).Id);
         Assert.Equal(
             [("old", new AcpMessageChunk(AcpChunkKind.User, "hi", null)), ("old", (AcpUpdate)new AcpMessageChunk(AcpChunkKind.Agent, "Hello", null))],
-            updates.ToArray());
+            [.. updates]);
     }
 
     [Fact]

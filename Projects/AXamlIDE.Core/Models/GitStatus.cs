@@ -90,7 +90,7 @@ public sealed class GitStatus
             .Select(path => Path.TrimEndingDirectorySeparator(FullPathOf(path)))
             .ToHashSet(PathComparer);
 
-        _folders = new Dictionary<string, GitFileState>(PathComparer);
+        _folders = [with(PathComparer)];
         foreach (var change in changes)
             for (var folder = Path.GetDirectoryName(change.FullPath);
                  folder is not null && folder.Length >= RepositoryRoot.Length;

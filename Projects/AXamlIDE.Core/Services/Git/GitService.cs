@@ -217,11 +217,10 @@ public sealed class GitService
     {
         var output = await RunAsync(repositoryRoot,
             ["for-each-ref", "--format=%(refname:short)%09%(symref)", "refs/heads", "refs/remotes"]);
-        return output.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+        return [.. output.Split('\n', StringSplitOptions.RemoveEmptyEntries)
             .Select(line => line.Split('\t'))
             .Where(fields => fields.Length < 2 || fields[1].Length == 0)   // skip origin/HEAD -> origin/main
-            .Select(fields => fields[0])
-            .ToList();
+            .Select(fields => fields[0])];
     }
 
     /// <summary>
@@ -526,7 +525,7 @@ public sealed class GitService
     /// <summary>The file's staged text (the index), or null if it isn't staged/tracked.</summary>
     public Task<string?> ReadStagedAsync(string repositoryRoot, string relativePath) => ReadObjectAsync(repositoryRoot, ":" + relativePath);
 
-    private async Task<string?> ReadObjectAsync(string repositoryRoot, string spec)
+    private static async Task<string?> ReadObjectAsync(string repositoryRoot, string spec)
     {
         try
         {
@@ -538,7 +537,7 @@ public sealed class GitService
         }
     }
 
-    private Task<bool> HasCommitsAsync(string repositoryRoot) => ResolvesAsync(repositoryRoot, "HEAD");
+    private static Task<bool> HasCommitsAsync(string repositoryRoot) => ResolvesAsync(repositoryRoot, "HEAD");
 
     /// <summary>Whether a revision ("HEAD", "HEAD~1") names a commit.</summary>
     private static async Task<bool> ResolvesAsync(string repositoryRoot, string revision)

@@ -37,7 +37,7 @@ public sealed partial class DebugValueProvider(IDebugEvaluator debugger, int fra
     public async Task<IReadOnlyList<DebugValue>> LocalsAsync(CancellationToken ct = default)
     {
         var locals = await debugger.GetLocalsAsync(frameId, ct);
-        return await RefineAllAsync(locals.Select(local => Classify(local)).ToList(), ct);
+        return await RefineAllAsync([.. locals.Select(local => Classify(local))], ct);
     }
 
     /// <summary>Evaluate an expression (DataTip: "hover", Watch: "watch"); a failure is an <see cref="DebugValueKind.Error"/> value.</summary>

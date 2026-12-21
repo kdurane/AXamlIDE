@@ -13,10 +13,11 @@ namespace AXamlIDE.Services.Testing;
 /// </summary>
 public static class TestProjectDetector
 {
-    private static readonly HashSet<string> TestPackages = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> TestPackages =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "Microsoft.NET.Test.Sdk", "xunit", "xunit.v3", "NUnit", "MSTest", "MSTest.TestFramework", "TUnit"
-    };
+    ];
 
     public static IReadOnlyList<string> FindTestProjects(IEnumerable<string> projectPaths)
         => [.. projectPaths.Where(IsTestProjectFile)];

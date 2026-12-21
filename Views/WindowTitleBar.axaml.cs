@@ -29,7 +29,7 @@ public partial class WindowTitleBar : UserControl
         InitializeComponent();
         PseudoClasses.Set(":macos", OperatingSystem.IsMacOS());
         DragArea.PointerPressed += OnDragAreaPressed;
-        MinimizeButton.Click += (_, _) => { if (_window != null) _window.WindowState = WindowState.Minimized; };
+        MinimizeButton.Click += (_, _) => { _window?.WindowState = WindowState.Minimized; };
         MaximizeButton.Click += (_, _) => ToggleMaximized();
         CloseButton.Click += (_, _) => _window?.Close();
     }
@@ -69,7 +69,7 @@ public partial class WindowTitleBar : UserControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        if (_window != null) _window.PropertyChanged -= OnWindowPropertyChanged;
+        _window?.PropertyChanged -= OnWindowPropertyChanged;
         _window = null;
     }
 

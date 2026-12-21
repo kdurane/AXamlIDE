@@ -22,7 +22,7 @@ public static class XamlNamespaceAnalysis
     private const string MarkupCompatibility = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 
     // What Roslyn sends for an unused using: the Unnecessary tag tells the editor to fade it rather than squiggle it.
-    private static readonly JsonElement UnnecessaryRaw = JsonDocument.Parse("{\"tags\":[1]}").RootElement.Clone();
+    private static readonly JsonElement UnnecessaryRaw = JsonElement.Parse("{\"tags\":[1]}");
 
     private sealed record Declaration(string Prefix, string Uri, int Start, int End);
 

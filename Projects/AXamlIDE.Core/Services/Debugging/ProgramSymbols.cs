@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection.Metadata;
+using System.Threading;
 
 namespace AXamlIDE.Services.Debugging;
 
@@ -16,17 +17,15 @@ namespace AXamlIDE.Services.Debugging;
 ///    is the project's own, so stepping goes through it, but its file (under obj/) isn't on disk. The C# is embedded
 ///    in the PDB, so it's written out (read-only, beside decompiled code) and the stop is shown there.
 /// </summary>
-public sealed class ProgramSymbols
+/// <param name="programPath">The program being debugged; its folder holds the PDBs of it and its project references.</param>
+public sealed class ProgramSymbols(string programPath)
 {
     private static readonly Guid EmbeddedSource = new("0E8A571B-6926-466E-B4AD-8AB04611F5FE");
     private static readonly StringComparison PathComparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
 
-    private readonly string _folder;
-    private readonly object _gate = new();
-    private readonly Dictionary<string, (DateTime Written, MetadataReaderProvider? Provider)> _pdbs = new(StringComparer.Ordinal);
-
-    /// <param name="programPath">The program being debugged; its folder holds the PDBs of it and its project references.</param>
-    public ProgramSymbols(string programPath) => _folder = Path.GetDirectoryName(Path.GetFullPath(programPath)) ?? ".";
+    private readonly string _folder = Path.GetDirectoryName(Path.GetFullPath(programPath)) ?? ".";
+    private readonly Lock _gate = new();
+    private readonly Dictionary<string, (DateTime Written, MetadataReaderProvider? Provider)> _pdbs = [with(StringComparer.Ordinal)];
 
     /// <summary>
     /// The column (from 1) where the first sequence point that starts on <paramref name="line"/> of the file begins,

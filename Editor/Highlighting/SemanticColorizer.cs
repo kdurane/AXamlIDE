@@ -27,7 +27,7 @@ internal sealed class SemanticColorizer : DocumentColorizingTransformer
         if (!ReferenceEquals(document, _document) || _segments is null)
         {
             _document = document;
-            _segments = new TextSegmentCollection<SemanticColorSegment>(document);
+            _segments = [with(document)];
         }
         else
         {

@@ -5,8 +5,8 @@ using System.IO;
 using System.Threading.Tasks;
 using AXamlIDE.CompletionEngine.Completion;
 using AXamlIDE.Models;
-using AXamlIDE.Services.Preview;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Preview;
 using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.Services.Xaml;
@@ -15,17 +15,15 @@ namespace AXamlIDE.Services.Xaml;
 /// Everything AXAML-aware that the editor and preview need from the project system:
 /// completions, hover, go-to-definition (decompile), and the preview target.
 /// </summary>
-public sealed class XamlLanguageService
+public sealed class XamlLanguageService(WorkspaceModel workspace)
 {
-    private readonly WorkspaceModel _workspace;
+    private readonly WorkspaceModel _workspace = workspace;
     private readonly XamlCompletionService _xamlCompletion = new();
     private readonly XamlDecompilationService _xamlDecompilation = new();
     private XamlPreviewTargetResolver? _previewTargetResolver;
 
     private readonly ConcurrentDictionary<string, Lazy<Task<XamlPreviewTarget>>> _previewTargets =
         new(StringComparer.OrdinalIgnoreCase);
-
-    public XamlLanguageService(WorkspaceModel workspace) => _workspace = workspace;
 
     /// <summary>Call when a folder/solution is opened or closed.</summary>
     public void ClearProjectCaches()

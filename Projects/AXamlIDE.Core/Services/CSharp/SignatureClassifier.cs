@@ -38,8 +38,9 @@ public readonly record struct SignatureSpan(int Start, int Length, SignatureKind
 /// </summary>
 public static class SignatureClassifier
 {
-    private static readonly HashSet<string> Keywords = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> Keywords =
+    [
+        with(StringComparer.Ordinal),
         "abstract", "as", "async", "await", "base", "bool", "byte", "char", "checked", "class", "const", "decimal",
         "default", "delegate", "double", "dynamic", "enum", "event", "explicit", "extern", "false", "file", "fixed",
         "float", "get", "implicit", "in", "init", "int", "interface", "internal", "is", "long", "managed", "nint",
@@ -47,12 +48,13 @@ public static class SignatureClassifier
         "protected", "public", "readonly", "record", "ref", "required", "sbyte", "scoped", "sealed", "set", "short",
         "static", "string", "struct", "this", "true", "uint", "ulong", "unchecked", "unmanaged", "unsafe", "ushort",
         "var", "virtual", "void", "volatile", "where", "namespace", "new", "add", "remove", "allows",
-    };
+    ];
 
-    private static readonly HashSet<string> TypeDeclarations = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> TypeDeclarations =
+    [
+        with(StringComparer.Ordinal),
         "class", "struct", "interface", "enum", "record", "new"
-    };
+    ];
 
     private enum TokenType { Name, Keyword, String, Number, Punctuation }
 

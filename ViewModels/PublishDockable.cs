@@ -11,10 +11,10 @@ using AXamlIDE.Services.Dialogs;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Publishing;
 using AXamlIDE.Services.Workspace;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 

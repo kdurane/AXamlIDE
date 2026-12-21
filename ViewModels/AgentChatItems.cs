@@ -4,12 +4,12 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
 using AXamlIDE.Services.Agents;
 using AXamlIDE.Services.Git;
-using Avalonia.Media.Imaging;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 

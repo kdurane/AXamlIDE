@@ -287,7 +287,7 @@ public sealed partial class AcpClient : IDisposable
     }
 
     private static object[] Blocks(IReadOnlyList<AcpPromptBlock> prompt)
-        => prompt.Select(block => block switch
+        => [.. prompt.Select(block => block switch
         {
             AcpPromptBlock.File file => (object)new
             {
@@ -298,7 +298,7 @@ public sealed partial class AcpClient : IDisposable
             AcpPromptBlock.Text text => new { type = "text", text = text.Value },
             AcpPromptBlock.Image image => new { type = "image", data = Convert.ToBase64String(image.Data), mimeType = image.MimeType },
             _ => throw new ArgumentOutOfRangeException(nameof(prompt))
-        }).ToArray();
+        })];
 
     /// <summary>
     /// Ask the agent to stop the running turn. It answers <see cref="PromptAsync"/> with "cancelled" once it has.

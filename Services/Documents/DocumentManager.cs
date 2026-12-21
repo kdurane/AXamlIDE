@@ -17,7 +17,7 @@ namespace AXamlIDE.Services.Documents;
 public sealed class DocumentManager
 {
     // Windows and macOS paths are case-insensitive: "c:src.cs" and "C:src.cs" are one open document.
-    private readonly Dictionary<string, OpenDocument> _byPath = new(GitStatus.PathComparer);
+    private readonly Dictionary<string, OpenDocument> _byPath = [with(GitStatus.PathComparer)];
 
     public ObservableCollection<OpenDocument> Documents { get; } = [];
 

@@ -86,17 +86,17 @@ public static class XamlTagClosing
         // An end tag: match up the tags before it; the innermost one still open is its start tag.
         var endTagStart = nameStart - 2;
         var open = new Stack<(string Name, int TagStart)>();
-        foreach (var tag in Tags(text, 0))
+        foreach (var (TagStart, Name, IsEnd, SelfClosing) in Tags(text, 0))
         {
-            if (tag.TagStart >= endTagStart)
+            if (TagStart >= endTagStart)
                 break;
-            if (tag.IsEnd)
+            if (IsEnd)
             {
-                if (open.Any(t => t.Name == tag.Name))
-                    while (open.Pop().Name != tag.Name) { }
+                if (open.Any(t => t.Name == Name))
+                    while (open.Pop().Name != Name) { }
             }
-            else if (!tag.SelfClosing)
-                open.Push((tag.Name, tag.TagStart));
+            else if (!SelfClosing)
+                open.Push((Name, TagStart));
         }
         return open.TryPeek(out var start) && start.Name == name && LinedUp(text, endTagStart, start.TagStart)
             ? (start.TagStart + 1, name.Length)
@@ -110,19 +110,19 @@ public static class XamlTagClosing
     private static (int TagStart, string Name)? LeftoverEndTag(string text, int from)
     {
         var open = new Stack<string>();
-        foreach (var tag in Tags(text, from))
+        foreach (var (TagStart, Name, IsEnd, SelfClosing) in Tags(text, from))
         {
-            if (tag.IsEnd)
+            if (IsEnd)
             {
                 if (open.Count == 0)
-                    return (tag.TagStart, tag.Name);
+                    return (TagStart, Name);
                 // Pop to the matching start tag; one that never matches (a typo) is ignored.
-                if (open.Contains(tag.Name))
-                    while (open.Pop() != tag.Name) { }
+                if (open.Contains(Name))
+                    while (open.Pop() != Name) { }
             }
-            else if (!tag.SelfClosing)
+            else if (!SelfClosing)
             {
-                open.Push(tag.Name);
+                open.Push(Name);
             }
         }
         return null;

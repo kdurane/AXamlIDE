@@ -7,10 +7,10 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using AXamlIDE.Services.NuGet;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -41,7 +41,7 @@ public sealed partial class NuGetDockable : PageDockable
 
     private readonly NuGetService _nuget;
     private readonly IMessenger _messenger;
-    private readonly Dictionary<string, string> _latest = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _latest = [with(StringComparer.OrdinalIgnoreCase)];
     private NuGetVulnerabilityIndex _vulnerabilities = NuGetVulnerabilityIndex.Empty;
     private CancellationTokenSource _listCts = new();
     private readonly CancellationTokenSource _lifetime = new();

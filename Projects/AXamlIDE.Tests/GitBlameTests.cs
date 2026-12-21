@@ -21,7 +21,7 @@ public class GitBlameTests
     [Fact]
     public void The_latest_change_of_a_span_wins()
     {
-        GitBlameLine Line(string commit, int daysAgo) => new(commit, "A" + commit[0], Now.AddDays(-daysAgo), "");
+        static GitBlameLine Line(string commit, int daysAgo) => new(commit, "A" + commit[0], Now.AddDays(-daysAgo), "");
         var lines = new[] { Line(new string('1', 40), 10), Line(new string('2', 40), 3), Line(new string('3', 40), 7) };
 
         Assert.Equal(lines[1], GitBlame.LastChange(lines, 1, 3));

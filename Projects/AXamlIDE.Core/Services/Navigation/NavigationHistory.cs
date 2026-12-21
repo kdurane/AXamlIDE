@@ -12,16 +12,13 @@ public sealed record NavigationPoint(string Path, int Offset);
 /// after every jump; going back moves along the list without adding to it. Nearby points in the same file (the
 /// same line, give or take) count as one, so stepping through a method doesn't fill the list.
 /// </summary>
-public sealed class NavigationHistory
+public sealed class NavigationHistory(StringComparer? pathComparer = null)
 {
     private const int Capacity = 100;
 
     private readonly List<NavigationPoint> _points = [];
-    private readonly StringComparer _paths;
+    private readonly StringComparer _paths = pathComparer ?? (OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
     private int _index = -1;   // the point the user is at
-
-    public NavigationHistory(StringComparer? pathComparer = null)
-        => _paths = pathComparer ?? (OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 
     /// <summary>Set while a Back / Forward is being applied: those moves aren't recorded.</summary>
     public bool IsNavigating { get; private set; }

@@ -14,8 +14,8 @@ using AXamlIDE.Editor.Highlighting;
 using AXamlIDE.Editor.Snippets;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Snippets;
-using AXamlIDE.Views;
 using AXamlIDE.Shell;
+using AXamlIDE.Views;
 
 namespace AXamlIDE.Editor.CodeCompletion;
 

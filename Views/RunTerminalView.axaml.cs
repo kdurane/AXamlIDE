@@ -3,9 +3,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using AXamlIDE.Shell;
 using AXamlIDE.ViewModels;
 using Iciclecreek.Terminal;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.Views;
 

@@ -62,13 +62,13 @@ public sealed partial class GitViewModel
     public ObservableCollection<BranchPickerRow> BranchRows { get; } = [];
 
     [ObservableProperty]
-    private BranchPickerRow? _selectedBranchRow;
+    public partial BranchPickerRow? SelectedBranchRow { get; set; }
 
     [ObservableProperty]
-    private string _branchFilter = "";
+    public partial string BranchFilter { get; set; } = "";
 
     [ObservableProperty]
-    private bool _isLoadingBranches;
+    public partial bool IsLoadingBranches { get; set; }
 
     partial void OnBranchFilterChanged(string value) => FillBranchRows();
 
@@ -222,12 +222,11 @@ public sealed partial class GitViewModel
     {
         if (!error.Contains("local changes to the following files would be overwritten", StringComparison.Ordinal))
             return [];
-        return error.Split('\n')
+        return [.. error.Split('\n')
             .SkipWhile(line => !line.Contains("would be overwritten", StringComparison.Ordinal))
             .Skip(1)
             .TakeWhile(line => line.StartsWith('\t'))
             .Select(line => line.Trim())
-            .Where(line => line.Length > 0)
-            .ToList();
+            .Where(line => line.Length > 0)];
     }
 }

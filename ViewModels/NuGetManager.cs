@@ -4,9 +4,9 @@ using System.Linq;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.NuGet;
+using AXamlIDE.Services.Workspace;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.ViewModels;
 

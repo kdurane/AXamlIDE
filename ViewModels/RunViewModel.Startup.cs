@@ -17,7 +17,7 @@ namespace AXamlIDE.ViewModels;
 /// The startup project is offered from the projects that build an executable, is remembered per workspace
 /// (WorkspaceSession, in .axamlide/) and shown bold in the explorer (ExplorerView compares paths).
 /// </summary>
-public partial class RunViewModel
+public sealed partial class RunViewModel
 {
     private string? _rememberedStartupProject;   // from .axamlide/, picked once the list has loaded
     private Task _startupProjectsLoading = Task.CompletedTask;

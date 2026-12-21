@@ -10,8 +10,8 @@ using AXamlIDE.Messages;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Shell;
 using AXamlIDE.ViewModels;
-using Dock.Avalonia.Controls;
 using CommunityToolkit.Mvvm.Messaging;
+using Dock.Avalonia.Controls;
 using Dock.Model.Core;
 
 namespace AXamlIDE.Views;

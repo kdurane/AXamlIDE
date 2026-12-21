@@ -38,9 +38,9 @@ public sealed class ProblemNavigationService
                 || documentOrder[problem.Document] == activeDocumentIndex
                 && problem.Offset < caretOffset);
 
-        var selected = nextIndex >= 0
+        var (Document, Offset) = nextIndex >= 0
             ? ordered[nextIndex]
             : forward ? ordered[0] : ordered[^1];
-        return (selected.Document, selected.Offset);
+        return (Document, Offset);
     }
 }

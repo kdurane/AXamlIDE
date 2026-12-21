@@ -6,7 +6,7 @@ namespace AXamlIDE.Tests;
 /// <summary>Completion items, semantic tokens, inlay hints and settings, from responses shaped like Roslyn 5.12's.</summary>
 public class RoslynCompletionTests
 {
-    private static JsonElement Json(string json) => JsonDocument.Parse(json).RootElement;
+    private static JsonElement Json(string json) => JsonElement.Parse(json);
 
     [Fact]
     public void Resolved_import_completion_carries_its_using()

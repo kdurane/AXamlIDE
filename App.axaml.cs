@@ -1,5 +1,6 @@
 using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Recycling;
 using Avalonia.Controls.Templates;
@@ -8,17 +9,16 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
-using AXamlIDE.Services.Preview;
 using AXamlIDE.Services.Diagnostics;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Mcp;
+using AXamlIDE.Services.Preview;
 using AXamlIDE.ViewModels;
 using AXamlIDE.Views;
-using Dock.Avalonia.Controls;
 using CommunityToolkit.Mvvm.Messaging;
+using Dock.Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
-using Avalonia.Controls;
 
 namespace AXamlIDE;
 

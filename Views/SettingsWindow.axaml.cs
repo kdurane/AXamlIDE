@@ -90,7 +90,7 @@ public partial class SettingsWindow : Window
 
     private void OnResultTapped(object? sender, TappedEventArgs e)
     {
-        if ((e.Source as Control)?.DataContext is SettingSearchResult result)
+        if (e.Source is Control { DataContext: SettingSearchResult result })
             GoTo(result);
     }
 

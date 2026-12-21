@@ -8,8 +8,9 @@ using AvaloniaEdit.Document;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Git;
-using CommunityToolkit.Mvvm.Input;
 using AXamlIDE.Shell;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AXamlIDE.ViewModels;
 
@@ -30,7 +31,7 @@ namespace AXamlIDE.ViewModels;
 /// committing updates it (a commit's change never changes, so that's read once).
 /// Opening the same file's diff again (same side or commit) brings this tab back instead of making another.
 /// </summary>
-public sealed class DiffDockable : PageDockable
+public sealed partial class DiffDockable : PageDockable
 {
     private static readonly TimeSpan RediffDelay = TimeSpan.FromMilliseconds(300);
 
@@ -129,11 +130,8 @@ public sealed class DiffDockable : PageDockable
     public string RightTitle { get; }
 
     /// <summary>The old version's text.</summary>
-    public string LeftText
-    {
-        get;
-        private set => SetProperty(ref field, value);
-    } = "";
+    [ObservableProperty]
+    public partial string LeftText { get; private set; } = "";
 
     /// <summary>
     /// The new version's text: the open file's own document for the unstaged changes (see the class summary),
@@ -159,11 +157,8 @@ public sealed class DiffDockable : PageDockable
     }
 
     /// <summary>Whether the right side can be edited: the unstaged changes of a text file that's on disk.</summary>
-    public bool CanEditRight
-    {
-        get;
-        private set => SetProperty(ref field, value);
-    }
+    [ObservableProperty]
+    public partial bool CanEditRight { get; private set; }
 
     public override OpenDocument? EditedDocument => _edited;
 
@@ -213,8 +208,7 @@ public sealed class DiffDockable : PageDockable
 
     private void UseOpenDocument(OpenDocument document)
     {
-        if (_edited is not null)
-            _edited.PropertyChanged -= OnEditedPropertyChanged;
+        _edited?.PropertyChanged -= OnEditedPropertyChanged;
         _edited = document;
         document.PropertyChanged += OnEditedPropertyChanged;
         RightDocument = document.Document;
@@ -394,15 +388,13 @@ public sealed class DiffDockable : PageDockable
     public override void Dispose()
     {
         _rediffTimer.Stop();
-        if (_tracker is not null)
-            _tracker.Changed -= OnStatusChanged;
+        _tracker?.Changed -= OnStatusChanged;
         if (_isWorkingTree)
         {
             _documents.Opened -= OnFileOpened;
             _documents.Closed -= OnFileClosed;
         }
-        if (_edited is not null)
-            _edited.PropertyChanged -= OnEditedPropertyChanged;
+        _edited?.PropertyChanged -= OnEditedPropertyChanged;
         RightDocument.Changing -= OnRightChanging;
         RightDocument.Changed -= OnRightChanged;
     }

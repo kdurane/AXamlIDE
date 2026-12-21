@@ -30,6 +30,8 @@ public enum TextVisualizerFormat { Text, Json, Xml, Table }
 /// </summary>
 public sealed partial class VisualizerDockable : PageDockable
 {
+    private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true };
+
     private readonly IClipboardService _clipboard;
     private readonly ExcelService _excel;
     private CancellationTokenSource _load = new();
@@ -364,7 +366,7 @@ public sealed partial class VisualizerDockable : PageDockable
         {
             return format switch
             {
-                TextVisualizerFormat.Json => JsonSerializer.Serialize(JsonDocument.Parse(text).RootElement, new JsonSerializerOptions { WriteIndented = true }),
+                TextVisualizerFormat.Json => JsonSerializer.Serialize(JsonElement.Parse(text), IndentedJson),
                 TextVisualizerFormat.Xml => XDocument.Parse(text).ToString(),
                 _ => text
             };

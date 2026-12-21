@@ -32,7 +32,7 @@ public partial class ExplorerView : UserControl
     private PointerPressedEventArgs? _dragStart;   // a left press on a node, until it becomes a drag or is let go
     private PointerPressedEventArgs? _pressed;     // that press, kept for the system drag (it needs the press event)
     private ProjectTreeNode? _dragNode;                          // the row pressed (shown by the drag image)
-    private IReadOnlyList<ProjectTreeNode> _dragNodes = [];      // what the drag carries: the selection, when the press was on it
+    private List<ProjectTreeNode> _dragNodes = [];      // what the drag carries: the selection, when the press was on it
     private ProjectTreeNode? _narrowSelectionTo;                 // a plain click on one of several selected rows: select just it on release
     private bool _treeDragging;                    // the tree's own drag is under way
     private bool _droppedHere;                     // the node being dragged was dropped in the tree (not in another app)

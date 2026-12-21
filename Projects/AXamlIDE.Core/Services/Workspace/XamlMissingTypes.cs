@@ -24,7 +24,7 @@ public static class XamlMissingTypes
             if (CSharpText.Namespace(text) is not { } ns)
                 continue;
             if (!declared.TryGetValue(ns.Name, out var types))
-                declared[ns.Name] = types = new HashSet<string>(StringComparer.Ordinal);
+                declared[ns.Name] = types = [with(StringComparer.Ordinal)];
             types.UnionWith(CSharpText.DeclaredTypes(text));
         }
 

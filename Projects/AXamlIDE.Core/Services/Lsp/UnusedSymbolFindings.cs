@@ -49,6 +49,8 @@ public static class UnusedSymbolFindings
         return $"{char.ToUpperInvariant(what[0])}{what[1..]} '{name}' is never used in the solution.";
     }
 
+    private static readonly int[] UnnecessaryTag = [1];
+
     private static LspDiagnostic ToDiagnostic(UnusedSymbol symbol)
     {
         // In the LSP's shape, read as the server's own are, so Problems shows the code and the editor fades it.
@@ -59,10 +61,9 @@ public static class UnusedSymbolFindings
             code = Code,
             source = "AXamlIDE",
             message = MessageFor(symbol),
-            tags = new[] { 1 }   // Unnecessary
+            tags = UnnecessaryTag
         });
-        using var document = JsonDocument.Parse(json);
-        return LspClient.ParseDiagnostic(document.RootElement.Clone());
+        return LspClient.ParseDiagnostic(JsonElement.Parse(json));
     }
 
     /// <summary>Every identifier-like word in the .axaml and .xaml files under <paramref name="roots"/> (not bin/obj).</summary>
@@ -110,7 +111,7 @@ public static class UnusedSymbolFindings
             IEnumerable<string> entries;
             try
             {
-                entries = Directory.EnumerateFileSystemEntries(directory).ToList();
+                entries = [.. Directory.EnumerateFileSystemEntries(directory)];
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

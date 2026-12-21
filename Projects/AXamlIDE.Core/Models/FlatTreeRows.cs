@@ -22,7 +22,7 @@ namespace AXamlIDE.Models;
 public sealed class FlatTreeRows : IList, IReadOnlyList<ITreeNode>, INotifyCollectionChanged, INotifyPropertyChanged
 {
     private readonly List<ITreeNode> _rows = [];
-    private readonly Dictionary<ITreeNode, (int Depth, ITreeNode? Parent)> _showing = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ITreeNode, (int Depth, ITreeNode? Parent)> _showing = [with(ReferenceEqualityComparer.Instance)];
     private IList? _roots;
 
     public event NotifyCollectionChangedEventHandler? CollectionChanged;
@@ -245,14 +245,14 @@ public sealed class FlatTreeRows : IList, IReadOnlyList<ITreeNode>, INotifyColle
 
     // ---------------------------------------------------------------- listening to showing nodes
 
-    private readonly Dictionary<ITreeNode, NotifyCollectionChangedEventHandler> _childHandlers = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ITreeNode, NotifyCollectionChangedEventHandler> _childHandlers = [with(ReferenceEqualityComparer.Instance)];
 
     private void Listen(ITreeNode node)
     {
         node.PropertyChanged += OnNodePropertyChanged;
         if (node.TreeChildren is INotifyCollectionChanged children)
         {
-            NotifyCollectionChangedEventHandler handler = (_, e) => OnNodeChildrenChanged(node, e);
+            void handler(object? _, NotifyCollectionChangedEventArgs e) => OnNodeChildrenChanged(node, e);
             _childHandlers[node] = handler;
             children.CollectionChanged += handler;
         }

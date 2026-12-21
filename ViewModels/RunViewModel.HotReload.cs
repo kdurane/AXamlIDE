@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.ViewModels;
 
-public partial class RunViewModel
+public sealed partial class RunViewModel
 {
     /// <summary>
     /// Debug &gt; Hot Reload (Alt+F10) and the top bar's flame button: sends the active file's changes to the

@@ -1,5 +1,4 @@
-﻿using AXamlIDE.Services.Diagnostics;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -9,6 +8,7 @@ using System.Xml;
 using Avalonia.Threading;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Diagnostics;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Git;
 using AXamlIDE.Services.Languages;
@@ -40,7 +40,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
 
     // Paths added, removed or renamed on disk, gathered for a moment (a git checkout or a code generator writes
     // many at once) and then put in the tree together.
-    private readonly HashSet<string> _diskChanges = new(GitStatus.PathComparer);
+    private readonly HashSet<string> _diskChanges = [with(GitStatus.PathComparer)];
     private readonly DispatcherTimer _diskTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private bool _applyingDiskChanges;
 

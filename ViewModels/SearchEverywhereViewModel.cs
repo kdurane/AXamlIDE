@@ -11,9 +11,9 @@ using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Search;
 using AXamlIDE.Services.Workspace;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -22,7 +22,8 @@ namespace AXamlIDE.ViewModels;
 /// as you type, with tabs to narrow it down, and Text sends the words to the Search window. Choosing a row closes it
 /// and clears the box. The window is Views/SearchEverywhereWindow; the top bar's button opens it.
 /// </summary>
-public sealed partial class SearchEverywhereViewModel : ObservableObject
+public sealed partial class SearchEverywhereViewModel(IDocumentHost documents, DocumentManager openDocuments, WorkspaceModel workspace,
+    LanguageSessionService languages, NavigationService navigator, SettingsViewModel settings) : ObservableObject
 {
     // Rows per section on the All tab; a tab of its own shows up to MaxRows.
     private const int AllTabRows = 6;
@@ -33,28 +34,17 @@ public sealed partial class SearchEverywhereViewModel : ObservableObject
     private static readonly TimeSpan TypingPause = TimeSpan.FromMilliseconds(90);
     private static readonly TimeSpan SymbolWait = TimeSpan.FromMilliseconds(400);
 
-    private readonly IDocumentHost _documents;
-    private readonly DocumentManager _openDocuments;
-    private readonly WorkspaceModel _workspace;
-    private readonly LanguageSessionService _languages;
-    private readonly NavigationService _navigator;
-    private readonly SettingsViewModel _settings;
+    private readonly IDocumentHost _documents = documents;
+    private readonly DocumentManager _openDocuments = openDocuments;
+    private readonly WorkspaceModel _workspace = workspace;
+    private readonly LanguageSessionService _languages = languages;
+    private readonly NavigationService _navigator = navigator;
+    private readonly SettingsViewModel _settings = settings;
 
     private IReadOnlyList<string> _files = [];
     private IReadOnlyList<LspLocation> _symbols = [];
     private string _symbolsQuery = "";
     private CancellationTokenSource? _update;
-
-    public SearchEverywhereViewModel(IDocumentHost documents, DocumentManager openDocuments, WorkspaceModel workspace,
-        LanguageSessionService languages, NavigationService navigator, SettingsViewModel settings)
-    {
-        _documents = documents;
-        _openDocuments = openDocuments;
-        _workspace = workspace;
-        _languages = languages;
-        _navigator = navigator;
-        _settings = settings;
-    }
 
     public SearchEverywhereTab[] Tabs { get; } = Enum.GetValues<SearchEverywhereTab>();
 

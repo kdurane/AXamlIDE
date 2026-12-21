@@ -27,7 +27,7 @@ public sealed class XamlHotReloadService
     private readonly LiveTreeService _live;
     private readonly IEditorSettings _settings;
     private readonly IMessenger _messenger;
-    private readonly Dictionary<string, string?> _beforeSave = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string?> _beforeSave = [with(StringComparer.Ordinal)];
 
     public XamlHotReloadService(DocumentManager documents, LiveTreeService live, IEditorSettings settings, IMessenger messenger)
     {

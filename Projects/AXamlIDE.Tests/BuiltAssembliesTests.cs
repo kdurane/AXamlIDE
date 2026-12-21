@@ -5,7 +5,7 @@ using Xunit;
 
 namespace AXamlIDE.Tests;
 
-public class BuiltAssembliesTests : IDisposable
+public sealed class BuiltAssembliesTests : IDisposable
 {
     private readonly string _project = Path.Combine(Path.GetTempPath(), "axbuilt-" + Guid.NewGuid().ToString("N"));
 

@@ -21,7 +21,7 @@ internal sealed record CodeLensItem(TextAnchor Anchor, string Title, LspCodeLens
 internal sealed class CodeLensBandProvider(Func<CodeLensItem, CodeLensControl> createControl) : ILineBandProvider
 {
     // One control per lens for as long as the lenses last, so rebuilding a line (every keystroke on it) reuses it.
-    private readonly Dictionary<CodeLensItem, CodeLensControl> _controls = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<CodeLensItem, CodeLensControl> _controls = [with(ReferenceEqualityComparer.Instance)];
     private IReadOnlyList<CodeLensItem> _items = [];
 
     public IReadOnlyList<CodeLensItem> Items

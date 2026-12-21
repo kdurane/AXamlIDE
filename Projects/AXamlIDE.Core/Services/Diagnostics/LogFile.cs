@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 
 namespace AXamlIDE.Services.Diagnostics;
 
@@ -11,7 +12,7 @@ namespace AXamlIDE.Services.Diagnostics;
 public static class LogFile
 {
     private const long TrimAt = 1024 * 1024;
-    private static readonly object Gate = new();
+    private static readonly Lock Gate = new();
 
     public static string Folder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create),

@@ -13,10 +13,9 @@ public sealed class XamlNamespaceAnalysisTests
         """;
 
     private static string[] Unused(string text)
-        => XamlNamespaceAnalysis.Find(text)
+        => [.. XamlNamespaceAnalysis.Find(text)
             .Where(d => d.Severity == LspDiagnosticSeverity.Hint)
-            .Select(d => d.Message.Split('\'')[1])
-            .ToArray();
+            .Select(d => d.Message.Split('\'')[1])];
 
     [Fact]
     public void Ignorable_prefix_with_no_declaration_is_flagged_on_the_prefix()

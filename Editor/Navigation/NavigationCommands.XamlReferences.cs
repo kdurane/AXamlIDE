@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Lsp;
-using AXamlIDE.Services.Xaml;
 using AXamlIDE.Services.Workspace;
+using AXamlIDE.Services.Xaml;
 
 namespace AXamlIDE.Editor.Navigation;
 

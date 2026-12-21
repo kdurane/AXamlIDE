@@ -89,7 +89,7 @@ public static class LspServers
         ResolveCommand: () => FindTool("csharp-ls", "AXAMLIDE_CSHARP_LS"),
         InstallHint: "dotnet tool install -g csharp-ls, or set AXAMLIDE_CSHARP_LS",
         BuildArgs: ws => ws.SolutionPath is { } sln
-            ? new[] { "--solution", sln }
+            ? ["--solution", sln]
             : Array.Empty<string>());
 
     // Roslyn does nothing useful until it is told what to load.

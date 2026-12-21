@@ -99,8 +99,8 @@ static string HandleRequest(string projectPath, string? configuration)
             .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return JsonSerializer.Serialize(new HostResponse(
             true, files, projectReferences, null, assemblyName, outputType, outputPath, projectAssetsFile,
-            Dependencies: Dependencies(project).ToArray(), Folders: folders, TargetFrameworks: targetFrameworks,
-            Imports: LocalImports(project, pathComparer).ToArray(),
+            Dependencies: [.. Dependencies(project)], Folders: folders, TargetFrameworks: targetFrameworks,
+            Imports: [.. LocalImports(project, pathComparer)],
             ApplicationId: project.GetPropertyValue("ApplicationId") is { Length: > 0 } applicationId ? applicationId : null));
     }
     catch (Exception ex)

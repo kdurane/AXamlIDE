@@ -14,8 +14,8 @@ using AXamlIDE.Editor.Hover;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Languages;
-using AXamlIDE.Services.Xaml;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Xaml;
 
 namespace AXamlIDE.Editor.CodeActions;
 

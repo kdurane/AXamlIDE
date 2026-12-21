@@ -105,7 +105,7 @@ public static class HoverCard
             : highlighter.Highlight(language, signature);
     }
 
-    private static Control DiagnosticRow(HoverDiagnostic diagnostic)
+    private static Grid DiagnosticRow(HoverDiagnostic diagnostic)
     {
         var brush = Brush(diagnostic.Severity switch
         {
@@ -113,7 +113,7 @@ public static class HoverCard
             LspDiagnosticSeverity.Warning => "DiagnosticWarningBrush",
             _ => "DiagnosticInfoBrush"
         });
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 6 };
+        var row = new Grid { ColumnDefinitions = [with("Auto,*")], ColumnSpacing = 6 };
         row.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = brush, Margin = new Thickness(0, 5, 0, 0), VerticalAlignment = VerticalAlignment.Top });
         var message = new SelectableTextBlock { Text = diagnostic.Message, TextWrapping = TextWrapping.Wrap, Foreground = brush };
         Grid.SetColumn(message, 1);
@@ -122,7 +122,7 @@ public static class HoverCard
     }
 
     /// <param name="shortcut">Shown dimmed after the link; null for none.</param>
-    private static Control Link(string text, string? shortcut, Thickness padding, Action onClick)
+    private static Button Link(string text, string? shortcut, Thickness padding, Action onClick)
     {
         var link = new Button
         {

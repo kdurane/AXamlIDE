@@ -11,8 +11,8 @@ using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Preview;
 using AXamlIDE.Services.Settings;
 using AXamlIDE.Services.Xaml;
-using CommunityToolkit.Mvvm.Messaging;
 using AXamlIDE.Shell;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.Services.Languages;
 
@@ -97,12 +97,12 @@ public sealed class XamlAnalysisService
             AnalyseAsync(document).Forget();
         };
         Watch? watch = null;
-        EventHandler onTextChanged = (_, _) =>
+        void onTextChanged(object? _1, EventArgs _2)
         {
             watch!.Version++;
             timer.Stop();
             timer.Start();
-        };
+        }
         watch = new Watch(timer, onTextChanged);
         document.Document.TextChanged += onTextChanged;
         _watched[document] = watch;
@@ -127,7 +127,8 @@ public sealed class XamlAnalysisService
         IReadOnlyList<LspDiagnostic> namespaces = [.. XamlNamespaceAnalysis.Find(text), .. Lint(text)];
 
         var obsolete = ObsoleteUsesAsync(document.Path, text);
-        if (await Task.WhenAny(obsolete, Task.Delay(MetadataWait)) != obsolete)
+        await ((Task)obsolete).WaitAsync(MetadataWait).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+        if (!obsolete.IsCompleted)
             Apply(document, watch, version, namespaces);
 
         Apply(document, watch, version, [.. namespaces, .. await obsolete]);

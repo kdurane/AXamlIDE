@@ -2,9 +2,9 @@ using System;
 using System.Threading.Tasks;
 using AXamlIDE.Messages;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -14,7 +14,7 @@ namespace AXamlIDE.ViewModels;
 /// the instruction pointer (SharpDbg: DebugCapabilities.GotoTargets); the adapter then reports a stop at the new line,
 /// which refreshes the arrow and the values as any stop does.
 /// </summary>
-public partial class RunViewModel : IRecipient<SetNextStatementMessage>
+public sealed partial class RunViewModel : IRecipient<SetNextStatementMessage>
 {
     /// <summary>Paused, under a debugger that can do it.</summary>
     public bool CanSetNextStatement => IsDebugStopped && _debugSession?.Capabilities.GotoTargets == true;

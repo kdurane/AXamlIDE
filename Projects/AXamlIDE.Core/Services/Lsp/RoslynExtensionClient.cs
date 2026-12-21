@@ -27,7 +27,7 @@ public sealed class RoslynExtensionClient
     private readonly LspClient _client;
 
     // Each server's loading of it, shared by everything that uses it (it's loaded into a server once).
-    private static readonly ConditionalWeakTable<LspClient, Task<(RoslynExtensionClient? Extension, string? Reason)>> Loaded = new();
+    private static readonly ConditionalWeakTable<LspClient, Task<(RoslynExtensionClient? Extension, string? Reason)>> Loaded = [];
 
     private RoslynExtensionClient(LspClient client, bool supportsTests, bool supportsUnusedSymbols, bool supportsHotReload)
     {

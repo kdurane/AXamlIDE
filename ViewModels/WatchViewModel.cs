@@ -6,10 +6,10 @@ using AXamlIDE.Messages;
 using AXamlIDE.Services.Debugging;
 using AXamlIDE.Services.Dialogs;
 using AXamlIDE.Services.Editor;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 

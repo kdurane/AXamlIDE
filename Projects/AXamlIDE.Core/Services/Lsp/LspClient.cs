@@ -33,8 +33,8 @@ public sealed partial class LspClient : ILspSender, IDisposable
 
     // A JsonElement is a struct, so it is written as `null` rather than being
     // skipped by WhenWritingNull - needed for "result": null responses.
-    private static readonly JsonElement JsonNull = JsonDocument.Parse("null").RootElement;
-    private static readonly JsonElement JsonEmptyArray = JsonDocument.Parse("[]").RootElement;
+    private static readonly JsonElement JsonNull = JsonElement.Parse("null");
+    private static readonly JsonElement JsonEmptyArray = JsonElement.Parse("[]");
 
     private readonly Process _process;
     private readonly Stream _stdin;
@@ -105,7 +105,7 @@ public sealed partial class LspClient : ILspSender, IDisposable
     private readonly List<string> _diagnosticIdentifiers = [];
     // The ones that also answer workspace/diagnostic (Roslyn: "WorkspaceDocumentsAndProject"...). Locked on _diagnosticIdentifiers.
     private readonly List<string> _workspaceDiagnosticIdentifiers = [];
-    private readonly HashSet<string> _dynamicCapabilities = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _dynamicCapabilities = [with(StringComparer.Ordinal)];
     private bool _staticDefinition;
     private bool _staticReferences;
     private bool _staticRename;
@@ -118,7 +118,7 @@ public sealed partial class LspClient : ILspSender, IDisposable
     private bool _staticCodeLens;
 
     // Work-done progress per token, for the status bar. Locked on itself.
-    private readonly Dictionary<string, (string Title, string? Message)> _progress = new();
+    private readonly Dictionary<string, (string Title, string? Message)> _progress = [];
 
     // Requests waiting for partial results ($/progress with a partialResultToken we sent), by token (its raw JSON).
     private readonly ConcurrentDictionary<string, Action<JsonElement>> _partialResults = new();

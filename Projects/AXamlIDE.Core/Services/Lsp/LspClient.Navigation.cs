@@ -125,7 +125,7 @@ public sealed partial class LspClient
             ? [.. result.EnumerateArray().Select(ParseHierarchyItem).OfType<LspHierarchyItem>()]
             : [];
 
-    private static IReadOnlyList<LspHierarchyCall> ParseCalls(JsonElement result, string itemProperty)
+    private static List<LspHierarchyCall> ParseCalls(JsonElement result, string itemProperty)
     {
         if (result.ValueKind != JsonValueKind.Array)
             return [];

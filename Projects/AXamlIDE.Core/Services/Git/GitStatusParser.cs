@@ -84,8 +84,8 @@ public static class GitStatusParser
                 upstream = fields[2];
                 break;
             case "branch.ab" when fields.Length >= 4:
-                int.TryParse(fields[2].TrimStart('+'), out ahead);
-                int.TryParse(fields[3].TrimStart('-'), out behind);
+                _ = int.TryParse(fields[2].TrimStart('+'), out ahead);
+                _ = int.TryParse(fields[3].TrimStart('-'), out behind);
                 break;
         }
     }

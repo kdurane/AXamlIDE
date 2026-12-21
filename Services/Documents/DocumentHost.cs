@@ -1,8 +1,8 @@
 using System;
-using System.Text;
-using AvaloniaEdit.Document;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading.Tasks;
+using AvaloniaEdit.Document;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Search;
 using AXamlIDE.Services.Workspace;

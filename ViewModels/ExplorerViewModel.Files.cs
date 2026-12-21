@@ -223,7 +223,7 @@ public sealed partial class ExplorerViewModel
     /// its move changes in the code (NamespaceMove), move it, and update the code if wanted. One after another, so
     /// each plan sees the code as the moves before it left it. Returns the last new path, or null if nothing moved.
     /// </summary>
-    private async Task<string?> MoveWithNamespacesAsync(IReadOnlyList<string> sources, ProjectTreeNode targetNode, string folder, bool alwaysAsk)
+    private async Task<string?> MoveWithNamespacesAsync(List<string> sources, ProjectTreeNode targetNode, string folder, bool alwaysAsk)
     {
         var changesNamespaces = sources.Any(source => NamespaceMove.ChangesNamespace(source, folder));
         var choice = MoveChoice.Move;

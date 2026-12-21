@@ -15,7 +15,7 @@ public partial class CallStackView : UserControl
 
     private void OnDoubleTapped(object? sender, TappedEventArgs e)
     {
-        if ((e.Source as Control)?.DataContext is CallStackRow row)
+        if (e.Source is Control { DataContext: CallStackRow row })
             ViewModel?.ActivateCommand.Execute(row);
     }
 

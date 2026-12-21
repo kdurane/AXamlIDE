@@ -13,7 +13,7 @@ public sealed class FlatTreeRowsTests
     private sealed class Node(string name, params Node[] children) : ITreeNode
     {
         public string Name { get; } = name;
-        public ObservableCollection<Node> Children { get; } = new(children);
+        public ObservableCollection<Node> Children { get; } = [with(children)];
         public IList TreeChildren => Children;
 
         public bool IsExpanded

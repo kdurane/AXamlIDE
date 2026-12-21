@@ -13,7 +13,7 @@ public sealed class XamlLintTests
         """;
 
     private static XamlLintFinding[] Find(string text, string code)
-        => XamlLint.Find(text, XamlLintRules.All).Where(f => f.Code == code).ToArray();
+        => [.. XamlLint.Find(text, XamlLintRules.All).Where(f => f.Code == code)];
 
     private static string Apply(string text, XamlQuickFix fix)
     {

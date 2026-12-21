@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 
 namespace AXamlIDE.Services.Diagnostics;
 
@@ -32,8 +33,8 @@ public static class PerfTimeline
         public List<PerfMark> Marks { get; } = [];
     }
 
-    private static readonly object Gate = new();
-    private static readonly Dictionary<string, Run> Runs = new(StringComparer.Ordinal);
+    private static readonly Lock Gate = new();
+    private static readonly Dictionary<string, Run> Runs = [with(StringComparer.Ordinal)];
     private static readonly List<(DateTime At, TimeSpan Length)> Blocks = [];
     private const int KeptBlocks = 50;
 

@@ -9,8 +9,8 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
-using AXamlIDE.ViewModels;
 using AXamlIDE.Shell;
+using AXamlIDE.ViewModels;
 
 namespace AXamlIDE.Views;
 
@@ -33,8 +33,7 @@ public partial class AgentChatView : UserControl
 
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
-        if (_viewModel is not null)
-            _viewModel.FocusRequested -= FocusPrompt;
+        _viewModel?.FocusRequested -= FocusPrompt;
 
         _viewModel = DataContext as AgentChatViewModel;
         if (_viewModel is null)
@@ -75,7 +74,7 @@ public partial class AgentChatView : UserControl
         e.Handled = true;
     }
 
-    private bool IsPasteGesture(KeyEventArgs e)
+    private static bool IsPasteGesture(KeyEventArgs e)
         => Avalonia.Application.Current?.PlatformSettings?.HotkeyConfiguration.Paste.Any(gesture => gesture.Matches(e)) == true;
 
     /// <summary>

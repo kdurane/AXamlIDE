@@ -10,7 +10,7 @@ namespace AXamlIDE.ViewModels;
 /// Publish: run one publish profile (the Publish page's button, PublishDockable), with its output in the Output
 /// panel like a build's. Busy with a build or another publish = nothing happens.
 /// </summary>
-public partial class RunViewModel
+public sealed partial class RunViewModel
 {
     /// <summary>Publish <paramref name="projectPath"/> with <paramref name="profile"/>; true if it succeeded.</summary>
     public async Task<bool> PublishAsync(string projectPath, PublishProfile profile)

@@ -11,7 +11,7 @@ namespace AXamlIDE.Services.Preview;
 public static class PreviewErrorDiagnostic
 {
     private const string Source = "preview";
-    private static readonly JsonElement Raw = JsonDocument.Parse($"{{\"source\":\"{Source}\"}}").RootElement.Clone();
+    private static readonly JsonElement Raw = JsonElement.Parse($"{{\"source\":\"{Source}\"}}");
 
     /// <summary>
     /// The squiggle for <paramref name="error"/> in <paramref name="text"/>: the word at its line and column (one

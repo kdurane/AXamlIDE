@@ -18,7 +18,7 @@ public sealed partial class DebugValueProvider
     {
         var children = value.Children switch
         {
-            FixedChildren fixedChildren => fixedChildren.Values.ToList(),
+            FixedChildren fixedChildren => [.. fixedChildren.Values],
             ArrayChildren array => await ArrayItemsAsync(array.Reference, value.Expression, MaxChildren, ct),
             CollectionChildren collection => await CollectionChildrenAsync(collection, value, ct),
             MemberChildren members => await WithResultsViewAsync(await MembersAsync(members, value.Expression, ct), members, value.Expression, ct),
@@ -221,8 +221,8 @@ public sealed partial class DebugValueProvider
                 CollectionShape.Wrapper => await WrapperItemsAsync(fields, expression, limit, ct),
                 CollectionShape.Dictionary => await DictionaryItemsAsync(fields, expression, limit, ct),
                 CollectionShape.Set => await SetItemsAsync(fields, limit, ct),
-                CollectionShape.Queue => await QueueItemsAsync(fields, expression, limit, ct),
-                CollectionShape.Stack => await StackItemsAsync(fields, expression, limit, ct),
+                CollectionShape.Queue => await QueueItemsAsync(fields, limit, ct),
+                CollectionShape.Stack => await StackItemsAsync(fields, limit, ct),
                 CollectionShape.ImmutableArray => Field(fields, "array") is { VariablesReference: > 0 } array
                     ? await ArrayItemsAsync(array.VariablesReference, expression, limit, ct)
                     : [],
@@ -241,7 +241,7 @@ public sealed partial class DebugValueProvider
         if (Field(fields, "_items") is not { VariablesReference: > 0 } items)
             return [];
         var raw = await debugger.GetVariablesAsync(items.VariablesReference, ct);
-        return Indexed(raw.Take(count).ToList(), expression, count, limit);
+        return Indexed([.. raw.Take(count)], expression, count, limit);
     }
 
     private async Task<List<DebugValue>> WrapperItemsAsync(IReadOnlyList<DebugVariable> fields, string? expression, int limit, CancellationToken ct)
@@ -256,7 +256,7 @@ public sealed partial class DebugValueProvider
     }
 
     /// <summary>Items as [0], [1]... with x[i] expressions.</summary>
-    private List<DebugValue> Indexed(IReadOnlyList<DebugVariable> raw, string? expression, int count, int limit)
+    private List<DebugValue> Indexed(List<DebugVariable> raw, string? expression, int count, int limit)
     {
         var items = new List<DebugValue>();
         for (var i = 0; i < raw.Count && i < limit; i++)
@@ -329,7 +329,7 @@ public sealed partial class DebugValueProvider
         return items;
     }
 
-    private async Task<List<DebugValue>> QueueItemsAsync(IReadOnlyList<DebugVariable> fields, string? expression, int limit, CancellationToken ct)
+    private async Task<List<DebugValue>> QueueItemsAsync(IReadOnlyList<DebugVariable> fields, int limit, CancellationToken ct)
     {
         var head = Int(Field(fields, "_head")) ?? 0;
         var size = Int(Field(fields, "_size")) ?? 0;
@@ -343,7 +343,7 @@ public sealed partial class DebugValueProvider
         return items;
     }
 
-    private async Task<List<DebugValue>> StackItemsAsync(IReadOnlyList<DebugVariable> fields, string? expression, int limit, CancellationToken ct)
+    private async Task<List<DebugValue>> StackItemsAsync(IReadOnlyList<DebugVariable> fields, int limit, CancellationToken ct)
     {
         var size = Int(Field(fields, "_size")) ?? 0;
         if (Field(fields, "_array") is not { VariablesReference: > 0 } array)

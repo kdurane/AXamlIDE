@@ -8,10 +8,10 @@ using System.Threading.Tasks;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Workspace;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -113,24 +113,18 @@ public sealed partial class PropertiesViewModel : ObservableObject
     /// <summary>The heading and properties of a node (runs off the UI thread: it may ask MSBuild).</summary>
     private (string Heading, List<PropertyGroup> Groups) Describe(ProjectTreeNode node)
     {
-        switch (node.Kind)
+        return node.Kind switch
         {
-            case NodeKind.File:
-                return ($"{node.Name}  File Properties", DescribeFile(node.FullPath));
-            case NodeKind.Directory:
-                return ($"{node.Name}  Folder Properties",
-                    [Misc(ReadOnly("Folder Name", node.Name, "The folder's name."), FullPath(node.FullPath))]);
-            case NodeKind.Folder:
-                return ($"{node.Name}  Folder Properties",
-                    [Misc(ReadOnly("Folder Name", node.Name, "The folder's name."), FullPath(node.FullPath))]);
-            case NodeKind.Project:
-                return ($"{node.Name}  Project Properties", DescribeProject(node.FullPath));
-            case NodeKind.Solution:
-                return ($"{node.Name}  Solution Properties",
-                    [Misc(ReadOnly("Solution File", Path.GetFileName(node.FullPath), "The solution file."), FullPath(node.FullPath))]);
-            default:
-                return ("", []);
-        }
+            NodeKind.File => ($"{node.Name}  File Properties", DescribeFile(node.FullPath)),
+            NodeKind.Directory => ($"{node.Name}  Folder Properties",
+                                [Misc(ReadOnly("Folder Name", node.Name, "The folder's name."), FullPath(node.FullPath))]),
+            NodeKind.Folder => ($"{node.Name}  Folder Properties",
+                                [Misc(ReadOnly("Folder Name", node.Name, "The folder's name."), FullPath(node.FullPath))]),
+            NodeKind.Project => ($"{node.Name}  Project Properties", DescribeProject(node.FullPath)),
+            NodeKind.Solution => ($"{node.Name}  Solution Properties",
+                                [Misc(ReadOnly("Solution File", Path.GetFileName(node.FullPath), "The solution file."), FullPath(node.FullPath))]),
+            _ => ("", []),
+        };
     }
 
     private List<PropertyGroup> DescribeFile(string path)
@@ -155,7 +149,7 @@ public sealed partial class PropertiesViewModel : ObservableObject
                 item.AvailableItemTypes, value => ApplyAsync(project, path, host => host.SetItemType(project, path, value), $"Build Action: {value}")),
             new("Copy to Output Directory", CopyDisplay(item.MetadataOrEmpty("CopyToOutputDirectory")),
                 "Whether the file is copied to the build output (bin) folder.",
-                CopyChoices.Select(choice => choice.Display).ToList(),
+                [.. CopyChoices.Select(choice => choice.Display)],
                 display => ApplyAsync(project, path, host => host.SetItemMetadata(project, path, "CopyToOutputDirectory", CopyValue(display)),
                     $"Copy to Output Directory: {display}")),
             Text(project, path, item, "Custom Tool", "Generator", "The tool that generates code from the file (e.g. ResXFileCodeGenerator)."),

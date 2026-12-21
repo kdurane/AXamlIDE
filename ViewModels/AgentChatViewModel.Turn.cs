@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AXamlIDE.Services.Agents;
-using CommunityToolkit.Mvvm.Input;
 using AXamlIDE.Shell;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AXamlIDE.ViewModels;
 

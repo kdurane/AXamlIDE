@@ -20,8 +20,8 @@ namespace AXamlIDE.ViewModels;
 public sealed partial class DebugValueTree(IMessenger messenger, IClipboardService? clipboard = null) : ObservableObject
 {
     private readonly IClipboardService? _clipboard = clipboard;
-    private readonly HashSet<string> _expandedPaths = new(StringComparer.Ordinal);
-    private Dictionary<string, string> _previousDisplays = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _expandedPaths = [with(StringComparer.Ordinal)];
+    private Dictionary<string, string> _previousDisplays = [with(StringComparer.Ordinal)];
     private int _generation;
 
     public IMessenger Messenger { get; } = messenger;
@@ -39,7 +39,7 @@ public sealed partial class DebugValueTree(IMessenger messenger, IClipboardServi
     {
         var generation = ++_generation;
         Provider = provider;
-        var previous = markChanges ? _previousDisplays : new Dictionary<string, string>(StringComparer.Ordinal);
+        var previous = markChanges ? _previousDisplays : [with(StringComparer.Ordinal)];
         var displays = new Dictionary<string, string>(StringComparer.Ordinal);
 
         Rows.Clear();
@@ -114,7 +114,7 @@ public sealed partial class DebugValueTree(IMessenger messenger, IClipboardServi
                 var values = await provider.ChildrenAsync(node.Value);
                 if (generation != _generation)
                     return;
-                node.Children = values.Select(value => NewNode(value, node.Level + 1, node.Path + "/" + value.Name, previous, displays)).ToList();
+                node.Children = [.. values.Select(value => NewNode(value, node.Level + 1, node.Path + "/" + value.Name, previous, displays))];
             }
             catch (Exception ex) when (ex is DebugAdapterException or InvalidOperationException or TimeoutException)
             {

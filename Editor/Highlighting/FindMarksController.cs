@@ -92,7 +92,7 @@ public sealed class FindMarksController
         Changed?.Invoke();
     }
 
-    private IReadOnlyList<int> Find()
+    private List<int> Find()
     {
         if (!IsOpen || _ctx.Editor.SearchPanel is not { } panel || string.IsNullOrEmpty(panel.SearchPattern)
             || _ctx.Active is not { } document)
@@ -101,10 +101,9 @@ public sealed class FindMarksController
         {
             var strategy = SearchStrategyFactory.Create(panel.SearchPattern, !panel.MatchCase, panel.WholeWords,
                 panel.UseRegex ? SearchMode.RegEx : SearchMode.Normal);
-            return strategy.FindAll(document.Document, 0, document.Document.TextLength)
+            return [.. strategy.FindAll(document.Document, 0, document.Document.TextLength)
                 .Take(MaxMatches)
-                .Select(match => match.Offset)
-                .ToList();
+                .Select(match => match.Offset)];
         }
         catch (SearchPatternException)
         {

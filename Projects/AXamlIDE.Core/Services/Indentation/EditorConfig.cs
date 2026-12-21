@@ -290,7 +290,7 @@ public sealed class EditorConfigFile
 /// </summary>
 public sealed class EditorConfigReader
 {
-    private readonly Dictionary<string, (DateTime Stamp, EditorConfigFile File)> _files = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (DateTime Stamp, EditorConfigFile File)> _files = [with(StringComparer.Ordinal)];
     private readonly Lock _lock = new();
 
     /// <summary>The properties that apply to <paramref name="filePath"/> ("unset" ones left out). Empty without any .editorconfig.</summary>

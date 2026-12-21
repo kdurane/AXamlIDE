@@ -18,7 +18,22 @@ csharp_style_namespace_declarations = file_scoped:warning
 dotnet_sort_system_directives_first = true
 dotnet_separate_import_directive_groups = false
 
+# Analysis
+# "Can be static": only for members nothing outside the class calls. Services are passed around as objects
+# (and bound from XAML), so their public members stay instance members.
+dotnet_code_quality.CA1822.api_surface = private, internal
+# "Don't use FirstOrDefault() on a list": .NET already reads lists by index there, so it's noise.
+dotnet_diagnostic.CA1826.severity = none
 
-# Vendored code (forked from the Avalonia VS extension): leave its style alone.
-[Projects/AXamlIDE.Core/CompletionEngine/**.cs]
+
+# Vendored code (the completion engine from the Avalonia VS extension, XAML Styler, AvaloniaEdit and its TextMate
+# part): leave its style alone. Style and tidy-up suggestions are off there; bug and speed findings still show.
+[Projects/AXamlIDE.Core/{CompletionEngine,XamlStyler}/**.cs]
 csharp_style_namespace_declarations = block_scoped:none
+dotnet_analyzer_diagnostic.category-Style.severity = none
+dotnet_analyzer_diagnostic.category-Maintainability.severity = none
+
+[Projects/{AvaloniaEdit,AvaloniaEdit.TextMate}/**.cs]
+csharp_style_namespace_declarations = block_scoped:none
+dotnet_analyzer_diagnostic.category-Style.severity = none
+dotnet_analyzer_diagnostic.category-Maintainability.severity = none

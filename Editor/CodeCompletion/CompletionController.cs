@@ -12,8 +12,8 @@ using AXamlIDE.Editor.Hover;
 using AXamlIDE.Editor.Snippets;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Lsp;
-using static AXamlIDE.Editor.NameChars;
 using AXamlIDE.Shell;
+using static AXamlIDE.Editor.NameChars;
 
 namespace AXamlIDE.Editor.CodeCompletion;
 
@@ -114,7 +114,7 @@ public sealed class CompletionController
                     }
 
                     AddSnippets(engineWindow, doc, engineStart);
-                    ShowCompletionWindow(engineWindow, doc, engineStart, caret);
+                    ShowCompletionWindow(engineWindow, doc);
                     // "{" in an attribute value: Binding is by far the most common, so Tab takes it
                     if (triggerChar == "{"
                         && engineWindow.CompletionList.CompletionData.FirstOrDefault(d => d.Text == "Binding") is { } binding)
@@ -195,7 +195,7 @@ public sealed class CompletionController
         // The selected item is resolved (its documentation, the using it adds) while the user looks at it.
         window.CompletionList.SelectionChanged += (_, _) => (window.CompletionList.SelectedItem as LspCompletionData)?.Resolve();
 
-        ShowCompletionWindow(window, doc, start, caret);
+        ShowCompletionWindow(window, doc);
         if (preselected is not null && data.OfType<LspCompletionData>().FirstOrDefault(d => ReferenceEquals(d.Item, preselected)) is { } pick)
             window.CompletionList.SelectedItem = pick;
         _incompleteWindow = list.IsIncomplete ? window : null;
@@ -261,10 +261,10 @@ public sealed class CompletionController
         }
         _ctx.Editor.TextArea.TextEntered += OnTyped;
         window.Closed += (_, _) => _ctx.Editor.TextArea.TextEntered -= OnTyped;
-        ShowCompletionWindow(window, doc, start, caret);
+        ShowCompletionWindow(window, doc);
     }
 
-    private void ShowCompletionWindow(CompletionWindow window, OpenDocument doc, int start, int caret)
+    private void ShowCompletionWindow(CompletionWindow window, OpenDocument doc)
     {
         var document = doc.Document;
         _completionWindow?.Close();

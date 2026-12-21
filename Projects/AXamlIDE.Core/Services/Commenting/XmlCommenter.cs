@@ -127,7 +127,7 @@ public static class XmlCommenter
     /// Wrap start..end in a comment. Comments already inside it stay as they are, and each stretch between them that
     /// has more than whitespace gets its own markers.
     /// </summary>
-    private static IReadOnlyList<TextEdit> CommentAround(string text, int start, int end, IReadOnlyList<XmlComment> comments)
+    private static List<TextEdit> CommentAround(string text, int start, int end, IReadOnlyList<XmlComment> comments)
     {
         var edits = new List<TextEdit>();
         var pieceStart = start;
@@ -158,7 +158,7 @@ public static class XmlCommenter
     /// Take the markers off each comment. A space just inside both markers goes too (<c>&lt;!-- x --&gt;</c> becomes
     /// <c>x</c>). A comment with no <c>--&gt;</c> (it runs to the end of the file) only loses its <c>&lt;!--</c>.
     /// </summary>
-    private static IReadOnlyList<TextEdit> Uncomment(string text, IEnumerable<XmlComment> comments)
+    private static List<TextEdit> Uncomment(string text, IEnumerable<XmlComment> comments)
     {
         var edits = new List<TextEdit>();
         foreach (var comment in comments.OrderByDescending(c => c.Start))

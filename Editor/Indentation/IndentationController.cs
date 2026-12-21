@@ -31,8 +31,7 @@ public sealed class IndentationController
 
     private void Configure(OpenDocument? doc)
     {
-        if (_doc is not null)
-            _doc.PropertyChanged -= OnDocumentPropertyChanged;
+        _doc?.PropertyChanged -= OnDocumentPropertyChanged;
         _doc = doc;
         var editor = _ctx.Editor;
         if (doc is null)

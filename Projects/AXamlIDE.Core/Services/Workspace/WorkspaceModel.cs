@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using AXamlIDE.Models;
 
 namespace AXamlIDE.Services.Workspace;
@@ -17,14 +18,14 @@ namespace AXamlIDE.Services.Workspace;
 public sealed class WorkspaceModel : IDisposable
 {
     private readonly WorkspaceProjectResolver _projectResolver = new();
-    private readonly object _hostGate = new();
+    private readonly Lock _hostGate = new();
     private MsBuildHostClient? _msbuildHost;
     private string? _hostFolder;
 
     /// <summary>The tree the solution explorer binds to.</summary>
     public ObservableCollection<ProjectTreeNode> WorkspaceRoots { get; } = [];
 
-    private readonly object _foundGate = new();
+    private readonly Lock _foundGate = new();
     private (string Root, IReadOnlyList<string> Projects)? _found;
     private string[] _solutionProjects = [];
 
@@ -67,7 +68,7 @@ public sealed class WorkspaceModel : IDisposable
     /// The open solution's projects that were unloaded (Unload Project), by full path: shown in the tree but left out of
     /// <see cref="SolutionProjects"/>, the language server and solution builds. Kept with the workspace's state.
     /// </summary>
-    public HashSet<string> UnloadedProjects { get; } = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+    public HashSet<string> UnloadedProjects { get; } = [with(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)];
 
     /// <summary>The workspace's projects: the solution's, or for a plain folder the ones found under it.</summary>
     public IReadOnlyList<string> Projects => SolutionProjects.Length > 0 ? SolutionProjects : ProjectFilesUnderRoot;

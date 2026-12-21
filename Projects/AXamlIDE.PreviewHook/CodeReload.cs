@@ -28,7 +28,7 @@ internal static class CodeReload
         [property: JsonPropertyName("types")] int[]? Types);
 
     // Updates for assemblies the app hadn't loaded yet, applied (in order) when they load.
-    private static readonly List<Update> Pending = new();
+    private static readonly List<Update> Pending = [];
     private static bool _watchingLoads;
 
     /// <summary>Runs on the UI thread.</summary>
@@ -76,7 +76,7 @@ internal static class CodeReload
         => AppDomain.CurrentDomain.GetAssemblies()
             .FirstOrDefault(a => !a.IsDynamic && a.ManifestModule.ModuleVersionId == module);
 
-    private static IEnumerable<Type> ApplyTo(Assembly assembly, Update update)
+    private static List<Type> ApplyTo(Assembly assembly, Update update)
     {
         MetadataUpdater.ApplyUpdate(assembly,
             Convert.FromBase64String(update.Metadata), Convert.FromBase64String(update.IL), Convert.FromBase64String(update.Pdb));
@@ -105,7 +105,7 @@ internal static class CodeReload
             List<Update> mine;
             lock (Pending)
             {
-                mine = Pending.Where(u => !e.LoadedAssembly.IsDynamic && u.Module == e.LoadedAssembly.ManifestModule.ModuleVersionId).ToList();
+                mine = [.. Pending.Where(u => !e.LoadedAssembly.IsDynamic && u.Module == e.LoadedAssembly.ManifestModule.ModuleVersionId)];
                 Pending.RemoveAll(mine.Contains);
             }
             foreach (var update in mine)

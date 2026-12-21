@@ -107,7 +107,7 @@ public partial class DebugValueTreeView : UserControl
 
     private void OnEditLostFocus(object? sender, RoutedEventArgs e)
     {
-        if ((sender as Control)?.DataContext is DebugValueNode { IsEditing: true } node)
+        if (sender is Control { DataContext: DebugValueNode { IsEditing: true } node })
             node.CommitEditCommand.Execute(null);
     }
 

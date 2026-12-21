@@ -23,7 +23,7 @@ public sealed class BreakpointMargin : AbstractMargin
     private readonly IBrush _pointerOverBrush = new ImmutableSolidColorBrush(new Color(192, 80, 80, 80));
     private readonly IPen _pointerOverPen = new ImmutablePen(new ImmutableSolidColorBrush(new Color(192, 37, 37, 37)));
     private readonly IBrush _markerBrush = new ImmutableSolidColorBrush(new Color(255, 195, 81, 92));
-    private readonly IPen _markerPen = new ImmutablePen(new ImmutableSolidColorBrush(new Color(255, 240, 92, 104)));
+    private readonly ImmutablePen _markerPen = new(new ImmutableSolidColorBrush(new Color(255, 240, 92, 104)));
 
     private int _pointerOverLine = -1;
     private OpenDocument? _document;

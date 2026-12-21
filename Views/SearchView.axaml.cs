@@ -19,8 +19,7 @@ public partial class SearchView : UserControl
 
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
-        if (_viewModel is not null)
-            _viewModel.FocusQueryRequested -= FocusQuery;
+        _viewModel?.FocusQueryRequested -= FocusQuery;
         _viewModel = DataContext as SearchViewModel;
         if (_viewModel is null)
             return;

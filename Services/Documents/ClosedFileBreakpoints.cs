@@ -13,7 +13,7 @@ namespace AXamlIDE.Services.Documents;
 /// </summary>
 public sealed class ClosedFileBreakpoints
 {
-    private readonly Dictionary<string, List<BreakpointInfo>> _byPath = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<BreakpointInfo>> _byPath = [with(StringComparer.Ordinal)];
     private bool _tracking;
 
     public ClosedFileBreakpoints(DocumentManager documents)

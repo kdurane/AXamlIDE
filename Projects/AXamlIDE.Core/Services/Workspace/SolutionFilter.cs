@@ -12,6 +12,8 @@ namespace AXamlIDE.Services.Workspace;
 /// </summary>
 public static class SolutionFilter
 {
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
     /// <summary>The filter's JSON: <paramref name="projects"/> (full paths) listed relative to the solution's folder.</summary>
     public static string Create(string solutionPath, IEnumerable<string> projects)
     {
@@ -24,7 +26,7 @@ public static class SolutionFilter
                 projects = projects.Select(project => Path.GetRelativePath(solutionFolder, project)).ToArray()
             }
         };
-        return JsonSerializer.Serialize(filter, new JsonSerializerOptions { WriteIndented = true });
+        return JsonSerializer.Serialize(filter, JsonOptions);
     }
 
     /// <summary>Write the filter to <paramref name="filterPath"/> (its folder made if needed) and return that path.</summary>

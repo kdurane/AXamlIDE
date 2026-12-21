@@ -5,9 +5,9 @@ using System.Threading.Tasks;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Git;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -96,7 +96,7 @@ public sealed partial class GitViewModel
             try
             {
                 var files = await _git.GetCommitFilesAsync(root, item.Commit);
-                item.Files = files.Select(file => new GitGraphFileItem(item, file)).ToList();
+                item.Files = [.. files.Select(file => new GitGraphFileItem(item, file))];
             }
             catch (GitException ex)
             {

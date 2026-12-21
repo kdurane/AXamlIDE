@@ -384,8 +384,8 @@ public sealed class MultiCaretController : IBackgroundRenderer
         document.BeginUpdate();
         try
         {
-            foreach (var edit in Enumerable.Reverse(kept))
-                document.Replace(edit.Start, edit.End - edit.Start, edit.Text);
+            foreach (var (IsMain, Start, End, Text) in Enumerable.Reverse(kept))
+                document.Replace(Start, End - Start, Text);
         }
         finally
         {
@@ -395,11 +395,11 @@ public sealed class MultiCaretController : IBackgroundRenderer
         // Where each caret ends up: after its own text, moved by everything replaced before it.
         var delta = 0;
         var after = new List<Spot>();
-        foreach (var edit in kept)
+        foreach (var (IsMain, Start, End, Text) in kept)
         {
-            var position = edit.Start + delta + edit.Text.Length;
-            after.Add(new Spot(position, position, edit.IsMain));
-            delta += edit.Text.Length - (edit.End - edit.Start);
+            var position = Start + delta + Text.Length;
+            after.Add(new Spot(position, position, IsMain));
+            delta += Text.Length - (End - Start);
         }
         SetAll(document, after);
     }

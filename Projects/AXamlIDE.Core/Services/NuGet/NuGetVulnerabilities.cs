@@ -27,7 +27,7 @@ public sealed record NuGetVulnerability(int Severity, string AdvisoryUrl)
 public sealed class NuGetVulnerabilityIndex
 {
     private readonly Dictionary<string, List<(NuGetVersionRange Range, NuGetVulnerability Vulnerability)>> _byId =
-        new(StringComparer.OrdinalIgnoreCase);
+        [with(StringComparer.OrdinalIgnoreCase)];
 
     public static NuGetVulnerabilityIndex Empty { get; } = new();
 

@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Linq;
-using AXamlIDE.Services.Documents;
-using AXamlIDE.Services.Languages;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Git;
+using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.NuGet;
 using AXamlIDE.Services.Testing;
@@ -102,11 +102,11 @@ public static partial class DesignData
         var outline = Get<OutlineViewModel>();
         var file = new OpenDocument(SamplePath("Contoso.App/ViewModels/OrdersViewModel.cs"), "class OrdersViewModel { }",
             System.Text.Encoding.UTF8, LanguageIds.CSharp);
-        outline.ShowSample(file, new[]
+        outline.ShowSample(file, [.. new[]
             {
                 ("OrdersViewModel", LspSymbolKind.Class), ("  Filter", LspSymbolKind.Property), ("  Orders", LspSymbolKind.Property),
                 ("  OrdersViewModel(OrderService orders)", LspSymbolKind.Constructor), ("  Refresh()", LspSymbolKind.Method)
-            }.Select(entry => new DocumentOutlineItem(entry.Item1, entry.Item2, 0, 0, 0)).ToArray());
+            }.Select(entry => new DocumentOutlineItem(entry.Item1, entry.Item2, 0, 0, 0))]);
         outline.SelectedItem = outline.Items[4];
         return outline;
     });
@@ -121,7 +121,7 @@ public static partial class DesignData
         var search = Get<SearchViewModel>();
         search.SearchQuery = "Customer";
         // The search trims each line it reports (the column is still the untrimmed line's).
-        WorkspaceSearchResult Line(string file, int line, int column, string text) => new(SamplePath(file), line, column, text);
+        static WorkspaceSearchResult Line(string file, int line, int column, string text) => new(SamplePath(file), line, column, text);
         foreach (var group in SearchResultGroup.Build(SampleRoot,
                  [
                      Line("Contoso.App/Models/Order.cs", 7, 12, "public Customer Customer { get; set; }"),
@@ -139,7 +139,7 @@ public static partial class DesignData
     private static readonly Lazy<SearchEverywhereViewModel> LazySearchEverywhere = new(() =>
     {
         var everywhere = Get<SearchEverywhereViewModel>();
-        SearchEverywhereItem Item(string title, string detail, string icon, string section, string? key = null)
+        static SearchEverywhereItem Item(string title, string detail, string icon, string section, string? key = null)
             => new() { Title = title, Detail = detail, Icon = icon, Section = section, Shortcut = key, Run = () => { } };
         everywhere.Results =
         [
@@ -164,7 +164,7 @@ public static partial class DesignData
     {
         _ = Solution;   // open first: opening a workspace makes the tracker look for its repository again
         var git = Get<GitViewModel>();
-        GitChange Change(string relative, GitFileState index, GitFileState workTree)
+        static GitChange Change(string relative, GitFileState index, GitFileState workTree)
             => new(relative, SamplePath(relative), index, workTree);
         Get<GitStatusTracker>().ShowForDesign(new GitStatus(SampleRoot, "main", "4f2a9c1", "origin/main", 2, 0,
         [
@@ -236,7 +236,7 @@ public static partial class DesignData
     private static readonly Lazy<NuGetDockable> LazyNuGet = new(() =>
     {
         var nuget = new NuGetDockable(SamplePath("Contoso.App/Contoso.App.csproj"), Get<NuGetService>(), Get<IMessenger>());
-        NuGetPackageRow Package(string id, string installed, string latest, string description, long downloads) => new(id)
+        static NuGetPackageRow Package(string id, string installed, string latest, string description, long downloads) => new(id)
         {
             InstalledVersion = installed, LatestVersion = latest, Description = description, Authors = "Avalonia Team",
             TotalDownloads = downloads, IsVerified = true

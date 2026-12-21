@@ -233,7 +233,7 @@ public sealed class OpenDocument : INotifyPropertyChanged, ITextBuffer
 
         Document = document;
         Document.UndoStack.MarkAsOriginalFile();
-        Diagnostics = new TextSegmentCollection<DiagnosticSegment>(Document);
+        Diagnostics = [with(Document)];
 
         // Undoing back to the saved state clears the dirty marker too.
         Document.UndoStack.PropertyChanged += (_, e) =>

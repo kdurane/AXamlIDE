@@ -5,10 +5,10 @@ using System.Threading.Tasks;
 using AXamlIDE.Messages;
 using AXamlIDE.Services.Debugging;
 using AXamlIDE.Services.Dialogs;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -36,7 +36,7 @@ public sealed partial class ExceptionHelperViewModel(
     public string MessageAfterType => info.Exception.Message.Length == 0 ? "" : $": '{info.Exception.Message}'";
 
     /// <summary>The exceptions inside it, outermost first (InnerException, then its InnerException...).</summary>
-    public IReadOnlyList<ExceptionHelperInner> InnerExceptions { get; } = Flatten(info.Exception.Inner).ToList();
+    public IReadOnlyList<ExceptionHelperInner> InnerExceptions { get; } = [.. Flatten(info.Exception.Inner)];
 
     public bool HasInnerExceptions => InnerExceptions.Count > 0;
 

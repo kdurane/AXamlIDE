@@ -239,11 +239,11 @@ public sealed partial class BreakpointsViewModel : ObservableObject
             return;
         }
 
-        var selected = Selected is { } row ? (row.Path, row.Line) : default;
+        var (Path, Line) = Selected is { } row ? (row.Path, row.Line) : default;
         Rows.Clear();
         foreach (var (path, info) in current)
             Rows.Add(new BreakpointRow(path, info, SetEnabled));
-        Selected = Rows.FirstOrDefault(r => r.Path == selected.Path && r.Line == selected.Line);
+        Selected = Rows.FirstOrDefault(r => r.Path == Path && r.Line == Line);
         OnPropertyChanged(nameof(IsEmpty));
     }
 }

@@ -8,11 +8,11 @@ using AvaloniaEdit.Document;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Preview;
+using AXamlIDE.Services.Workspace;
 using AXamlIDE.Services.Xaml;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Services.Workspace;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 

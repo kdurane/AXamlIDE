@@ -184,10 +184,9 @@ static class ItemProperties
             .Concat(ElementsFor(root, type, relative, include: false, update: true));
 
     private static List<ProjectItemElement> ElementsFor(ProjectRootElement root, string type, string relative, bool include, bool update)
-        => root.Items
+        => [.. root.Items
             .Where(element => element.ItemType == type
-                              && ((include && SamePath(element.Include, relative)) || (update && SamePath(element.Update, relative))))
-            .ToList();
+                              && ((include && SamePath(element.Include, relative)) || (update && SamePath(element.Update, relative))))];
 
     // ------------------------------------------------------------- elements
 

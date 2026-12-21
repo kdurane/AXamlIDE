@@ -59,13 +59,13 @@ public sealed record SideBySideDiff(IReadOnlyList<DiffLine> Left, IReadOnlyList<
     }
 
     private static List<DiffLine> Lines(IEnumerable<DiffPiece> pieces, DiffLineKind changed)
-        => pieces.Select(piece => new DiffLine(piece.Position, piece.Text ?? "", piece.Type switch
+        => [.. pieces.Select(piece => new DiffLine(piece.Position, piece.Text ?? "", piece.Type switch
         {
             ChangeType.Unchanged => DiffLineKind.Unchanged,
             ChangeType.Modified => DiffLineKind.Modified,
             ChangeType.Imaginary => DiffLineKind.Filler,
             _ => changed
-        }, piece.Type == ChangeType.Modified ? ChangedSpans(piece) : null)).ToList();
+        }, piece.Type == ChangeType.Modified ? ChangedSpans(piece) : null))];
 
     /// <summary>
     /// A modified line's changed words. DiffPlex splits the line into words (its sub-pieces, which put the line

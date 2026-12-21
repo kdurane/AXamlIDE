@@ -12,11 +12,11 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Indentation;
 using AXamlIDE.Services.Lsp;
-using AXamlIDE.Services.Snippets;
 using AXamlIDE.Services.Settings;
+using AXamlIDE.Services.Snippets;
 using AXamlIDE.Services.Xaml;
-using CommunityToolkit.Mvvm.Messaging;
 using AXamlIDE.Shell;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.Services.Languages;
 

@@ -170,7 +170,7 @@ public class ProjectTreeNode : ITreeNode
             () => EnumerateDirectory(path));
     }
 
-    private static IEnumerable<ProjectTreeNode> EnumerateDirectory(string path)
+    private static List<ProjectTreeNode> EnumerateDirectory(string path)
     {
         List<ProjectTreeNode> nodes;
         try
@@ -183,7 +183,7 @@ public class ProjectTreeNode : ITreeNode
         catch (UnauthorizedAccessException)
         {
             // Folder we can't read - leave it empty rather than blow up the tree.
-            nodes = new List<ProjectTreeNode>();
+            nodes = [];
         }
         return nodes;
     }

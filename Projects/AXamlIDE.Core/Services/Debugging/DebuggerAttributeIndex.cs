@@ -12,15 +12,13 @@ namespace AXamlIDE.Services.Debugging;
 /// them): [DebuggerDisplay("{City}, {Street}")] on types and [DebuggerBrowsable(Never)] on members. Assemblies are
 /// read once each, the first time a type is looked up after they've loaded.
 /// </summary>
-public sealed class DebuggerAttributeIndex
+/// <param name="modules">The assemblies loaded so far (DebugSession.LoadedModules).</param>
+public sealed class DebuggerAttributeIndex(Func<IReadOnlyCollection<string>> modules)
 {
-    private readonly Func<IReadOnlyCollection<string>> _modules;
+    private readonly Func<IReadOnlyCollection<string>> _modules = modules;
     private readonly ConcurrentDictionary<string, byte> _read = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, string> _displays = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, HashSet<string>> _hidden = new(StringComparer.Ordinal);
-
-    /// <param name="modules">The assemblies loaded so far (DebugSession.LoadedModules).</param>
-    public DebuggerAttributeIndex(Func<IReadOnlyCollection<string>> modules) => _modules = modules;
 
     /// <summary>The [DebuggerDisplay] format for a type as the adapter names it ("MyApp.Box&lt;int&gt;"), if it has one.</summary>
     public string? DisplayFormatFor(string? typeName)

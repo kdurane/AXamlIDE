@@ -13,10 +13,10 @@ using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Testing;
 using AXamlIDE.Services.Workspace;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 

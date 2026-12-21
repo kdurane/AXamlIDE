@@ -22,23 +22,16 @@ namespace AXamlIDE.ViewModels;
 /// Given an existing solution (the explorer's Add > New Project...), the project is added to it instead: no solution
 /// name or folder choice, as "Add a new project" does.
 /// </summary>
-public sealed partial class NewProjectViewModel : ObservableObject
+public sealed partial class NewProjectViewModel(string defaultLocation, IDialogService dialogs, string? existingSolution = null) : ObservableObject
 {
-    private readonly IDialogService _dialogs;
+    private readonly IDialogService _dialogs = dialogs;
     private IReadOnlyList<ProjectTemplate> _all = [];
     private CancellationTokenSource? _running;
     private bool _solutionNameEdited;
     private bool _settingSolutionName;
 
-    public NewProjectViewModel(string defaultLocation, IDialogService dialogs, string? existingSolution = null)
-    {
-        _dialogs = dialogs;
-        Location = defaultLocation;
-        ExistingSolution = existingSolution;
-    }
-
     /// <summary>The solution the new project is added to, or null when a new solution is made with it.</summary>
-    public string? ExistingSolution { get; }
+    public string? ExistingSolution { get; } = existingSolution;
 
     /// <summary>A new solution is made (File > New Project...), so its name and folder are asked.</summary>
     public bool IsNewSolution => ExistingSolution is null;
@@ -170,7 +163,7 @@ public sealed partial class NewProjectViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Destination))]
-    public partial string Location { get; set; }
+    public partial string Location { get; set; } = defaultLocation;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Destination))]

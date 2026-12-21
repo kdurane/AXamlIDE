@@ -23,7 +23,7 @@ public sealed class XamlSourceMembers(LanguageSessionService languages, XamlLang
     /// <summary>Asked again only after this long: completion opens on most keys in AXAML.</summary>
     private static readonly TimeSpan Fresh = TimeSpan.FromSeconds(2);
 
-    private readonly Dictionary<string, (DateTime At, Task Update)> _updates = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (DateTime At, Task Update)> _updates = [with(StringComparer.Ordinal)];
 
     /// <summary>
     /// Bring the document's data types up to date, waiting at most <paramref name="wait"/> (a slow server just means
@@ -41,7 +41,7 @@ public sealed class XamlSourceMembers(LanguageSessionService languages, XamlLang
                 pending.Add(last.Update);
         }
         if (pending.Count > 0)
-            await Task.WhenAny(Task.WhenAll(pending), Task.Delay(wait));
+            await Task.WhenAll(pending).WaitAsync(wait).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);   // late or failed: go on without
     }
 
     private async Task FetchAsync(string fullName)

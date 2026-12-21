@@ -225,7 +225,7 @@ public class DebugValueProviderTests
     {
         var debugger = new FakeDebugger();
         debugger.Value("big", "{int[1500]}", "int[]", 1);
-        debugger.Children[1] = Enumerable.Range(0, 1500).Select(i => Var($"[{i}]", i.ToString(), "int")).ToList();
+        debugger.Children[1] = [.. Enumerable.Range(0, 1500).Select(i => Var($"[{i}]", i.ToString(), "int"))];
         var provider = new DebugValueProvider(debugger, 1);
 
         var big = await provider.EvaluateAsync("big", "hover");

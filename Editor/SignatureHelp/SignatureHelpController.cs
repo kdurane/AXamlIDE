@@ -4,9 +4,9 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using AvaloniaEdit.CodeCompletion;
 using Avalonia.Controls;
 using Avalonia.Media;
+using AvaloniaEdit.CodeCompletion;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Shell;
@@ -118,9 +118,9 @@ public sealed class SignatureHelpController
         }
     }
 
-    private void Show(IReadOnlyList<SignatureInsightItem> items, int activeSignature, bool colored)
+    private void Show(SignatureInsightItem[] items, int activeSignature, bool colored)
     {
-        if (items.Count == 0)
+        if (items.Length == 0)
         {
             Close();
             return;
@@ -134,7 +134,7 @@ public sealed class SignatureHelpController
 
         _insightWindow.Provider = new SignatureOverloadProvider(
             items,
-            Math.Clamp(activeSignature, 0, items.Count - 1),
+            Math.Clamp(activeSignature, 0, items.Length - 1),
             colored ? Header : null);
 
         if (!_insightWindow.IsOpen)
@@ -143,7 +143,7 @@ public sealed class SignatureHelpController
     }
 
     /// <summary>The signature coloured as in the editor, with the current parameter in bold.</summary>
-    private object Header(SignatureInsightItem item)
+    private TextBlock Header(SignatureInsightItem item)
     {
         var block = new TextBlock { TextWrapping = TextWrapping.Wrap, FontFamily = _ctx.Editor.FontFamily };   // width: Styles/OverloadViewerTheme.axaml
         block.Inlines!.AddRange(_ctx.Highlighter.HighlightSignature(item.Header, ParameterRange(item.Header, item.ActiveParameter)));

@@ -9,9 +9,9 @@ using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Debugging;
 using AXamlIDE.Services.Running;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -26,7 +26,7 @@ namespace AXamlIDE.ViewModels;
 /// already running) the IDE stops it again, as Android Studio does: at once when the startup project stops being an
 /// Android app, after a few idle minutes in the background, and on exit. A server started elsewhere is left alone.
 /// </summary>
-public partial class RunViewModel
+public sealed partial class RunViewModel
 {
     private static readonly TimeSpan DevicePollInterval = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan AdbIdleShutdownDelay = TimeSpan.FromMinutes(5);

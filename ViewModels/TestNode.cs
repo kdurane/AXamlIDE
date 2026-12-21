@@ -13,25 +13,17 @@ public enum TestNodeKind { Project, Namespace, Class, Method, Case }
 /// the data cases of a [Theory] / [TestCase] method. The tree is rebuilt after discovery and each run; rows keep
 /// their expanded state across rebuilds by <see cref="Key"/>.
 /// </summary>
-public sealed partial class TestNode : ObservableObject
+public sealed partial class TestNode(TestNodeKind kind, string name, string projectPath, string key) : ObservableObject
 {
-    public TestNode(TestNodeKind kind, string name, string projectPath, string key)
-    {
-        Kind = kind;
-        Name = name;
-        ProjectPath = projectPath;
-        Key = key;
-    }
-
-    public TestNodeKind Kind { get; }
+    public TestNodeKind Kind { get; } = kind;
 
     /// <summary>What the row shows: the project, namespace, class (without namespace), method, or a case's arguments.</summary>
-    public string Name { get; }
+    public string Name { get; } = name;
 
-    public string ProjectPath { get; }
+    public string ProjectPath { get; } = projectPath;
 
     /// <summary>Identifies the row between rebuilds ("project|Ns|Ns.Class|Method|case").</summary>
-    public string Key { get; }
+    public string Key { get; } = key;
 
     /// <summary>A namespace's or class's full name ("Ns", "Ns.Class"): running it runs the tests under that name.</summary>
     public string? Prefix { get; init; }

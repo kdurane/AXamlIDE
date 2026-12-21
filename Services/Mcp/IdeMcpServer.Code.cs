@@ -8,8 +8,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Lsp;
-using AXamlIDE.Services.Xaml;
 using AXamlIDE.Services.Workspace;
+using AXamlIDE.Services.Xaml;
 
 namespace AXamlIDE.Services.Mcp;
 

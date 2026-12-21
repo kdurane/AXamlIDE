@@ -9,11 +9,11 @@ using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Debugging;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Workspace;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Services.Workspace;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -22,7 +22,7 @@ namespace AXamlIDE.ViewModels;
 /// keeping breakpoints in sync with open documents. A candidate to become its own
 /// DebugViewModel as the debugger grows (call stack, variables, watches).
 /// </summary>
-public partial class RunViewModel
+public sealed partial class RunViewModel
 {
     private DebugSession? _debugSession;
     private string? _debugProjectPath;   // what Restart rebuilds and relaunches

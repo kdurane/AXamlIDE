@@ -325,7 +325,7 @@ public sealed class HoverController
         var name = WordAt(document.Document.Text, offset);
         if (!name.EndsWith("Command", StringComparison.Ordinal) || name == "Command")
             return null;
-        var definitions = await client.DefinitionAsync(document.Uri, line, character);
+        var definitions = await client.DefinitionAsync(document.Uri, line, character, cancellationToken);
         if (definitions.Count == 0 || !definitions.All(definition => LspHelpers.IsGeneratedCode(definition.Uri)))
             return null;
         if ((await GeneratedCodeSource.WrittenSourceAsync(client, definitions[0], name)).FirstOrDefault() is not { } method)

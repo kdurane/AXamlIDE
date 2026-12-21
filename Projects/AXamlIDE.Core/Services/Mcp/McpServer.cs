@@ -41,25 +41,17 @@ public sealed record McpTool(
 /// <see cref="HandleAsync"/> is the protocol on its own (tests call it with a request's body); <see cref="Start"/> puts
 /// it on a port.
 /// </summary>
-public sealed class McpServer : IDisposable
+public sealed class McpServer(string name, string version, IEnumerable<McpTool> tools, string? instructions = null) : IDisposable
 {
     /// <summary>The versions this server understands (the client's is echoed back when it's one of these).</summary>
     private static readonly string[] ProtocolVersions = ["2025-11-25", "2025-06-18", "2025-03-26"];
 
-    private readonly string _name;
-    private readonly string _version;
-    private readonly string? _instructions;
-    private readonly Dictionary<string, McpTool> _tools;
+    private readonly string _name = name;
+    private readonly string _version = version;
+    private readonly string? _instructions = instructions;
+    private readonly Dictionary<string, McpTool> _tools = tools.ToDictionary(tool => tool.Name);
     private HttpListener? _listener;
     private CancellationTokenSource? _stopping;
-
-    public McpServer(string name, string version, IEnumerable<McpTool> tools, string? instructions = null)
-    {
-        _name = name;
-        _version = version;
-        _instructions = instructions;
-        _tools = tools.ToDictionary(tool => tool.Name);
-    }
 
     /// <summary>
     /// Asked before each tool call with the client's name (the URL's ?client=, null without one): a reason to turn the
@@ -216,7 +208,7 @@ public sealed class McpServer : IDisposable
         JsonElement message;
         try
         {
-            message = JsonDocument.Parse(body).RootElement;
+            message = JsonElement.Parse(body);
         }
         catch (JsonException)
         {
@@ -238,7 +230,7 @@ public sealed class McpServer : IDisposable
             JsonNode? result = method switch
             {
                 "initialize" => Initialize(parameters),
-                "ping" => new JsonObject(),
+                "ping" => [],
                 "tools/list" => ListTools(),
                 "tools/call" => RefuseCall?.Invoke(client) is { } reason
                     ? Result(McpToolResult.Error(reason))
@@ -294,7 +286,7 @@ public sealed class McpServer : IDisposable
 
         var arguments = parameters.TryGetProperty("arguments", out var a) && a.ValueKind == JsonValueKind.Object
             ? a
-            : JsonDocument.Parse("{}").RootElement;
+            : JsonElement.Parse("{}");
         McpToolResult result;
         try
         {

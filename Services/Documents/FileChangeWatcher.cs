@@ -28,9 +28,9 @@ public sealed class FileChangeWatcher : IDisposable
 {
     private static readonly TimeSpan Debounce = TimeSpan.FromMilliseconds(200);
 
-    private readonly Dictionary<string, Watched> _files = new(GitStatus.PathComparer);
-    private readonly Dictionary<string, FileSystemWatcher> _folders = new(GitStatus.PathComparer);
-    private readonly HashSet<string> _pending = new(GitStatus.PathComparer);
+    private readonly Dictionary<string, Watched> _files = [with(GitStatus.PathComparer)];
+    private readonly Dictionary<string, FileSystemWatcher> _folders = [with(GitStatus.PathComparer)];
+    private readonly HashSet<string> _pending = [with(GitStatus.PathComparer)];
     private readonly DispatcherTimer _timer;
     private readonly WorkspaceFileWatcher _workspace;
 

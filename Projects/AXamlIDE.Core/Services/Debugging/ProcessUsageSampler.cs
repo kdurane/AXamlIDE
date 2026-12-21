@@ -13,15 +13,13 @@ public readonly record struct ProcessUsage(long MemoryBytes, double? CpuPercent)
 /// Reads a process's memory and CPU, for the debugger's Diagnostics graph. Each <see cref="Sample"/> compares the CPU
 /// time used with the time that passed since the one before.
 /// </summary>
-public sealed class ProcessUsageSampler : IDisposable
+/// <remarks>Watch the process with this id. Throws ArgumentException if there's no such process.</remarks>
+public sealed class ProcessUsageSampler(int processId) : IDisposable
 {
-    private readonly Process _process;
+    private readonly Process _process = Process.GetProcessById(processId);
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private TimeSpan? _lastCpu;
     private TimeSpan _lastTime;
-
-    /// <summary>Watch the process with this id. Throws ArgumentException if there's no such process.</summary>
-    public ProcessUsageSampler(int processId) => _process = Process.GetProcessById(processId);
 
     public int ProcessId => _process.Id;
 

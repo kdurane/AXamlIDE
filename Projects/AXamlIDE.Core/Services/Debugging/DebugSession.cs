@@ -24,7 +24,7 @@ public sealed partial class DebugSession : IDisposable
     private int _sequence;
     private bool _disposed;
 
-    public IReadOnlyCollection<string> LoadedModules => _modules.Keys.ToArray();
+    public IReadOnlyCollection<string> LoadedModules => [.. _modules.Keys];
 
     /// <summary>
     /// The debuggee's process id: from the adapter's "process" event, or from the IDE starting it in the terminal
@@ -436,7 +436,7 @@ public sealed partial class DebugSession : IDisposable
     private static readonly string? TracePath =
         Environment.GetEnvironmentVariable("AXAMLIDE_DAP_TRACE");   // e.g. /tmp/dap.log
 
-    private static readonly object TraceLock = new();
+    private static readonly Lock TraceLock = new();
 
     private static void Trace(string direction, byte[] json)
     {

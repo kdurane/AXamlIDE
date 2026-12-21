@@ -20,7 +20,7 @@ public sealed class McpServerTests
     ], "Some instructions.");
 
     private static async Task<JsonElement> Call(McpServer server, string body)
-        => JsonDocument.Parse((await server.HandleAsync(body))!).RootElement;
+        => JsonElement.Parse((await server.HandleAsync(body))!);
 
     [Fact]
     public async Task Initialize_echoes_a_known_version_and_says_it_has_tools()
@@ -139,8 +139,8 @@ public sealed class McpServerTests
         server.RefuseCall = client => client == "panel" ? "Turned off." : null;
         const string call = """{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"echo","arguments":{"text":"hi"}}}""";
 
-        var refused = JsonDocument.Parse((await server.HandleAsync(call, "panel"))!).RootElement.GetProperty("result");
-        var allowed = JsonDocument.Parse((await server.HandleAsync(call, null))!).RootElement.GetProperty("result");
+        var refused = JsonElement.Parse((await server.HandleAsync(call, "panel"))!).GetProperty("result");
+        var allowed = JsonElement.Parse((await server.HandleAsync(call, null))!).GetProperty("result");
 
         Assert.True(refused.GetProperty("isError").GetBoolean());
         Assert.Equal("Turned off.", refused.GetProperty("content")[0].GetProperty("text").GetString());

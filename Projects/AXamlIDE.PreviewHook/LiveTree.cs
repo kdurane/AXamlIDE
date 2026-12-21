@@ -33,9 +33,9 @@ internal static class LiveTree
     public const string ChannelVariable = "AXAMLIDE_LIVE_CHANNEL";
     private const int MaxNodes = 20000;
 
-    private static readonly ConditionalWeakTable<object, StrongBox<int>> Ids = new();
-    private static readonly Dictionary<int, WeakReference<Visual>> ById = new();
-    private static readonly List<WeakReference<TopLevel>> TopLevels = new();
+    private static readonly ConditionalWeakTable<object, StrongBox<int>> Ids = [];
+    private static readonly Dictionary<int, WeakReference<Visual>> ById = [];
+    private static readonly List<WeakReference<TopLevel>> TopLevels = [];
     private static int _nextId;
     private static Control? _outline;
     private static bool _picking;
@@ -98,6 +98,7 @@ internal static class LiveTree
 
     // ------------------------------------------------------------------ the tree
 
+#pragma warning disable IDE1006 // one-letter JSON names: the tree goes over the wire on every refresh
     private sealed class Node
     {
         public int i { get; set; }
@@ -110,6 +111,7 @@ internal static class LiveTree
         public bool? h { get; set; }   // hidden (IsVisible false)
         public List<Node>? k { get; set; }
     }
+#pragma warning restore IDE1006
 
     private static readonly JsonSerializerOptions Json = new() { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
 
@@ -152,7 +154,7 @@ internal static class LiveTree
                     break;
                 if (child == _outline)
                     continue;
-                (node.k ??= new List<Node>()).Add(Build(child));
+                (node.k ??= []).Add(Build(child));
             }
             return node;
         }
@@ -166,6 +168,7 @@ internal static class LiveTree
 
     // ------------------------------------------------------------------ properties
 
+#pragma warning disable IDE1006 // one-letter JSON names: the tree goes over the wire on every refresh
     private sealed class Property
     {
         public string n { get; set; } = "";
@@ -173,6 +176,7 @@ internal static class LiveTree
         public string? p { get; set; }   // where the value comes from: LocalValue, Style, Template... (null: default)
         public string? a { get; set; }   // an attached property's owner
     }
+#pragma warning restore IDE1006
 
     private static string Properties(Visual visual)
     {
@@ -182,7 +186,7 @@ internal static class LiveTree
             var registry = AvaloniaPropertyRegistry.Instance;
             foreach (var property in registry.GetRegistered(target))
                 props.Add(Describe(target, property, attachedOwner: null));
-            foreach (var type in Ancestry(visual.GetType()).Concat(new[] { typeof(Grid), typeof(Canvas), typeof(DockPanel), typeof(ToolTip), typeof(ScrollViewer) }).Distinct())
+            foreach (var type in Ancestry(visual.GetType()).Concat([typeof(Grid), typeof(Canvas), typeof(DockPanel), typeof(ToolTip), typeof(ScrollViewer)]).Distinct())
                 foreach (var property in registry.GetRegisteredAttached(type))
                     if (target.IsSet(property))
                         props.Add(Describe(target, property, property.OwnerType.Name));

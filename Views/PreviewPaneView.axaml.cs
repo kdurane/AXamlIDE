@@ -11,9 +11,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using AXamlIDE.Models;
+using AXamlIDE.Shell;
 using AXamlIDE.ViewModels;
 using RemoteInput = Avalonia.Remote.Protocol.Input;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.Views;
 
@@ -409,8 +409,7 @@ public partial class PreviewPaneView : UserControl
     // The view model owns the theme wrapping; this just hands it the ComboBox selection.
     private void OnPreviewThemeSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_viewModel is not null)
-            _viewModel.SelectedTheme = GetComboBoxSelection(PreviewThemeComboBox) ?? "No theme";
+        _viewModel?.SelectedTheme = GetComboBoxSelection(PreviewThemeComboBox) ?? "No theme";
     }
 
     // ------------------------------------------------------------- helpers

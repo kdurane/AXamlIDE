@@ -177,10 +177,10 @@ public sealed class CodeLensController : IDisposable
     /// file isn't in a Git repository (or is untracked), or git fails.
     /// </summary>
     private async Task<Dictionary<LspCodeLens, string>> AuthorsAsync(LspClient client, OpenDocument document,
-        IReadOnlyList<LspCodeLens> lenses, CancellationToken ct)
+        LspCodeLens[] lenses, CancellationToken ct)
     {
         var authors = new Dictionary<LspCodeLens, string>();
-        if (!_ctx.Settings.Features.CodeLensAuthor || lenses.Count == 0
+        if (!_ctx.Settings.Features.CodeLensAuthor || lenses.Length == 0
             || _gitStatus.Current is not { } status
             || GitChangeController.RelativePath(status.RepositoryRoot, document.Path) is not { } relative
             || status.StateOfFile(document.Path) is GitFileState.Untracked or GitFileState.Ignored)
@@ -284,7 +284,7 @@ public sealed class CodeLensController : IDisposable
     /// The references by file: this file first, then the others by name, source-generated ones last; each file's in
     /// the order they come in it.
     /// </summary>
-    private async Task<IReadOnlyList<ReferenceGroup>> GroupAsync(LspClient client, OpenDocument current, IReadOnlyList<LspLocation> locations)
+    private static async Task<IReadOnlyList<ReferenceGroup>> GroupAsync(LspClient client, OpenDocument current, IReadOnlyList<LspLocation> locations)
     {
         var groups = new List<ReferenceGroup>();
         foreach (var file in locations.GroupBy(location => location.Uri, StringComparer.Ordinal))

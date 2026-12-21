@@ -12,9 +12,9 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -36,7 +36,7 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
     private int _requestSequence;
 
     private sealed record CachedOutline(ITextSourceVersion? Version, DocumentOutlineItem[] Items);
-    private readonly ConditionalWeakTable<OpenDocument, CachedOutline> _cache = new();
+    private readonly ConditionalWeakTable<OpenDocument, CachedOutline> _cache = [];
 
     public OutlineViewModel(DocumentManager documents, LanguageSessionService languages, IMessenger messenger)
     {

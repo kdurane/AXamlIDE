@@ -44,7 +44,7 @@ public sealed partial class DebugValueProvider
         if (items.All(item => item.Kind is DebugValueKind.Value or DebugValueKind.Text or DebugValueKind.Error || !item.HasChildren))
         {
             var refined = await RefineAllAsync(items, ct);
-            return new DebugTable(["Index", "Value"], refined.Select(item => (IReadOnlyList<string>)[item.Name, item.Display]).ToList(), total);
+            return new DebugTable(["Index", "Value"], [.. refined.Select(item => (IReadOnlyList<string>)[item.Name, item.Display])], total);
         }
 
         var columns = new List<string>();
@@ -52,7 +52,7 @@ public sealed partial class DebugValueProvider
         var reported = 0;
         DebugTable Snapshot(int from) => new(
             ["Index", .. columns],
-            rows.Skip(from).Select(cells => (IReadOnlyList<string>)[cells[""], .. columns.Select(column => cells.GetValueOrDefault(column, ""))]).ToList(),
+            [.. rows.Skip(from).Select(cells => (IReadOnlyList<string>)[cells[""], .. columns.Select(column => cells.GetValueOrDefault(column, ""))])],
             total);
 
         foreach (var item in items)
@@ -142,7 +142,7 @@ public sealed partial class DebugValueProvider
         }
         return new DebugTable(
             ["", .. columnNames.Select(column => $"[{column}]")],
-            rowNames.Select(row => (IReadOnlyList<string>)[$"[{row}]", .. columnNames.Select(column => cells.GetValueOrDefault((row, column), ""))]).ToList(),
+            [.. rowNames.Select(row => (IReadOnlyList<string>)[$"[{row}]", .. columnNames.Select(column => cells.GetValueOrDefault((row, column), ""))])],
             items.Count);
     }
 }

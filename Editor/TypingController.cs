@@ -13,8 +13,8 @@ using AXamlIDE.Services.CSharp;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Typing;
 using AXamlIDE.Services.Xaml;
-using static AXamlIDE.Editor.NameChars;
 using AXamlIDE.Shell;
+using static AXamlIDE.Editor.NameChars;
 
 namespace AXamlIDE.Editor;
 

@@ -1,4 +1,3 @@
-using AXamlIDE.Services.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -10,12 +9,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Diagnostics;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Lsp;
 using AXamlIDE.Services.Settings;
 using AXamlIDE.Services.Workspace;
-using CommunityToolkit.Mvvm.Messaging;
 using AXamlIDE.Shell;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.Services.Languages;
 
@@ -92,7 +92,7 @@ public sealed class SolutionAnalysisService
 
     // A closed file's compiler diagnostics from when it was open (it was saved, so they're its own), by full path,
     // until Roslyn reports it again; without them its errors from before it was opened would come back meanwhile.
-    private readonly Dictionary<string, IReadOnlyList<LspDiagnostic>> _closedSince = new(GitStatus.PathComparer);
+    private readonly Dictionary<string, IReadOnlyList<LspDiagnostic>> _closedSince = [with(GitStatus.PathComparer)];
     private int _generation = -1;
     private bool _enabled;
 
@@ -706,7 +706,7 @@ public sealed class SolutionAnalysisService
     private void Apply(string identifier, IReadOnlyList<LspWorkspaceDiagnosticReport> reports)
     {
         if (!_reports.TryGetValue(identifier, out var files))
-            _reports[identifier] = files = new Dictionary<string, (string?, IReadOnlyList<LspDiagnostic>)>(StringComparer.Ordinal);
+            _reports[identifier] = files = [with(StringComparer.Ordinal)];
 
         foreach (var report in reports)
         {
@@ -765,7 +765,7 @@ public sealed class SolutionAnalysisService
             {
                 IReadOnlyList<LspDiagnostic> compiler = liveCompiler
                     ? live.GetValueOrDefault(path)?.Where(IsCompilerDiagnostic).ToList() ?? []
-                    : diagnostics.Where(IsCompilerDiagnostic).ToList();
+                    : [.. diagnostics.Where(IsCompilerDiagnostic)];
                 List<LspDiagnostic> all = [.. compiler, .. diagnostics.Where(diagnostic => !IsCompilerDiagnostic(diagnostic))];
                 if (all.Count > 0)
                     merged[path] = all;

@@ -116,13 +116,12 @@ public sealed partial class LspClient
         };
     }
 
-    private static IReadOnlyList<string> ReadStringArray(JsonElement element, string name)
+    private static string[] ReadStringArray(JsonElement element, string name)
         => element.TryGetProperty(name, out var values) && values.ValueKind == JsonValueKind.Array
-            ? values.EnumerateArray()
+            ? [.. values.EnumerateArray()
                 .Where(value => value.ValueKind == JsonValueKind.String)
                 .Select(value => value.GetString() ?? "")
-                .Where(value => value.Length > 0)
-                .ToArray()
+                .Where(value => value.Length > 0)]
             : [];
 
     /// <summary>The server's documentOnTypeFormattingProvider: its firstTriggerCharacter and moreTriggerCharacter, as one set.</summary>

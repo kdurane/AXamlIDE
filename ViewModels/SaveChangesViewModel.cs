@@ -19,7 +19,5 @@ public sealed class SaveChangesViewModel(IReadOnlyList<string> paths)
 
     public bool ShowList => paths.Count > 1;
 
-    public IReadOnlyList<SaveChangesItem> Items { get; } = paths
-        .Select(path => new SaveChangesItem(Path.GetFileName(path), Path.GetDirectoryName(path) ?? ""))
-        .ToList();
+    public IReadOnlyList<SaveChangesItem> Items { get; } = [.. paths.Select(path => new SaveChangesItem(Path.GetFileName(path), Path.GetDirectoryName(path) ?? ""))];
 }

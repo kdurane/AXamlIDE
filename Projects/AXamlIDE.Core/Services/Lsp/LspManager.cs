@@ -1,4 +1,3 @@
-using AXamlIDE.Services.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -6,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using AXamlIDE.Services.Diagnostics;
 
 namespace AXamlIDE.Services.Lsp;
 
@@ -48,7 +48,7 @@ public sealed class LspManager : IDisposable
     }
 
     private readonly Dictionary<string, ServerState> _servers;
-    private readonly Dictionary<string, ServerState> _byLanguage = new();
+    private readonly Dictionary<string, ServerState> _byLanguage = [];
     private LspWorkspace? _workspace;
 
     /// <summary>Bumped whenever servers are replaced; lets async callers notice they've gone stale.</summary>

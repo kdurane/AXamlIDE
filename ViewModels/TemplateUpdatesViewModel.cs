@@ -5,10 +5,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using AXamlIDE.Messages;
 using AXamlIDE.Services.Workspace;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -18,45 +18,39 @@ namespace AXamlIDE.ViewModels;
 /// has a newer version, and shows a notice in the corner of the start and main windows offering to update. Update
 /// installs the new versions; Skip This Version doesn't offer those versions again; the X just closes it.
 /// </summary>
-public sealed partial class TemplateUpdatesViewModel : ObservableObject
+public sealed partial class TemplateUpdatesViewModel(SettingsViewModel settings, IMessenger messenger) : ObservableObject
 {
-    private readonly SettingsViewModel _settings;
-    private readonly IMessenger _messenger;
+    private readonly SettingsViewModel _settings = settings;
+    private readonly IMessenger _messenger = messenger;
     private bool _checkedAtStartup;
-
-    public TemplateUpdatesViewModel(SettingsViewModel settings, IMessenger messenger)
-    {
-        _settings = settings;
-        _messenger = messenger;
-    }
 
     /// <summary>The packages with a newer version, as the notice offers them.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Title), nameof(Details), nameof(UpdateTip))]
     [NotifyCanExecuteChangedFor(nameof(UpdateCommand), nameof(SkipCommand))]
-    private IReadOnlyList<TemplateUpdate> _updates = [];
+    public partial IReadOnlyList<TemplateUpdate> Updates { get; set; } = [];
 
     [ObservableProperty]
-    private bool _isNoticeOpen;
+    public partial bool IsNoticeOpen { get; set; }
 
     /// <summary>Checking or updating (the buttons wait).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowActions))]
     [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand), nameof(UpdateCommand), nameof(SkipCommand))]
-    private bool _isBusy;
+    public partial bool IsBusy { get; set; }
 
     /// <summary>Once updated, the notice says so and keeps only its X.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Title), nameof(ShowActions))]
-    private bool _isDone;
+    public partial bool IsDone { get; set; }
 
     /// <summary>What's going on, or what went wrong, under the details ("Updating...").</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasStatus))]
-    private string _status = "";
+    public partial string Status { get; set; } = "";
 
     [ObservableProperty]
-    private bool _statusIsError;
+    public partial bool StatusIsError { get; set; }
 
     public string Title => IsDone
         ? Updates.Count == 1 ? "Template updated" : "Templates updated"

@@ -17,7 +17,7 @@ public static partial class DesignData
         var hierarchy = Get<HierarchyViewModel>();
         LspHierarchyItem Item(string name, int kind, string detail, string file, int line)
             => new(name, kind, detail, new Uri(SamplePath(file)).AbsoluteUri, new LspRange(line, 4, line + 8, 5),
-                new LspRange(line, 16, line, 16 + name.Length), default(JsonElement));
+                new LspRange(line, 16, line, 16 + name.Length), default);
         HierarchyNode Caller(LspHierarchyItem item, params (int Line, string Text)[] sites)
             => new(item, item.Uri, [.. Array.ConvertAll(sites, site => new HierarchyCallSite(new LspRange(site.Line - 1, 8, site.Line - 1, 20), site.Text))],
                 _ => Task.CompletedTask);

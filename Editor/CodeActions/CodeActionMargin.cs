@@ -8,8 +8,8 @@ using Avalonia.Media;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using AXamlIDE.Models;
-using AXamlIDE.Views;
 using AXamlIDE.Shell;
+using AXamlIDE.Views;
 
 namespace AXamlIDE.Editor.CodeActions;
 

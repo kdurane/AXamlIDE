@@ -3,10 +3,9 @@ using Avalonia.Media;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using AXamlIDE.Editor.CodeCompletion;
 using AXamlIDE.Services.Snippets;
 using AXamlIDE.Views;
-
-using AXamlIDE.Editor.CodeCompletion;
 
 namespace AXamlIDE.Editor.Snippets;
 

@@ -3,8 +3,8 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.VisualTree;
@@ -27,7 +27,7 @@ internal sealed class UiTree
 
     private const int TextLimit = 60;
 
-    private readonly ConditionalWeakTable<Visual, StrongBox<int>> _ids = new();
+    private readonly ConditionalWeakTable<Visual, StrongBox<int>> _ids = [];
     private readonly Dictionary<int, WeakReference<Visual>> _byId = [];
     private int _next;
 

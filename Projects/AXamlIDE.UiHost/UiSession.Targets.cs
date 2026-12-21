@@ -30,7 +30,7 @@ internal sealed partial class UiSession
         var all = _windows.SelectMany(w => w.GetSelfAndVisualDescendants()).OfType<Control>().ToList();
         List<Control> matches;
         if (typeName is not null && typeName.StartsWith('#'))
-            matches = all.Where(c => c.Name == typeName[1..]).ToList();
+            matches = [.. all.Where(c => c.Name == typeName[1..])];
         else
         {
             var candidates = typeName is null ? all : OfType(all, typeName);
@@ -40,7 +40,7 @@ internal sealed partial class UiSession
         }
 
         if (matches.Count > 1 && matches.Count(c => c.IsEffectivelyVisible) == 1)
-            matches = matches.Where(c => c.IsEffectivelyVisible).ToList();
+            matches = [.. matches.Where(c => c.IsEffectivelyVisible)];
         return matches.Count switch
         {
             1 => matches[0],
@@ -69,7 +69,7 @@ internal sealed partial class UiSession
         var exact = controls.Where(c => c.GetType().Name == typeName).ToList();
         if (exact.Count > 0)
             return exact;
-        return controls.Where(c => BaseTypes(c.GetType()).Any(t => t.Name == typeName)).ToList();
+        return [.. controls.Where(c => BaseTypes(c.GetType()).Any(t => t.Name == typeName))];
 
         static IEnumerable<Type> BaseTypes(Type? type)
         {
@@ -89,7 +89,7 @@ internal sealed partial class UiSession
                  ])
         {
             var found = controls.Where(c => UiTree.TextsOf(c).Any(match)).ToList();
-            found = found.Where(c => !found.Any(other => other != c && other.IsVisualAncestorOf(c))).ToList();
+            found = [.. found.Where(c => !found.Any(other => other != c && other.IsVisualAncestorOf(c)))];
             if (found.Count > 0)
                 return found;
         }

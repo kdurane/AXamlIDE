@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using AXamlIDE.Services.Workspace;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.Services.Xaml;
 

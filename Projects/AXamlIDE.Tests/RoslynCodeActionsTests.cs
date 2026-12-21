@@ -24,7 +24,7 @@ public class RoslynCodeActionsTests
         }
         """;
 
-    private static LspCodeAction Parse(string json) => LspClient.ParseCodeAction(JsonDocument.Parse(json).RootElement)!;
+    private static LspCodeAction Parse(string json) => LspClient.ParseCodeAction(JsonElement.Parse(json))!;
 
     [Fact]
     public void Group_lists_its_actions_with_menu_paths()

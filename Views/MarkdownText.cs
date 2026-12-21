@@ -73,15 +73,13 @@ public sealed class MarkdownText : ContentControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (_highlighter is not null)
-            _highlighter.ThemeChanged += Rerender;
+        _highlighter?.ThemeChanged += Rerender;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        if (_highlighter is not null)
-            _highlighter.ThemeChanged -= Rerender;
+        _highlighter?.ThemeChanged -= Rerender;
         if (_timer.IsEnabled)
         {
             _timer.Stop();

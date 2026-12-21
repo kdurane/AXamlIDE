@@ -15,7 +15,7 @@ namespace AXamlIDE.ViewModels;
 /// </summary>
 public sealed partial class NuGetDockable
 {
-    private readonly HashSet<string> _checkedIds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _checkedIds = [with(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>The rows that can be ticked: the Updates tab's.</summary>
     private IEnumerable<NuGetPackageRow> CheckableRows => Tab == NuGetTab.Updates ? Packages : [];

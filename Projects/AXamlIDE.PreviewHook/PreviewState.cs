@@ -28,7 +28,7 @@ internal static class PreviewState
         (typeof(SplitView), SplitView.IsPaneOpenProperty),
     ];
 
-    private static readonly Dictionary<string, Entry> Entries = new();
+    private static readonly Dictionary<string, Entry> Entries = [];
 
     public static void Register()
     {

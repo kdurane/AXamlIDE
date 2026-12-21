@@ -5,9 +5,9 @@ using System.Threading.Tasks;
 using AXamlIDE.Messages;
 using AXamlIDE.Services.Debugging;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -17,7 +17,7 @@ namespace AXamlIDE.ViewModels;
 /// at the next stop, whatever stopped it. Force also takes
 /// every other breakpoint out until then, so nothing stops it on the way.
 /// </summary>
-public partial class RunViewModel : IRecipient<RunToCursorMessage>
+public sealed partial class RunViewModel : IRecipient<RunToCursorMessage>
 {
     /// <summary>Where Run to Cursor is going, until the next stop (or the session's end).</summary>
     private sealed record RunToCursorTarget(string Path, int Line, bool Force);

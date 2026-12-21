@@ -14,10 +14,11 @@ public sealed class WorkspaceSearchService
     private const long MaximumFileSize = 2 * 1024 * 1024;
     private const int MaximumResults = 500;
     private const int MaximumReplaceMatches = 5000;
-    private static readonly HashSet<string> ExcludedDirectoryNames = new(StringComparer.OrdinalIgnoreCase)
-          {
+    private static readonly HashSet<string> ExcludedDirectoryNames =
+          [
+              with(StringComparer.OrdinalIgnoreCase),
               ".git", ".idea", ".vs", "bin", "obj", "node_modules", "packages"
-          };
+          ];
 
     public Task<WorkspaceSearchSummary> SearchAsync(
         IReadOnlyList<string> roots,

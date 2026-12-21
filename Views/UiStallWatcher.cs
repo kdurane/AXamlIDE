@@ -1,8 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
-using AXamlIDE.Services.Diagnostics;
 using Avalonia.Threading;
+using AXamlIDE.Services.Diagnostics;
 
 namespace AXamlIDE.Views;
 

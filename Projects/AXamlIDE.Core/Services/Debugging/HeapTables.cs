@@ -512,7 +512,7 @@ public static partial class HeapTables
         static string LastPart(string part) => part.Contains('.') ? part[(part.LastIndexOf('.') + 1)..] : part;
     }
 
-    private static readonly HashSet<string> PinnedDacs = new(StringComparer.Ordinal);
+    private static readonly HashSet<string> PinnedDacs = [with(StringComparer.Ordinal)];
 
     /// <summary>ClrMD unloads the DAC on dispose, but the DAC's own native threads can outlive that and then run
     /// into code that's gone (a segfault no handler sees). Holding our own reference keeps it loaded until exit.</summary>

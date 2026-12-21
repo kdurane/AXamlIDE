@@ -43,10 +43,8 @@ internal sealed class FoldingCaretMargin(FoldingManager foldingManager, Action t
 
     protected override void OnTextViewChanged(TextView? oldTextView, TextView? newTextView)
     {
-        if (oldTextView is not null)
-            oldTextView.VisualLinesChanged -= OnVisualLinesChanged;
-        if (newTextView is not null)
-            newTextView.VisualLinesChanged += OnVisualLinesChanged;
+        oldTextView?.VisualLinesChanged -= OnVisualLinesChanged;
+        newTextView?.VisualLinesChanged += OnVisualLinesChanged;
 
         base.OnTextViewChanged(oldTextView, newTextView);
     }

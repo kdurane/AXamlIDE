@@ -78,7 +78,5 @@ public static class MergeConflicts
     }
 
     private static List<string> Lines(string text, TextLines lines, int first, int last)
-        => Enumerable.Range(first, Math.Max(0, last - first + 1))
-            .Select(line => text[lines.Start(line)..lines.End(line)])
-            .ToList();
+        => [.. Enumerable.Range(first, Math.Max(0, last - first + 1)).Select(line => text[lines.Start(line)..lines.End(line)])];
 }

@@ -1,4 +1,3 @@
-using AXamlIDE.Services.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -9,14 +8,15 @@ using Avalonia.Threading;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Debugging;
+using AXamlIDE.Services.Diagnostics;
 using AXamlIDE.Services.Dialogs;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Running;
 using AXamlIDE.Services.Workspace;
+using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Shell;
 
 namespace AXamlIDE.ViewModels;
 
@@ -35,7 +35,7 @@ public sealed record BuildOutcome(DateTime Finished, string What, bool Succeeded
 /// Talks out through messages: StatusMessage, ShowToolTabMessage, and (while debugging)
 /// NavigateToDebugLocationMessage / DebugSnapshotChangedMessage for the editor.
 /// </summary>
-public partial class RunViewModel : ObservableObject, IDisposable
+public sealed partial class RunViewModel : ObservableObject, IDisposable
 {
     private readonly DotNetProjectRunner _projectRunner = new();
     private readonly WorkspaceModel _workspace;

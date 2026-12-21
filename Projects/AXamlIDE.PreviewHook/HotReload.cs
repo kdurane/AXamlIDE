@@ -36,7 +36,7 @@ internal static class HotReload
     private static string? _loaderPath;
     private static MethodInfo? _compile;
     private static bool _lookedForCompiler;
-    private static readonly Dictionary<Type, string> LastXaml = new();
+    private static readonly Dictionary<Type, string> LastXaml = [];
 
     // Properties a reload leaves alone on the control being reloaded: set by the app or the user, not by its XAML.
     private static readonly HashSet<string> Kept = new(StringComparer.Ordinal)
@@ -176,10 +176,7 @@ internal static class HotReload
         var method = TypesIn(generated)
             .Where(t => !before.Contains(t) && t.Name.StartsWith("Builder_", StringComparison.Ordinal))
             .Select(t => t.GetMethod("__AvaloniaXamlIlPopulate", BindingFlags.Public | BindingFlags.Static))
-            .FirstOrDefault(m => m?.GetParameters() is [_, var target] && target.ParameterType == type);
-        if (method is null)
-            throw failure ?? new InvalidOperationException("The XAML compiled, but its result wasn't found.");
-
+            .FirstOrDefault(m => m?.GetParameters() is [_, var target] && target.ParameterType == type) ?? throw failure ?? new InvalidOperationException("The XAML compiled, but its result wasn't found.");
         var serviceProvider = RootServiceProvider();
         return target => method.Invoke(null, [serviceProvider(), target]);
     }

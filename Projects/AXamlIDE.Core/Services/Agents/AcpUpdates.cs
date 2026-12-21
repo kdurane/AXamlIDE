@@ -206,19 +206,16 @@ public static class AcpParser
 
     private static AcpToolContent? ToolContent(JsonElement item)
     {
-        switch (String(item, "type"))
+        return String(item, "type") switch
         {
-            case "content":
-                return item.TryGetProperty("content", out var block) && String(block, "type") == "text" && String(block, "text") is { } text
-                    ? new AcpTextContent(text)
-                    : null;
-            case "diff":
-                return String(item, "path") is { } path && String(item, "newText") is { } newText
-                    ? new AcpDiffContent(path, String(item, "oldText"), newText)
-                    : null;
-            default:
-                return null;   // "terminal": the IDE doesn't offer terminals to the agent, so none are sent
-        }
+            "content" => item.TryGetProperty("content", out var block) && String(block, "type") == "text" && String(block, "text") is { } text
+                                ? new AcpTextContent(text)
+                                : null,
+            "diff" => String(item, "path") is { } path && String(item, "newText") is { } newText
+                                ? new AcpDiffContent(path, String(item, "oldText"), newText)
+                                : null,
+            _ => null,// "terminal": the IDE doesn't offer terminals to the agent, so none are sent
+        };
     }
 
     private static AcpPlan Plan(JsonElement update)

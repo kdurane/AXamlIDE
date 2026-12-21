@@ -1,14 +1,14 @@
-using AXamlIDE.Services.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Diagnostics;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Workspace;
-using CommunityToolkit.Mvvm.Messaging;
 using AXamlIDE.Shell;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.ViewModels;
 
@@ -38,7 +38,7 @@ public sealed class WorkspaceSession
     private string? _folder;   // the workspace whose session is live
 
     // Closed files' collapsed fold lines, by path (open files carry theirs on the document).
-    private Dictionary<string, List<int>> _closedFolds = new(StringComparer.Ordinal);
+    private Dictionary<string, List<int>> _closedFolds = [with(StringComparer.Ordinal)];
 
     public WorkspaceSession(
         WorkspaceViewModel workspaceViewModel,

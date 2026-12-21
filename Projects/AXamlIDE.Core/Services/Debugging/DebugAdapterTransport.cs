@@ -108,7 +108,7 @@ public sealed class DebugAdapterTransport(Stream input, Stream output, bool leav
                 if (bytes.Count == 0 || bytes[^1] != '\r')
                     throw new InvalidDataException("DAP headers must use CRLF line endings.");
                 bytes.RemoveAt(bytes.Count - 1);
-                return Encoding.ASCII.GetString(bytes.ToArray());
+                return Encoding.ASCII.GetString([.. bytes]);
             }
 
             bytes.Add((byte)value);

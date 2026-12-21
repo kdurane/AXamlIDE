@@ -85,7 +85,7 @@ public sealed class SemanticTokenColors
     public IBrush? ForSignature(string kind) => _signatureBrushes.GetValueOrDefault(kind);
 
     /// <summary>The theme's colour for the first of the scopes it has one for, matched the way TextMate colours text.</summary>
-    private static IBrush? ColorOf(Theme theme, string[] scopes)
+    private static SolidColorBrush? ColorOf(Theme theme, string[] scopes)
     {
         foreach (var scope in scopes)
             foreach (var rule in theme.Match([scope]))

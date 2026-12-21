@@ -53,7 +53,7 @@ public sealed partial class ProblemsViewModel : ObservableObject,
     private readonly Dictionary<OpenDocument, AvaloniaEdit.Document.ITextSourceVersion?> _textAtBuild = [];
 
     // The project that owns each file, found once per rebuild (the solution can change between rebuilds).
-    private readonly Dictionary<string, string?> _projectOfFile = new(GitStatus.PathComparer);
+    private readonly Dictionary<string, string?> _projectOfFile = [with(GitStatus.PathComparer)];
 
     public ProblemsViewModel(DocumentManager documents, WorkspaceModel workspace, SolutionAnalysisService solutionAnalysis,
         IMessenger messenger, IClipboardService clipboard, IDialogService dialogs)

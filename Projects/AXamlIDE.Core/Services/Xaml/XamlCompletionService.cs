@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
@@ -59,7 +60,7 @@ public sealed class XamlCompletionService
     private readonly ConcurrentDictionary<string, string> _builtAssemblies = new(StringComparer.OrdinalIgnoreCase);
     private readonly MetadataReader _reader = new(new DnlibMetadataProvider());
     private readonly CompletionEngine.Completion.CompletionEngine _engine = new();
-    private readonly object _engineGate = new();
+    private readonly Lock _engineGate = new();
 
     public async Task<CompletionSet?> GetCompletionsAsync(string projectPath, string assemblyName, string text, int caretOffset, string? outputPath = null, string? assetsPath = null)
     {
@@ -267,7 +268,7 @@ public sealed class XamlCompletionService
             }
 
             if (parser.TagName is not { } tagName
-                || tagName.StartsWith("/", StringComparison.Ordinal)
+                || tagName.StartsWith('/')
                 || (parser.State is not (XmlParser.ParserState.StartElement
                     or XmlParser.ParserState.InsideElement
                     or XmlParser.ParserState.StartAttribute

@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
-using Avalonia.Automation;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
-using Avalonia.Threading;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using AXamlIDE.Editor.Highlighting;
 using Markdig;
 using Markdig.Extensions.Tables;
@@ -36,7 +36,7 @@ public sealed class MarkdownRenderer(string baseFolder, Action<string> openLink,
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
 
     /// <summary>Headings by their id (for "#section" links), from the last render.</summary>
-    public Dictionary<string, Control> Anchors { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, Control> Anchors { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 
     public Control Render(string markdown)
     {
@@ -171,7 +171,7 @@ public sealed class MarkdownRenderer(string baseFolder, Action<string> openLink,
             };
             number++;
 
-            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+            var row = new Grid { ColumnDefinitions = [with("Auto,*")] };
             row.Children.Add(marker);
             Grid.SetColumn(content, 1);
             row.Children.Add(content);

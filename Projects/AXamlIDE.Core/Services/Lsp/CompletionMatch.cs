@@ -24,7 +24,7 @@ public static class CompletionMatch
     }
 
     /// <summary>Each typed letter against the next word start (the first letter, a capital, a letter after _ or .).</summary>
-    private static IReadOnlyList<(int Start, int Length)> WordStarts(string label, string query)
+    private static List<(int Start, int Length)> WordStarts(string label, string query)
     {
         var spans = new List<(int Start, int Length)>();
         var next = 0;

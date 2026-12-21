@@ -80,7 +80,7 @@ public static class XamlLint
         lock (RawByCode)
         {
             if (!RawByCode.TryGetValue(code, out var raw))
-                RawByCode[code] = raw = JsonDocument.Parse($"{{\"code\":\"{code}\",\"source\":\"AXamlIDE\"}}").RootElement.Clone();
+                RawByCode[code] = raw = JsonElement.Parse($"{{\"code\":\"{code}\",\"source\":\"AXamlIDE\"}}");
             return raw;
         }
     }
@@ -253,8 +253,7 @@ public static class XamlLint
             var trimmed = value.Trim();
             if (trimmed.Length == 0 || trimmed.Equals("Transparent", StringComparison.OrdinalIgnoreCase))
                 continue;
-            ArgbColor color;
-            if (!(trimmed.StartsWith('#') ? ColorLiterals.TryParseHex(trimmed, out color) : NamedColors.TryGet(trimmed, out color)))
+            if (!(trimmed.StartsWith('#') ? ColorLiterals.TryParseHex(trimmed, out ArgbColor color) : NamedColors.TryGet(trimmed, out color)))
                 continue;
 
             var start = attribute.ValueStart + value.IndexOf(trimmed, StringComparison.Ordinal);

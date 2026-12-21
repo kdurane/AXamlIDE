@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
-using Avalonia.Input;
 using Avalonia;
+using Avalonia.Input;
 using Avalonia.Media;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;

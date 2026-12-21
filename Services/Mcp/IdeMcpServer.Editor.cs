@@ -115,7 +115,7 @@ public sealed partial class IdeMcpServer
             documents = [document];
         }
         else
-            documents = _documents.Documents.Where(d => d.IsDirty && !d.IsReadOnly).ToList();
+            documents = [.. _documents.Documents.Where(d => d.IsDirty && !d.IsReadOnly)];
 
         var output = new StringBuilder();
         foreach (var document in documents)

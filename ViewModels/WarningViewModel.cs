@@ -16,9 +16,7 @@ public sealed class WarningViewModel(string message, IReadOnlyList<string> files
 
     public bool ShowList => Items.Count > 0;
 
-    public IReadOnlyList<SaveChangesItem> Items { get; } = files
-        .Select(path => new SaveChangesItem(Path.GetFileName(path), Path.GetDirectoryName(path) ?? ""))
-        .ToList();
+    public IReadOnlyList<SaveChangesItem> Items { get; } = [.. files.Select(path => new SaveChangesItem(Path.GetFileName(path), Path.GetDirectoryName(path) ?? ""))];
 
     public IReadOnlyList<string> Choices { get; } = choices;
 }

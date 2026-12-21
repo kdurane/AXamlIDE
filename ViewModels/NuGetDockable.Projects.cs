@@ -23,7 +23,7 @@ public sealed partial class NuGetDockable
     {
         public string Path { get; } = path;
         public string Name { get; } = System.IO.Path.GetFileNameWithoutExtension(path);
-        public Dictionary<string, InstalledPackage> Installed { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, InstalledPackage> Installed { get; } = [with(StringComparer.OrdinalIgnoreCase)];
         public IReadOnlyList<TransitivePackage> Transitive { get; set; } = [];
 
         public string? VersionOf(string id)

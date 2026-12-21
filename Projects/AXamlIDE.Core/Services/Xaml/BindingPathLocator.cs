@@ -27,10 +27,11 @@ public sealed record BindingPathAtCaret(string Path, int SegmentIndex, int Segme
 public static class BindingPathLocator
 {
     /// <summary>The markup extensions whose path is a property path of the data context.</summary>
-    private static readonly HashSet<string> BindingExtensions = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> BindingExtensions =
+    [
+        with(StringComparer.Ordinal),
         "Binding", "CompiledBinding", "ReflectionBinding"
-    };
+    ];
 
     /// <summary>
     /// The binding path at <paramref name="offset"/>: the first positional argument of {Binding ...} (or its

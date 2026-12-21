@@ -35,10 +35,11 @@ public sealed record NamespaceFileUpdate(string Path, string OriginalText, strin
 /// </summary>
 public static class NamespaceMove
 {
-    private static readonly HashSet<string> SkippedFolders = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> SkippedFolders =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "bin", "obj", "node_modules", "packages"
-    };
+    ];
 
     /// <summary>
     /// The updates for moving <paramref name="source"/> (a file or folder) into <paramref name="targetFolder"/>.
@@ -55,7 +56,7 @@ public static class NamespaceMove
         var scan = new Scan();
         var moving = Directory.Exists(source)
             ? CodeFiles(source, scan).ToHashSet(StringComparer.Ordinal)
-            : new HashSet<string>(StringComparer.Ordinal) { source, FileOperations.CodeBehindOf(source) ?? source };
+            : [with(StringComparer.Ordinal), source, FileOperations.CodeBehindOf(source) ?? source];
         moving.RemoveWhere(path => !IsCodeFile(path));   // a moved image or text file has no namespace
 
         var roots = Outermost(searchRoots.Append(ProjectFolderOf(sourceParent) ?? sourceParent));
@@ -70,7 +71,7 @@ public static class NamespaceMove
                 scan.Complete = false;
         }
 
-        var moves = MovedFileChanges(files.Values.Where(f => f.IsMoving).ToList(), DeclaredTypes(files.Values.Where(f => !f.IsMoving)));
+        var moves = MovedFileChanges([.. files.Values.Where(f => f.IsMoving)], DeclaredTypes(files.Values.Where(f => !f.IsMoving)));
         // What stays where it was: the files not moved, and moved ones whose namespace was left as it is.
         var leftBehind = DeclaredTypes(files.Values.Where(f => !f.NamespaceChanged));
         foreach (var move in moves)

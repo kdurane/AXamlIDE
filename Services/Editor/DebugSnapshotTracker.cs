@@ -4,8 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using AXamlIDE.Messages;
 using AXamlIDE.Services.Debugging;
-using CommunityToolkit.Mvvm.Messaging;
 using AXamlIDE.Shell;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.Services.Editor;
 

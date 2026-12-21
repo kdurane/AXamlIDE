@@ -217,12 +217,14 @@ public static class ClaudeAgentInstall
         await TarFile.ExtractToDirectoryAsync(gzip, folder, overwriteFiles: true, ct);
     }
 
+    private static readonly string[] Programs = ["claude-agent-acp", "claude"];
+
     /// <summary>A zip doesn't always keep the "executable" bit: set it on the two programs.</summary>
     private static void MakeRunnable(string folder)
     {
         if (OperatingSystem.IsWindows())
             return;
-        foreach (var name in new[] { "claude-agent-acp", "claude" }.Select(name => Path.Combine(folder, name)).Where(File.Exists))
+        foreach (var name in Programs.Select(name => Path.Combine(folder, name)).Where(File.Exists))
             File.SetUnixFileMode(name, File.GetUnixFileMode(name) | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute);
     }
 

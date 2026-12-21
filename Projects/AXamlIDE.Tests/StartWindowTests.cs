@@ -27,7 +27,7 @@ public sealed class StartWindowTests : IDisposable
 
         var after = RecentWorkspaces.Opened(items, a, Now);
 
-        Assert.Equal([a, b], after.Select(item => item.Path).ToArray());
+        Assert.Equal([a, b], [.. after.Select(item => item.Path)]);
         Assert.True(after[0].Pinned);
         Assert.Equal(Now, after[0].LastOpened);
     }
@@ -62,7 +62,7 @@ public sealed class StartWindowTests : IDisposable
 
         var groups = RecentWorkspaces.Group(items, Now);
 
-        Assert.Equal(["Pinned", "Today", "Yesterday", "This week", "This month", "Older"], groups.Select(group => group.Title).ToArray());
+        Assert.Equal(["Pinned", "Today", "Yesterday", "This week", "This month", "Older"], [.. groups.Select(group => group.Title)]);
         Assert.Equal("/f", Assert.Single(groups[0].Items).Path);
     }
 
@@ -155,7 +155,7 @@ public sealed class StartWindowTests : IDisposable
         var templates = ProjectTemplates.ParseList(output);
 
         Assert.Equal(3, templates.Count);
-        Assert.Equal(new[] { "webapp", "avalonia.mvvm", "console" }, templates.Select(template => template.ShortName));
+        Assert.Equal(["webapp", "avalonia.mvvm", "console"], templates.Select(template => template.ShortName));
         Assert.Equal("ASP.NET Core Web App (Razor Pages)", templates[0].Name);
         Assert.Equal(["Web", "MVC", "Razor Pages"], templates[0].Tags);
         Assert.Equal(["C#", "F#", "VB"], templates[2].Languages);

@@ -378,7 +378,7 @@ public abstract class BindingPathTestViewModelBase
 /// <summary>Like DataGridColumn: not a control, with a get-only Classes the XAML fills from "a b".</summary>
 public sealed class ClassesPropertyTestColumn : Avalonia.AvaloniaObject
 {
-    public Avalonia.Controls.Classes CellStyleClasses { get; } = new();
+    public Avalonia.Controls.Classes CellStyleClasses { get; } = [];
 }
 
 /// <summary>Like DataGridColumn: Width is a struct read from a string by a type converter.</summary>

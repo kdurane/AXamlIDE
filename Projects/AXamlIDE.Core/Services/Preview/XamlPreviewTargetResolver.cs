@@ -88,7 +88,7 @@ public sealed class XamlPreviewTargetResolver(MsBuildHostClient host)
                 continue;
             var facts = host.GetProjectFacts(candidate);
             if (IsExecutable(facts.OutputType)
-                && ReferencesProject(candidate, xamlProjectPath, new(StringComparer.OrdinalIgnoreCase)))
+                && ReferencesProject(candidate, xamlProjectPath, [with(StringComparer.OrdinalIgnoreCase)]))
                 yield return (candidate, facts);
         }
     }

@@ -90,7 +90,7 @@ public sealed class WorkspaceSearchServiceTests : IDisposable
 
         var files = await _search.ListWorkspaceFilesAsync([_workspace.Root]);
 
-        Assert.Equal([source], files.ToArray());
+        Assert.Equal([source], [.. files]);
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class WorkspaceSearchServiceTests : IDisposable
         var summary = await _search.SearchAsync(
             [Path.Combine(_workspace.Root, "App"), Path.Combine(_workspace.Root, "Core")], "needle", NoOpenDocuments);
 
-        Assert.Equal([app, core], summary.Results.Select(result => result.FilePath).ToArray());
+        Assert.Equal([app, core], [.. summary.Results.Select(result => result.FilePath)]);
     }
 
     [Fact]

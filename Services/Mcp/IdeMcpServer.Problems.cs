@@ -20,34 +20,57 @@ public sealed partial class IdeMcpServer
     private McpTool GetProblems()
     {
         var schema = McpArguments.Schema(
-            ("path", "string", "Only this file's problems (absolute or workspace-relative). Default: every file.", null),
+            ("path", "string", "Only problems in this file or folder (absolute or workspace-relative). Default: every file.", null),
+            ("code", "string", "Only this diagnostic code (CA1859, IDE0161...). Default: every code.", null),
             ("severity", "string", "The least severe to include. Default: warning.", ["error", "warning", "info"]),
-            ("limit", "number", "At most this many lines. Default 50.", null));
+            ("byCode", "boolean", "Instead of the problems, how many there are of each code, most first. Default false.", null),
+            ("limit", "number", "At most this many lines (up to 500). Default 50.", null));
         return new McpTool("get_problems",
             "The IDE's Problems list (language server, the last build, the previewer), one per line: " +
             "file:line:column severity code message [source]. Starts with what it covers (when the last build was, " +
             "whether closed files are analysed), since an empty list may only mean nothing has been checked. " +
+            "For a long list, byCode first, then path and code to page through it. " +
             "For one file just edited, check_file is fresher.",
             schema,
             (arguments, _) => OnUiThread(() => ListProblems(arguments)));
     }
 
+    private static readonly StringComparison PathComparison =
+        OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
     private McpToolResult ListProblems(JsonElement arguments)
     {
-        var path = ResolvePath(McpArguments.String(arguments, "path"));
+        var path = ResolvePath(McpArguments.String(arguments, "path"))?.TrimEnd(Path.DirectorySeparatorChar);
+        var code = McpArguments.String(arguments, "code") is { Length: > 0 } asked ? asked.Trim() : null;
         var least = SeverityArgument(arguments);
+        var byCode = arguments.TryGetProperty("byCode", out var grouped) && grouped.ValueKind == JsonValueKind.True;
         var limit = (int)Math.Clamp(McpArguments.Number(arguments, "limit") ?? 50, 1, 500);
 
-        var problems = _problems.All
+        List<ProblemItem> problems = [.. _problems.All
             .Where(p => p.Severity <= least)
-            .Where(p => path is null || p.Path.Length > 0 && GitStatus.PathComparer.Equals(Path.GetFullPath(p.Path), path))
-            .OrderBy(p => p.Severity).ThenBy(p => p.Path).ThenBy(p => p.Line)
-            .ToList();
+            .Where(p => code is null || string.Equals(p.Code, code, StringComparison.OrdinalIgnoreCase))
+            .Where(p => path is null || p.Path.Length > 0 && IsInside(Path.GetFullPath(p.Path), path))
+            .OrderBy(p => p.Severity).ThenBy(p => p.Path).ThenBy(p => p.Line)];
 
         var text = new StringBuilder();
         text.AppendLine(Coverage());
         if (problems.Count == 0)
             text.AppendLine(path is null ? "No problems." : $"No problems in {Relative(path)}.");
+        else if (byCode)
+            AppendCodeCounts(text, problems, limit);
+        else
+            AppendProblems(text, problems, limit);
+        return McpToolResult.Text(text.ToString().TrimEnd());
+    }
+
+    /// <summary>The file itself, or anything under the folder.</summary>
+    private static bool IsInside(string file, string fileOrFolder)
+        => string.Equals(file, fileOrFolder, PathComparison)
+           || file.Length > fileOrFolder.Length && file[fileOrFolder.Length] == Path.DirectorySeparatorChar
+                                                && file.StartsWith(fileOrFolder, PathComparison);
+
+    private void AppendProblems(StringBuilder text, List<ProblemItem> problems, int limit)
+    {
         foreach (var p in problems.Take(limit))
         {
             var where = p.Path.Length == 0 ? "(project)" : p.Line > 0 ? $"{Relative(p.Path)}:{p.Line}:{p.Column}" : Relative(p.Path);
@@ -57,7 +80,24 @@ public sealed partial class IdeMcpServer
         }
         if (problems.Count > limit)
             text.AppendLine($"...and {problems.Count - limit} more.");
-        return McpToolResult.Text(text.ToString().TrimEnd());
+    }
+
+    /// <summary>One line per code: how many, the worst severity, how many files, and one message as an example.</summary>
+    private static void AppendCodeCounts(StringBuilder text, List<ProblemItem> problems, int limit)
+    {
+        var groups = problems
+            .GroupBy(p => p.Code.Length > 0 ? p.Code : "(no code)")
+            .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal)
+            .ToList();
+        text.AppendLine($"{problems.Count} problems, {groups.Count} codes:");
+        foreach (var g in groups.Take(limit))
+        {
+            var files = g.Select(p => p.Path).Distinct(GitStatus.PathComparer).Count();
+            text.Append(g.Count()).Append(' ').Append(g.Key).Append(' ').Append(SeverityName(g.Min(p => p.Severity)))
+                .Append($" ({files} file{(files == 1 ? "" : "s")}): ").AppendLine(g.First().Message.ReplaceLineEndings(" "));
+        }
+        if (groups.Count > limit)
+            text.AppendLine($"...and {groups.Count - limit} more codes.");
     }
 
     /// <summary>What the list is made of right now, in a line or two.</summary>

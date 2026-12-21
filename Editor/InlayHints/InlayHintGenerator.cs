@@ -28,7 +28,7 @@ internal sealed class InlayHintGenerator(Func<IReadOnlyList<LspInlayHint>, Inlay
         if (!ReferenceEquals(document, _document) || _hints is null)
         {
             _document = document;
-            _hints = new TextSegmentCollection<InlayHintSegment>(document);
+            _hints = [with(document)];
         }
         else
         {

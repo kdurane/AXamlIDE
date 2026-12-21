@@ -40,7 +40,7 @@ public sealed record AssetsTarget(
                 if (!topLevel.Contains(id))
                 {
                     if (!referencedBy.TryGetValue(id, out var roots))
-                        referencedBy[id] = roots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        referencedBy[id] = roots = [with(StringComparer.OrdinalIgnoreCase)];
                     roots.Add(root);
                 }
                 foreach (var dependency in Packages.GetValueOrDefault(id)?.Dependencies ?? [])

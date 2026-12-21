@@ -5,11 +5,11 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Threading;
 using AvaloniaEdit.Document;
-using CommunityToolkit.Mvvm.Messaging;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Preview;
 using AXamlIDE.Shell;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.ViewModels;
 

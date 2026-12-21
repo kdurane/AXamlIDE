@@ -1,13 +1,13 @@
+using AXamlIDE.Editor.Highlighting;
 using AXamlIDE.Services.Dialogs;
-using AXamlIDE.Services.Git;
 using AXamlIDE.Services.Documents;
+using AXamlIDE.Services.Git;
 using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Settings;
 using AXamlIDE.Services.Snippets;
 using AXamlIDE.Services.Workspace;
 using AXamlIDE.Services.Xaml;
 using CommunityToolkit.Mvvm.Messaging;
-using AXamlIDE.Editor.Highlighting;
 
 namespace AXamlIDE.Services.Editor;
 

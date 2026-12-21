@@ -18,7 +18,7 @@ namespace AXamlIDE.Services.Xaml;
 public static class XamlObsoleteAnalysis
 {
     // What Roslyn sends with CS0618, so it can be drawn the same way.
-    private static readonly JsonElement DeprecatedRaw = JsonDocument.Parse("{\"tags\":[2]}").RootElement.Clone();
+    private static readonly JsonElement DeprecatedRaw = JsonElement.Parse("{\"tags\":[2]}");
 
     /// <param name="assemblyName">The project's own assembly, for clr-namespace xmlns without ";assembly=".</param>
     public static IReadOnlyList<LspDiagnostic> Find(Metadata metadata, string text, string? assemblyName)
