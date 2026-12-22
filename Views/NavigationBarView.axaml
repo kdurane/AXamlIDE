@@ -1,0 +1,181 @@
+<UserControl
+    x:Class="AXamlIDE.Views.NavigationBarView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:nav="using:AXamlIDE.Services.Navigation"
+    xmlns:views="using:AXamlIDE.Views"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    x:Name="Root"
+    d:DesignHeight="20"
+    d:DesignWidth="900"
+    x:DataType="vm:OutlineViewModel"
+    Design.DataContext="{x:Static design:DesignData.Outline}"
+    mc:Ignorable="d">
+    <!--
+        The navigation bar above the editor, for the selected tab (Settings > Navigation > Navigation bar):
+        Project | Type | Member drop-downs (AXAML: Project | Element), or the breadcrumb path to the caret. What's selected
+        follows the caret; picking an entry goes to it. Each C# and AXAML tab has one; only the selected tab's is
+        connected (DockViewCache).
+    -->
+    <UserControl.Styles>
+        <Style Selector="views|TwoToneIcon.navIcon">
+            <Setter Property="Width" Value="14" />
+            <Setter Property="Height" Value="14" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!--  AXAML has no members: the element list takes their column too.  -->
+        <Style Selector="Grid.xaml ComboBox#TypeCombo">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
+        <Style Selector="Button.crumb">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,1" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="CornerRadius" Value="3" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <!--  Drop-downs: three equal columns, as wide as the bar (AXAML: project and the element list).  -->
+        <Grid
+            x:Name="DropDowns"
+            Classes.xaml="{Binding IsXaml}"
+            ColumnDefinitions="*,*,*"
+            ColumnSpacing="2"
+            IsVisible="{Binding ShowDropDowns}">
+            <ComboBox
+                Grid.Column="0"
+                Classes="navBar"
+                ItemsSource="{Binding Projects}"
+                SelectedItem="{Binding ProjectName, Mode=OneWay}"
+                ToolTip.Tip="{Binding ProjectName}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <views:TwoToneIcon Classes="navIcon" IconKey="Icon.CSharpProject" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Text="{Binding}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <ComboBox
+                x:Name="TypeCombo"
+                Grid.Column="1"
+                Classes="navBar"
+                IsTextSearchEnabled="True"
+                ItemsSource="{Binding Types}"
+                PlaceholderText="{Binding Placeholder}"
+                SelectedItem="{Binding SelectedType, Mode=TwoWay}">
+                <!--  The list: AXAML elements indented by depth; the closed box shows just the entry.  -->
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="nav:OutlineNode">
+                        <StackPanel
+                            Margin="{Binding Depth, Converter={x:Static views:NavigationBarConverters.DepthIndent}}"
+                            Orientation="Horizontal"
+                            Spacing="6">
+                            <views:TwoToneIcon
+                                Classes="navIcon"
+                                IconKey="{Binding IconKey}"
+                                IsVisible="{Binding IconKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Text="{Binding ListName}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+                <ComboBox.SelectionBoxItemTemplate>
+                    <DataTemplate x:DataType="nav:OutlineNode">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <views:TwoToneIcon
+                                Classes="navIcon"
+                                IconKey="{Binding IconKey}"
+                                IsVisible="{Binding IconKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Text="{Binding ListName}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.SelectionBoxItemTemplate>
+            </ComboBox>
+
+            <ComboBox
+                x:Name="MemberCombo"
+                Grid.Column="2"
+                Classes="navBar"
+                IsTextSearchEnabled="True"
+                IsVisible="{Binding IsCSharp}"
+                ItemsSource="{Binding Members}"
+                SelectedItem="{Binding SelectedMember, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="nav:OutlineNode">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <views:TwoToneIcon
+                                Classes="navIcon"
+                                IconKey="{Binding IconKey}"
+                                IsVisible="{Binding IconKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Text="{Binding ListName}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </Grid>
+
+        <!--  Breadcrumbs: Namespace › Type › Member (AXAML: the element path). Each part lists what's beside it.  -->
+        <ItemsControl IsVisible="{Binding ShowBreadcrumbs}" ItemsSource="{Binding Breadcrumbs}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:BreadcrumbItem">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon
+                            Width="8"
+                            Height="8"
+                            Margin="2,0"
+                            Data="{StaticResource Icon.ChevronRight}"
+                            IsVisible="{Binding !IsFirst}"
+                            Opacity="0.6" />
+                        <Button Classes="crumb" ToolTip.Tip="{Binding Node.ListName}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <views:TwoToneIcon
+                                    Classes="navIcon"
+                                    IconKey="{Binding Node.IconKey}"
+                                    IsVisible="{Binding Node.IconKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                <TextBlock VerticalAlignment="Center" Text="{Binding Node.Name}" />
+                            </StackPanel>
+                            <Button.Flyout>
+                                <MenuFlyout ItemsSource="{Binding Neighbours}" Placement="BottomEdgeAlignedLeft">
+                                    <MenuFlyout.ItemContainerTheme>
+                                        <ControlTheme
+                                            x:DataType="nav:OutlineNode"
+                                            BasedOn="{StaticResource {x:Type MenuItem}}"
+                                            TargetType="MenuItem">
+                                            <Setter Property="Header" Value="{Binding ListName}" />
+                                            <Setter Property="Command" Value="{Binding #Root.((vm:OutlineViewModel)DataContext).NavigateToCommand}" />
+                                            <Setter Property="CommandParameter" Value="{Binding}" />
+                                        </ControlTheme>
+                                    </MenuFlyout.ItemContainerTheme>
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Panel>
+</UserControl>

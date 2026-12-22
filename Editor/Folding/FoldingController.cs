@@ -48,6 +48,12 @@ public sealed class FoldingController : IDisposable
 
     public void Dispose() => _timer.Stop();
 
+    /// <summary>The folding regions of the editor's file (empty for files without folding). Sticky scroll reads them.</summary>
+    public IEnumerable<FoldingSection> Foldings => _foldingManager?.AllFoldings ?? [];
+
+    /// <summary>The folding regions were worked out again (after an edit, or for another file).</summary>
+    public event Action? Updated;
+
     private void Uninstall()
     {
         var editor = _ctx.Editor;
@@ -114,6 +120,7 @@ public sealed class FoldingController : IDisposable
             Capture(doc);
 
         _foldingCaretMargin?.InvalidateVisual();
+        Updated?.Invoke();
     }
 
     private void OnFoldsRestoreRequested()

@@ -14,7 +14,7 @@
     xmlns:vm="using:AXamlIDE.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!--
-    One document tab: a bar (the outline drop-down while this is the selected tab; the preview buttons for AXAML),
+    One document tab: a bar (the navigation bar, connected while this is the selected tab; the preview buttons for AXAML),
     its editor and, for AXAML, the preview (code only / split / design only).
     -->
     <DockPanel>
@@ -22,7 +22,7 @@
             Background="{DynamicResource AppDocumentBarBackgroundBrush}"
             DockPanel.Dock="Top"
             Name="DocumentBar"
-            Padding="4,2">
+            Padding="4,1">
             <DockPanel>
                 <StackPanel
                     DockPanel.Dock="Right"
@@ -60,7 +60,7 @@
                         <PathIcon Width="15" Height="15" Data="{StaticResource Icon.ArrowLeftRight}"/>
                     </Button>
                 </StackPanel>
-                <ContentControl HorizontalAlignment="Right" Name="OutlineHost" />
+                <ContentControl Margin="0,0,8,0" Name="OutlineHost" />
             </DockPanel>
         </Border>
 

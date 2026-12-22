@@ -32,6 +32,7 @@ public static class LspSymbolKind
     public const int Enum = 10;
     public const int Interface = 11;
     public const int Function = 12;
+    public const int EnumMember = 22;
     public const int Struct = 23;
     public const int Event = 24;
     public const int TypeParameter = 26;

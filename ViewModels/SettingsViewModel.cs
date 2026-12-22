@@ -447,6 +447,43 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { CodeLensAuthor = value });
     }
 
+    /// <summary>Settings > Navigation > Navigation bar: drop-downs, breadcrumbs, or none.</summary>
+    public IReadOnlyList<NavigationBarOption> AvailableNavigationBars { get; } =
+    [
+        new(NavigationBarStyle.DropDowns, "Drop-downs: Project | Type | Member"),
+        new(NavigationBarStyle.Breadcrumbs, "Breadcrumbs: Namespace › Type › Member"),
+        new(NavigationBarStyle.Off, "None")
+    ];
+
+    public NavigationBarOption SelectedNavigationBar
+    {
+        get => AvailableNavigationBars.First(option => option.Style == Features.NavigationBar);
+        set
+        {
+            if (value is null || value.Style == Features.NavigationBar)
+                return;
+            SetFeatures(Features with { NavigationBar = value.Style });
+        }
+    }
+
+    public bool StickyScroll
+    {
+        get => Features.StickyScroll;
+        set => SetFeatures(Features with { StickyScroll = value });
+    }
+
+    public int StickyScrollMaxLines
+    {
+        get => Features.StickyScrollMaxLines;
+        set => SetFeatures(Features with { StickyScrollMaxLines = Math.Clamp(value, 1, 10) });
+    }
+
+    public bool WrapDocumentTabs
+    {
+        get => Features.WrapDocumentTabs;
+        set => SetFeatures(Features with { WrapDocumentTabs = value });
+    }
+
     public bool CodeLens
     {
         get => Features.CodeLens;
@@ -634,3 +671,5 @@ public sealed record StartupChoice(StartupAction Value, string Text);
 
 /// <summary>One choice in Settings > Debugging > Debugger.</summary>
 public sealed record DebuggerOption(AXamlIDE.Services.Debugging.DebuggerChoice Choice, string Label);
+
+public sealed record NavigationBarOption(NavigationBarStyle Style, string Label);

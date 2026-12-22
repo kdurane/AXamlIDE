@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -12,40 +15,56 @@ using AXamlIDE.Models;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Navigation;
+using AXamlIDE.Services.Settings;
+using AXamlIDE.Services.Workspace;
+using AXamlIDE.Services.Xaml;
 using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.ViewModels;
 
+/// <summary>One part of the breadcrumb path, with the entries beside it (its drop-down).</summary>
+public sealed record BreadcrumbItem(OutlineNode Node, IReadOnlyList<OutlineNode> Neighbours, bool IsFirst);
+
 /// <summary>
-/// The C# outline drop-down above the editor: types and members of the active document,
-/// fetched from the language server 300ms after the user stops typing or switches tabs. Each file's last outline is
-/// kept with the text version it was made from, so switching back to an unchanged tab shows it at once, unfetched.
-/// Picking an entry sends <see cref="NavigateToOutlineItemMessage"/>.
+/// The navigation bar above the editor (Views/NavigationBarView), for the selected tab: Project | Type | Member
+/// drop-downs, or the breadcrumb path to the caret (Settings > Navigation). C# outlines come from the language server
+/// 300 ms after typing stops or the tab changes; AXAML outlines from <see cref="XamlElementTree"/>. Each file's last
+/// outline is kept with the text version it was made from, so going back to an unchanged tab shows it at once.
+/// The selected tab's DocumentView passes the caret in (<see cref="CaretOffset"/>), and what's selected follows it.
 /// </summary>
 public sealed partial class OutlineViewModel : ObservableObject, IDisposable
 {
     private readonly DocumentManager _documents;
     private readonly IMessenger _messenger;
     private readonly LanguageSessionService _languages;
+    private readonly WorkspaceModel _workspace;
+    private readonly IEditorSettings _settings;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(300) };
 
     private OpenDocument? _document;          // the active document whose text we are watching
     private CancellationTokenSource? _requestCts;
     private int _requestSequence;
+    private IReadOnlyList<OutlineNode> _roots = [];
 
-    private sealed record CachedOutline(ITextSourceVersion? Version, DocumentOutlineItem[] Items);
+    private sealed record CachedOutline(ITextSourceVersion? Version, IReadOnlyList<OutlineNode> Roots);
     private readonly ConditionalWeakTable<OpenDocument, CachedOutline> _cache = [];
 
-    public OutlineViewModel(DocumentManager documents, LanguageSessionService languages, IMessenger messenger)
+    public OutlineViewModel(DocumentManager documents, LanguageSessionService languages, IMessenger messenger,
+        WorkspaceModel workspace, IEditorSettings settings)
     {
         _documents = documents;
         _messenger = messenger;
         _languages = languages;
+        _workspace = workspace;
+        _settings = settings;
 
         _timer.Tick += OnTimer;
         _documents.ActiveChanged += OnActiveDocumentChanged;
+        settings.PropertyChanged += OnSettingsChanged;
         languages.ClientAttached += document =>
         {
             if (ReferenceEquals(document, _documents.Active))
@@ -53,29 +72,78 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
         };
     }
 
-    public ObservableCollection<DocumentOutlineItem> Items { get; } = [];
+    /// <summary>The bar's style from Settings (drop-downs, breadcrumbs, or none).</summary>
+    public NavigationBarStyle Style => _settings.Features.NavigationBar;
 
-    /// <summary>
-    /// Shown for every C# file, also while its outline loads (empty, with <see cref="Placeholder"/>): tied to the
-    /// items, the bar came and went on every tab switch and pushed the editor down and up again.
-    /// </summary>
-    public bool IsVisible => _document?.LanguageId == LanguageIds.CSharp;
+    public bool ShowDropDowns => Style == NavigationBarStyle.DropDowns && HasOutline;
+    public bool ShowBreadcrumbs => Style == NavigationBarStyle.Breadcrumbs && HasOutline;
 
-    /// <summary>What the empty drop-down says: "Loading…" until the outline arrives, or that the file has none.</summary>
-    [ObservableProperty] public partial string? Placeholder { get; set; }
+    /// <summary>C# and AXAML files have an outline; others get no bar.</summary>
+    public bool HasOutline => IsCSharp || IsXaml;
+    public bool IsCSharp => _document?.LanguageId == LanguageIds.CSharp;
+    public bool IsXaml => _document is { } document && FileKinds.IsAxaml(document.Path);
 
-    [ObservableProperty] public partial DocumentOutlineItem? SelectedItem { get; set; }
+    /// <summary>The file's project ("Miscellaneous Files" outside one).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Projects))]
+    public partial string ProjectName { get; private set; } = "";
 
-    partial void OnSelectedItemChanged(DocumentOutlineItem? value)
+    /// <summary>The left drop-down's list: the file's project.</summary>
+    public IReadOnlyList<string> Projects => ProjectName.Length == 0 ? [] : [ProjectName];
+
+    /// <summary>The middle drop-down: the file's types (C#), or every element, indented (AXAML).</summary>
+    public ObservableCollection<OutlineNode> Types { get; } = [];
+    [ObservableProperty] public partial OutlineNode? SelectedType { get; set; }
+
+    /// <summary>The right drop-down (C#): the selected type's members.</summary>
+    public ObservableCollection<OutlineNode> Members { get; } = [];
+    [ObservableProperty] public partial OutlineNode? SelectedMember { get; set; }
+
+    public ObservableCollection<BreadcrumbItem> Breadcrumbs { get; } = [];
+
+    /// <summary>What an empty drop-down says: "Loading…" until the outline arrives, or that the file has none.</summary>
+    [ObservableProperty] public partial string? Placeholder { get; private set; }
+
+    /// <summary>The caret in the selected tab (set by its DocumentView): what's selected follows it.</summary>
+    public int CaretOffset
     {
-        if (value is not null)
-            NavigateTo(value);
+        get;
+        set
+        {
+            if (field == value)
+                return;
+            field = value;
+            ShowCaret();
+        }
     }
 
-    /// <summary>Go to an entry (also when it's picked again while already selected; see OutlineView).</summary>
-    public void NavigateTo(DocumentOutlineItem item) => _messenger.Send(new NavigateToOutlineItemMessage(item));
+    /// <summary>Go to an entry: picked in a drop-down or a breadcrumb's list.</summary>
+    [RelayCommand]
+    public void NavigateTo(OutlineNode? node)
+    {
+        // Its range is just the name: picking the class the caret is already inside still goes to the class's name.
+        if (node is not null)
+            _messenger.Send(new NavigateToOutlineItemMessage(
+                new DocumentOutlineItem(node.Name, node.Kind, node.NavigationOffset, node.NavigationOffset, node.NavigationOffset)));
+    }
 
     // ------------------------------------------------------------ triggers
+
+    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(IEditorSettings.Features))
+            RaiseShape();
+    }
+
+    private void RaiseShape()
+    {
+        OnPropertyChanged(nameof(Style));
+        OnPropertyChanged(nameof(HasOutline));
+        OnPropertyChanged(nameof(IsCSharp));
+        OnPropertyChanged(nameof(IsXaml));
+        OnPropertyChanged(nameof(ShowDropDowns));
+        OnPropertyChanged(nameof(ShowBreadcrumbs));
+    }
 
     private void OnActiveDocumentChanged(OpenDocument? document)
     {
@@ -84,31 +152,46 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
         _document?.Document.Changed += OnTextChanged;
 
         Clear();
-        OnPropertyChanged(nameof(IsVisible));
-        if (document is null)
+        RaiseShape();
+        ProjectName = document is null ? "" : ProjectOf(document.Path);
+        if (document is null || !HasOutline)
         {
             _timer.Stop();
             return;
         }
-        if (IsVisible && _cache.TryGetValue(document, out var cached) && cached.Version is not null
+        if (_cache.TryGetValue(document, out var cached) && cached.Version is not null
             && ReferenceEquals(cached.Version, document.Document.Version))
         {
             _timer.Stop();   // a fetch queued for the previous tab
-            Show(cached.Items);   // unchanged since it was fetched
+            Show(cached.Roots);   // unchanged since it was fetched
             return;
         }
         QueueUpdate();
     }
 
+    private string ProjectOf(string path)
+    {
+        try
+        {
+            if (_workspace.FindProjectForDocument(path) is { } project)
+                return Path.GetFileNameWithoutExtension(project);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // its folder is gone or can't be read
+        }
+        return "Miscellaneous Files";
+    }
+
     private void OnTextChanged(object? sender, DocumentChangeEventArgs e)
     {
-        if (_document?.LanguageId == LanguageIds.CSharp)
+        if (HasOutline)
             QueueUpdate();
     }
 
     private void QueueUpdate()
     {
-        if (Items.Count == 0)
+        if (_roots.Count == 0)
             Placeholder = "Loading…";
         _timer.Stop();
         _timer.Start();
@@ -117,13 +200,22 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
     private void OnTimer(object? sender, EventArgs e)
     {
         _timer.Stop();
-        if (_documents.Active is { } document)
-            UpdateAsync(document).Forget();
-        else
+        if (_documents.Active is not { } document)
             Clear();
+        else if (IsXaml)
+            ShowXaml(document);
+        else
+            UpdateAsync(document).Forget();
     }
 
     // ------------------------------------------------------------ fetching
+
+    private void ShowXaml(OpenDocument document)
+    {
+        var roots = OutlineTree.FromXaml(XamlElementTree.Parse(document.Document.Text));
+        _cache.AddOrUpdate(document, new CachedOutline(document.Document.Version, roots));
+        Show(roots);
+    }
 
     private async Task UpdateAsync(OpenDocument document)
     {
@@ -151,32 +243,29 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
                 || !ReferenceEquals(_documents.Active, document))
                 return;
 
-            var items = symbols
-                .Where(symbol => IsOutlineKind(symbol.Kind))
-                .Select(symbol =>
-                {
-                    var start = document.OffsetOf(symbol.Range.StartLine, symbol.Range.StartChar);
-                    var end = document.OffsetOf(symbol.Range.EndLine, symbol.Range.EndChar);
-                    var navigationOffset = document.OffsetOf(
-                        symbol.SelectionRange.StartLine,
-                        symbol.SelectionRange.StartChar);
-                    return new DocumentOutlineItem(
-                        symbol.Name,
-                        symbol.Kind,
-                        start,
-                        Math.Max(start, end),
-                        navigationOffset);
-                })
-                .ToArray();
-
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 if (requestSequence != Volatile.Read(ref _requestSequence)
                     || !ReferenceEquals(_documents.Active, document))
                     return;
 
-                _cache.AddOrUpdate(document, new CachedOutline(version, items));
-                Show(items);
+                var roots = OutlineTree.Build(symbols
+                    .Where(symbol => IsOutlineKind(symbol.Kind))
+                    .Select(symbol =>
+                    {
+                        var start = document.OffsetOf(symbol.Range.StartLine, symbol.Range.StartChar);
+                        var end = document.OffsetOf(symbol.Range.EndLine, symbol.Range.EndChar);
+                        return new OutlineNode
+                        {
+                            Name = WithoutType(symbol.Name),
+                            Kind = symbol.Kind,
+                            Start = start,
+                            End = Math.Max(start, end),
+                            NavigationOffset = document.OffsetOf(symbol.SelectionRange.StartLine, symbol.SelectionRange.StartChar)
+                        };
+                    }));
+                _cache.AddOrUpdate(document, new CachedOutline(version, roots));
+                Show(roots);
             });
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
@@ -202,29 +291,75 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
             cancellation.Dispose();
         }
     }
+
     private void Clear()
     {
         Interlocked.Increment(ref _requestSequence);
         _requestCts?.Cancel();
-        Items.Clear();
-        SelectedItem = null;
+        _roots = [];
+        Types.Clear();
+        Members.Clear();
+        Breadcrumbs.Clear();
+        SelectedType = null;
+        SelectedMember = null;
         Placeholder = null;
     }
 
-    /// <summary>Design data: show <paramref name="items"/> as the outline of a C# file (no language server).</summary>
-    internal void ShowSample(OpenDocument document, DocumentOutlineItem[] items)
+    /// <summary>Design data: show <paramref name="roots"/> as the outline of <paramref name="document"/>, the caret at <paramref name="caret"/>.</summary>
+    internal void ShowSample(OpenDocument document, IReadOnlyList<OutlineNode> roots, int caret)
     {
         _document = document;
-        OnPropertyChanged(nameof(IsVisible));
-        Show(items);
+        ProjectName = "Contoso.App";
+        RaiseShape();
+        Show(roots);
+        CaretOffset = caret;
+        ShowCaret();
     }
 
-    private void Show(DocumentOutlineItem[] items)
+    private void Show(IReadOnlyList<OutlineNode> roots)
     {
-        Items.Clear();
-        foreach (var item in items)
-            Items.Add(item);
-        Placeholder = items.Length == 0 ? "No types or members" : null;
+        _roots = roots;
+        Types.Clear();
+        foreach (var node in IsXaml ? OutlineTree.Flatten(roots) : OutlineTree.Flatten(roots).Where(node => node.IsType))
+            Types.Add(node);
+        Placeholder = roots.Count == 0 ? (IsXaml ? "No elements" : "No types or members") : null;
+        ShowCaret();
+    }
+
+    /// <summary>Select what the caret is in, and lay out the breadcrumbs to it.</summary>
+    private void ShowCaret()
+    {
+        var path = OutlineTree.PathAt(_roots, CaretOffset);
+        if (IsXaml)
+        {
+            Members.Clear();
+            SelectedType = path.LastOrDefault();
+        }
+        else
+        {
+            var state = OutlineTree.NavigationBar(_roots, CaretOffset);
+            SelectedType = state.SelectedType;
+            if (!Members.SequenceEqual(state.Members))
+            {
+                Members.Clear();
+                foreach (var member in state.Members)
+                    Members.Add(member);
+            }
+            SelectedMember = state.SelectedMember;
+        }
+
+        if (Breadcrumbs.Select(item => item.Node).SequenceEqual(path))
+            return;
+        Breadcrumbs.Clear();
+        for (var index = 0; index < path.Count; index++)
+            Breadcrumbs.Add(new BreadcrumbItem(path[index], path[index].Parent?.Children ?? _roots, index == 0));
+    }
+
+    /// <summary>Roslyn names members with their type after them ("ProjectOf(string) : string"): just the name and parameters.</summary>
+    private static string WithoutType(string name)
+    {
+        var colon = name.LastIndexOf(" : ", StringComparison.Ordinal);
+        return colon > 0 ? name[..colon] : name;
     }
 
     private static bool IsOutlineKind(int kind)
@@ -232,7 +367,7 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
             or LspSymbolKind.Method or LspSymbolKind.Property or LspSymbolKind.Field
             or LspSymbolKind.Constructor or LspSymbolKind.Enum or LspSymbolKind.Interface
             or LspSymbolKind.Function or LspSymbolKind.Struct or LspSymbolKind.Event
-            or LspSymbolKind.TypeParameter;
+            or LspSymbolKind.EnumMember;   // not type parameters: they'd be listed as members
 
     public void Dispose()
     {
@@ -241,5 +376,6 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
         _requestCts?.Dispose();
         _requestCts = null;
         _document?.Document.Changed -= OnTextChanged;
+        _settings.PropertyChanged -= OnSettingsChanged;
     }
 }

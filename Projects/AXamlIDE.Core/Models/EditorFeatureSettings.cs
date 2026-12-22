@@ -94,6 +94,18 @@ public sealed record EditorFeatureSettings
     /// <summary>Names are coloured by what they are (class, parameter, local...), not just by syntax.</summary>
     public bool SemanticHighlighting { get; init; } = true;
 
+    /// <summary>The bar above the editor: Project | Type | Member drop-downs, a breadcrumb path, or nothing.</summary>
+    public NavigationBarStyle NavigationBar { get; init; } = NavigationBarStyle.DropDowns;
+
+    /// <summary>The class, method and block header lines stay at the top of the editor while scrolling through them.</summary>
+    public bool StickyScroll { get; init; } = true;
+
+    /// <summary>The most header lines sticky scroll shows (1 to 10).</summary>
+    public int StickyScrollMaxLines { get; init; } = 5;
+
+    /// <summary>Document tabs that don't fit wrap onto more rows instead of scrolling in one row.</summary>
+    public bool WrapDocumentTabs { get; init; }
+
     /// <summary>"3 references" above declarations (C#).</summary>
     public bool CodeLens { get; init; } = true;
 
@@ -225,4 +237,15 @@ public sealed record EditorFeatureSettings
     /// isn't affected (it's set up there, with claude mcp).
     /// </summary>
     public bool ClaudeIdeTools { get; init; } = true;
+}
+
+/// <summary>Settings > Navigation > Navigation bar: what the bar above the editor shows.</summary>
+public enum NavigationBarStyle
+{
+    /// <summary>No bar (AXAML files keep theirs for the preview buttons).</summary>
+    Off,
+    /// <summary>Project | Type | Member drop-downs (AXAML: Project | Element).</summary>
+    DropDowns,
+    /// <summary>The path to the caret: Namespace › Type › Member (AXAML: the element path), each part a drop-down of its neighbours.</summary>
+    Breadcrumbs
 }

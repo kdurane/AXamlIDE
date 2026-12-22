@@ -39,6 +39,7 @@ public partial class App : Application
             ReportUnhandledExceptions(services.GetRequiredService<IMessenger>());
             services.GetRequiredService<ThemeSwitcher>().Apply();
             services.GetRequiredService<UiFontSizes>().Apply();   // Settings > Appearance > Interface text size
+            services.GetRequiredService<DocumentTabStrips>().Install();   // tabs that don't fit: scroll a tab at a time, or wrap
             TextBoxCaret.Install();   // every text box's caret clear of the last letter (Avalonia draws it over it)
             ToolTipCloser.Install();  // no tooltip left on top of other apps after leaving or switching away from a window
             UiStallWatcher.Install(); // each time the UI thread is stuck goes into the timings (get_timings, perf.log)

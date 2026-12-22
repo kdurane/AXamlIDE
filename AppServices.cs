@@ -153,6 +153,7 @@ public static class AppServices
         services.AddSingleton<DockViewCache>();
         services.AddSingleton<ThemeSwitcher>();
         services.AddSingleton<UiFontSizes>();
+        services.AddSingleton<DocumentTabStrips>();
         services.AddSingleton<MainWindow>();
 
         return services.BuildServiceProvider(new ServiceProviderOptions

@@ -284,6 +284,9 @@ public sealed partial class LspClient : ILspSender, IDisposable
                 textDocument = new
                 {
                     synchronization = new { dynamicRegistration = false, didSave = true },
+                    // Nested symbols with their whole ranges (a class around its members), not a flat list of names:
+                    // the navigation bar needs to know which member the caret is in.
+                    documentSymbol = new { hierarchicalDocumentSymbolSupport = true },
                     // tagSupport: we draw Unnecessary code faded (an unused using), see UnnecessaryCodeColorizer.
                     publishDiagnostics = new { versionSupport = true, tagSupport = _diagnosticTags },
                     diagnostic = new { dynamicRegistration = true, relatedDocumentSupport = false, tagSupport = _diagnosticTags },

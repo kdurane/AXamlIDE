@@ -6,6 +6,7 @@ using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Git;
 using AXamlIDE.Services.Languages;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Navigation;
 using AXamlIDE.Services.NuGet;
 using AXamlIDE.Services.Testing;
 using AXamlIDE.Services.Workspace;
@@ -100,14 +101,20 @@ public static partial class DesignData
     private static readonly Lazy<OutlineViewModel> LazyOutline = new(() =>
     {
         var outline = Get<OutlineViewModel>();
-        var file = new OpenDocument(SamplePath("Contoso.App/ViewModels/OrdersViewModel.cs"), "class OrdersViewModel { }",
+        const string code = "namespace Contoso.App.ViewModels; class OrdersViewModel { Filter Orders ctor Refresh }";
+        var file = new OpenDocument(SamplePath("Contoso.App/ViewModels/OrdersViewModel.cs"), code,
             System.Text.Encoding.UTF8, LanguageIds.CSharp);
-        outline.ShowSample(file, [.. new[]
-            {
-                ("OrdersViewModel", LspSymbolKind.Class), ("  Filter", LspSymbolKind.Property), ("  Orders", LspSymbolKind.Property),
-                ("  OrdersViewModel(OrderService orders)", LspSymbolKind.Constructor), ("  Refresh()", LspSymbolKind.Method)
-            }.Select(entry => new DocumentOutlineItem(entry.Item1, entry.Item2, 0, 0, 0))]);
-        outline.SelectedItem = outline.Items[4];
+        OutlineNode Node(string name, int kind, int start, int end) => new() { Name = name, Kind = kind, Start = start, End = end, NavigationOffset = start };
+        var roots = OutlineTree.Build(
+        [
+            Node("Contoso.App.ViewModels", LspSymbolKind.Namespace, 0, 88),
+            Node("OrdersViewModel", LspSymbolKind.Class, 36, 88),
+            Node("Filter", LspSymbolKind.Property, 56, 62),
+            Node("Orders", LspSymbolKind.Property, 63, 69),
+            Node("OrdersViewModel(OrderService orders)", LspSymbolKind.Constructor, 70, 74),
+            Node("Refresh()", LspSymbolKind.Method, 75, 82)
+        ]);
+        outline.ShowSample(file, roots, caret: 78);
         return outline;
     });
 

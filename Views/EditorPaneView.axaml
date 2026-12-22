@@ -155,6 +155,23 @@
         </ae:TextEditor>
 
         <!--
+            Sticky scroll (Editor/StickyScroll/StickyScrollController): the headers of the blocks the top of the editor
+            is inside, pinned over its first lines, line numbers and all. Its rows are filled in by the controller (each is
+            the file's own line, coloured); a click on one goes to it. Settings > Navigation turns it off.
+        -->
+        <Border
+            Name="StickyHost"
+            Background="{Binding #Editor.Background}"
+            BorderBrush="{DynamicResource WidgetShadowBrush}"
+            BorderThickness="0,0,0,2"
+            ClipToBounds="True"
+            Cursor="Hand"
+            IsVisible="False"
+            VerticalAlignment="Top">
+            <StackPanel Name="StickyLines" />
+        </Border>
+
+        <!--
         Cards drawn over the text that scroll with it: the debugger's Exception Helper
         (Editor/Debugging/ExceptionHelperController). No background, so clicks reach the editor except on a card.
         -->

@@ -10,4 +10,35 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="MinHeight" Value="0" />
     </Style>
+
+    <!--
+        The navigation bar's drop-downs (Views/NavigationBarView): flat on the bar, a hover background, no border, as
+        short as the text allows. Fluent's template reads its colours from these resources, so they're replaced here.
+    -->
+    <Style Selector="ComboBox.navBar">
+        <Style.Resources>
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{DynamicResource list.hoverBackground}" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="{DynamicResource list.hoverBackground}" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushFocused" Color="Transparent" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushUnfocused" Color="Transparent" />
+        </Style.Resources>
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="3" />
+        <!--  No fixed height: a minimum, so a bigger interface text size makes it taller.  -->
+        <Setter Property="MinHeight" Value="20" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="MaxDropDownHeight" Value="480" />
+    </Style>
+    <!--  Its arrow, smaller like the menus' (sized in the template: a pseudo-class makes this a style trigger, which wins).  -->
+    <Style Selector="ComboBox.navBar:not(:dropdownopen) /template/ PathIcon#DropDownGlyph, ComboBox.navBar:dropdownopen /template/ PathIcon#DropDownGlyph">
+        <Setter Property="Width" Value="9" />
+        <Setter Property="Height" Value="9" />
+    </Style>
 </Styles>

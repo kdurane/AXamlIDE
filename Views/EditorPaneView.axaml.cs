@@ -30,6 +30,7 @@ using AXamlIDE.Editor.Indentation;
 using AXamlIDE.Editor.InlayHints;
 using AXamlIDE.Editor.Navigation;
 using AXamlIDE.Editor.SignatureHelp;
+using AXamlIDE.Editor.StickyScroll;
 using AXamlIDE.Editor.Snippets;
 using AXamlIDE.Messages;
 using AXamlIDE.Models;
@@ -71,6 +72,7 @@ public partial class EditorPaneView : UserControl,
     private BreakpointMargin? _breakpointMargin;
     private TextMateController _textMateController = null!;
     private FoldingController _folding = null!;
+    private StickyScrollController _stickyScroll = null!;
     private OccurrenceController _occurrences = null!;
     private HoverController _hover = null!;
     private CodeLensController _codeLens = null!;
@@ -221,6 +223,7 @@ public partial class EditorPaneView : UserControl,
         };
         _selectionRanges = new SelectionRangeController(_ctx);
         _folding = new FoldingController(_ctx);
+        _stickyScroll = new StickyScrollController(_ctx, _folding, StickyHost, StickyLines);
         _ = new IndentationController(_ctx);
         _ = new WhitespaceSelectionController(_ctx);
         _ = new ScrollAnchorController(_ctx);

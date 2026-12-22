@@ -250,6 +250,38 @@
                 <TabItem Header="Navigation">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="20,12" Spacing="10">
+                            <TextBlock Classes="SettingsHeading" Text="Navigation bar" />
+                            <ComboBox
+                                ItemsSource="{Binding AvailableNavigationBars}"
+                                MinWidth="320"
+                                SelectedItem="{Binding SelectedNavigationBar, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:NavigationBarOption">
+                                        <TextBlock Text="{Binding Label}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Classes="SettingHint" Text="Above the editor: where the caret is, and a drop-down to go to any type, member or AXAML element in the file." />
+
+                            <TextBlock Classes="SettingsHeading" Text="Sticky scroll" />
+                            <CheckBox Content="Keep the headers of the code being read at the top" IsChecked="{Binding StickyScroll, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="The class, method and block lines around the top of the editor stay in view while you scroll through them. Click one to go to it." />
+                            <StackPanel IsEnabled="{Binding StickyScroll}" Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="At most" VerticalAlignment="Center" />
+                                <NumericUpDown
+                                    FormatString="0"
+                                    Increment="1"
+                                    Maximum="10"
+                                    Minimum="1"
+                                    MinWidth="110"
+                                    Value="{Binding StickyScrollMaxLines, Mode=TwoWay}" />
+                                <TextBlock Text="lines" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <TextBlock Classes="SettingsHeading" Text="Document tabs" />
+                            <CheckBox Content="Wrap tabs onto more rows" IsChecked="{Binding WrapDocumentTabs, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Off: tabs stay in one row; the arrows and the mouse wheel move one tab at a time, and the list at the end shows every open tab." />
+
                             <TextBlock Classes="SettingsHeading" Text="Generated code" />
                             <CheckBox Content="Go to source-generated code" IsChecked="{Binding NavigateToGeneratedCode, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Off: Go to Definition takes you to the code that was written (a [RelayCommand] method, an [ObservableProperty] field) and Find All References leaves generated code out. On: generated code is listed too." />

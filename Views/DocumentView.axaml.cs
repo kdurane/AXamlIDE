@@ -1,8 +1,11 @@
-﻿using System.ComponentModel;
+﻿using System;
+using System.ComponentModel;
 using Avalonia.Controls;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Lsp;
+using AXamlIDE.Services.Settings;
+using AXamlIDE.Services.Workspace;
 using AXamlIDE.ViewModels;
 
 namespace AXamlIDE.Views;
@@ -12,16 +15,19 @@ namespace AXamlIDE.Views;
 /// AXAML and Markdown files, a preview area laid out by the tab's <see cref="PreviewMode"/> and <see cref="PreviewSplit"/>.
 ///
 /// Each AXAML tab has its own preview (its own view model and designer host, from PreviewSessions), so it keeps
-/// showing whichever tab is selected, even dragged out to another window. There is one outline in the app,
-/// and it follows the selected tab: only the selected tab's drop-down is connected to it (DockViewCache calls
-/// <see cref="Connect"/> / <see cref="Disconnect"/>). Controls are never moved between tabs, because a tab can
-/// be in another window and Avalonia doesn't allow a control to change window while its layout is pending.
-/// The bar above the editor is there for C# and AXAML tabs, whatever the outline is doing.
+/// showing whichever tab is selected, even dragged out to another window. There is one navigation bar model in the
+/// app (<see cref="OutlineViewModel"/>), and it follows the selected tab: only the selected tab's bar is connected
+/// to it, and gets this tab's caret (DockViewCache calls <see cref="Connect"/> / <see cref="Disconnect"/>). Controls
+/// are never moved between tabs, because a tab can be in another window and Avalonia doesn't allow a control to
+/// change window while its layout is pending. The bar above the editor is there for C# and AXAML tabs (unless
+/// Settings turns the navigation bar off; AXAML keeps it for the preview buttons), whatever the outline is doing.
 /// </summary>
 public partial class DocumentView : UserControl
 {
     private readonly DocumentDockable _tab = null!;
-    private readonly OutlineView? _outline;
+    private readonly NavigationBarView? _navigationBar;
+    private readonly IEditorSettings? _settings;
+    private OutlineViewModel? _connected;
 
     /// <summary>For the XAML designer only.</summary>
     public DocumentView()
@@ -43,14 +49,16 @@ public partial class DocumentView : UserControl
 
         PreviewHost.Content = preview;
 
-        if (tab.Document.LanguageId == LanguageIds.CSharp)
+        if (tab.Document.LanguageId == LanguageIds.CSharp || FileKinds.IsAxaml(tab.Document.Path))
         {
             // A local null DataContext until Connect: an inherited DocumentDockable would make its compiled
             // OutlineViewModel bindings throw an InvalidCastException.
-            _outline = new OutlineView { DataContext = null };
-            OutlineHost.Content = _outline;
+            _navigationBar = new NavigationBarView { DataContext = null };
+            OutlineHost.Content = _navigationBar;
         }
 
+        _settings = services.Settings;
+        _settings.PropertyChanged += OnSettingsChanged;
         tab.PropertyChanged += OnTabPropertyChanged;
         ApplyLayout();
         UpdateBarVisibility();
@@ -58,25 +66,56 @@ public partial class DocumentView : UserControl
 
     public EditorPaneView Editor { get; } = null!;
 
-    /// <summary>This tab is selected: connect its outline drop-down to the shared outline.</summary>
-    public void Connect(OutlineViewModel outline) => _outline?.DataContext = outline;
+    /// <summary>This tab is selected: connect its navigation bar to the shared model, and pass it this tab's caret.</summary>
+    public void Connect(OutlineViewModel outline)
+    {
+        if (_navigationBar is null)
+            return;
+        Disconnect();
+        _connected = outline;
+        _navigationBar.DataContext = outline;
+        outline.CaretOffset = Editor.Editor.CaretOffset;
+        Editor.Editor.TextArea.Caret.PositionChanged += OnCaretMoved;
+    }
 
     /// <summary>
-    /// Another tab is selected: disconnect the outline drop-down (so it stops following the selected tab). It stays
+    /// Another tab is selected: disconnect the navigation bar (so it stops following the selected tab). It stays
     /// on screen, empty: hiding it moved the editor under the mouse when clicking between tabs in two windows.
     /// </summary>
-    public void Disconnect() => _outline?.DataContext = null;
+    public void Disconnect()
+    {
+        if (_connected is null)
+            return;
+        Editor.Editor.TextArea.Caret.PositionChanged -= OnCaretMoved;
+        _connected = null;
+        _navigationBar?.DataContext = null;
+    }
+
+    private void OnCaretMoved(object? sender, EventArgs e) => _connected?.CaretOffset = Editor.Editor.CaretOffset;
+
+    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(IEditorSettings.Features))
+            UpdateBarVisibility();
+    }
 
     public void Shutdown()
     {
+        Disconnect();
+        _settings?.PropertyChanged -= OnSettingsChanged;
         _tab.PropertyChanged -= OnTabPropertyChanged;
         (PreviewHost.Content as MarkdownPreviewView)?.Shutdown();
         Editor.Shutdown();
     }
 
-    // C# tabs always have the outline drop-down and AXAML tabs the preview buttons; other files get no bar.
-    // Never tied to the outline's state, so the editor doesn't jump on a tab switch.
-    private void UpdateBarVisibility() => DocumentBar.IsVisible = _tab.IsPreviewable || _outline is not null;
+    // C# and AXAML tabs have the navigation bar (unless it's off in Settings) and AXAML tabs the preview buttons;
+    // other files get no bar. Never tied to the outline's state, so the editor doesn't jump on a tab switch.
+    private void UpdateBarVisibility()
+    {
+        var navigation = _navigationBar is not null && _settings?.Features.NavigationBar != NavigationBarStyle.Off;
+        OutlineHost.IsVisible = navigation;
+        DocumentBar.IsVisible = _tab.IsPreviewable || navigation;
+    }
 
     private void OnTabPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

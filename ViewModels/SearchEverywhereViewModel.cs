@@ -407,6 +407,8 @@ public sealed partial class SearchEverywhereViewModel(IDocumentHost documents, D
             new("Indent with tabs", "Formatting", () => s.IndentWithTabs, v => s.IndentWithTabs = v),
             new("Detect indentation from the file", "Formatting", () => s.DetectIndentation, v => s.DetectIndentation = v),
             new("Format documents on save", "Formatting", () => s.FormatOnSave, v => s.FormatOnSave = v, "Format documents on save when supported"),
+            new("Sticky scroll", "Navigation", () => s.StickyScroll, v => s.StickyScroll = v, "Keep the headers of the code being read at the top"),
+            new("Wrap document tabs onto more rows", "Navigation", () => s.WrapDocumentTabs, v => s.WrapDocumentTabs = v, "Wrap tabs onto more rows"),
             new("Go to source-generated code", "Navigation", () => s.NavigateToGeneratedCode, v => s.NavigateToGeneratedCode = v),
             new("Show the completion list while typing", "IntelliSense", () => s.CompletionWhileTyping, v => s.CompletionWhileTyping = v),
             new("Show items from namespaces that aren't imported", "IntelliSense", () => s.CompletionFromUnimportedNamespaces, v => s.CompletionFromUnimportedNamespaces = v),

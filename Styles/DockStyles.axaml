@@ -110,9 +110,43 @@
         <Setter Property="BorderBrush" Value="{DynamicResource PaneBorderBrush}" />
         <Setter Property="Background" Value="{DynamicResource AppWindowBackgroundBrush}" />
     </Style>
-    <Style Selector="DocumentControl /template/ DocumentTabStrip#PART_TabStrip">
+    <Style x:DataType="core:IDock" Selector="DocumentControl /template/ DocumentTabStrip#PART_TabStrip">
         <Setter Property="ZIndex" Value="1" />
         <Setter Property="Background" Value="Transparent" />
+        <!--  At the strip's end: every open tab in a list, for when they don't all fit (Views/DocumentTabStrips scrolls or wraps them).  -->
+        <Setter Property="RightContent" Value="{Binding}" />
+        <Setter Property="RightContentTemplate">
+            <DataTemplate x:DataType="core:IDock">
+                <Button
+                    Margin="2,0"
+                    Padding="5,3"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Open tabs"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    MinHeight="0"
+                    ToolTip.Tip="Open tabs">
+                    <PathIcon
+                        Width="10"
+                        Height="10"
+                        Data="{StaticResource Icon.ChevronDown}" />
+                    <Button.Flyout>
+                        <MenuFlyout ItemsSource="{Binding VisibleDockables}" Placement="BottomEdgeAlignedRight">
+                            <MenuFlyout.ItemContainerTheme>
+                                <ControlTheme
+                                    x:DataType="core:IDockable"
+                                    BasedOn="{StaticResource {x:Type MenuItem}}"
+                                    TargetType="MenuItem">
+                                    <Setter Property="Header" Value="{Binding Title}" />
+                                    <Setter Property="Command" Value="{Binding Owner.Factory.SetActiveDockable}" />
+                                    <Setter Property="CommandParameter" Value="{Binding}" />
+                                </ControlTheme>
+                            </MenuFlyout.ItemContainerTheme>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </DataTemplate>
+        </Setter>
     </Style>
     <Style Selector="DocumentTabStripItem:selected">
         <Setter Property="BorderThickness" Value="1,1,1,0" />
