@@ -101,7 +101,7 @@ public static partial class DesignData
     private static readonly Lazy<OutlineViewModel> LazyOutline = new(() =>
     {
         var outline = Get<OutlineViewModel>();
-        const string code = "namespace Contoso.App.ViewModels; class OrdersViewModel { Filter Orders ctor Refresh }";
+        const string code = "namespace Contoso.App.ViewModels; class OrdersViewModel { Search Orders ctor Refresh }";
         var file = new OpenDocument(SamplePath("Contoso.App/ViewModels/OrdersViewModel.cs"), code,
             System.Text.Encoding.UTF8, LanguageIds.CSharp);
         OutlineNode Node(string name, int kind, int start, int end) => new() { Name = name, Kind = kind, Start = start, End = end, NavigationOffset = start };
@@ -109,7 +109,7 @@ public static partial class DesignData
         [
             Node("Contoso.App.ViewModels", LspSymbolKind.Namespace, 0, 88),
             Node("OrdersViewModel", LspSymbolKind.Class, 36, 88),
-            Node("Filter", LspSymbolKind.Property, 56, 62),
+            Node("Search", LspSymbolKind.Property, 56, 62),
             Node("Orders", LspSymbolKind.Property, 63, 69),
             Node("OrdersViewModel(OrderService orders)", LspSymbolKind.Constructor, 70, 74),
             Node("Refresh()", LspSymbolKind.Method, 75, 82)

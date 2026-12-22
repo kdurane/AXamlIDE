@@ -262,6 +262,8 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                             <TextBlock Classes="SettingHint" Text="Above the editor: where the caret is, and a drop-down to go to any type, member or AXAML element in the file." />
+                            <CheckBox Content="Sort types and members A–Z" IsChecked="{Binding SortNavigationBarByName, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="Off: in the order they are in the file. The A–Z button at the top of each list switches it too. AXAML elements keep their order." />
 
                             <TextBlock Classes="SettingsHeading" Text="Sticky scroll" />
                             <CheckBox Content="Keep the headers of the code being read at the top" IsChecked="{Binding StickyScroll, Mode=TwoWay}" />

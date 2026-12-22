@@ -70,6 +70,7 @@
                 x:Name="TypeCombo"
                 Grid.Column="1"
                 Classes="navBar"
+                Classes.sortable="{Binding IsCSharp}"
                 IsTextSearchEnabled="True"
                 ItemsSource="{Binding Types}"
                 PlaceholderText="{Binding Placeholder}"
@@ -111,7 +112,7 @@
             <ComboBox
                 x:Name="MemberCombo"
                 Grid.Column="2"
-                Classes="navBar"
+                Classes="navBar sortable"
                 IsTextSearchEnabled="True"
                 IsVisible="{Binding IsCSharp}"
                 ItemsSource="{Binding Members}"

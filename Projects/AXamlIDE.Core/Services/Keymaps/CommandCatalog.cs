@@ -91,6 +91,7 @@ public static class CommandCatalog
         // ---- View
         new("View.ToggleSideBar", "Show/Hide Side Bar", "Show or hide the side bar."),
         new("View.WordWrap", "Word Wrap", "Wrap long lines at the editor's edge instead of scrolling sideways."),
+        new("View.SortNavigationBar", "Sort Navigation Bar A–Z", "List the navigation bar's types and members A–Z, or in the order they are in the file."),
         new("View.ShowWhitespace", "Show Whitespace", "Show spaces, tabs and line ends as faint marks."),
         new("View.StandardToolbar", "Standard Toolbar", "Show or hide the Standard toolbar: back/forward, save, undo/redo."),
         new("View.TextEditorToolbar", "Text Editor Toolbar", "Show or hide the Text Editor toolbar: comments, bookmarks, line commands, word wrap."),

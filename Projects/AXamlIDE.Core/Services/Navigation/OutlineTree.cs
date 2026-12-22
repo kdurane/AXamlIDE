@@ -118,6 +118,10 @@ public static class OutlineTree
         }
     }
 
+    /// <summary>The entries A–Z by how the navigation bar lists them (case ignored; ties keep file order).</summary>
+    public static IReadOnlyList<OutlineNode> ByName(IEnumerable<OutlineNode> nodes)
+        => nodes.OrderBy(node => node.ListName, StringComparer.CurrentCultureIgnoreCase).ToList();
+
     /// <summary>The entries the caret is inside, outermost first.</summary>
     public static IReadOnlyList<OutlineNode> PathAt(IReadOnlyList<OutlineNode> roots, int offset)
     {

@@ -42,7 +42,7 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
     private readonly IMessenger _messenger;
     private readonly LanguageSessionService _languages;
     private readonly WorkspaceModel _workspace;
-    private readonly IEditorSettings _settings;
+    private readonly SettingsViewModel _settings;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(300) };
 
     private OpenDocument? _document;          // the active document whose text we are watching
@@ -54,7 +54,7 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
     private readonly ConditionalWeakTable<OpenDocument, CachedOutline> _cache = [];
 
     public OutlineViewModel(DocumentManager documents, LanguageSessionService languages, IMessenger messenger,
-        WorkspaceModel workspace, IEditorSettings settings)
+        WorkspaceModel workspace, SettingsViewModel settings)
     {
         _documents = documents;
         _messenger = messenger;
@@ -74,6 +74,12 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
 
     /// <summary>The bar's style from Settings (drop-downs, breadcrumbs, or none).</summary>
     public NavigationBarStyle Style => _settings.Features.NavigationBar;
+
+    /// <summary>C# types and members listed A–Z (Settings), or in file order. AXAML elements always keep theirs.</summary>
+    public bool SortByName => _settings.Features.SortNavigationBarByName;
+
+    /// <summary>The A–Z button at the top of the drop-downs: flips <see cref="SortByName"/>.</summary>
+    public System.Windows.Input.ICommand ToggleSortCommand => _settings.ToggleNavigationBarSortCommand;
 
     public bool ShowDropDowns => Style == NavigationBarStyle.DropDowns && HasOutline;
     public bool ShowBreadcrumbs => Style == NavigationBarStyle.Breadcrumbs && HasOutline;
@@ -131,13 +137,23 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(IEditorSettings.Features))
-            RaiseShape();
+        if (e.PropertyName != nameof(IEditorSettings.Features))
+            return;
+        var sortChanged = _shownSortByName != SortByName;
+        RaiseShape();
+        if (sortChanged && _roots.Count > 0)
+        {
+            Breadcrumbs.Clear();   // same path, but its lists change order
+            Show(_roots);
+        }
     }
+
+    private bool _shownSortByName;
 
     private void RaiseShape()
     {
         OnPropertyChanged(nameof(Style));
+        OnPropertyChanged(nameof(SortByName));
         OnPropertyChanged(nameof(HasOutline));
         OnPropertyChanged(nameof(IsCSharp));
         OnPropertyChanged(nameof(IsXaml));
@@ -319,8 +335,9 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
     private void Show(IReadOnlyList<OutlineNode> roots)
     {
         _roots = roots;
+        _shownSortByName = SortByName;
         Types.Clear();
-        foreach (var node in IsXaml ? OutlineTree.Flatten(roots) : OutlineTree.Flatten(roots).Where(node => node.IsType))
+        foreach (var node in IsXaml ? OutlineTree.Flatten(roots) : Sorted(OutlineTree.Flatten(roots).Where(node => node.IsType)))
             Types.Add(node);
         Placeholder = roots.Count == 0 ? (IsXaml ? "No elements" : "No types or members") : null;
         ShowCaret();
@@ -339,10 +356,11 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
         {
             var state = OutlineTree.NavigationBar(_roots, CaretOffset);
             SelectedType = state.SelectedType;
-            if (!Members.SequenceEqual(state.Members))
+            var members = Sorted(state.Members);
+            if (!Members.SequenceEqual(members))
             {
                 Members.Clear();
-                foreach (var member in state.Members)
+                foreach (var member in members)
                     Members.Add(member);
             }
             SelectedMember = state.SelectedMember;
@@ -352,8 +370,16 @@ public sealed partial class OutlineViewModel : ObservableObject, IDisposable
             return;
         Breadcrumbs.Clear();
         for (var index = 0; index < path.Count; index++)
-            Breadcrumbs.Add(new BreadcrumbItem(path[index], path[index].Parent?.Children ?? _roots, index == 0));
+            Breadcrumbs.Add(new BreadcrumbItem(path[index], Neighbours(path[index]), index == 0));
     }
+
+    /// <summary>A breadcrumb's list: the entries beside it (A–Z for C# when sorting).</summary>
+    private IReadOnlyList<OutlineNode> Neighbours(OutlineNode node)
+        => IsXaml ? node.Parent?.Children ?? _roots : Sorted(node.Parent?.Children ?? _roots);
+
+    /// <summary>C# entries A–Z when <see cref="SortByName"/>, else as they are (file order).</summary>
+    private IReadOnlyList<OutlineNode> Sorted(IEnumerable<OutlineNode> nodes)
+        => SortByName ? OutlineTree.ByName(nodes) : nodes.ToList();
 
     /// <summary>Roslyn names members with their type after them ("ProjectOf(string) : string"): just the name and parameters.</summary>
     private static string WithoutType(string name)

@@ -466,6 +466,16 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         }
     }
 
+    public bool SortNavigationBarByName
+    {
+        get => Features.SortNavigationBarByName;
+        set => SetFeatures(Features with { SortNavigationBarByName = value });
+    }
+
+    /// <summary>The A–Z button in the navigation bar's lists (and its command): A–Z or file order.</summary>
+    [RelayCommand]
+    private void ToggleNavigationBarSort() => SortNavigationBarByName = !SortNavigationBarByName;
+
     public bool StickyScroll
     {
         get => Features.StickyScroll;

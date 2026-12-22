@@ -158,6 +158,7 @@ public sealed class KeyMap
 
             ["View.ToggleSideBar"] = (shell.ToggleExplorerCommand, null),
             ["View.WordWrap"] = (shell.Settings.ToggleWordWrapCommand, null),
+            ["View.SortNavigationBar"] = (shell.Settings.ToggleNavigationBarSortCommand, null),
             ["View.ShowWhitespace"] = (shell.Settings.ToggleShowWhitespaceCommand, null),
             ["View.StandardToolbar"] = (shell.Settings.ToggleStandardToolbarCommand, null),
             ["View.TextEditorToolbar"] = (shell.Settings.ToggleTextEditorToolbarCommand, null),

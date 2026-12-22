@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.VisualTree;
 using AXamlIDE.Services.Navigation;
 using AXamlIDE.ViewModels;
@@ -20,6 +22,26 @@ public partial class NavigationBarView : UserControl
         InitializeComponent();
         GoOnPick(TypeCombo);
         GoOnPick(MemberCombo);
+        AddSortHeader(TypeCombo);
+        AddSortHeader(MemberCombo);
+    }
+
+    /// <summary>
+    /// The A–Z switch floats in the list's top-right corner, inside the drop-down's border (the theme's template has
+    /// no slot for it, and copying the whole template would tie us to its details). The entries leave room for it on the
+    /// right (ComboBox.navBar.sortable in Styles/ComboBoxStyles.axaml), so no name runs under it.
+    /// </summary>
+    private static void AddSortHeader(ComboBox combo)
+    {
+        combo.TemplateApplied += (_, e) =>
+        {
+            if (e.NameScope.Find<ItemsPresenter>("PART_ItemsPresenter")?.Parent is not ScrollViewer list
+                || list.Parent is not Decorator border)
+                return;
+            border.Child = null;
+            var header = new NavigationBarSortHeader { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top };
+            border.Child = new Panel { Children = { list, header } };
+        };
     }
 
     private void GoOnPick(ComboBox combo)

@@ -64,6 +64,16 @@ public sealed class OutlineTreeTests
     }
 
     [Fact]
+    public void ByName_SortsByListNameIgnoringCase()
+    {
+        var types = OutlineTree.NavigationBar(OutlineTree.Build(Sample()), 25).Types;
+        Assert.Equal(["A", "A.Inner", "E"], OutlineTree.ByName(types.Reverse()).Select(t => t.ListName));
+        Assert.Equal(["apple", "Banana", "cherry"],
+            OutlineTree.ByName([Node("cherry", LspSymbolKind.Method, 0, 1), Node("Banana", LspSymbolKind.Method, 2, 3),
+                Node("apple", LspSymbolKind.Method, 4, 5)]).Select(m => m.Name));
+    }
+
+    [Fact]
     public void NavigationBar_OutsideTypes_FirstType()
     {
         var state = OutlineTree.NavigationBar(OutlineTree.Build(Sample()), 5);

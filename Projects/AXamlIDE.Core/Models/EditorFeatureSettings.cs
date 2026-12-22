@@ -97,6 +97,9 @@ public sealed record EditorFeatureSettings
     /// <summary>The bar above the editor: Project | Type | Member drop-downs, a breadcrumb path, or nothing.</summary>
     public NavigationBarStyle NavigationBar { get; init; } = NavigationBarStyle.DropDowns;
 
+    /// <summary>The navigation bar lists C# types and members A–Z; off, in the order they are in the file.</summary>
+    public bool SortNavigationBarByName { get; init; } = true;
+
     /// <summary>The class, method and block header lines stay at the top of the editor while scrolling through them.</summary>
     public bool StickyScroll { get; init; } = true;
 

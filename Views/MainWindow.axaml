@@ -375,9 +375,7 @@
                                 Header="S_top"
                                 IsEnabled="{Binding Run.IsRunning}" />
                             <MenuItem Command="{Binding Run.RestartDebuggingCommand}" Header="_Restart" />
-                            <MenuItem
-                                Command="{Binding Run.HotReloadCommand}"
-                                Header="_Hot Reload" />
+                            <MenuItem Command="{Binding Run.HotReloadCommand}" Header="_Hot Reload" />
                             <Separator />
                             <MenuItem Command="{Binding Run.StepOverCommand}" Header="Step _Over" />
                             <MenuItem Command="{Binding Run.StepIntoCommand}" Header="Step _Into" />
@@ -507,10 +505,10 @@
                         <Button
                             Padding="6,0"
                             VerticalAlignment="Stretch"
+                            shell:KeyMap.ShortcutTip="Build"
                             AutomationProperties.Name="Build"
                             Background="Transparent"
-                            Command="{Binding Run.BuildCommand}"
-                            shell:KeyMap.ShortcutTip="Build">
+                            Command="{Binding Run.BuildCommand}">
                             <PathIcon
                                 Width="16"
                                 Height="16"
@@ -801,7 +799,10 @@
                             AutomationProperties.Name="Navigate Backward"
                             Classes="toolbar"
                             Command="{Binding NavigateBackCommand}">
-                            <PathIcon Data="{DynamicResource Icon.ArrowLeft}" />
+                            <PathIcon
+                                Width="14"
+                                Height="14"
+                                Data="{DynamicResource Icon.ArrowLeft}" />
                             <SplitButton.Flyout>
                                 <MenuFlyout ItemsSource="{Binding BackHistory}" Placement="BottomEdgeAlignedLeft">
                                     <MenuFlyout.ItemContainerTheme>
@@ -822,7 +823,10 @@
                             AutomationProperties.Name="Navigate Forward"
                             Classes="toolbar"
                             Command="{Binding NavigateForwardCommand}">
-                            <PathIcon Data="{DynamicResource Icon.ArrowRight}" />
+                            <PathIcon
+                                Width="14"
+                                Height="14"
+                                Data="{DynamicResource Icon.ArrowRight}" />
                         </Button>
                         <Border Classes="toolbarSeparator" />
                         <Button

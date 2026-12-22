@@ -41,4 +41,27 @@
         <Setter Property="Width" Value="9" />
         <Setter Property="Height" Value="9" />
     </Style>
+
+    <!--  Lists with the A–Z switch in their top-right corner: the entries leave room for it.  -->
+    <Style Selector="ComboBox.navBar.sortable ComboBoxItem">
+        <Setter Property="Padding" Value="11,5,40,7" />
+    </Style>
+
+    <!--  The A–Z switch in the top-right corner of its lists (Views/NavigationBarSortHeader): flat, lit while on.  -->
+    <Style Selector="ToggleButton.navSort">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="ToggleButton.navSort:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
+    </Style>
+    <Style Selector="ToggleButton.navSort:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelected}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
+        <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+    </Style>
 </Styles>

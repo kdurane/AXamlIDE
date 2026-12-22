@@ -1,0 +1,35 @@
+<UserControl
+    x:Class="AXamlIDE.Views.NavigationBarSortHeader"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    d:DesignWidth="300"
+    x:DataType="vm:OutlineViewModel"
+    Design.DataContext="{x:Static design:DesignData.Outline}"
+    IsVisible="{Binding IsCSharp}"
+    mc:Ignorable="d">
+    <!--
+        The button in the top-right corner of the navigation bar's C# drop-down lists (NavigationBarView puts it there): A–Z or file
+        order, the same switch as Settings > Navigation. Not focusable, so the keys stay in the list.
+    -->
+    <Border
+        Padding="4,2"
+        HorizontalAlignment="Right"
+        BorderBrush="{DynamicResource PaneBorderBrush}">
+        <ToggleButton
+            HorizontalAlignment="Right"
+            Classes="navSort"
+            Command="{Binding ToggleSortCommand}"
+            Focusable="False"
+            IsChecked="{Binding SortByName, Mode=OneWay}"
+            ToolTip.Tip="Sort A–Z (off: the order in the file)">
+            <PathIcon
+                Width="16"
+                Height="16"
+                Data="{StaticResource Icon.SortAlphabeticalAscending}" />
+        </ToggleButton>
+    </Border>
+</UserControl>
