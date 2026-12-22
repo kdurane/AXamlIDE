@@ -5,7 +5,8 @@
     "taken from Roslyn's colour scheme file (src/VisualStudio/Core/Def/ColorSchemes/VisualStudio2019.xml, MIT) plus the",
     "base colours (plain text, keyword, string, comment, number, operator, preprocessor keyword, inactive code). With these, C# is coloured by the server.",
     "\"tokenColors\": TextMate rules for before the server answers and for other languages: control keywords apart from",
-    "other keywords, operators, newer plain text/string/comment colours, comments not italic, interpolation braces plain.",
+    "other keywords, operators, newer plain text/string/comment colours, comments not italic, interpolation braces plain,",
+    "property names (JSON keys) and language constants (true/false/null) in their own colours.",
     "\"colors\": editor colours replacing the theme's (editor.foreground is plain text)."
   ],
   "dark": {
@@ -143,6 +144,21 @@
         "settings": {
           "foreground": "#9B9B9B"
         }
+      },
+      {
+        "scope": [
+          "support.type.property-name",
+          "punctuation.support.type.property-name"
+        ],
+        "settings": {
+          "foreground": "#9CDCFE"
+        }
+      },
+      {
+        "scope": "constant.language",
+        "settings": {
+          "foreground": "#569CD6"
+        }
       }
     ]
   },
@@ -273,6 +289,21 @@
         ],
         "settings": {
           "foreground": "#808080"
+        }
+      },
+      {
+        "scope": [
+          "support.type.property-name",
+          "punctuation.support.type.property-name"
+        ],
+        "settings": {
+          "foreground": "#0451A5"
+        }
+      },
+      {
+        "scope": "constant.language",
+        "settings": {
+          "foreground": "#0000FF"
         }
       }
     ]
