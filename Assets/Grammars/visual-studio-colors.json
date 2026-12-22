@@ -1,0 +1,280 @@
+{
+  "about": [
+    "Laid over the VisualStudioDark/VisualStudioLight themes only. TextMateSharp's copies are an older, cut-down version.",
+    "\"semanticTokenColors\": the colour for each kind of token the C# language server sends (its token type names),",
+    "taken from Roslyn's colour scheme file (src/VisualStudio/Core/Def/ColorSchemes/VisualStudio2019.xml, MIT) plus the",
+    "base colours (plain text, keyword, string, comment, number, operator, preprocessor keyword, inactive code). With these, C# is coloured by the server.",
+    "\"tokenColors\": TextMate rules for before the server answers and for other languages: control keywords apart from",
+    "other keywords, operators, newer plain text/string/comment colours, comments not italic, interpolation braces plain.",
+    "\"colors\": editor colours replacing the theme's (editor.foreground is plain text)."
+  ],
+  "dark": {
+    "colors": {
+      "editor.foreground": "#DCDCDC"
+    },
+    "semanticTokenColors": {
+      "keyword": "#569CD6",
+      "controlKeyword": "#D8A0DF",
+      "string": "#D69D85",
+      "stringVerbatim": "#D69D85",
+      "comment": "#57A64A",
+      "number": "#B5CEA8",
+      "operator": "#B4B4B4",
+      "operatorOverloaded": "#DCDCAA",
+      "punctuation": "#DCDCDC",
+      "preprocessorText": "#DCDCDC",
+      "namespace": "#DCDCDC",
+      "class": "#4EC9B0",
+      "recordClass": "#4EC9B0",
+      "delegate": "#4EC9B0",
+      "module": "#4EC9B0",
+      "enum": "#B8D7A3",
+      "interface": "#B8D7A3",
+      "typeParameter": "#B8D7A3",
+      "struct": "#86C691",
+      "recordStruct": "#86C691",
+      "parameter": "#9CDCFE",
+      "variable": "#9CDCFE",
+      "method": "#DCDCAA",
+      "extensionMethod": "#DCDCAA",
+      "field": "#DCDCDC",
+      "property": "#DCDCDC",
+      "event": "#DCDCDC",
+      "enumMember": "#DCDCDC",
+      "constant": "#DCDCDC",
+      "label": "#DCDCDC",
+      "xmlDocCommentAttributeName": "#C8C8C8",
+      "xmlDocCommentAttributeQuotes": "#C8C8C8",
+      "xmlDocCommentAttributeValue": "#C8C8C8",
+      "xmlDocCommentComment": "#608B4E",
+      "xmlDocCommentDelimiter": "#608B4E",
+      "xmlDocCommentName": "#608B4E",
+      "xmlDocCommentProcessingInstruction": "#608B4E",
+      "xmlDocCommentText": "#608B4E",
+      "xmlDocCommentEntityReference": "#608B4E",
+      "stringEscapeCharacter": "#FFD68F",
+      "regexComment": "#57A64A",
+      "regexCharacterClass": "#2EABFE",
+      "regexAnchor": "#F979AE",
+      "regexQuantifier": "#F979AE",
+      "regexGrouping": "#05C3BA",
+      "regexAlternation": "#05C3BA",
+      "regexText": "#D69D85",
+      "regexSelfEscapedCharacter": "#D69D85",
+      "regexOtherEscape": "#FFD68F",
+      "xmlDocCommentCDataSection": "#E9D585",
+      "macro": "#9B9B9B",
+      "excludedCode": "#9B9B9B"
+    },
+    "tokenColors": [
+      {
+        "scope": [
+          "keyword.control",
+          "keyword.operator.expression.await",
+          "keyword.other.await"
+        ],
+        "settings": {
+          "foreground": "#D8A0DF"
+        }
+      },
+      {
+        "scope": [
+          "keyword.control.context",
+          "keyword.control.at-rule"
+        ],
+        "settings": {
+          "foreground": "#569CD6"
+        }
+      },
+      {
+        "scope": [
+          "string",
+          "punctuation.definition.string"
+        ],
+        "settings": {
+          "foreground": "#D69D85"
+        }
+      },
+      {
+        "scope": [
+          "comment",
+          "punctuation.definition.comment"
+        ],
+        "settings": {
+          "foreground": "#57A64A",
+          "fontStyle": ""
+        }
+      },
+      {
+        "scope": "constant.character.escape",
+        "settings": {
+          "foreground": "#FFD68F"
+        }
+      },
+      {
+        "scope": "punctuation.definition.interpolation",
+        "settings": {
+          "foreground": "#DCDCDC"
+        }
+      },
+      {
+        "scope": "keyword.operator",
+        "settings": {
+          "foreground": "#B4B4B4"
+        }
+      },
+      {
+        "scope": "keyword.operator.expression",
+        "settings": {
+          "foreground": "#569CD6"
+        }
+      },
+      {
+        "scope": "comment.block.documentation",
+        "settings": {
+          "foreground": "#608B4E"
+        }
+      },
+      {
+        "scope": [
+          "keyword.preprocessor",
+          "meta.preprocessor punctuation.separator.hash"
+        ],
+        "settings": {
+          "foreground": "#9B9B9B"
+        }
+      }
+    ]
+  },
+  "light": {
+    "colors": {
+      "editor.foreground": "#000000"
+    },
+    "semanticTokenColors": {
+      "keyword": "#0000FF",
+      "controlKeyword": "#8F08C4",
+      "string": "#A31515",
+      "stringVerbatim": "#800000",
+      "comment": "#008000",
+      "number": "#000000",
+      "operator": "#000000",
+      "operatorOverloaded": "#74531F",
+      "punctuation": "#000000",
+      "preprocessorText": "#000000",
+      "namespace": "#000000",
+      "class": "#2B91AF",
+      "recordClass": "#2B91AF",
+      "delegate": "#2B91AF",
+      "module": "#2B91AF",
+      "enum": "#2B91AF",
+      "interface": "#2B91AF",
+      "typeParameter": "#2B91AF",
+      "struct": "#2B91AF",
+      "recordStruct": "#2B91AF",
+      "parameter": "#1F377F",
+      "variable": "#1F377F",
+      "method": "#74531F",
+      "extensionMethod": "#74531F",
+      "field": "#000000",
+      "property": "#000000",
+      "event": "#000000",
+      "enumMember": "#000000",
+      "constant": "#000000",
+      "label": "#000000",
+      "xmlDocCommentAttributeName": "#808080",
+      "xmlDocCommentAttributeQuotes": "#808080",
+      "xmlDocCommentAttributeValue": "#808080",
+      "xmlDocCommentComment": "#808080",
+      "xmlDocCommentDelimiter": "#808080",
+      "xmlDocCommentName": "#808080",
+      "xmlDocCommentProcessingInstruction": "#808080",
+      "xmlDocCommentText": "#008000",
+      "xmlDocCommentEntityReference": "#008000",
+      "regexComment": "#008000",
+      "regexCharacterClass": "#0073FF",
+      "regexAnchor": "#FF00C1",
+      "regexQuantifier": "#FF00C1",
+      "regexGrouping": "#05C3BA",
+      "regexAlternation": "#05C3BA",
+      "regexText": "#800000",
+      "regexSelfEscapedCharacter": "#800000",
+      "regexOtherEscape": "#9E5B71",
+      "xmlDocCommentCDataSection": "#808080",
+      "macro": "#808080",
+      "excludedCode": "#808080"
+    },
+    "tokenColors": [
+      {
+        "scope": [
+          "keyword.control",
+          "keyword.operator.expression.await",
+          "keyword.other.await"
+        ],
+        "settings": {
+          "foreground": "#8F08C4"
+        }
+      },
+      {
+        "scope": [
+          "keyword.control.context",
+          "keyword.control.at-rule"
+        ],
+        "settings": {
+          "foreground": "#0000FF"
+        }
+      },
+      {
+        "scope": [
+          "string",
+          "punctuation.definition.string"
+        ],
+        "settings": {
+          "foreground": "#A31515"
+        }
+      },
+      {
+        "scope": [
+          "comment",
+          "punctuation.definition.comment"
+        ],
+        "settings": {
+          "foreground": "#008000",
+          "fontStyle": ""
+        }
+      },
+      {
+        "scope": "punctuation.definition.interpolation",
+        "settings": {
+          "foreground": "#000000"
+        }
+      },
+      {
+        "scope": "keyword.operator",
+        "settings": {
+          "foreground": "#000000"
+        }
+      },
+      {
+        "scope": "keyword.operator.expression",
+        "settings": {
+          "foreground": "#0000FF"
+        }
+      },
+      {
+        "scope": "comment.block.documentation meta.tag",
+        "settings": {
+          "foreground": "#808080"
+        }
+      },
+      {
+        "scope": [
+          "keyword.preprocessor",
+          "meta.preprocessor punctuation.separator.hash"
+        ],
+        "settings": {
+          "foreground": "#808080"
+        }
+      }
+    ]
+  }
+}

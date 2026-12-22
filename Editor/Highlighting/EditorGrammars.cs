@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json.Nodes;
 using Avalonia.Platform;
 using Avalonia.Styling;
@@ -27,6 +28,8 @@ public sealed class EditorGrammars(RegistryOptions builtIn) : IRegistryOptions
     private const string AxamlGrammarUri = "avares://AXamlIDE/Assets/Grammars/axaml.tmLanguage.json";
     private const string AxamlColorsUri = "avares://AXamlIDE/Assets/Grammars/axaml-colors.json";
     private const string CSharpColorsUri = "avares://AXamlIDE/Assets/Grammars/csharp-colors.json";
+    private const string VisualStudioColorsUri = "avares://AXamlIDE/Assets/Grammars/visual-studio-colors.json";
+    private static readonly HashSet<string> VisualStudioThemeIds = [nameof(ThemeName.VisualStudioDark), nameof(ThemeName.VisualStudioLight)];
     private static readonly HashSet<string> AxamlScopedExtensions =
     new([".axaml", ".xml", ".manifest", ".csproj", ".props", ".targets"], StringComparer.OrdinalIgnoreCase);
 
@@ -76,7 +79,12 @@ public sealed class EditorGrammars(RegistryOptions builtIn) : IRegistryOptions
         ["py"] = "python", ["yml"] = "yaml", ["ps1"] = "powershell", ["pwsh"] = "powershell", ["md"] = "markdown",
     };
 
-    /// <summary>The theme for the editors:the chosen theme with the AXAML colours for its Dark/Light base on top.</summary>
+    /// <summary>
+    /// The theme for the editors: the chosen theme with the AXAML colours for its Dark/Light base on top. The
+    /// VisualStudioDark/Light themes also get Assets/Grammars/visual-studio-colors.json over them (between the theme
+    /// and the AXAML colours), as TextMateSharp's copies of them are cut down, and its colour for each semantic token
+    /// type (see <see cref="SemanticColorsFor"/>).
+    /// </summary>
     public IRawTheme LoadTheme(EditorTheme theme)
     {
         if (_loadedTheme is { } loaded && loaded.Id == theme.Id)
@@ -84,17 +92,27 @@ public sealed class EditorGrammars(RegistryOptions builtIn) : IRegistryOptions
 
         var baseTheme = theme.Load(builtIn);
         var variant = ThemeVariants.For(theme.Id).InheritVariant == ThemeVariant.Dark ? "dark" : "light";
-        var layered = new LayeredTheme(baseTheme, under: ReadColorLayer(CSharpColorsUri, variant), over: ReadColorLayer(AxamlColorsUri, variant));
+        var visualStudio = VisualStudioThemeIds.Contains(theme.Id);
+        IRawTheme[] over = visualStudio
+            ? [ReadColorLayer(VisualStudioColorsUri, variant), ReadColorLayer(AxamlColorsUri, variant)]
+            : [ReadColorLayer(AxamlColorsUri, variant)];
+        var layered = new LayeredTheme(baseTheme, under: ReadColorLayer(CSharpColorsUri, variant), over)
+        {
+            TokenTypeColors = visualStudio ? ReadTokenTypeColors(VisualStudioColorsUri, variant) : null
+        };
         _loadedTheme = (theme.Id, layered);
         return layered;
     }
 
-    /// <summary>The semantic-token brushes for a theme from <see cref="LoadTheme"/>, built once and shared by the panes.</summary>
+    /// <summary>
+    /// The semantic-token brushes for a theme from <see cref="LoadTheme"/>, built once and shared by the panes. A theme
+    /// with its own colour per token type (the VisualStudio ones) uses those; others take them from TextMate scopes.
+    /// </summary>
     public SemanticTokenColors SemanticColorsFor(IRawTheme theme)
     {
         if (_semanticColors is { } built && ReferenceEquals(built.Theme, theme))
             return built.Colors;
-        var colors = new SemanticTokenColors(theme, this);
+        var colors = new SemanticTokenColors(theme, this, (theme as LayeredTheme)?.TokenTypeColors);
         _semanticColors = (theme, colors);
         return colors;
     }
@@ -116,7 +134,10 @@ public sealed class EditorGrammars(RegistryOptions builtIn) : IRegistryOptions
         return GrammarReader.ReadGrammarSync(reader);
     }
 
-    /// <summary>The "dark" or "light" rules of one of our colour files (axaml-colors.json, csharp-colors.json), read as a theme of tokenColors.</summary>
+    /// <summary>
+    /// The "dark" or "light" part of one of our colour files (axaml-colors.json, csharp-colors.json...), read as a
+    /// theme. The part is either a list of rules or, to change editor colours too, { "colors", "tokenColors" }.
+    /// </summary>
     private IRawTheme ReadColorLayer(string uri, string variant)
     {
         var cacheKey = uri + "|" + variant;   // both files have a "dark" and a "light"
@@ -124,23 +145,51 @@ public sealed class EditorGrammars(RegistryOptions builtIn) : IRegistryOptions
             return cached;
 
         using var stream = AssetLoader.Open(new Uri(uri));
-        var rules = JsonNode.Parse(stream)?[variant]?.ToJsonString() ?? "[]";   // in the file it's just "dark" / "light"
-        var json = $$"""{ "name": "{{cacheKey}}", "tokenColors": {{rules}} }""";
+        var part = JsonNode.Parse(stream)?[variant];   // in the file it's just "dark" / "light"
+        var rules = (part is JsonObject ? part["tokenColors"] : part)?.ToJsonString() ?? "[]";
+        var colors = (part as JsonObject)?["colors"]?.ToJsonString() ?? "{}";
+        var json = $$"""{ "name": "{{cacheKey}}", "colors": {{colors}}, "tokenColors": {{rules}} }""";
         using var reader = new StreamReader(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json)));
         return _colorLayers[cacheKey] = ThemeReader.ReadThemeSync(reader);
     }
 
+    /// <summary>The "semanticTokenColors" of the "dark" or "light" part of a colour file: token type name → colour.</summary>
+    private static Dictionary<string, string>? ReadTokenTypeColors(string uri, string variant)
+    {
+        using var stream = AssetLoader.Open(new Uri(uri));
+        if (JsonNode.Parse(stream)?[variant]?["semanticTokenColors"] is not JsonObject map)
+            return null;
+        var colors = new Dictionary<string, string>();
+        foreach (var (type, value) in map)
+            if (value?.GetValue<string>() is { } color)
+                colors[type] = color;
+        return colors;
+    }
+
     /// <summary>
     /// A theme plus extra token rules. TextMateSharp reads a theme's "settings" then its "tokenColors", and a later
-    /// rule wins over an earlier one for the same scope, so the extra rules go last.
+    /// rule wins over an earlier one for the same scope, so the extra rules go last. Editor colours ("colors") of the
+    /// layers over the theme replace the theme's.
     /// </summary>
-    private sealed class LayeredTheme(IRawTheme theme, IRawTheme under, IRawTheme over) : IRawTheme
+    private sealed class LayeredTheme(IRawTheme theme, IRawTheme under, IRawTheme[] over) : IRawTheme
     {
+        /// <summary>The theme's own colour per semantic token type, when it has them.</summary>
+        public IReadOnlyDictionary<string, string>? TokenTypeColors { get; init; }
+
         public string GetName() => theme.GetName();
         public string GetInclude() => theme.GetInclude();
         // First, so any rule of the theme's for the same scope comes later and wins.
         public ICollection<IRawThemeSetting> GetSettings() => [.. under.GetTokenColors() ?? [], .. theme.GetSettings() ?? []];
-        public ICollection<IRawThemeSetting> GetTokenColors() => [.. theme.GetTokenColors() ?? [], .. over.GetTokenColors() ?? []];
-        public ICollection<KeyValuePair<string, object>> GetGuiColors() => theme.GetGuiColors();
+        public ICollection<IRawThemeSetting> GetTokenColors()
+            => [.. theme.GetTokenColors() ?? [], .. over.SelectMany(layer => layer.GetTokenColors() ?? [])];
+
+        public ICollection<KeyValuePair<string, object>> GetGuiColors()
+        {
+            var colors = new Dictionary<string, object>();
+            foreach (var layer in over.Prepend(theme))
+                foreach (var (key, value) in layer.GetGuiColors() ?? [])
+                    colors[key] = value;
+            return colors;
+        }
     }
 }

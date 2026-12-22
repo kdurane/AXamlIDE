@@ -14,6 +14,10 @@ namespace AXamlIDE.Editor.Highlighting;
 ///
 /// Only names (and directive text, see below) are coloured. Keywords, strings, comments, numbers and punctuation are left to TextMate, which already
 /// gets them right (and the theme's rules for them were written against TextMate's scopes).
+///
+/// A theme can instead give its own colour per token type (the VisualStudio themes, whose colours are defined by the
+/// server's classifications): then every token type it lists is coloured that way, keywords and strings too, and
+/// types it doesn't list are left to TextMate.
 /// </summary>
 public sealed class SemanticTokenColors
 {
@@ -53,7 +57,7 @@ public sealed class SemanticTokenColors
     private readonly Dictionary<string, IBrush> _brushes = [];
     private readonly Dictionary<string, IBrush> _signatureBrushes = [];
 
-    public SemanticTokenColors(IRawTheme rawTheme, IRegistryOptions registry)
+    public SemanticTokenColors(IRawTheme rawTheme, IRegistryOptions registry, IReadOnlyDictionary<string, string>? tokenTypeColors = null)
     {
         var theme = Theme.CreateFromRawTheme(rawTheme, registry);
         foreach (var (kind, scopes) in SignatureScopes)
@@ -64,10 +68,16 @@ public sealed class SemanticTokenColors
             ? new SolidColorBrush(color)
             : null;
 
-        var plainMembers = VisualStudioThemes.Contains(rawTheme.GetName());
+        if (tokenTypeColors is not null)
+        {
+            foreach (var (type, value) in tokenTypeColors)
+                if (Color.TryParse(value, out var tokenColor))
+                    _brushes[type] = new SolidColorBrush(tokenColor);
+            return;
+        }
 
         foreach (var (type, scopes) in Scopes)
-            if (!(plainMembers && PlainMembers.Contains(type)) && ColorOf(theme, scopes) is { } brush)
+            if (ColorOf(theme, scopes) is { } brush)
                 _brushes[type] = brush;
             else if (plainText is not null)
                 _brushes[type] = plainText;
@@ -98,10 +108,5 @@ public sealed class SemanticTokenColors
             }
         return null;
     }
-
-    // The Visual Studio themes colour only locals and parameters; members are plain text. These themes have one broad
-    // "variable" rule that would otherwise colour them all, since theme rules match by scope prefix.
-    private static readonly HashSet<string> PlainMembers = ["property", "field", "event", "enumMember", "constant"];
-    private static readonly HashSet<string> VisualStudioThemes = ["Visual Studio Dark", "Visual Studio Light"];
 
 }
