@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:ae="using:AvaloniaEdit"
     xmlns:editing="using:AvaloniaEdit.Editing"
+    xmlns:search="using:AvaloniaEdit.Search"
     xmlns:codeLens="using:AXamlIDE.Editor.CodeLens"
     xmlns:highlighting="using:AXamlIDE.Editor.Highlighting"
     xmlns:models="using:AXamlIDE.Models"
@@ -176,6 +177,12 @@
         (Editor/Debugging/ExceptionHelperController). No background, so clicks reach the editor except on a card.
         -->
         <Canvas ClipToBounds="True" Name="EditorOverlay" />
+
+        <!--
+        Ctrl+F / Ctrl+H: AvaloniaEdit's search panel draws here rather than inside the editor, so it stays above the
+        sticky scroll lines and the cards. No background: clicks outside the panel reach the editor.
+        -->
+        <search:SearchPanelOverlay Name="SearchOverlay" />
 
         <!--
         The vertical scrollbar, with the whole file mapped on it: diagnostics, occurrences, caret

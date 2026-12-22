@@ -109,6 +109,13 @@ public partial class EditorPaneView : UserControl,
         // position across that, and apply any reveal asked for while it was off screen.
         DetachedFromVisualTree += (_, _) => SaveViewState();
         AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(RestoreViewState, DispatcherPriority.Loaded);
+
+        // The editor makes its search panel when its template is applied; it draws on our overlay, above sticky scroll.
+        Editor.TemplateApplied += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            if (Editor.SearchPanel is { } panel)
+                panel.Overlay = SearchOverlay;
+        });
     }
 
     // Feature controllers. Private: the outside world reaches the editor through
@@ -548,6 +555,7 @@ public partial class EditorPaneView : UserControl,
         var panel = Editor.SearchPanel;
         if (panel is null)
             return;
+        panel.Overlay ??= SearchOverlay;
         if (Editor.SelectionLength > 0 && !Editor.SelectedText.Contains('\n'))
             panel.SearchPattern = Editor.SelectedText;
         panel.IsReplaceMode = replace && !Editor.IsReadOnly;

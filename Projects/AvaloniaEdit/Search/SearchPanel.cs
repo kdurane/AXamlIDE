@@ -49,6 +49,13 @@ namespace AvaloniaEdit.Search
         private TextEditor _textEditor { get; set; }
         private Border _border;
         private int _currentSearchResultIndex = -1;
+        private SearchPanelOverlay _openOn;
+
+        /// <summary>
+        /// Where the panel draws when opened: this layer if set (so it can sit above the app's own overlays),
+        /// otherwise inside the text area.
+        /// </summary>
+        public SearchPanelOverlay Overlay { get; set; }
 
         #region DependencyProperties
         /// <summary>
@@ -690,7 +697,11 @@ namespace AvaloniaEdit.Search
         {
             CancelBackgroundSearch();
             _researchTimer?.Stop();
-            _textArea.RemoveChild(this);
+            if (_openOn != null)
+                _openOn.RemovePanel(this);
+            else
+                _textArea.RemoveChild(this);
+            _openOn = null;
 
             if (_messageView != null)
                 _messageView.IsVisible = false;
@@ -713,7 +724,11 @@ namespace AvaloniaEdit.Search
         {
             if (!IsClosed) return;
 
-            _textArea.AddChild(this);
+            _openOn = Overlay;
+            if (_openOn != null)
+                _openOn.AddPanel(this);
+            else
+                _textArea.AddChild(this);
 
             _textArea.TextView.BackgroundRenderers.Add(_renderer);
             IsClosed = false;
