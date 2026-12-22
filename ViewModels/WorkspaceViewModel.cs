@@ -43,6 +43,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     private readonly HashSet<string> _diskChanges = [with(GitStatus.PathComparer)];
     private readonly DispatcherTimer _diskTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private bool _applyingDiskChanges;
+    private int _diskHolds;   // the IDE is moving many files itself (HoldDiskChanges): wait until it's done
 
     public WorkspaceViewModel(WorkspaceModel workspace, XamlLanguageService xaml, LanguageSessionService languages,
         IMessenger messenger, WorkspaceFileWatcher disk, WorkspaceStateStore store)
@@ -585,6 +586,29 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         }
     }
 
+    /// <summary>
+    /// Don't put disk changes in the tree until the returned hold is disposed: for the IDE's own batch of moves,
+    /// which reloads the tree once at the end instead of once per file.
+    /// </summary>
+    public IDisposable HoldDiskChanges()
+    {
+        _diskHolds++;
+        return new DiskHold(this);
+    }
+
+    private sealed class DiskHold(WorkspaceViewModel owner) : IDisposable
+    {
+        private bool _released;
+
+        public void Dispose()
+        {
+            if (_released)
+                return;
+            _released = true;
+            owner._diskHolds--;
+        }
+    }
+
     private void OnFileAddedOrRemoved(string path)
     {
         if (!IsOpen)
@@ -597,7 +621,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
     private async void OnDiskTimerTick(object? sender, EventArgs e)
     {
         _diskTimer.Stop();
-        if (_applyingDiskChanges)
+        if (_applyingDiskChanges || _diskHolds > 0)
         {
             _diskTimer.Start();   // still putting the last lot in: these go in after
             return;

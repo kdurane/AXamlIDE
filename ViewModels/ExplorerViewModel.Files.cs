@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -158,8 +158,11 @@ public sealed partial class ExplorerViewModel
 
     }
 
-    /// <summary>Move a file or folder into a folder, keeping its open tabs open. Returns the new path, or null.</summary>
-    private async Task<string?> MoveAsync(string source, ProjectTreeNode targetNode, string folder)
+    /// <summary>
+    /// Move a file or folder into a folder, keeping its open tabs open. Returns the new path, or null. With
+    /// <paramref name="reload"/> false the tree is left as it was, for a batch that reloads once at the end.
+    /// </summary>
+    private async Task<string?> MoveAsync(string source, ProjectTreeNode targetNode, string folder, bool reload = true)
     {
         var reopen = ReleaseOpenDocuments(source);
 
@@ -177,8 +180,11 @@ public sealed partial class ExplorerViewModel
 
         Reopen(reopen, source, moved);
         await UpdateProjectPathsAsync(source, moved);
-        await ReloadAsync(FindNode(source) ?? targetNode);
-        await ReloadAsync(targetNode, select: moved);
+        if (reload)
+        {
+            await ReloadAsync(FindNode(source) ?? targetNode);
+            await ReloadAsync(targetNode, select: moved);
+        }
         return moved;
     }
 
@@ -242,29 +248,44 @@ public sealed partial class ExplorerViewModel
         string? last = null;
         var (updated, failed) = (0, 0);
         var skipped = new List<string>();
-        foreach (var source in sources)
+        var movedFrom = new List<string>();
+        using (Workspace.HoldDiskChanges())   // the tree is reloaded once below, not per file
         {
-            IReadOnlyList<NamespaceFileUpdate> updates = [];
-            if (choice == MoveChoice.MoveAndUpdateNamespaces)
+            foreach (var source in sources)
             {
-                var openTexts = _openDocuments.Documents.ToDictionary(
-                    document => Path.GetFullPath(document.Path), document => document.Document.Text, StringComparer.Ordinal);
-                try
+                IReadOnlyList<NamespaceFileUpdate> updates = [];
+                if (choice == MoveChoice.MoveAndUpdateNamespaces)
                 {
-                    updates = await Task.Run(() => NamespaceMove.Plan(source, folder, searchRoots, openTexts));
+                    var openTexts = _openDocuments.Documents.ToDictionary(
+                        document => Path.GetFullPath(document.Path), document => document.Document.Text, StringComparer.Ordinal);
+                    try
+                    {
+                        updates = await Task.Run(() => NamespaceMove.Plan(source, folder, searchRoots, openTexts));
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        // still move it
+                    }
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    // still move it
-                }
+                if (await MoveAsync(source, targetNode, folder, reload: false) is not { } moved)
+                    continue;
+                movedFrom.Add(source);
+                last = moved;
+                var (replaced, changedMeanwhile) = ApplyNamespaceUpdates(updates);
+                updated += replaced;
+                failed += changedMeanwhile;
+                skipped.AddRange(updates.Where(update => update.UpdatedText == update.OriginalText).Select(update => Path.GetFileName(update.Path)));
             }
-            if (await MoveAsync(source, targetNode, folder) is not { } moved)
-                continue;
-            last = moved;
-            var (replaced, changedMeanwhile) = ApplyNamespaceUpdates(updates);
-            updated += replaced;
-            failed += changedMeanwhile;
-            skipped.AddRange(updates.Where(update => update.UpdatedText == update.OriginalText).Select(update => Path.GetFileName(update.Path)));
+
+            // Each folder they left, once: after reloading one, the others moved out of it are no longer in the tree.
+            var targetPath = targetNode.FullPath;
+            foreach (var source in movedFrom)
+            {
+                if (FindNode(source) is { } node)
+                    await ReloadAsync(node);
+            }
+            if (last is not null)
+                await ReloadAsync(FindNode(targetPath) ?? targetNode, select: last);
         }
 
         if (last is not null && choice == MoveChoice.MoveAndUpdateNamespaces)
