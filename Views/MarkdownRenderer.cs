@@ -29,7 +29,7 @@ namespace AXamlIDE.Views;
 ///
 /// The look is in Styles/MarkdownStyles.axaml, by class (md-h1, md-code, md-link...); this only builds the tree.
 /// Code blocks with a language are coloured by <see cref="CodeHighlighter"/> (the editor's grammars and theme) when there is one.
-/// Text is selectable. A link is a Run, found under the pointer by hit-testing the text, so it wraps like text.
+/// Text is selectable, and one drag can select across blocks (MarkdownSelection). A link is a Run, found under the pointer by hit-testing the text, so it wraps like text.
 /// </summary>
 public sealed class MarkdownRenderer(string baseFolder, Action<string> openLink, CodeHighlighter? codeHighlighter = null)
 {
@@ -38,12 +38,17 @@ public sealed class MarkdownRenderer(string baseFolder, Action<string> openLink,
     /// <summary>Headings by their id (for "#section" links), from the last render.</summary>
     public Dictionary<string, Control> Anchors { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 
+    // The text blocks of the render in progress, in reading order, for selecting across them (MarkdownSelection).
+    private List<SelectableTextBlock> _textBlocks = [];
+
     public Control Render(string markdown)
     {
         Anchors.Clear();
         var document = Markdown.Parse(markdown, Pipeline);
         var body = new StackPanel { Classes = { "md-body" } };
+        _textBlocks = [];
         AddBlocks(body, document);
+        MarkdownSelection.Attach(body, _textBlocks);
         return body;
     }
 
@@ -93,6 +98,7 @@ public sealed class MarkdownRenderer(string baseFolder, Action<string> openLink,
         : block.Lines.Lines.Take(block.Lines.Count).Select(line => line.Slice.ToString());
         var text = string.Join("\n", lines);
         var code = new SelectableTextBlock { Classes = { "md-code-block" } };
+        _textBlocks.Add(code);
         var language = (block as FencedCodeBlock)?.Info;
         if (codeHighlighter?.Highlight(language, text) is { } coloured)
             code.Inlines = [.. coloured];
@@ -230,6 +236,7 @@ public sealed class MarkdownRenderer(string baseFolder, Action<string> openLink,
     private SelectableTextBlock TextFor(ContainerInline? inlines, string className)
     {
         var text = new SelectableTextBlock { Classes = { className }, Inlines = [] };
+        _textBlocks.Add(text);
         var links = new List<(int Start, int End, string Url)>();
         if (inlines is not null)
             AddInlines(text.Inlines, inlines, links, []);

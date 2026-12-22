@@ -199,8 +199,12 @@
         <Style Selector="TextBlock.error, SelectableTextBlock.error">
             <Setter Property="Foreground" Value="{DynamicResource DiagnosticErrorBrush}" />
         </Style>
+        <!--
+            Tool calls and the plan. No visible edge (a faint one on every row made the timeline look stripy); the
+            thickness stays so the layout doesn't move, and a card that needs an edge sets its own (permission: warning).
+        -->
         <Style Selector="Border.card">
-            <Setter Property="BorderBrush" Value="{DynamicResource DockBorderSubtleBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="4" />
         </Style>
