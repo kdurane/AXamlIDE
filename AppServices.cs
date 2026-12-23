@@ -95,6 +95,7 @@ public static class AppServices
         services.AddSingleton<LanguageSessionService>();
         services.AddSingleton<CodeAnalysisRun>();
         services.AddSingleton<SolutionAnalysisService>();   // errors in closed files; Analyze > Run Code Analysis
+        services.AddSingleton<AxamlProjectReloader>();     // a new or renamed .axaml: the C# server reloads its project
         services.AddSingleton<XamlCacheKeeper>();          // tells XAML completion when its caches go stale
         services.AddSingleton<XamlResourceService>();      // a project's x:Key resources and their uses (Resources panel, colour fixes)
         services.AddSingleton<XamlQuickFixService>();      // Ctrl+. for the AXAML checks

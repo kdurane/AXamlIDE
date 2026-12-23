@@ -353,6 +353,10 @@ release comes out:
 5. **Is it still needed?** Roslyn's own `workspace/diagnostic` may have got faster. Time a full pass on a large
    solution with and without the extension (delete `roslynextension/` from the output to force the fallback). If
    they're close, the fallback alone may do.
+6. **New .axaml files.** The server reloads a project only when its project file or a `.cs` file under it changes, so
+   `AxamlProjectReloader` updates the project file's write time when an `.axaml` is added, renamed or deleted (else a
+   new view shows CS0103 on `InitializeComponent`). If the server now watches more files, or `project/open` reloads a
+   project it already has, use that instead.
 
 ## Where to look for...
 

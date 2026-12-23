@@ -50,6 +50,9 @@ public sealed partial class IdeMcpServer : IDisposable
         "pictures for checking behaviour: text is cheaper and exact. " +
         "Debugging: get_debug_state and evaluate_expression while the user's debugger is paused. " +
         "Output: get_output (build log, the running app's console), get_test_results, get_timings (how long startup, opening and the last build took). " +
+        "New Avalonia view: write the .axaml before its .axaml.cs, back to back; the language server reloads the " +
+        "project when the .cs appears and only then sees the .axaml, so the other order can leave a false CS0103 on " +
+        "InitializeComponent for a while. " +
         "Relative paths are from the workspace folder; lines and columns count from 1.";
 
     /// <summary>The Claude panel's sessions connect with this (?client=panel), so its switch can turn just them away.</summary>

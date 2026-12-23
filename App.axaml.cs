@@ -46,6 +46,7 @@ public partial class App : Application
             services.GetRequiredService<GitTreeDecorator>();   // colours the explorer tree from then on (nothing else needs it)
             services.GetRequiredService<EditorConfigService>();   // gives each opened file its indentation (nothing else needs it first)
             services.GetRequiredService<DocumentReloader>();   // keeps open tabs in step with the disk (nothing else needs it)
+            services.GetRequiredService<AxamlProjectReloader>();   // new views get their InitializeComponent without a reload (nothing else needs it)
             services.GetRequiredService<XamlCacheKeeper>();    // keeps XAML completion's caches current (nothing else needs it)
             services.GetRequiredService<XamlAnalysisService>(); // AXAML files' own diagnostics (nothing else needs it)
             services.GetRequiredService<PreviewCrashExplainer>(); // hears every build, for when a preview crashes
