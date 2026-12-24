@@ -1,0 +1,121 @@
+<!--
+    Scroll bars in a ScrollViewer: a thin strip that is kept free beside the content, so the last row or
+    column can always be seen and clicked. Hovering the strip grows the bar out over the content
+    (part see-through, small arrow buttons at the ends) and it shrinks back when the pointer leaves.
+    The strip only takes space while the bar shows, i.e. while there is something to scroll.
+
+    Fluent's own look lays the content under the whole bar and lets the full-size (16 px) bar take the
+    pointer even while it is drawn thin, which hides and blocks the last row in short lists.
+    ScrollViewers with AllowAutoHide="False" keep the full-size bar beside the content.
+    Standalone ScrollBars (outside a ScrollViewer) keep Fluent's look.
+
+    Every selector has a [Property=value] part on purpose: the Fluent templates set the thumb's size
+    and transform themselves, and only a style with a condition outranks that.
+-->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Design.PreviewWith>
+        <ScrollViewer
+            Width="200"
+            Height="60"
+            HorizontalScrollBarVisibility="Auto">
+            <StackPanel Width="400">
+                <TextBlock Text="First row of a short list that scrolls sideways" />
+                <TextBlock Text="Second row" />
+                <TextBlock Text="Last row, which must stay visible and clickable" />
+            </StackPanel>
+        </ScrollViewer>
+    </Design.PreviewWith>
+
+    <Styles.Resources>
+        <!--  The strip kept free for the bar, and how big the bar grows over the content on hover.  -->
+        <x:Double x:Key="ThinScrollBarStrip">6</x:Double>
+        <x:Double x:Key="ThinScrollBarExpandedSize">14</x:Double>
+        <!--  ExpandedSize - Strip: how far the grown bar reaches over the content.  -->
+        <Thickness x:Key="ThinScrollBarHorizontalOverlap">0,-8,0,0</Thickness>
+        <Thickness x:Key="ThinScrollBarVerticalOverlap">-8,0,0,0</Thickness>
+    </Styles.Resources>
+
+    <!--  The content keeps to its own cell instead of running under the bars.  -->
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollContentPresenter#PART_ContentPresenter">
+        <Setter Property="Grid.RowSpan" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="1" />
+    </Style>
+
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar">
+        <!--  Grow soon after the pointer reaches the strip; shrink soon after it leaves.  -->
+        <Setter Property="ShowDelay" Value="0:0:0.15" />
+        <Setter Property="HideDelay" Value="0:0:0.6" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+
+    <!--
+        Shrunk: exactly the strip. Grown: bigger, with a negative margin of the same amount, so the row or
+        column the bar sits in keeps its size and the content never moves.
+    -->
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:horizontal">
+        <Setter Property="Height" Value="{DynamicResource ThinScrollBarStrip}" />
+    </Style>
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:horizontal[IsExpanded=True]">
+        <Setter Property="Height" Value="{DynamicResource ThinScrollBarExpandedSize}" />
+        <Setter Property="Margin" Value="{DynamicResource ThinScrollBarHorizontalOverlap}" />
+    </Style>
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:vertical">
+        <Setter Property="Width" Value="{DynamicResource ThinScrollBarStrip}" />
+    </Style>
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:vertical[IsExpanded=True]">
+        <Setter Property="Width" Value="{DynamicResource ThinScrollBarExpandedSize}" />
+        <Setter Property="Margin" Value="{DynamicResource ThinScrollBarVerticalOverlap}" />
+    </Style>
+
+    <!--
+        The bar's insides, for every ScrollViewer bar: small square arrow buttons at the ends (Fluent fades
+        them in only while the bar is grown) and a thumb that fills the bar less a margin.
+        The buttons keep their place while the bar is shrunk, so the thumb doesn't jump when it grows.
+    -->
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:horizontal /template/ RepeatButton#PART_LineUpButton,                      ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:horizontal /template/ RepeatButton#PART_LineDownButton">
+        <Setter Property="Width" Value="{DynamicResource ThinScrollBarExpandedSize}" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:vertical /template/ RepeatButton#PART_LineUpButton,                      ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:vertical /template/ RepeatButton#PART_LineDownButton">
+        <Setter Property="Height" Value="{DynamicResource ThinScrollBarExpandedSize}" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar /template/ Thumb">
+        <Setter Property="Width" Value="NaN" />
+        <Setter Property="Height" Value="NaN" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="RenderTransform" Value="none" />
+        <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar[IsExpanded=True] /template/ Thumb">
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <!--
+        The thumb's margin goes across the bar only, never along it: Track works out how far the thumb
+        moved during a drag from its Bounds, which include the margin, so a margin along the bar adds an
+        error on every layout pass and a slow drag runs backwards. MinWidth/MinHeight keep a short
+        thumb grabbable.
+    -->
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:horizontal /template/ Thumb">
+        <Setter Property="MinWidth" Value="20" />
+        <Setter Property="Margin" Value="0,1" />
+    </Style>
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:horizontal[IsExpanded=True] /template/ Thumb">
+        <Setter Property="Margin" Value="0,3" />
+    </Style>
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:vertical /template/ Thumb">
+        <Setter Property="MinHeight" Value="20" />
+        <Setter Property="Margin" Value="1,0" />
+    </Style>
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar:vertical[IsExpanded=True] /template/ Thumb">
+        <Setter Property="Margin" Value="3,0" />
+    </Style>
+    <!--  The grown bar's track lets the content show through.  -->
+    <Style Selector="ScrollViewer[AllowAutoHide=True] /template/ ScrollBar[IsExpanded=True] /template/ Rectangle#TrackRect">
+        <Setter Property="Opacity" Value="0.7" />
+    </Style>
+</Styles>
