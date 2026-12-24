@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Processes;
 
 namespace AXamlIDE.Services.Git;
 
@@ -209,6 +210,35 @@ public sealed class GitService
 
     public Task AddRemoteAsync(string repositoryRoot, string name, string url)
         => RunAsync(repositoryRoot, ["remote", "add", name, url]);
+
+    // ------------------------------------------------------------- new repositories
+
+    /// <summary>
+    /// Make <paramref name="directory"/> a new, empty repository (git init). When it has no .gitignore yet, the .NET one
+    /// (dotnet new gitignore) is added first so bin, obj and per-user files aren't offered for the first commit;
+    /// returns whether it was.
+    /// </summary>
+    public async Task<bool> InitAsync(string directory)
+    {
+        var addedIgnore = !File.Exists(Path.Combine(directory, ".gitignore")) && await AddDotNetGitIgnoreAsync(directory);
+        await RunAsync(directory, ["init"]);
+        return addedIgnore;
+    }
+
+    /// <summary>Write the .NET .gitignore into <paramref name="directory"/>; false if dotnet couldn't (no SDK, offline template).</summary>
+    private static async Task<bool> AddDotNetGitIgnoreAsync(string directory)
+    {
+        try
+        {
+            var exitCode = await LineProcess.RunAsync("dotnet", directory, ["new", "gitignore"], _ => { }, CancellationToken.None,
+                new Dictionary<string, string> { ["DOTNET_NOLOGO"] = "1", ["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1" });
+            return exitCode == 0 && File.Exists(Path.Combine(directory, ".gitignore"));
+        }
+        catch (Win32Exception)
+        {
+            return false;   // no dotnet: the repository is still made, just without the ignore file
+        }
+    }
 
     // ------------------------------------------------------------- branches and stashes
 

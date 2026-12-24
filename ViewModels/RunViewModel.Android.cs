@@ -258,11 +258,12 @@ public sealed partial class RunViewModel
         try
         {
             var arguments = AndroidDeploy.CommandLine(projectPath, configuration, framework, device.Serial, sdk);
-            var exitCode = await BuildWithNoticeAsync(() => _projectRunner.DeployAsync(projectPath, arguments), "Deploy");
+            var environment = AndroidDeploy.EnvironmentVariables(sdk);
+            var exitCode = await BuildWithNoticeAsync(() => _projectRunner.DeployAsync(projectPath, arguments, environment), "Deploy");
             if (exitCode != 0 && BuildNeededAndroidWorkload() && await InstallAndroidWorkloadAsync(projectPath))
             {
                 BeginBuildOutput($"Deploying {name} ({configuration}) to {device.DisplayName}");
-                exitCode = await BuildWithNoticeAsync(() => _projectRunner.DeployAsync(projectPath, arguments), "Deploy");
+                exitCode = await BuildWithNoticeAsync(() => _projectRunner.DeployAsync(projectPath, arguments, environment), "Deploy");
             }
             if (exitCode != 0)
                 return;

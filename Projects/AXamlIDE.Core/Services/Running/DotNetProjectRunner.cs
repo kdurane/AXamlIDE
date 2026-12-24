@@ -28,9 +28,10 @@ public sealed class DotNetProjectRunner : IDisposable
     public Task<int> PublishAsync(string projectPath, IReadOnlyList<string> arguments)
         => ExecuteAsync(projectPath, arguments, isRun: false);
 
-    /// <summary>Android: build, install on the device and start (AndroidDeploy's command line).</summary>
-    public Task<int> DeployAsync(string projectPath, IReadOnlyList<string> arguments)
-        => ExecuteAsync(projectPath, arguments, isRun: false);
+    /// <summary>Android: build, install on the device and start (AndroidDeploy's command line and environment).</summary>
+    public Task<int> DeployAsync(string projectPath, IReadOnlyList<string> arguments,
+        IReadOnlyDictionary<string, string> environment)
+        => ExecuteAsync(projectPath, arguments, isRun: false, environment);
 
     /// <summary><c>dotnet workload restore</c> for the project, from its folder (so its global.json picks the SDK).</summary>
     public Task<int> InstallAndroidWorkloadAsync(string projectPath)
@@ -56,7 +57,8 @@ public sealed class DotNetProjectRunner : IDisposable
         }
     }
 
-    private async Task<int> ExecuteAsync(string projectPath, IReadOnlyList<string> arguments, bool isRun)
+    private async Task<int> ExecuteAsync(string projectPath, IReadOnlyList<string> arguments, bool isRun,
+        IReadOnlyDictionary<string, string>? environment = null)
     {
         var process = new Process
         {
@@ -71,6 +73,9 @@ public sealed class DotNetProjectRunner : IDisposable
         };
         foreach (var argument in arguments)
             process.StartInfo.ArgumentList.Add(argument);
+        if (environment is not null)
+            foreach (var (name, value) in environment)
+                process.StartInfo.Environment[name] = value;
         var started = DateTime.UtcNow;
         var xamlFailures = new HashSet<string>(StringComparer.Ordinal);
 

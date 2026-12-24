@@ -66,6 +66,16 @@ public sealed class GitStatusTracker : IDisposable
         Changed?.Invoke();
     }
 
+    /// <summary>
+    /// A repository was just made at the workspace's folder (Initialize Repository): show it. The workspace's
+    /// watcher already covers that folder, so its changes are heard without restarting anything.
+    /// </summary>
+    public async Task UseNewRepositoryAsync(string repositoryRoot)
+    {
+        RepositoryRoot = Path.GetFullPath(repositoryRoot);
+        await RefreshAsync();
+    }
+
     /// <summary>Refresh soon (several requests close together become one refresh).</summary>
     public void RequestRefresh()
     {

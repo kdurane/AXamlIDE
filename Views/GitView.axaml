@@ -493,13 +493,29 @@
             </views:CollapsiblePane>
         </views:PaneStack>
 
-        <TextBlock
+        <!--  No repository: make one here, or clone one  -->
+        <StackPanel
             Grid.Row="0"
             Grid.RowSpan="2"
             IsVisible="{Binding !IsRepository}"
             Margin="12"
-            Opacity="0.7"
-            Text="The open folder or solution isn't in a Git repository."
-            TextWrapping="Wrap" />
+            Spacing="8">
+            <TextBlock
+                Opacity="0.7"
+                Text="{Binding NoRepositoryText}"
+                TextWrapping="Wrap" />
+            <Button
+                Command="{Binding InitializeRepositoryCommand}"
+                Content="Initialize Repository"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                ToolTip.Tip="Make the open folder a Git repository (adds a .NET .gitignore if it has none)" />
+            <Button
+                Command="{Binding CloneRepositoryCommand}"
+                Content="Clone Repository..."
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                ToolTip.Tip="Copy a remote repository to this computer and open it" />
+        </StackPanel>
     </Grid>
 </UserControl>

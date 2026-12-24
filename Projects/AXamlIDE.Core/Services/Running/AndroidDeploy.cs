@@ -19,8 +19,8 @@ public static class AndroidDeploy
         => targetFrameworks.FirstOrDefault(framework => framework.Contains("-android", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// <c>dotnet build -t:Run</c> for the device, with the SDK and JDK found on this machine so the build doesn't
-    /// need ANDROID_HOME / JAVA_HOME set.
+    /// <c>dotnet build -t:Run</c> for the device, with the SDK found on this machine so the build doesn't need
+    /// ANDROID_HOME set. The JDK goes in <see cref="EnvironmentVariables"/> instead.
     /// </summary>
     public static IReadOnlyList<string> CommandLine(string projectPath, string configuration, string targetFramework,
         string deviceSerial, AndroidSdk sdk)
@@ -34,10 +34,15 @@ public static class AndroidDeploy
             $"-p:AdbTarget=-s {deviceSerial}",
             $"-p:AndroidSdkDirectory={sdk.SdkDirectory}"
         ];
-        if (sdk.JavaDirectory is { } java)
-            arguments.Add($"-p:JavaSdkDirectory={java}");
         return arguments;
     }
+
+    /// <summary>
+    /// The JDK found on this machine as JAVA_HOME, not as a <c>-p:JavaSdkDirectory</c>: a command-line property would
+    /// override the one a project pins itself, and the Android build reads JAVA_HOME only when the project has none.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> EnvironmentVariables(AndroidSdk sdk)
+        => sdk.JavaDirectory is { } java ? new Dictionary<string, string> { ["JAVA_HOME"] = java } : [];
 
     /// <summary>True when a build line is the missing-workload error, so the IDE can offer to install it.</summary>
     public static bool IsMissingWorkload(string buildLine)

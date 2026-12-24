@@ -1,3 +1,4 @@
+using System.IO;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Running;
 
@@ -58,8 +59,34 @@ public sealed class AndroidDeployTests
         [
             "build", "/src/App.Android/App.Android.csproj", "-t:Run", "--configuration", "Debug",
             "--framework", "net10.0-android", "-p:AdbTarget=-s R58M12ABC",
-            "-p:AndroidSdkDirectory=/home/me/Android/Sdk", "-p:JavaSdkDirectory=/opt/jdk"
+            "-p:AndroidSdkDirectory=/home/me/Android/Sdk"
         ], arguments);
+    }
+
+    [Fact]
+    public void Passes_the_jdk_as_java_home_so_a_project_pin_wins()
+    {
+        Assert.Equal("/opt/jdk", AndroidDeploy.EnvironmentVariables(new AndroidSdk("/sdk", "/opt/jdk"))["JAVA_HOME"]);
+        Assert.Empty(AndroidDeploy.EnvironmentVariables(new AndroidSdk("/sdk", null)));
+    }
+
+    [Fact]
+    public void Reads_the_jdk_major_version_from_its_release_file()
+    {
+        var jdk = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(jdk, "release"), "IMPLEMENTOR=\"Eclipse Adoptium\"\nJAVA_VERSION=\"21.0.13\"\n");
+            Assert.Equal(21, AndroidSdk.MajorVersion(jdk));
+            File.WriteAllText(Path.Combine(jdk, "release"), "JAVA_VERSION=\"1.8.0_402\"\n");
+            Assert.Equal(1, AndroidSdk.MajorVersion(jdk));
+            File.Delete(Path.Combine(jdk, "release"));
+            Assert.Null(AndroidSdk.MajorVersion(jdk));
+        }
+        finally
+        {
+            Directory.Delete(jdk, recursive: true);
+        }
     }
 
     [Fact]

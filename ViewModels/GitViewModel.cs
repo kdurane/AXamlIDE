@@ -10,6 +10,7 @@ using AXamlIDE.Services.Agents;
 using AXamlIDE.Services.Dialogs;
 using AXamlIDE.Services.Documents;
 using AXamlIDE.Services.Git;
+using AXamlIDE.Services.Workspace;
 using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -55,6 +56,8 @@ public sealed partial class GitViewModel : ObservableObject
     private readonly IClipboardService _clipboard;
     private readonly IMessenger _messenger;
     private readonly CommitMessageWriter _messageWriter;
+    private readonly WorkspaceModel _workspace;
+    private readonly StartViewModel _start;
 
     public GitViewModel(
         GitStatusTracker tracker,
@@ -65,6 +68,8 @@ public sealed partial class GitViewModel : ObservableObject
         IDialogService dialogs,
         IClipboardService clipboard,
         CommitMessageWriter messageWriter,
+        WorkspaceModel workspace,
+        StartViewModel start,
         IMessenger messenger)
     {
         _tracker = tracker;
@@ -76,6 +81,8 @@ public sealed partial class GitViewModel : ObservableObject
         _clipboard = clipboard;
         _messenger = messenger;
         _messageWriter = messageWriter;
+        _workspace = workspace;
+        _start = start;
         tracker.Changed += OnStatusChanged;
     }
 
@@ -83,6 +90,47 @@ public sealed partial class GitViewModel : ObservableObject
     public ObservableCollection<GitChangeItem> Changes { get; } = [];
 
     public bool IsRepository => _tracker.RepositoryRoot is not null;
+
+    // ------------------------------------------------------------- no repository yet
+
+    /// <summary>What the tab says when there's no repository: why, and what the buttons under it do.</summary>
+    public string NoRepositoryText => _workspace.RootDirectory is { } folder
+        ? $"\"{Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))}\" isn't in a Git repository yet. "
+          + "Initialize one in its folder to track changes and commit, then add a remote to publish it."
+        : "Open a folder or solution to use Git, or clone a repository.";
+
+    /// <summary>
+    /// Make the workspace's folder a repository (git init), with the .NET .gitignore when it has none, then show it.
+    /// Commit All and Publish Branch (after ... > Remote > Add Remote) take it from there.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanInitializeRepository))]
+    private async Task InitializeRepository()
+    {
+        if (_workspace.RootDirectory is not { } folder)
+            return;
+        IsBusy = true;
+        InitializeRepositoryCommand.NotifyCanExecuteChanged();
+        try
+        {
+            var addedIgnore = await _git.InitAsync(folder);
+            await _tracker.UseNewRepositoryAsync(folder);
+            _messenger.Send(new StatusMessage("Git: initialized a repository" + (addedIgnore ? " and added a .NET .gitignore." : ".")));
+        }
+        catch (GitException ex)
+        {
+            Report(ex.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+            InitializeRepositoryCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private bool CanInitializeRepository() => !IsBusy && !IsRepository && _workspace.RootDirectory is not null;
+
+    /// <summary>Clone a repository and open it (the start window's Clone Repository).</summary>
+    public IAsyncRelayCommand CloneRepositoryCommand => _start.CloneRepositoryCommand;
 
     /// <summary>"main", plus commits to push/pull ("main ↑2 ↓1"), or "detached HEAD".</summary>
     public string BranchText => _tracker.Current is not { } status ? ""
@@ -170,6 +218,8 @@ public sealed partial class GitViewModel : ObservableObject
         Replace(Changes, status?.Unstaged.Select(change => new GitChangeItem(change, IsStagedSide: false)));
 
         OnPropertyChanged(nameof(IsRepository));
+        OnPropertyChanged(nameof(NoRepositoryText));
+        InitializeRepositoryCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(BranchText));
         OnPropertyChanged(nameof(ChangedFileCount));
         OnPropertyChanged(nameof(StagedHeader));

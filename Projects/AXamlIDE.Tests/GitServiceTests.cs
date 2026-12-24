@@ -33,6 +33,30 @@ public sealed class GitServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Init_makes_a_repository_and_adds_the_dotnet_gitignore()
+    {
+        using var folder = new TempWorkspace();   // not inside the fixture's repository
+        folder.Write("App.csproj", "<Project />");
+
+        var addedIgnore = await _git.InitAsync(folder.Root);
+
+        Assert.Equal(Path.GetFullPath(folder.Root), await _git.FindRepositoryRootAsync(folder.Root));
+        Assert.Equal(addedIgnore, File.Exists(Path.Combine(folder.Root, ".gitignore")));
+        if (addedIgnore)
+            Assert.Contains("[Oo]bj", File.ReadAllText(Path.Combine(folder.Root, ".gitignore")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Init_keeps_an_existing_gitignore()
+    {
+        using var folder = new TempWorkspace();
+        folder.Write(".gitignore", "*.log\n");
+
+        Assert.False(await _git.InitAsync(folder.Root));
+        Assert.Equal("*.log\n", File.ReadAllText(Path.Combine(folder.Root, ".gitignore")));
+    }
+
+    [Fact]
     public async Task Blame_takes_the_editors_text_and_marks_unsaved_lines_as_not_committed()
     {
         _workspace.Write("A.cs", "a\nb\n");

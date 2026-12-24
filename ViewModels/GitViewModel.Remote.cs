@@ -107,15 +107,15 @@ public sealed partial class GitViewModel
             await RunAsync(r => _git.AddRemoteAsync(r, name.Trim(), url.Trim()), null, $"Added the remote {name.Trim()}.");
     }
 
-    /// <summary>The remote to publish a new branch to: the only one, one the user picks, or null (none, or cancelled).</summary>
+    /// <summary>The remote to publish a new branch to: the only one, one the user picks or adds, or null (cancelled).</summary>
     private async Task<string?> PickRemoteAsync(string root)
     {
         var remotes = await _git.GetRemotesAsync(root);
         switch (remotes.Count)
         {
-            case 0:
-                Report("this repository has no remote yet: use ... > Add Remote first.");
-                return null;
+            case 0:   // a new repository: ask for one now (Add Remote), as publishing needs it
+                await AddRemote();
+                return (await _git.GetRemotesAsync(root)) is [var added] ? added : null;
             case 1:
                 return remotes[0];
             default:
