@@ -413,6 +413,7 @@ public sealed partial class SearchEverywhereViewModel(IDocumentHost documents, D
             new("Go to source-generated code", "Navigation", () => s.NavigateToGeneratedCode, v => s.NavigateToGeneratedCode = v),
             new("Show the completion list while typing", "IntelliSense", () => s.CompletionWhileTyping, v => s.CompletionWhileTyping = v),
             new("Show items from namespaces that aren't imported", "IntelliSense", () => s.CompletionFromUnimportedNamespaces, v => s.CompletionFromUnimportedNamespaces = v),
+            new("Add missing usings by themselves", "IntelliSense", () => s.AddMissingUsings, v => s.AddMissingUsings = v),
             new("Show parameter info while typing", "IntelliSense", () => s.ParameterInfoWhileTyping, v => s.ParameterInfoWhileTyping = v),
             new("Show snippets in the completion list", "IntelliSense", () => s.SnippetsInCompletion, v => s.SnippetsInCompletion = v),
             new("Expand a snippet with Tab after its shortcut", "IntelliSense", () => s.TabExpandsSnippets, v => s.TabExpandsSnippets = v),

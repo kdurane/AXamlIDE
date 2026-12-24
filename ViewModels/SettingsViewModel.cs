@@ -411,6 +411,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IEditorSetting
         set => SetFeatures(Features with { CompletionFromUnimportedNamespaces = value });
     }
 
+    public bool AddMissingUsings
+    {
+        get => Features.AddMissingUsings;
+        set => SetFeatures(Features with { AddMissingUsings = value });
+    }
+
     public bool ParameterInfoWhileTyping
     {
         get => Features.ParameterInfoWhileTyping;

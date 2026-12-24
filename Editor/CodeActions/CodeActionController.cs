@@ -201,10 +201,10 @@ public sealed class CodeActionController
         _ctx.Status($"Applied '{fix.Title}'.");
     }
 
-    private static bool IsQuickFix(LspCodeAction action)
+    internal static bool IsQuickFix(LspCodeAction action)
         => action.Kind is { } kind && (kind == "quickfix" || kind.StartsWith("quickfix.", StringComparison.Ordinal));
 
-    private static LspDiagnostic ToLsp(OpenDocument document, Models.DiagnosticSegment segment)
+    internal static LspDiagnostic ToLsp(OpenDocument document, Models.DiagnosticSegment segment)
     {
         var start = document.Document.GetLocation(segment.StartOffset);
         var end = document.Document.GetLocation(segment.EndOffset);
@@ -212,7 +212,7 @@ public sealed class CodeActionController
             segment.Severity, segment.Message, segment.RawDiagnostic);
     }
 
-    private static LspRange RangeOf(LspDiagnostic diagnostic)
+    internal static LspRange RangeOf(LspDiagnostic diagnostic)
         => new(diagnostic.StartLine, diagnostic.StartChar, diagnostic.EndLine, diagnostic.EndChar);
 
     /// <summary>At most this many other errors are asked about for a missing using (one request each).</summary>
@@ -247,7 +247,7 @@ public sealed class CodeActionController
     }
 
     /// <summary>Roslyn's add-using fix is titled with the directive itself: "using System.Collections.ObjectModel;".</summary>
-    private static bool IsAddUsing(LspCodeAction action)
+    internal static bool IsAddUsing(LspCodeAction action)
         => action.Title.StartsWith("using ", StringComparison.Ordinal) && action.Title.EndsWith(';');
 
     /// <summary>What the quick-actions menu lists, in its sections.</summary>

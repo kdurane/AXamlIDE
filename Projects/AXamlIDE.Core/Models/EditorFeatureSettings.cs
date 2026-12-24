@@ -74,6 +74,11 @@ public sealed record EditorFeatureSettings
     /// <summary>Completion offers types from namespaces that aren't imported yet, adding the using.</summary>
     public bool CompletionFromUnimportedNamespaces { get; init; } = true;
 
+    /// <summary>
+    /// A using is added by itself when a type or name typed or pasted in C# can't be found and only one namespace has it.
+    /// </summary>
+    public bool AddMissingUsings { get; init; } = true;
+
     /// <summary>Parameter info opens on '(' and ','. (Ctrl+Shift+Space still opens it.)</summary>
     public bool ParameterInfoWhileTyping { get; init; } = true;
 

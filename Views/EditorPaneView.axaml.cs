@@ -146,6 +146,7 @@ public partial class EditorPaneView : UserControl,
     private DebugValuesController _debugValues = null!;
     private NavigationCommands _navigation = null!;
     private CodeActionController _codeActions = null!;
+    private AutoUsingController _autoUsings = null!;
     private SignatureHelpController _signatureHelp = null!;
     private CompletionController _completion = null!;
     private SnippetController _snippets = null!;
@@ -238,6 +239,7 @@ public partial class EditorPaneView : UserControl,
         Editor.TextArea.LeftMargins.Insert(0, _breakpointMargin);
 
         _codeActions = new CodeActionController(_ctx, services.WorkspaceEdits, services.XamlQuickFixes); // inserts its margin at index 1
+        _autoUsings = new AutoUsingController(_ctx, services.WorkspaceEdits);
         // After the line numbers; the folding arrows are added after it when a document is attached.
         var gitMargin = new GitChangeMargin(_gitChanges);
         Editor.TextArea.LeftMargins.Add(gitMargin);
@@ -253,6 +255,7 @@ public partial class EditorPaneView : UserControl,
         var ghostText = new GhostTextController(_ctx);   // before snippets: its Tab goes first
         _snippets = new SnippetController(_ctx, services.Snippets, services.Dialogs);
         _completion = new CompletionController(_ctx, _hover, _snippets);
+        _autoUsings.IsCompletionOpen = () => _completion.IsOpen;
         _snippets.IsCompletionOpen = () => _completion.IsOpen;
         _ = new TypingController(_ctx, _hover, _completion, _signatureHelp, ghostText);
         _debugValues = new DebugValuesController(_ctx, services.DebugSnapshots, _breakpointMargin);
@@ -501,6 +504,7 @@ public partial class EditorPaneView : UserControl,
         var document = message.Document;
         if (!ReferenceEquals(document, _ctx.Active)) return;
         _codeActions.RefreshMargin(document);
+        _autoUsings.DiagnosticsChanged();
         Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Selection);
         _unnecessaryCode.Refresh(Editor.TextArea.TextView);
         OverviewRuler.Refresh();

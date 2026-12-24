@@ -300,6 +300,8 @@
                             <TextBlock Classes="SettingHint" Text="Off: it opens with Ctrl+Space, or after a character such as . or &lt;." />
                             <CheckBox Content="Show items from namespaces that aren't imported" IsChecked="{Binding CompletionFromUnimportedNamespaces, Mode=TwoWay}" />
                             <TextBlock Classes="SettingHint" Text="Picking one adds the using. C#." />
+                            <CheckBox Content="Add missing usings by themselves" IsChecked="{Binding AddMissingUsings, Mode=TwoWay}" />
+                            <TextBlock Classes="SettingHint" Text="When a type typed or pasted can't be found and only one namespace has it. Otherwise Ctrl+. offers the choices. C#." />
 
                             <TextBlock Classes="SettingsHeading" Text="Snippets" />
                             <CheckBox Content="Show snippets in the completion list" IsChecked="{Binding SnippetsInCompletion, Mode=TwoWay}" />
