@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Avalonia.Threading;
 using AvaloniaEdit.Rendering;
 using AXamlIDE.Services.Git;
 using AXamlIDE.Views;
@@ -18,12 +19,23 @@ public sealed class ConflictRenderer : IBackgroundRenderer
 {
     private readonly EditorContext _ctx;
     private IReadOnlyList<MergeConflict> _conflicts = [];
+    // After an edit, looked for again once typing pauses: it read the whole file on every keystroke.
+    private readonly DispatcherTimer _afterEdit = new() { Interval = TimeSpan.FromMilliseconds(300) };
 
     public ConflictRenderer(EditorContext ctx)
     {
         _ctx = ctx;
+        _afterEdit.Tick += (_, _) =>
+        {
+            _afterEdit.Stop();
+            Refresh();
+        };
         ctx.Attached += _ => Refresh();
-        ctx.TextChanged += _ => Refresh();
+        ctx.TextChanged += _ =>
+        {
+            _afterEdit.Stop();
+            _afterEdit.Start();
+        };
     }
 
     public KnownLayer Layer => KnownLayer.Background;
@@ -52,7 +64,10 @@ public sealed class ConflictRenderer : IBackgroundRenderer
 
     private void Refresh()
     {
-        var found = _ctx.Active is { } document ? MergeConflicts.Find(document.Document.Text) : [];
+        // Only a file with a start marker is read as a whole (the search goes through the document without copying it).
+        var found = _ctx.Active is { Document: var text } && text.IndexOf("<<<<<<<", 0, text.TextLength, StringComparison.Ordinal) >= 0
+            ? MergeConflicts.Find(text.Text)
+            : [];
         if (found.Count == 0 && _conflicts.Count == 0)
             return;
         _conflicts = found;

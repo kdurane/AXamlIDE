@@ -32,6 +32,9 @@ namespace AvaloniaEdit.TextMate
         private bool _areVisualLinesValid;
         private int _firstVisibleLineIndex = -1;
         private int _lastVisibleLineIndex = -1;
+        private bool _redrawPending;   // a ModelTokensChanged redraw is posted; later events widen its range
+        private int _pendingFirst;
+        private int _pendingLast;
 
         // Copy-on-write: SetTheme builds a new dictionary and atomically swaps
         // the reference under lock. Readers capture the reference once and use it
@@ -469,12 +472,35 @@ namespace AvaloniaEdit.TextMate
                     return;
             }
 
+            // AXamlIDE: one redraw for the lines changed since the last one ran, not one per event (an edit raised two:
+            // the edited line and the one above, each a layout pass). The range grows under the lock until the posted
+            // redraw takes it.
+            lock (_lock)
+            {
+                if (_redrawPending)
+                {
+                    _pendingFirst = Math.Min(_pendingFirst, firstChangedLineIndex);
+                    _pendingLast = Math.Max(_pendingLast, lastChangedLineIndex);
+                    return;
+                }
+                _redrawPending = true;
+                _pendingFirst = firstChangedLineIndex;
+                _pendingLast = lastChangedLineIndex;
+            }
+
             // The lambda captures only locals - no mutable field reads at dispatch time.
             // This eliminates the race between the Post() call (background thread) and
             // the lambda execution (UI thread), where SetModel or Dispose could have
             // nulled _document or changed the visible line range.
             Dispatcher.UIThread.Post(() =>
             {
+                lock (_lock)
+                {
+                    _redrawPending = false;
+                    firstChangedLineIndex = _pendingFirst;
+                    lastChangedLineIndex = _pendingLast;
+                }
+
                 // Guard against disposal that occurred between Post() and execution
                 if (Volatile.Read(ref _isDisposed))
                     return;

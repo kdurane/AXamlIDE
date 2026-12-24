@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Buffers;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Input;
@@ -172,14 +173,26 @@ public sealed class TypingController
     private CommentKind CommentAtCaret(OpenDocument doc)
     {
         var caret = _ctx.Editor.CaretOffset;
-        return doc.LanguageId switch
+        if (doc.LanguageId is not (LanguageIds.CSharp or LanguageIds.Axaml or LanguageIds.Xml))
+            return CommentKind.None;
+
+        // The text up to the caret, read into a pooled buffer: on every keystroke, so not a copy of the whole file
+        // (it was the file's size in garbage per key). The scan from the top stays: it's what knows about strings and
+        // block comments above.
+        var buffer = ArrayPool<char>.Shared.Rent(Math.Max(1, caret));
+        try
         {
-            LanguageIds.CSharp => CSharpComments.KindAt(doc.Document.Text, caret),
-            LanguageIds.Axaml or LanguageIds.Xml
-                when XmlParser.Parse(doc.Document.Text.AsMemory(0, caret)).State == XmlParser.ParserState.InsideComment
-                => CommentKind.Plain,
-            _ => CommentKind.None
-        };
+            doc.Document.CopyTo(0, buffer, 0, caret);
+            return doc.LanguageId == LanguageIds.CSharp
+                ? CSharpComments.KindAt(buffer.AsSpan(0, caret), caret)
+                : XmlParser.Parse(buffer.AsMemory(0, caret)).State == XmlParser.ParserState.InsideComment
+                    ? CommentKind.Plain
+                    : CommentKind.None;
+        }
+        finally
+        {
+            ArrayPool<char>.Shared.Return(buffer);
+        }
     }
 
     /// <summary>The caret is just after a "///" that's alone on its line (only indentation before it, nothing after).</summary>

@@ -15,15 +15,23 @@ public readonly record struct StickyRange(int HeaderLine, int EndLine);
 public static class StickyHeaders
 {
     /// <summary>
+    /// The blocks as <see cref="ComputeSorted"/> wants them: only those over more than one
+    /// line, by header line, outer before inner. Do it once per change of the blocks, not per scroll.
+    /// </summary>
+    public static List<StickyRange> Sort(IEnumerable<StickyRange> ranges)
+        => [.. ranges.Where(range => range.EndLine > range.HeaderLine)
+            .OrderBy(range => range.HeaderLine).ThenByDescending(range => range.EndLine)];
+
+    /// <summary>
     /// The header lines to pin, outermost first, when <paramref name="topLine"/> is the first line in view
     /// (1-based lines).
     /// </summary>
     public static IReadOnlyList<int> Compute(IEnumerable<StickyRange> ranges, int topLine, int maxLines)
+        => ComputeSorted(Sort(ranges), topLine, maxLines);
+
+    /// <summary><see cref="Compute"/> on blocks already <see cref="Sort"/>ed.</summary>
+    public static IReadOnlyList<int> ComputeSorted(IReadOnlyList<StickyRange> blocks, int topLine, int maxLines)
     {
-        var blocks = ranges
-            .Where(range => range.EndLine > range.HeaderLine)
-            .OrderBy(range => range.HeaderLine).ThenByDescending(range => range.EndLine)
-            .ToList();
         var pinned = new List<StickyRange>();
         while (pinned.Count < maxLines)
         {

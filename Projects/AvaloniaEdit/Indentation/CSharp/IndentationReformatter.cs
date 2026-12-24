@@ -35,7 +35,7 @@ namespace AvaloniaEdit.Indentation.CSharp
         /// <summary>
         /// An indentation block. Tracks the state of the indentation.
         /// </summary>
-        private struct Block
+        internal struct Block
         {
             /// <summary>
             /// The indentation outside of the block.
@@ -138,6 +138,44 @@ namespace AvaloniaEdit.Indentation.CSharp
         /// on the line's own indentation, known only once the line is done.
         /// </summary>
         private bool _braceInBracketsOnLine;
+
+        /// <summary>
+        /// AXamlIDE: everything the reformatter knows between two lines, so a later run can carry on from a line instead
+        /// of reading the document from the top (see CSharpIndentationStrategy.IndentLine).
+        /// </summary>
+        internal sealed class State
+        {
+            internal Block Current;
+            internal Block[] Outer;   // the stack from the bottom up
+            internal string Word;
+            internal bool InString, InChar, Verbatim, Escape, LineComment, BlockComment, LastLineEndsWithArrow;
+            internal char LastRealChar;
+            internal string LastLineIndent;
+        }
+
+        internal State Save()
+        {
+            var outer = _blocks.ToArray();   // top first
+            Array.Reverse(outer);
+            return new State
+            {
+                Current = _block, Outer = outer, Word = _wordBuilder.ToString(),
+                InString = _inString, InChar = _inChar, Verbatim = _verbatim, Escape = _escape,
+                LineComment = _lineComment, BlockComment = _blockComment, LastLineEndsWithArrow = _lastLineEndsWithArrow,
+                LastRealChar = _lastRealChar, LastLineIndent = _lastLineIndent
+            };
+        }
+
+        internal void Restore(State state)
+        {
+            _wordBuilder = new StringBuilder(state.Word);
+            _blocks = new Stack<Block>(state.Outer);   // pushed bottom up
+            _block = state.Current;
+            (_inString, _inChar, _verbatim, _escape) = (state.InString, state.InChar, state.Verbatim, state.Escape);
+            (_lineComment, _blockComment, _lastLineEndsWithArrow) = (state.LineComment, state.BlockComment, state.LastLineEndsWithArrow);
+            _lastRealChar = state.LastRealChar;
+            _lastLineIndent = state.LastLineIndent;
+        }
 
         public void Reformat(IDocumentAccessor doc, IndentationSettings set)
         {

@@ -82,7 +82,18 @@ public sealed class CSharpSmartIndentationStrategy(TextArea textArea, Func<bool>
     {
         if (line.PreviousLine is not { } previous || textArea.Caret.Offset != line.Offset || !splitStrings())
             return false;
-        var kind = CSharpStringSplit.KindAt(document.GetText(0, previous.EndOffset), previous.EndOffset);
+        // The text above, read into a pooled buffer rather than copied into a string on every Enter.
+        var buffer = System.Buffers.ArrayPool<char>.Shared.Rent(Math.Max(1, previous.EndOffset));
+        SplittableString kind;
+        try
+        {
+            document.CopyTo(0, buffer, 0, previous.EndOffset);
+            kind = CSharpStringSplit.KindAt(buffer.AsSpan(0, previous.EndOffset), previous.EndOffset);
+        }
+        finally
+        {
+            System.Buffers.ArrayPool<char>.Shared.Return(buffer);
+        }
         if (kind == SplittableString.None)
             return false;
 

@@ -92,8 +92,11 @@ namespace AvaloniaEdit.Folding
         {
             ValidateCollapsedLineSections();
             base.OnSegmentChanged();
-            // don't redraw if the FoldingSection wasn't added to the FoldingManager's collection yet
-            if (IsConnectedToCollection)
+            // don't redraw if the FoldingSection wasn't added to the FoldingManager's collection yet.
+            // AXamlIDE: only a folded section looks different when its text changes (its collapsed box); an expanded one
+            // redrew its whole range on every keystroke inside it (the namespace, class and method around the caret:
+            // every line on screen), when the edit's own redraw already covers the edited line and the margins.
+            if (IsConnectedToCollection && IsFolded)
                 _manager.Redraw(this);
         }
 

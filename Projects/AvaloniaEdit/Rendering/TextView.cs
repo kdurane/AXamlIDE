@@ -762,11 +762,26 @@ namespace AvaloniaEdit.Rendering
         /// This method does not invalidate visual lines;
         /// use the <see cref="Redraw()"/> method to do that.
         /// </summary>
-        [SuppressMessage("Microsoft.Usage", "CA1801:ReviewUnusedParameters", MessageId = "knownLayer",
-                                                         Justification = "This method is meant to invalidate only a specific layer - I just haven't figured out how to do that, yet.")]
+        /// <remarks>
+        /// AXamlIDE: repaints only that layer. Upstream ran a whole measure pass here (its note: "meant to invalidate
+        /// only a specific layer - I just haven't figured out how to do that, yet"), which walked every visual line and
+        /// raised VisualLinesChanged for every caret highlight or squiggle change. In Avalonia each known layer is its
+        /// own control (SelectionLayer, TextLayer, CaretLayer), and the background is drawn by TextView itself.
+        /// </remarks>
         public void InvalidateLayer(KnownLayer knownLayer)
         {
-            InvalidateMeasure();
+            VerifyAccess();
+            if (knownLayer == KnownLayer.Background)
+            {
+                InvalidateVisual();
+                return;
+            }
+
+            foreach (var layer in Layers)
+            {
+                if (layer is Layer known && known.KnownLayer == knownLayer)
+                    known.InvalidateVisual();
+            }
         }
 
         /// <summary>

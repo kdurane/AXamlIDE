@@ -177,6 +177,16 @@ namespace AvaloniaEdit.Document
             return GetText(segment.Offset, segment.Length);
         }
 
+        /// <summary>
+        /// AXamlIDE: copies <paramref name="count"/> characters from <paramref name="offset"/> into
+        /// <paramref name="destination"/> (a pooled buffer, say) without making a string.
+        /// </summary>
+        public void CopyTo(int offset, char[] destination, int destinationIndex, int count)
+        {
+            VerifyAccess();
+            _rope.CopyTo(offset, destination, destinationIndex, count);
+        }
+
         /// <inheritdoc/>
         public int IndexOf(char c, int startIndex, int count)
         {

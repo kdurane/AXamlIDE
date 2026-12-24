@@ -67,6 +67,16 @@ namespace AvaloniaEdit.Indentation.CSharp
 			_maxLine = maxLine;
 		}
 
+		/// <summary>
+		/// AXamlIDE: like <see cref="TextDocumentAccessor(TextDocument, int, int)"/>, but the first line read is
+		/// <paramref name="startLine"/> (the reformatter carries on from a saved state there).
+		/// </summary>
+		internal TextDocumentAccessor(TextDocument document, int startLine, int minLine, int maxLine)
+			: this(document, minLine, maxLine)
+		{
+			_num = startLine - 1;
+		}
+
 	    private int _num;
 	    private string _text;
 	    private DocumentLine _line;

@@ -60,5 +60,27 @@ a port of SharpDevelop's AvalonEdit. We change it directly here instead of worki
     every redraw); `TextView.RenderBackground` no longer fills the whole view for each layer (only `TextView.Render`
     does, for hit-testing), so a caret blink repaints only the caret (issue #396); `SearchPanel` searches
     documents of 200k+ chars on a background thread from a snapshot (Find Next / Replace All wait for it).
+  - Speed review (2026-12-24), measured headless on a 12,000-line C# file with the IDE's features on (typing went
+    28 -> 15 ms a key, allocations 4.8 -> 1.1 MB; Enter 36 -> 15 ms; caret move 24 -> 11 ms):
+    - `TextView.InvalidateLayer` repaints only that layer's control (the background: TextView itself). Upstream ran a
+      whole measure pass ("I just haven't figured out how to do that, yet"), raising VisualLinesChanged each time.
+      `Layer.KnownLayer` is `protected internal` for it.
+    - `FoldingSection.OnSegmentChanged` redraws only a folded section: an expanded one redrew its whole range on
+      every keystroke inside it (namespace, class, method: every line on screen).
+    - `LineNumberMargin` keeps the FormattedText of the numbers it drew and reuses them (cleared when font, size or
+      brush change); every redraw made one per visible line.
+    - `CharRope.IndexOf(string)`: ordinal searches go through the rope in 64K chunks of a pooled buffer (overlapping
+      by the search length less one) instead of copying the whole range into a string. Culture searches still copy.
+    - `TextDocument.CopyTo(offset, char[], index, count)` (new): text into a buffer without a string.
+    - `CSharpIndentationStrategy.IndentLine` saves the reformatter's state every 200 lines (`IndentationReformatter.State`,
+      `Save`/`Restore`; `TextDocumentAccessor` can start at a line) and carries on from the nearest saved line above that
+      no edit since has touched (`ITextSourceVersion.GetChangesTo`), instead of reading the file from the top on every
+      Enter. `IndentLines` still reads from the top. `IndentationReformatter.Block` is internal (was private).
+    - TextMate: `TextMateColoringTransformer.ModelTokensChanged` merges its posted redraws into one (an edit posted two,
+      each a layout pass).
+  - Tests: `Projects/AvaloniaEdit.Tests` (2026-12-24): seeded random edits checked against a plain string (text, lines
+    with every kind of line break, undo/redo, anchors, segments, version changes), the rope search against
+    string.IndexOf, and the indentation save points against reading from the top. No bugs turned up in the document
+    model.
 - Syncing with upstream: diff upstream's `src/AvaloniaEdit` and `src/AvaloniaEdit.TextMate` against the commit above
   and pick what we want; we don't track upstream closely. Update the list above with each change made here.

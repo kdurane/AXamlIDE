@@ -31,6 +31,7 @@ public sealed class StickyScrollController
     private readonly Border _host;
     private readonly StackPanel _rows;
     private IReadOnlyList<(int Line, string Text)> _shown = [];
+    private List<StickyRange>? _ranges;   // the blocks by line, sorted; null = work them out again (folds or text changed)
 
     public StickyScrollController(EditorContext ctx, FoldingController folding, Border host, StackPanel rows)
     {
@@ -42,7 +43,12 @@ public sealed class StickyScrollController
         var textView = ctx.Editor.TextArea.TextView;
         textView.ScrollOffsetChanged += (_, _) => Refresh();
         textView.VisualLinesChanged += (_, _) => Refresh();
-        folding.Updated += Refresh;
+        folding.Updated += () =>
+        {
+            _ranges = null;
+            Refresh();
+        };
+        ctx.TextChanged += _ => _ranges = null;   // the folds' lines move with the text
         ctx.Attached += _ => Rebuild();
         ctx.Highlighter.ThemeChanged += Rebuild;
         ctx.Settings.PropertyChanged += (_, e) =>
@@ -57,6 +63,7 @@ public sealed class StickyScrollController
     private void Rebuild()
     {
         _shown = [];
+        _ranges = null;
         Refresh();
     }
 
@@ -73,11 +80,13 @@ public sealed class StickyScrollController
 
         var document = editor.Document;
         string LineText(int line) => document.GetText(document.GetLineByNumber(line));
-        var ranges = _folding.Foldings.Select(folding => new StickyRange(
+        // Worked out once per change of the folds or the text, not on every scroll and redraw (it read every fold's
+        // lines and header text: two thirds of what a caret move allocated in a 12,000-line file).
+        _ranges ??= StickyHeaders.Sort(_folding.Foldings.Select(folding => new StickyRange(
             StickyHeaders.HeaderLine(LineText, document.GetLineByOffset(folding.StartOffset).LineNumber),
-            document.GetLineByOffset(folding.EndOffset).LineNumber));
+            document.GetLineByOffset(folding.EndOffset).LineNumber)));
         var topLine = textView.GetDocumentLineByVisualTop(textView.ScrollOffset.Y)?.LineNumber ?? 1;
-        var lines = StickyHeaders.Compute(ranges, topLine, Math.Clamp(features.StickyScrollMaxLines, 1, 10));
+        var lines = StickyHeaders.ComputeSorted(_ranges, topLine, Math.Clamp(features.StickyScrollMaxLines, 1, 10));
         if (lines.Count == 0)
         {
             Hide();
@@ -87,10 +96,14 @@ public sealed class StickyScrollController
         var wanted = lines.Select(line => (line, LineText(line))).ToList();
         if (!wanted.SequenceEqual(_shown))
         {
+            // Rows still wanted (the class around both methods, say) are kept: each new one is coloured text.
+            var kept = new Dictionary<(int, string), Control>();
+            for (var index = 0; index < _shown.Count && index < _rows.Children.Count; index++)
+                kept[_shown[index]] = _rows.Children[index];
             _shown = wanted;
             _rows.Children.Clear();
             foreach (var (line, text) in wanted)
-                _rows.Children.Add(Row(line, text, active.LanguageId));
+                _rows.Children.Add(kept.TryGetValue((line, text), out var row) ? row : Row(line, text, active.LanguageId));
         }
         Position();
         _host.IsVisible = true;

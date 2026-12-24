@@ -7,6 +7,7 @@
   <Folder Name="/Projects/">
     <Project Path="Projects/AvaloniaEdit.TextMate/AvaloniaEdit.TextMate.csproj" />
     <Project Path="Projects/AvaloniaEdit/AvaloniaEdit.csproj" />
+    <Project Path="Projects/AvaloniaEdit.Tests/AvaloniaEdit.Tests.csproj" />
     <Project Path="Projects/AXamlIDE.Core/AXamlIDE.Core.csproj" />
     <Project Path="Projects/AXamlIDE.Tests/AXamlIDE.Tests.csproj" />
   </Folder>

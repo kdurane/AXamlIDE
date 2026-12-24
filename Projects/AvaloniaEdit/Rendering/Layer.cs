@@ -28,7 +28,7 @@ namespace AvaloniaEdit.Rendering
 	class Layer : Control
 	{
 		protected readonly TextView TextView;
-		protected readonly KnownLayer KnownLayer;
+		protected internal readonly KnownLayer KnownLayer;
 		
 		public Layer(TextView textView, KnownLayer knownLayer)
 		{

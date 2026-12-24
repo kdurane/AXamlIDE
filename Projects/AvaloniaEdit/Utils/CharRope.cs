@@ -243,11 +243,50 @@ namespace AvaloniaEdit.Utils
 			if (searchText == null)
 				throw new ArgumentNullException(nameof(searchText));
 			rope.VerifyRange(startIndex, length);
+			if (comparisonType is StringComparison.Ordinal or StringComparison.OrdinalIgnoreCase)
+				return IndexOfOrdinal(rope, searchText, startIndex, length, comparisonType);
 			int pos = rope.ToString(startIndex, length).IndexOf(searchText, comparisonType);
 			if (pos < 0)
 				return -1;
 			else
 				return pos + startIndex;
+		}
+
+		// AXamlIDE: an ordinal search goes through the rope a chunk at a time in a pooled buffer, each chunk overlapping
+		// the last by the search text's length less one, instead of copying the whole range into a string first (a
+		// whole-document search allocated the document's size each time). Culture-aware searches can match texts of
+		// another length, so they still copy.
+		private const int SearchChunk = 64 * 1024;
+
+		private static int IndexOfOrdinal(Rope<char> rope, string searchText, int startIndex, int length, StringComparison comparisonType)
+		{
+			if (searchText.Length == 0)
+				return startIndex;
+			if (searchText.Length > length)
+				return -1;
+			var chunkSize = Math.Min(length, Math.Max(SearchChunk, searchText.Length * 2));
+			var buffer = System.Buffers.ArrayPool<char>.Shared.Rent(chunkSize);
+			try
+			{
+				var position = startIndex;
+				var end = startIndex + length;
+				while (end - position >= searchText.Length)
+				{
+					var count = Math.Min(chunkSize, end - position);
+					rope.CopyTo(position, buffer, 0, count);
+					var found = buffer.AsSpan(0, count).IndexOf(searchText.AsSpan(), comparisonType);
+					if (found >= 0)
+						return position + found;
+					if (position + count >= end)
+						break;
+					position += count - (searchText.Length - 1);   // a match across the chunk's end is in the next one
+				}
+				return -1;
+			}
+			finally
+			{
+				System.Buffers.ArrayPool<char>.Shared.Return(buffer);
+			}
 		}
 		
 		/// <summary>

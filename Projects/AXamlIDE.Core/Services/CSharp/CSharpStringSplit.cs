@@ -35,7 +35,10 @@ public static class CSharpStringSplit
     }
 
     /// <summary>The string <paramref name="offset"/> (a caret position: between two characters) can split.</summary>
-    public static SplittableString KindAt(string text, int offset)
+    public static SplittableString KindAt(string text, int offset) => KindAt(text.AsSpan(), offset);
+
+    /// <summary><see cref="KindAt(string, int)"/> over a span (the editor's pooled copy of the text before the caret).</summary>
+    public static SplittableString KindAt(ReadOnlySpan<char> text, int offset)
     {
         offset = Math.Clamp(offset, 0, text.Length);
         var frames = new Stack<Frame>();
@@ -99,7 +102,7 @@ public static class CSharpStringSplit
                 i = LineEnd(text, i);
             else if (c == '/' && next == '*')
             {
-                var end = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                var end = IndexOf(text, "*/", i + 2);
                 i = end < 0 ? text.Length : end + 2;
             }
             else if (c == '\'')
@@ -140,16 +143,16 @@ public static class CSharpStringSplit
         return at.Interpolated ? SplittableString.Interpolated : SplittableString.Regular;
     }
 
-    private static char At(string text, int index) => index < text.Length ? text[index] : '\0';
+    private static char At(ReadOnlySpan<char> text, int index) => index < text.Length ? text[index] : '\0';
 
-    private static int LineEnd(string text, int from)
+    private static int LineEnd(ReadOnlySpan<char> text, int from)
     {
-        var end = text.IndexOf('\n', from);
+        var end = IndexOf(text, '\n', from);
         return end < 0 ? text.Length : end;
     }
 
     /// <summary>Where a string's opening quote is, after its $ and @ prefix; -1 when <paramref name="i"/> doesn't start one.</summary>
-    private static (int QuoteAt, int Dollars, bool Verbatim) StringStart(string text, int i)
+    private static (int QuoteAt, int Dollars, bool Verbatim) StringStart(ReadOnlySpan<char> text, int i)
     {
         var j = i;
         var dollars = 0;
@@ -167,7 +170,7 @@ public static class CSharpStringSplit
         return At(text, j) == '"' ? (j, dollars, verbatim) : (-1, 0, false);
     }
 
-    private static int CountQuotes(string text, int from)
+    private static int CountQuotes(ReadOnlySpan<char> text, int from)
     {
         var count = 0;
         while (from + count < text.Length && text[from + count] == '"')
@@ -176,7 +179,7 @@ public static class CSharpStringSplit
     }
 
     /// <summary>Just past a raw string's closing quotes (as many as opened it), or the end of the text.</summary>
-    private static int RawEnd(string text, int quoteAt, int quotes)
+    private static int RawEnd(ReadOnlySpan<char> text, int quoteAt, int quotes)
     {
         var i = quoteAt + quotes;
         while (i < text.Length)
@@ -194,11 +197,28 @@ public static class CSharpStringSplit
         return text.Length;
     }
 
-    private static int CharLiteralEnd(string text, int i)
+    private static int CharLiteralEnd(ReadOnlySpan<char> text, int i)
     {
         i++;
         while (i < text.Length && text[i] != '\'' && text[i] != '\n')
             i += text[i] == '\\' ? 2 : 1;
         return Math.Min(text.Length, i + 1);
+    }
+
+    // string.IndexOf(value, startIndex) for a span: the index in the whole text, or -1.
+    private static int IndexOf(ReadOnlySpan<char> text, char value, int start)
+    {
+        if (start >= text.Length)
+            return -1;
+        var found = text[start..].IndexOf(value);
+        return found < 0 ? -1 : start + found;
+    }
+
+    private static int IndexOf(ReadOnlySpan<char> text, string value, int start)
+    {
+        if (start >= text.Length)
+            return -1;
+        var found = text[start..].IndexOf(value.AsSpan(), StringComparison.Ordinal);
+        return found < 0 ? -1 : start + found;
     }
 }

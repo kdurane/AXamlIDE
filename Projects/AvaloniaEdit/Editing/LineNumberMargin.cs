@@ -23,6 +23,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using AvaloniaEdit.Utils;
 using Avalonia.Controls;
+using System.Collections.Generic;
 using Avalonia.Input;
 using Avalonia.Media;
 
@@ -101,18 +102,34 @@ namespace AvaloniaEdit.Editing
             
 			if (textView is {VisualLinesValid: true}) {
 				var foreground = GetValue(TextBlock.ForegroundProperty);
+				// AXamlIDE: the numbers drawn last time are kept and reused (a scroll or redraw made a FormattedText,
+				// shaped, for every visible number, every time: a fifth of what scrolling allocated).
+				var style = (Typeface, EmSize, foreground);
+				if (!style.Equals(_numbersStyle))
+				{
+					_numbers.Clear();
+					_numbersStyle = style;
+				}
 				foreach (var line in textView.VisualLines) {
 					var lineNumber = line.FirstDocumentLine.LineNumber;
-					var text = TextFormatterFactory.CreateFormattedText(
-						this,
-						lineNumber.ToString(CultureInfo.CurrentCulture),
-						Typeface, EmSize, foreground
-					);
+					if (!_numbers.TryGetValue(lineNumber, out var text))
+						text = TextFormatterFactory.CreateFormattedText(
+							this,
+							lineNumber.ToString(CultureInfo.CurrentCulture),
+							Typeface, EmSize, foreground
+						);
+					_drawnNumbers[lineNumber] = text;
 					var y = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextTop);
 					drawingContext.DrawText(text, new Point(renderSize.Width - text.Width, y - textView.VerticalOffset));
 				}
+				(_numbers, _drawnNumbers) = (_drawnNumbers, _numbers);   // keep only what's on screen now
+				_drawnNumbers.Clear();
 			}
 		}
+
+		private Dictionary<int, FormattedText> _numbers = new();
+		private Dictionary<int, FormattedText> _drawnNumbers = new();
+		private (Typeface, double, IBrush) _numbersStyle;
 
         /// <inheritdoc/>
 		protected override void OnTextViewChanged(TextView oldTextView, TextView newTextView)
