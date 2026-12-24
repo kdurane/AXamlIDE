@@ -1,6 +1,7 @@
 <!--
-An emulator's Edit Settings (DataContext: ViewModels/EmulatorSettingsViewModel): the common settings, then every
-config.ini property in an editable list with a filter box. Save writes the changes; Cancel drops them.
+An emulator's Edit Settings (DataContext: ViewModels/EmulatorSettingsViewModel): the settings (basics, then
+Advanced), then every config.ini property in an editable, filterable list, closed to start with. Save writes the
+changes; Cancel drops them.
 -->
 <Window
     x:Class="AXamlIDE.Views.EmulatorSettingsWindow"
@@ -13,10 +14,10 @@ config.ini property in an editable list with a filter box. Save writes the chang
     xmlns:vm="using:AXamlIDE.ViewModels"
     Title="Emulator Settings"
     Width="680"
-    Height="780"
+    Height="620"
     MinWidth="520"
-    MinHeight="480"
-    d:DesignHeight="780"
+    MinHeight="400"
+    d:DesignHeight="620"
     d:DesignWidth="680"
     x:DataType="vm:EmulatorSettingsViewModel"
     Background="{DynamicResource ThemeBackgroundBrush}"
@@ -55,68 +56,65 @@ config.ini property in an editable list with a filter box. Save writes the chang
             </StackPanel>
         </StackPanel>
 
-        <DockPanel Margin="20,14,20,0">
-            <TextBlock
-                DockPanel.Dock="Top"
-                FontSize="{DynamicResource UiFontSize18}"
-                Text="{Binding Device.DisplayName}"
-                TextTrimming="CharacterEllipsis" />
-            <TextBlock
-                Margin="0,2,0,14"
-                DockPanel.Dock="Top"
-                Opacity="0.7"
-                Text="{Binding Device.Summary}" />
-
-            <views:AvdSettingsView DataContext="{Binding Settings}" DockPanel.Dock="Top" />
-
-            <Grid
-                Margin="0,18,0,6"
-                ColumnDefinitions="*,Auto"
-                DockPanel.Dock="Top">
+        <ScrollViewer Padding="20,14,20,0">
+            <StackPanel>
                 <TextBlock
-                    VerticalAlignment="Center"
-                    FontWeight="SemiBold"
-                    Text="All properties (config.ini)" />
-                <TextBox
-                    Grid.Column="1"
-                    Width="220"
-                    AutomationProperties.Name="Filter properties"
-                    PlaceholderText="Filter"
-                    Text="{Binding PropertyFilter}" />
-            </Grid>
-            <TextBlock
-                Margin="0,6,0,0"
-                DockPanel.Dock="Bottom"
-                Opacity="0.7"
-                Text="They apply when it next starts. A smaller internal storage needs Wipe Data to take effect."
-                TextWrapping="Wrap" />
+                    FontSize="{DynamicResource UiFontSize18}"
+                    Text="{Binding Device.DisplayName}"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBlock
+                    Margin="0,2,0,14"
+                    Opacity="0.7"
+                    Text="{Binding Device.Summary}" />
 
-            <ListBox
-                AutomationProperties.Name="Properties"
-                Classes="compact"
-                ItemsSource="{Binding Properties}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:AvdPropertyRow">
-                        <Grid ColumnDefinitions="2*,3*" ToolTip.Tip="{Binding Description}">
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Key}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock
-                                    FontSize="{DynamicResource UiFontSize11}"
-                                    IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                    Opacity="0.6"
-                                    Text="{Binding Description}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                            <TextBox
-                                Grid.Column="1"
-                                Margin="8,1,0,1"
-                                VerticalAlignment="Center"
-                                AutomationProperties.Name="{Binding Key}"
-                                Text="{Binding Value}" />
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </DockPanel>
+                <views:AvdSettingsView DataContext="{Binding Settings}" />
+
+                <!--  Every config.ini property, for what the settings above don't cover.  -->
+                <Expander
+                    Margin="0,10,0,0"
+                    HorizontalAlignment="Stretch"
+                    Header="All properties (config.ini)">
+                    <StackPanel Spacing="6">
+                        <TextBox
+                            AutomationProperties.Name="Filter properties"
+                            PlaceholderText="Filter"
+                            Text="{Binding PropertyFilter}" />
+                        <ListBox
+                            Height="260"
+                            AutomationProperties.Name="Properties"
+                            Classes="compact"
+                            ItemsSource="{Binding Properties}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AvdPropertyRow">
+                                    <Grid ColumnDefinitions="2*,3*" ToolTip.Tip="{Binding Description}">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Key}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                FontSize="{DynamicResource UiFontSize11}"
+                                                IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                Opacity="0.6"
+                                                Text="{Binding Description}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBox
+                                            Grid.Column="1"
+                                            Margin="8,1,0,1"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="{Binding Key}"
+                                            Text="{Binding Value}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Expander>
+
+                <TextBlock
+                    Margin="0,10,0,8"
+                    Opacity="0.7"
+                    Text="Changes apply the next time it starts. Making the space for apps smaller only takes effect after Wipe Data."
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
     </DockPanel>
 </Window>

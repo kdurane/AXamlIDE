@@ -5,6 +5,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AXamlIDE.ViewModels;
 
+/// <summary>A size in the basic settings' drop-downs: "2 GB: most apps".</summary>
+public sealed record SizeChoice(double Amount, string Name);
+
 /// <summary>A choice in the Graphics drop-down.</summary>
 public sealed record GraphicsChoice(EmulatorGraphics Value, string Name, string Hint);
 
@@ -39,9 +42,59 @@ public sealed partial class AvdSettingsEditor : ObservableObject
     /// <summary>The processor cores the emulator may use: up to this machine's.</summary>
     public int MaxCpuCores { get; } = Math.Max(1, Environment.ProcessorCount);
 
+    /// <summary>Memory in plain words, for the basic settings (exact megabytes are in the advanced ones).</summary>
+    public static SizeChoice[] MemoryChoices { get; } =
+    [
+        new(1024, "1 GB: enough for simple apps"),
+        new(2048, "2 GB: most apps (recommended)"),
+        new(4096, "4 GB: large apps and games"),
+        new(8192, "8 GB: very large apps")
+    ];
+
+    /// <summary>Space for apps in plain words, in gigabytes.</summary>
+    public static SizeChoice[] StorageChoices { get; } =
+    [
+        new(2, "2 GB: a few small apps"),
+        new(6, "6 GB: plenty for testing (recommended)"),
+        new(16, "16 GB: big apps and lots of data"),
+        new(32, "32 GB")
+    ];
+
+    /// <summary>The memory preset that matches, or null when a custom amount was set in the advanced settings.</summary>
+    public SizeChoice? Memory
+    {
+        get => Array.Find(MemoryChoices, choice => (int)choice.Amount == RamMegabytes);
+        set
+        {
+            if (value is not null)
+                RamMegabytes = (int)value.Amount;
+        }
+    }
+
+    public SizeChoice? Storage
+    {
+        get => Array.Find(StorageChoices, choice => Math.Abs(choice.Amount - StorageGigabytes) < 0.05);
+        set
+        {
+            if (value is not null)
+                StorageGigabytes = value.Amount;
+        }
+    }
+
+    /// <summary>What the memory drop-down says when no preset matches.</summary>
+    public string MemoryCustomText => $"{RamMegabytes / 1024.0:0.#} GB (set in Advanced settings)";
+
+    public string StorageCustomText => $"{StorageGigabytes:0.#} GB (set in Advanced settings)";
+
     [ObservableProperty] public partial string DisplayName { get; set; }
-    [ObservableProperty] public partial int RamMegabytes { get; set; }
-    [ObservableProperty] public partial double StorageGigabytes { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Memory), nameof(MemoryCustomText))]
+    public partial int RamMegabytes { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Storage), nameof(StorageCustomText))]
+    public partial double StorageGigabytes { get; set; }
     [ObservableProperty] public partial int CpuCores { get; set; }
     [ObservableProperty] public partial GraphicsChoice Graphics { get; set; }
     [ObservableProperty] public partial bool HardwareKeyboard { get; set; }

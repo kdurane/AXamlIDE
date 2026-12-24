@@ -1,6 +1,7 @@
 <!--
-An emulator's common settings (DataContext: ViewModels/AvdSettingsEditor): name, memory, storage, cores,
-graphics, keyboard and frame. Shared by the New Emulator and Edit Settings windows.
+An emulator's settings (DataContext: ViewModels/AvdSettingsEditor), shared by the New Emulator and Edit Settings
+windows. The basics in plain words (name, memory and space as sizes to pick, keyboard, frame); the exact numbers,
+processor cores and graphics under "Advanced settings", closed to start with.
 -->
 <UserControl
     x:Class="AXamlIDE.Views.AvdSettingsView"
@@ -15,114 +16,151 @@ graphics, keyboard and frame. Shared by the New Emulator and Edit Settings windo
     Design.DataContext="{x:Static design:DesignData.AvdSettings}"
     mc:Ignorable="d">
 
-    <Grid
-        ColumnDefinitions="Auto,12,*"
-        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
-        RowSpacing="8">
-        <Grid.Styles>
-            <Style Selector="TextBlock.label">
-                <Setter Property="VerticalAlignment" Value="Center" />
-            </Style>
-            <Style Selector="NumericUpDown">
-                <Setter Property="Width" Value="150" />
-                <Setter Property="HorizontalAlignment" Value="Left" />
-            </Style>
-        </Grid.Styles>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="NumericUpDown">
+            <Setter Property="Width" Value="150" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="ComboBox.size">
+            <Setter Property="MinWidth" Value="300" />
+        </Style>
+    </UserControl.Styles>
 
-        <TextBlock Classes="label" Text="Name" />
-        <TextBox
-            Grid.Column="2"
-            AutomationProperties.Name="Name"
-            Text="{Binding DisplayName}" />
+    <StackPanel Spacing="10">
+        <Grid
+            ColumnDefinitions="Auto,12,*"
+            RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+            RowSpacing="8">
+            <TextBlock Classes="label" Text="Name" />
+            <TextBox
+                Grid.Column="2"
+                AutomationProperties.Name="Name"
+                Text="{Binding DisplayName}" />
 
-        <TextBlock
-            Grid.Row="1"
-            Classes="label"
-            Text="Memory (MB)" />
-        <NumericUpDown
-            Grid.Row="1"
-            Grid.Column="2"
-            AutomationProperties.Name="Memory in megabytes"
-            FormatString="0"
-            Increment="512"
-            Maximum="16384"
-            Minimum="512"
-            Value="{Binding RamMegabytes}" />
-
-        <TextBlock
-            Grid.Row="2"
-            Classes="label"
-            Text="Internal storage (GB)" />
-        <StackPanel
-            Grid.Row="2"
-            Grid.Column="2"
-            Orientation="Horizontal"
-            Spacing="8">
-            <NumericUpDown
-                AutomationProperties.Name="Internal storage in gigabytes"
-                FormatString="0.#"
-                Increment="1"
-                Maximum="256"
-                Minimum="1"
-                Value="{Binding StorageGigabytes}" />
             <TextBlock
-                VerticalAlignment="Center"
-                Opacity="0.7"
-                Text="for apps and their data"
-                TextWrapping="Wrap" />
-        </StackPanel>
-
-        <TextBlock
-            Grid.Row="3"
-            Classes="label"
-            Text="Processor cores" />
-        <NumericUpDown
-            Grid.Row="3"
-            Grid.Column="2"
-            AutomationProperties.Name="Processor cores"
-            FormatString="0"
-            Increment="1"
-            Maximum="{Binding MaxCpuCores}"
-            Minimum="1"
-            Value="{Binding CpuCores}" />
-
-        <TextBlock
-            Grid.Row="4"
-            Classes="label"
-            Text="Graphics" />
-        <StackPanel
-            Grid.Row="4"
-            Grid.Column="2"
-            Orientation="Horizontal"
-            Spacing="8">
+                Grid.Row="1"
+                Classes="label"
+                Text="Memory" />
             <ComboBox
-                MinWidth="200"
-                AutomationProperties.Name="Graphics"
-                ItemsSource="{x:Static vm:AvdSettingsEditor.GraphicsChoices}"
-                SelectedItem="{Binding Graphics}">
+                Grid.Row="1"
+                Grid.Column="2"
+                AutomationProperties.Name="Memory"
+                Classes="size"
+                ItemsSource="{x:Static vm:AvdSettingsEditor.MemoryChoices}"
+                PlaceholderText="{Binding MemoryCustomText}"
+                SelectedItem="{Binding Memory}">
                 <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:GraphicsChoice">
+                    <DataTemplate x:DataType="vm:SizeChoice">
                         <TextBlock Text="{Binding Name}" />
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBlock
-                VerticalAlignment="Center"
-                Opacity="0.7"
-                Text="{Binding Graphics.Hint}"
-                TextTrimming="CharacterEllipsis"
-                ToolTip.Tip="{Binding Graphics.Hint}" />
-        </StackPanel>
 
-        <CheckBox
-            Grid.Row="5"
-            Grid.Column="2"
-            Content="Type into it with this computer's keyboard"
-            IsChecked="{Binding HardwareKeyboard}" />
-        <CheckBox
-            Grid.Row="6"
-            Grid.Column="2"
-            Content="Show the device's frame around the screen"
-            IsChecked="{Binding DeviceFrame}" />
-    </Grid>
+            <TextBlock
+                Grid.Row="2"
+                Classes="label"
+                Text="Space for apps" />
+            <ComboBox
+                Grid.Row="2"
+                Grid.Column="2"
+                AutomationProperties.Name="Space for apps"
+                Classes="size"
+                ItemsSource="{x:Static vm:AvdSettingsEditor.StorageChoices}"
+                PlaceholderText="{Binding StorageCustomText}"
+                SelectedItem="{Binding Storage}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SizeChoice">
+                        <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <CheckBox
+                Grid.Row="3"
+                Grid.Column="2"
+                Content="Type into it with this computer's keyboard"
+                IsChecked="{Binding HardwareKeyboard}" />
+            <CheckBox
+                Grid.Row="4"
+                Grid.Column="2"
+                Content="Show a phone frame around the screen"
+                IsChecked="{Binding DeviceFrame}" />
+        </Grid>
+
+        <Expander HorizontalAlignment="Stretch" Header="Advanced settings">
+            <Grid
+                ColumnDefinitions="Auto,12,*"
+                RowDefinitions="Auto,Auto,Auto,Auto"
+                RowSpacing="8">
+                <TextBlock Classes="label" Text="Memory (MB)" />
+                <NumericUpDown
+                    Grid.Column="2"
+                    AutomationProperties.Name="Memory in megabytes"
+                    FormatString="0"
+                    Increment="512"
+                    Maximum="16384"
+                    Minimum="512"
+                    Value="{Binding RamMegabytes}" />
+
+                <TextBlock
+                    Grid.Row="1"
+                    Classes="label"
+                    Text="Internal storage (GB)" />
+                <NumericUpDown
+                    Grid.Row="1"
+                    Grid.Column="2"
+                    AutomationProperties.Name="Internal storage in gigabytes"
+                    FormatString="0.#"
+                    Increment="1"
+                    Maximum="256"
+                    Minimum="1"
+                    Value="{Binding StorageGigabytes}" />
+
+                <TextBlock
+                    Grid.Row="2"
+                    Classes="label"
+                    Text="Processor cores" />
+                <NumericUpDown
+                    Grid.Row="2"
+                    Grid.Column="2"
+                    AutomationProperties.Name="Processor cores"
+                    FormatString="0"
+                    Increment="1"
+                    Maximum="{Binding MaxCpuCores}"
+                    Minimum="1"
+                    Value="{Binding CpuCores}" />
+
+                <TextBlock
+                    Grid.Row="3"
+                    Classes="label"
+                    Text="Graphics" />
+                <StackPanel
+                    Grid.Row="3"
+                    Grid.Column="2"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <ComboBox
+                        MinWidth="200"
+                        AutomationProperties.Name="Graphics"
+                        ItemsSource="{x:Static vm:AvdSettingsEditor.GraphicsChoices}"
+                        SelectedItem="{Binding Graphics}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GraphicsChoice">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Opacity="0.7"
+                        Text="{Binding Graphics.Hint}"
+                        TextTrimming="CharacterEllipsis"
+                        ToolTip.Tip="{Binding Graphics.Hint}" />
+                </StackPanel>
+            </Grid>
+        </Expander>
+    </StackPanel>
 </UserControl>

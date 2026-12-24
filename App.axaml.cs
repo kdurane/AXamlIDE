@@ -54,7 +54,12 @@ public partial class App : Application
             services.GetRequiredService<IdeMcpServer>().Start();   // render_xaml, get_problems... for Claude (panel and terminal)
             UseDockViews(services);
             Start(desktop, services);
-            desktop.Exit += (_, _) => services.Dispose();
+            desktop.Exit += (_, _) =>
+            {
+                // First, and on its own: adb's server would otherwise outlive the IDE if another service's cleanup failed.
+                services.GetRequiredService<RunViewModel>().StopAdbOnExit();
+                services.Dispose();
+            };
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;   // a hidden window (Search Everywhere) mustn't keep the app alive
         }
 

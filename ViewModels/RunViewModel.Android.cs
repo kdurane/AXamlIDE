@@ -25,7 +25,8 @@ namespace AXamlIDE.ViewModels;
 /// The device list follows adb while an Android project is the startup project and the IDE is the active window, so a
 /// phone plugged in shows up. Listing devices starts adb's background server; if that's the IDE's doing (it wasn't
 /// already running) the IDE stops it again, as Android Studio does: at once when the startup project stops being an
-/// Android app, after a few idle minutes in the background, and on exit. A server started elsewhere is left alone.
+/// Android app, and after a few idle minutes in the background (a server started elsewhere is left alone then). On exit
+/// the server is stopped whoever started it, if the IDE used it at all.
 /// </summary>
 public sealed partial class RunViewModel
 {
@@ -128,9 +129,25 @@ public sealed partial class RunViewModel
         await adb.KillServerAsync();
     }
 
+    /// <summary>
+    /// The IDE closed: stop adb's server if anything here used adb this session, whoever started the server (an emulator,
+    /// a deploy's build, an earlier session), so it doesn't stay behind until logout. Not used: left alone.
+    /// </summary>
+    public void StopAdbOnExit()
+    {
+        _devicePolling?.Cancel();
+        _adbShutdown?.Cancel();
+        (_ownedAdbServer ?? _usedAdb)?.KillServer();
+        _ownedAdbServer = _usedAdb = null;
+    }
+
+    /// <summary>adb as last used this session (device list, deploy, the Emulators window); null if it wasn't.</summary>
+    private Adb? _usedAdb;
+
     /// <summary>Before an adb command: if its server isn't up, the command starts it, and the IDE stops it later.</summary>
     private async Task NoteAdbServerOwnerAsync(Adb adb)
     {
+        _usedAdb = adb;
         if (_ownedAdbServer is null && !await Task.Run(Adb.IsServerRunning))
             _ownedAdbServer = adb;
     }
