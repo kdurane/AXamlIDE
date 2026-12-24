@@ -429,6 +429,7 @@
                         <MenuItem Header="Te_st">
                             <MenuItem Command="{Binding Tests.RunAllCommand}" Header="Run _All Tests" />
                             <MenuItem Command="{Binding Tests.RunFailedCommand}" Header="Run _Failed Tests" />
+                            <MenuItem Command="{Binding Tests.DebugSelectedCommand}" Header="_Debug Selected Tests" />
                             <Separator />
                             <MenuItem
                                 Command="{Binding ShowToolCommand}"
@@ -462,6 +463,9 @@
                             <MenuItem Command="{Binding DocumentCommands.TogglePinCommand}" Header="Pi_n Tab" />
                             <MenuItem Command="{Binding DocumentCommands.CloseAllCommand}" Header="C_lose All Documents" />
                             <MenuItem Command="{Binding DocumentCommands.CloseAllButPinnedCommand}" Header="Close All But Pinne_d" />
+                            <MenuItem Command="{Binding SplitEditorDownCommand}" Header="Split _Down" />
+                            <MenuItem Command="{Binding SplitEditorRightCommand}" Header="Split _Right" />
+                            <MenuItem Command="{Binding RemoveEditorSplitCommand}" Header="Remove Spli_t" />
                             <Separator />
                             <MenuItem Command="{Binding ToggleExplorerCommand}" Header="Show/Hide Side _Bar" />
                             <MenuItem Command="{Binding TogglePanelCommand}" Header="Show/Hide _Panel" />

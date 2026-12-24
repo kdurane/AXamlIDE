@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Editor;
 using AXamlIDE.Services.Lsp;
@@ -27,6 +28,7 @@ public partial class DocumentView : UserControl
     private readonly DocumentDockable _tab = null!;
     private readonly NavigationBarView? _navigationBar;
     private readonly IEditorSettings? _settings;
+    private readonly EditorServices? _services;
     private OutlineViewModel? _connected;
 
     /// <summary>For the XAML designer only.</summary>
@@ -57,14 +59,22 @@ public partial class DocumentView : UserControl
             OutlineHost.Content = _navigationBar;
         }
 
+        _services = services;
         _settings = services.Settings;
         _settings.PropertyChanged += OnSettingsChanged;
         tab.PropertyChanged += OnTabPropertyChanged;
         ApplyLayout();
         UpdateBarVisibility();
+        ApplyEditorSplit();
     }
 
     public EditorPaneView Editor { get; } = null!;
+
+    /// <summary>The split editor's second view (below or right of <see cref="Editor"/>), while the tab is split.</summary>
+    public EditorPaneView? SplitEditor { get; private set; }
+
+    // The view whose caret the navigation bar follows: the one the user was last in.
+    private EditorPaneView CaretEditor => SplitEditor is { IsActingView: true } split ? split : Editor;
 
     /// <summary>This tab is selected: connect its navigation bar to the shared model, and pass it this tab's caret.</summary>
     public void Connect(OutlineViewModel outline)
@@ -74,8 +84,9 @@ public partial class DocumentView : UserControl
         Disconnect();
         _connected = outline;
         _navigationBar.DataContext = outline;
-        outline.CaretOffset = Editor.Editor.CaretOffset;
+        outline.CaretOffset = CaretEditor.Editor.CaretOffset;
         Editor.Editor.TextArea.Caret.PositionChanged += OnCaretMoved;
+        SplitEditor?.Editor.TextArea.Caret.PositionChanged += OnCaretMoved;
     }
 
     /// <summary>
@@ -87,11 +98,12 @@ public partial class DocumentView : UserControl
         if (_connected is null)
             return;
         Editor.Editor.TextArea.Caret.PositionChanged -= OnCaretMoved;
+        SplitEditor?.Editor.TextArea.Caret.PositionChanged -= OnCaretMoved;
         _connected = null;
         _navigationBar?.DataContext = null;
     }
 
-    private void OnCaretMoved(object? sender, EventArgs e) => _connected?.CaretOffset = Editor.Editor.CaretOffset;
+    private void OnCaretMoved(object? sender, EventArgs e) => _connected?.CaretOffset = CaretEditor.Editor.CaretOffset;
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -105,6 +117,7 @@ public partial class DocumentView : UserControl
         _settings?.PropertyChanged -= OnSettingsChanged;
         _tab.PropertyChanged -= OnTabPropertyChanged;
         (PreviewHost.Content as MarkdownPreviewView)?.Shutdown();
+        SplitEditor?.Shutdown();
         Editor.Shutdown();
     }
 
@@ -122,6 +135,62 @@ public partial class DocumentView : UserControl
         if (e.PropertyName is nameof(DocumentDockable.PreviewMode) or nameof(DocumentDockable.PreviewSplit)
             or nameof(DocumentDockable.PreviewFirst))
             ApplyLayout();
+        else if (e.PropertyName is nameof(DocumentDockable.IsEditorSplit) or nameof(DocumentDockable.IsEditorSplitRight))
+            ApplyEditorSplit();
+    }
+
+    /// <summary>
+    /// Split: a second editor on the same document below or to the right of the first (one text, one undo; each view
+    /// its own caret, scroll and folds), with a splitter between, half each. Turning the split keeps both views.
+    /// Unsplit: the second view goes, and the first gets the keyboard focus if the second was the one in use.
+    /// </summary>
+    private void ApplyEditorSplit()
+    {
+        if (_services is null)
+            return;
+
+        if (_tab.IsEditorSplit && SplitEditor is null)
+        {
+            var split = new EditorPaneView();
+            split.Initialize(_services, splitView: true);
+            split.SetDocument(_tab.Document);
+            SplitEditor = split;
+            SplitContent.Content = split;
+            if (_connected is not null)
+                split.Editor.TextArea.Caret.PositionChanged += OnCaretMoved;
+        }
+        else if (!_tab.IsEditorSplit && SplitEditor is { } old)
+        {
+            // The menu that removed it has the focus by now: go by which view was in use.
+            var wasInUse = old.IsKeyboardFocusWithin || old.IsActingView;
+            old.Editor.TextArea.Caret.PositionChanged -= OnCaretMoved;
+            old.Shutdown();
+            SplitEditor = null;
+            SplitContent.Content = null;
+            if (wasInUse)
+                Dispatcher.UIThread.Post(() => Editor.Editor.TextArea.Focus(), DispatcherPriority.Background);   // after the menu closes
+            _connected?.CaretOffset = Editor.Editor.CaretOffset;
+        }
+
+        // Editor | splitter | second view, as columns (right) or rows (down); unsplit, the editor takes it all.
+        var isSplit = _tab.IsEditorSplit;
+        var right = _tab.IsEditorSplitRight;
+        GridLength[] sizes = isSplit ? [GridLength.Star, new GridLength(4), GridLength.Star] : [GridLength.Star, new GridLength(0), new GridLength(0)];
+        Control[] parts = [EditorContent, EditorSplitter, SplitContent];
+        EditorSplit.RowDefinitions.Clear();
+        EditorSplit.ColumnDefinitions.Clear();
+        for (var index = 0; index < 3; index++)
+        {
+            if (right)
+                EditorSplit.ColumnDefinitions.Add(new ColumnDefinition(sizes[index]));
+            else
+                EditorSplit.RowDefinitions.Add(new RowDefinition(sizes[index]));
+            Grid.SetRow(parts[index], right ? 0 : index);
+            Grid.SetColumn(parts[index], right ? index : 0);
+        }
+
+        EditorSplitter.ResizeDirection = right ? GridResizeDirection.Columns : GridResizeDirection.Rows;
+        SplitContent.IsVisible = EditorSplitter.IsVisible = isSplit;
     }
 
     /// <summary>

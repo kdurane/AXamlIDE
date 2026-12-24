@@ -19,7 +19,11 @@ public sealed partial class DebugSession : IDebugEvaluator
     public Task StepOverAsync(int threadId, CancellationToken ct = default) => SendAsync("next", new { threadId }, ct);
     public Task StepIntoAsync(int threadId, CancellationToken ct = default) => SendAsync("stepIn", new { threadId }, ct);
     public Task StepOutAsync(int threadId, CancellationToken ct = default) => SendAsync("stepOut", new { threadId }, ct);
-    public Task PauseAsync(int threadId, CancellationToken ct = default) => SendAsync("pause", new { threadId }, ct);
+    public Task PauseAsync(int threadId, CancellationToken ct = default)
+    {
+        _passAttachPause = false;   // a pause asked for is shown
+        return SendAsync("pause", new { threadId }, ct);
+    }
 
     /// <summary>Ids of the debuggee's threads (DAP "threads"), in the adapter's order; the first is usually the main thread.</summary>
     public async Task<IReadOnlyList<int>> GetThreadIdsAsync(CancellationToken ct = default)

@@ -90,6 +90,9 @@ public static class CommandCatalog
 
         // ---- View
         new("View.ToggleSideBar", "Show/Hide Side Bar", "Show or hide the side bar."),
+        new("View.SplitEditorDown", "Split Down", "Show the file twice in its tab, a second view below the first, to see two parts of it at once."),
+        new("View.SplitEditorRight", "Split Right", "Show the file twice in its tab, a second view to the right of the first."),
+        new("View.RemoveSplit", "Remove Split", "Show the file once again in its tab (the view you were last in stays)."),
         new("View.WordWrap", "Word Wrap", "Wrap long lines at the editor's edge instead of scrolling sideways."),
         new("View.SortNavigationBar", "Sort Navigation Bar A–Z", "List the navigation bar's types and members A–Z, or in the order they are in the file."),
         new("View.ShowWhitespace", "Show Whitespace", "Show spaces, tabs and line ends as faint marks."),
@@ -182,6 +185,7 @@ public static class CommandCatalog
         // ---- Test
         new("Test.RunAll", "Run All Tests", "Run every test in the workspace's test projects."),
         new("Test.RunFailed", "Run Failed Tests", "Run the tests that failed last time."),
+        new("Test.DebugSelected", "Debug Selected Tests", "Run the test, class or project selected in Test Explorer under the debugger: it stops at breakpoints."),
 
         // ---- Analyze menu
         new("Analyze.RunCodeAnalysisOnSolution", "Run Code Analysis on Solution", "Run every analyzer (IDE0005, CA1822...) over every file in the solution, once, and list what they find in Problems."),

@@ -98,8 +98,30 @@ public partial class EditorPaneView : UserControl,
             return;   // not the tab shown, or the focus has already gone somewhere (the editor, a renamed tab...)
         var view = item.FindAncestorOfType<DocumentControl>()?.GetVisualDescendants()
             .OfType<EditorPaneView>().FirstOrDefault(v => v.IsEffectivelyVisible);
+        view = view?.ActingView ?? view;
         view?.Editor.TextArea.Focus();
     }
+
+    // ------------------------------------------------------------- split editor
+
+    // Per document, the view of a split editor the user was last in: it takes the menus' and keys' actions,
+    // navigation and the caret the rest of the IDE follows. No entry: the tab's first view.
+    private static readonly System.Collections.Generic.Dictionary<OpenDocument, EditorPaneView> s_focusedViews = [];
+
+    // A split's second view keeps its own scroll position (the document's saved one is the first view's).
+    private double _ownVerticalOffset, _ownHorizontalOffset;
+
+    /// <summary>
+    /// This is the view of its document that acts: the one the user was last in when its tab is split, else the
+    /// only one. Editor actions, reveals, and the document's caret and selection come from it alone.
+    /// </summary>
+    public bool IsActingView
+        => _ctx?.Active is { } document
+           && (s_focusedViews.TryGetValue(document, out var focused) ? ReferenceEquals(focused, this) : !_ctx.IsSplitView);
+
+    /// <summary>The view of this one's document that acts (this one, or its split partner when that was focused last).</summary>
+    private EditorPaneView ActingView
+        => _ctx?.Active is { } document && s_focusedViews.TryGetValue(document, out var focused) ? focused : this;
 
     public EditorPaneView()
     {
@@ -137,12 +159,16 @@ public partial class EditorPaneView : UserControl,
     /// <summary>
     /// Call once, from whoever creates the pane (DocumentView).
     /// </summary>
-    public void Initialize(EditorServices services)
+    /// <param name="splitView">This is the second view of a split tab (see <see cref="EditorContext.IsSplitView"/>).</param>
+    public void Initialize(EditorServices services, bool splitView = false)
     {
         _settings = services.Settings;
         _services = services;
         _grammars = services.Grammars;
-        _ctx = new EditorContext(Editor, services.Settings, services.Xaml, services.Documents, services.Languages, services.Messenger, services.CodeHighlighter);
+        _ctx = new EditorContext(Editor, services.Settings, services.Xaml, services.Documents, services.Languages, services.Messenger, services.CodeHighlighter)
+        {
+            IsSplitView = splitView
+        };
 
         Editor.TextArea.TextView.BackgroundRenderers.Add(_diagnosticRenderer);
         _occurrences = new OccurrenceController(_ctx);
@@ -156,13 +182,13 @@ public partial class EditorPaneView : UserControl,
 
         Editor.TextArea.Caret.PositionChanged += (_, _) =>
         {
-            if (_ctx.Active is { } active)
+            if (_ctx.Active is { } active && IsActingView)
                 active.CaretOffset = Editor.CaretOffset;
             _ctx.Messenger.Send(new EditorStateChangedMessage());
         };
         Editor.TextArea.SelectionChanged += (_, _) =>
         {
-            if (_ctx.Active is { } active)
+            if (_ctx.Active is { } active && IsActingView)
                 active.Selection = (Editor.SelectionStart, Editor.SelectionLength);
         };
 
@@ -171,13 +197,23 @@ public partial class EditorPaneView : UserControl,
         // just have put another tab in front (Manage NuGet Packages..., a visualizer), which this would undo.
         Editor.TextArea.GotFocus += (_, _) =>
         {
-            if (_ctx.Active is { } focused && !IsTabBehind())
+            if (_ctx.Active is not { } focused)
+                return;
+            if (_ctx.IsSplitView || s_focusedViews.ContainsKey(focused))
+            {
+                s_focusedViews[focused] = this;   // the split's views take turns acting
+                focused.CaretOffset = Editor.CaretOffset;
+                focused.Selection = (Editor.SelectionStart, Editor.SelectionLength);
+            }
+            if (!IsTabBehind())
                 _services.Documents.Activate(focused);
         };
 
         // Keep the document's scroll position current (it is saved with the workspace session).
         Editor.TextArea.TextView.ScrollOffsetChanged += (_, _) =>
         {
+            if (_ctx.IsSplitView)
+                return;
             if (_ctx.Active is { } scrolled && TopLevel.GetTopLevel(this) is not null)
             {
                 scrolled.VerticalOffset = Editor.VerticalOffset;
@@ -256,7 +292,10 @@ public partial class EditorPaneView : UserControl,
         _settings.PropertyChanged -= OnSettingsChanged;
         _ctx.Messenger.UnregisterAll(this);
         if (_ctx.Active is { } document)
+        {
             document.RevealRequested -= OnRevealRequested;
+            ForgetFocus(document);
+        }
         _debugValues.Dispose();
         _breakpointMargin?.SetDocument(null);
         _folding.Dispose();
@@ -283,6 +322,7 @@ public partial class EditorPaneView : UserControl,
             prev.VerticalOffset = Editor.VerticalOffset;
             prev.HorizontalOffset = Editor.HorizontalOffset;
             prev.RevealRequested -= OnRevealRequested;
+            ForgetFocus(prev);
         }
 
         // FoldingManager installs document-bound generators; detach them while
@@ -309,7 +349,10 @@ public partial class EditorPaneView : UserControl,
         _unnecessaryCode.Document = doc;
         _textMateController.SetGrammarForFile(doc.Path);
         Editor.CaretOffset = Math.Min(doc.CaretOffset, doc.Document.TextLength);
-        doc.Selection = default;   // the editor doesn't bring a tab's selection back
+        if (!_ctx.IsSplitView)
+            doc.Selection = default;   // the editor doesn't bring a tab's selection back
+        _ownVerticalOffset = doc.VerticalOffset;   // a split's second view starts where the first one is
+        _ownHorizontalOffset = doc.HorizontalOffset;
         doc.RevealRequested += OnRevealRequested;
 
         // Scrolling needs a layout pass first. A pending reveal wins over the saved scroll position.
@@ -317,7 +360,7 @@ public partial class EditorPaneView : UserControl,
         {
             if (!ReferenceEquals(_ctx.Active, doc))
                 return;
-            if (doc.PendingReveal is not null)
+            if (doc.PendingReveal is not null && IsActingView)
             {
                 ApplyPendingReveal();
                 return;
@@ -326,16 +369,31 @@ public partial class EditorPaneView : UserControl,
             Editor.ScrollToOffset(doc.HorizontalOffset, doc.VerticalOffset);
         }, DispatcherPriority.Loaded);
 
-        if (ReferenceEquals(doc, _services.Documents.Active))
+        if (ReferenceEquals(doc, _services.Documents.Active) && !_ctx.IsSplitView)
             Editor.TextArea.Focus();
     }
 
     // ------------------------------------------------------ view state
 
+    // This view is going (or leaving the document): the split's other view acts again.
+    private void ForgetFocus(OpenDocument document)
+    {
+        if (s_focusedViews.TryGetValue(document, out var focused) && ReferenceEquals(focused, this))
+            s_focusedViews.Remove(document);
+        else if (_ctx.IsSplitView)
+            s_focusedViews.Remove(document);   // the first view acts alone again
+    }
+
     private void SaveViewState()
     {
         if (_ctx?.Active is not { } document)
             return;
+        if (_ctx.IsSplitView)
+        {
+            _ownVerticalOffset = Editor.VerticalOffset;
+            _ownHorizontalOffset = Editor.HorizontalOffset;
+            return;
+        }
         document.CaretOffset = Editor.CaretOffset;
         document.VerticalOffset = Editor.VerticalOffset;
         document.HorizontalOffset = Editor.HorizontalOffset;
@@ -345,14 +403,18 @@ public partial class EditorPaneView : UserControl,
     {
         if (_ctx?.Active is not { } document || TopLevel.GetTopLevel(this) is null)
             return;
-        if (document.PendingReveal is not null)
+        if (document.PendingReveal is not null && IsActingView)
         {
             ApplyPendingReveal();
             return;
         }
 
-        Editor.ScrollToOffset(document.HorizontalOffset, document.VerticalOffset);
-        FocusIfSwitchedTo(TopLevel.GetTopLevel(this));
+        if (_ctx.IsSplitView)
+            Editor.ScrollToOffset(_ownHorizontalOffset, _ownVerticalOffset);
+        else
+            Editor.ScrollToOffset(document.HorizontalOffset, document.VerticalOffset);
+        if (IsActingView)
+            FocusIfSwitchedTo(TopLevel.GetTopLevel(this));
     }
 
     /// <summary>This editor's tab isn't the front one of its tab strip any more (still on screen until the next layout).</summary>
@@ -385,6 +447,8 @@ public partial class EditorPaneView : UserControl,
     {
         if (_ctx.Active is not { } document || TopLevel.GetTopLevel(this) is not { } topLevel)
             return;   // not on screen: stays pending until this pane is shown
+        if (!IsActingView)
+            return;   // the split's other view shows it
         if (document.TakePendingReveal() is not { } reveal)
             return;
 
@@ -448,6 +512,8 @@ public partial class EditorPaneView : UserControl,
     {
         if (!ReferenceEquals(_ctx.Active, _services.Documents.Active))
             return;   // another pane shows the selected tab
+        if (_ctx.Active is not null && !IsActingView)
+            return;   // the split's other view was the last one used
         if (_ctx.Active is null && message.Action is not (EditorAction.QuickOpen or EditorAction.WorkspaceSymbols))
             return;   // no file in front (a diff tab, say, which takes Find and Copy itself)
 

@@ -43,6 +43,7 @@
     // ---- View
     "View.ToggleSideBar": "Ctrl+B",
     "View.WordWrap": "Alt+Z",
+    "View.SplitEditorDown": "Ctrl+K, Ctrl+Shift+\\",   // Split Editor in Group
     "View.Explorer": "Ctrl+Shift+E",
     "View.Git": "Ctrl+Shift+G",
     "View.RunAndDebug": "Ctrl+Shift+D",

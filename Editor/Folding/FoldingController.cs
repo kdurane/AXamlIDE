@@ -148,8 +148,8 @@ public sealed class FoldingController : IDisposable
 
     private void Capture(OpenDocument doc)
     {
-        if (_foldingManager is null || doc.PendingFolds is not null)
-            return;
+        if (_foldingManager is null || doc.PendingFolds is not null || _ctx.IsSplitView)
+            return;   // a split's second view folds on its own: the saved folds are the first view's
 
         doc.CollapsedFolds =
         [

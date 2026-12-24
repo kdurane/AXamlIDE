@@ -176,6 +176,9 @@ public sealed class KeyMap
             ["View.LiveVisualTree"] = (shell.ShowToolCommand, ToolTab.LiveTree),
             ["View.TogglePanel"] = (shell.TogglePanelCommand, null),
             ["View.ResetWindowLayout"] = (shell.ResetWindowLayoutCommand, null),
+            ["View.SplitEditorDown"] = (shell.SplitEditorDownCommand, null),
+            ["View.SplitEditorRight"] = (shell.SplitEditorRightCommand, null),
+            ["View.RemoveSplit"] = (shell.RemoveEditorSplitCommand, null),
             ["View.Claude"] = (shell.ShowClaudeCommand, null),
             ["View.SelectInPreview"] = (documents.TogglePreviewSelectCommand, null),
             ["View.RestartPreview"] = (documents.RestartPreviewCommand, null),
@@ -242,6 +245,7 @@ public sealed class KeyMap
 
             ["Test.RunAll"] = (shell.Tests.RunAllCommand, null),
             ["Test.RunFailed"] = (shell.Tests.RunFailedCommand, null),
+            ["Test.DebugSelected"] = (shell.Tests.DebugSelectedCommand, null),
 
             ["Analyze.RunCodeAnalysisOnSolution"] = (shell.StatusBar.RunCodeAnalysisCommand, null),
 

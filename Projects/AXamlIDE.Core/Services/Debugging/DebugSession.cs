@@ -22,6 +22,7 @@ public sealed partial class DebugSession : IDisposable
     private readonly Task _messagePump;
     private readonly ConcurrentDictionary<string, byte> _modules = new(StringComparer.Ordinal);
     private int _sequence;
+    private volatile bool _passAttachPause;   // AttachAsync: SharpDbg stops the process as it attaches; go on past it
     private bool _disposed;
 
     public IReadOnlyCollection<string> LoadedModules => [.. _modules.Keys];
@@ -89,13 +90,62 @@ public sealed partial class DebugSession : IDisposable
     /// <summary>The debugged program's PDBs (from <see cref="StartAsync"/>): breakpoint columns and generated source.</summary>
     private ProgramSymbols? _symbols;
 
-    public async Task StartAsync(
+    public Task StartAsync(
         string programPath,
         string workingDirectory,
         IReadOnlyDictionary<string, IReadOnlyList<SourceBreakpoint>> breakpoints,
         IReadOnlyList<string> exceptionFilters,
         bool justMyCode = true,
         CancellationToken cancellationToken = default)
+        => BeginAsync(programPath, breakpoints, exceptionFilters, justMyCode, cancellationToken, token => RequestAsync("launch", new
+        {
+            name = Path.GetFileNameWithoutExtension(programPath),
+            type = "coreclr",
+            request = "launch",
+            program = programPath,
+            cwd = workingDirectory,
+            args = Array.Empty<string>(),
+            env = ProgramEnvironment,
+            stopAtEntry = false,
+            // In the IDE's terminal when the adapter can (a real console: input, colours), else through the adapter.
+            console = Adapter.RunsInTerminal && RunInTerminal is not null ? "integratedTerminal" : "internalConsole",
+            // Off: step into and stop in code that isn't the project's (with SharpDbg, decompiled: DecompiledSources).
+            justMyCode
+        }, token));
+
+    /// <summary>
+    /// Debug a .NET process that is already running (DAP's attach), such as a test host waiting for a debugger.
+    /// <paramref name="programPath"/> is the assembly whose code will be debugged (its PDBs: breakpoint columns).
+    /// Stopping the session ends the process too.
+    /// </summary>
+    public Task AttachAsync(
+        int processId,
+        string programPath,
+        IReadOnlyDictionary<string, IReadOnlyList<SourceBreakpoint>> breakpoints,
+        IReadOnlyList<string> exceptionFilters,
+        bool justMyCode = true,
+        CancellationToken cancellationToken = default)
+    {
+        OnProcessStarted(processId);
+        _passAttachPause = true;
+        return BeginAsync(programPath, breakpoints, exceptionFilters, justMyCode, cancellationToken, token => RequestAsync("attach", new
+        {
+            name = Path.GetFileNameWithoutExtension(programPath),
+            type = "coreclr",
+            request = "attach",
+            processId,
+            justMyCode
+        }, token));
+    }
+
+    // initialize, then the launch or attach request, breakpoints and configurationDone, then its reply.
+    private async Task BeginAsync(
+        string programPath,
+        IReadOnlyDictionary<string, IReadOnlyList<SourceBreakpoint>> breakpoints,
+        IReadOnlyList<string> exceptionFilters,
+        bool justMyCode,
+        CancellationToken cancellationToken,
+        Func<CancellationToken, Task<JsonDocument>> start)
     {
         JustMyCode = justMyCode;
         _symbols = new ProgramSymbols(programPath);
@@ -117,21 +167,7 @@ public sealed partial class DebugSession : IDisposable
                 Capabilities = DebugCapabilities.From(capabilities);
         }
 
-        var launch = RequestAsync("launch", new
-        {
-            name = Path.GetFileNameWithoutExtension(programPath),
-            type = "coreclr",
-            request = "launch",
-            program = programPath,
-            cwd = workingDirectory,
-            args = Array.Empty<string>(),
-            env = ProgramEnvironment,
-            stopAtEntry = false,
-            // In the IDE's terminal when the adapter can (a real console: input, colours), else through the adapter.
-            console = Adapter.RunsInTerminal && RunInTerminal is not null ? "integratedTerminal" : "internalConsole",
-            // Off: step into and stop in code that isn't the project's (with SharpDbg, decompiled: DecompiledSources).
-            justMyCode
-        }, token);
+        var launch = start(token);
         _ = launch.ContinueWith(
             task => _ = task.Exception,
             CancellationToken.None,
@@ -275,6 +311,24 @@ public sealed partial class DebugSession : IDisposable
         }
     }
 
+    /// <summary>
+    /// The first stop after attaching: SharpDbg pauses the process as it attaches (reason "pause", nobody asked), which
+    /// would show as a stop somewhere in the test host. Continue past it, unseen. Any other first stop (a breakpoint)
+    /// is shown. True when it was passed.
+    /// </summary>
+    private bool PassAttachPause(JsonElement stopped)
+    {
+        _passAttachPause = false;
+        if (!stopped.TryGetProperty("body", out var body)
+            || !body.TryGetProperty("reason", out var reason) || reason.GetString() != "pause"
+            || !body.TryGetProperty("threadId", out var thread) || !thread.TryGetInt32(out var threadId))
+            return false;
+        _ = ContinueAsync(threadId).ContinueWith(
+            task => OutputReceived?.Invoke($"{Adapter.Name}: couldn't continue after attaching: {task.Exception?.GetBaseException().Message}"),
+            CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+        return true;
+    }
+
     private void OnProcessStarted(int processId)
     {
         if (ProcessId == processId)
@@ -377,6 +431,8 @@ public sealed partial class DebugSession : IDisposable
                     else if (eventName == "process" && root.TryGetProperty("body", out var process)
                              && process.TryGetProperty("systemProcessId", out var pid) && pid.TryGetInt32(out var id))
                         OnProcessStarted(id);
+                    else if (eventName == "stopped" && _passAttachPause && PassAttachPause(root))
+                        continue;
                     EventReceived?.Invoke(root.Clone());
                 }
             }

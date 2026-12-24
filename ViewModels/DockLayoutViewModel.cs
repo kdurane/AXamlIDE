@@ -394,6 +394,9 @@ public sealed class DockLayoutViewModel : IRecipient<ShowToolTabMessage>, IRecip
             _lastMainStrip = strip;
     }
 
+    /// <summary>The selected file's tab, for Window > Split Down / Split Right / Remove Split.</summary>
+    public DocumentDockable? SelectedFileTab => ActiveTab;
+
     private DocumentDockable? ActiveTab
         => _documents.Active is { } active && _tabs.TryGetValue(active, out var tab) ? tab : null;
 

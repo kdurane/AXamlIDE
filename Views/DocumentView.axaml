@@ -105,7 +105,20 @@
             <!--  The editor, with its bar along the bottom (the file's problems, Format, Ln/Col...).  -->
             <DockPanel Name="EditorHost">
                 <views:DocumentStatusBarView DataContext="{Binding Status}" DockPanel.Dock="Bottom" />
-                <ContentControl Name="EditorContent" />
+                <!--
+                    The split editor (Split Down / Split Right): a second view of the file below or to the right of the
+                    first, made in code-behind, which also sets the rows or columns.
+                -->
+                <Grid Name="EditorSplit">
+                    <ContentControl Name="EditorContent" />
+                    <GridSplitter
+                        Background="{DynamicResource EditorSplitterBrush}"
+                        IsVisible="False"
+                        Name="EditorSplitter"
+                        ResizeBehavior="PreviousAndNext"
+                        ShowsPreview="False" />
+                    <ContentControl IsVisible="False" Name="SplitContent" />
+                </Grid>
             </DockPanel>
             <GridSplitter
                 Background="{DynamicResource EditorSplitterBrush}"

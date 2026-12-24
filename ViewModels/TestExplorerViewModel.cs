@@ -87,7 +87,7 @@ public sealed partial class TestExplorerViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DiscoverCommand), nameof(RunAllCommand), nameof(RunFailedCommand),
-        nameof(RunSelectedCommand), nameof(NewTestProjectCommand), nameof(CancelCommand))]
+        nameof(RunSelectedCommand), nameof(DebugSelectedCommand), nameof(NewTestProjectCommand), nameof(CancelCommand))]
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty] public partial string Status { get; set; } = "";
@@ -243,12 +243,27 @@ public sealed partial class TestExplorerViewModel : ObservableObject
 
     /// <summary>Run the tests under a row (its right-click menu), or under the selected row.</summary>
     [RelayCommand(CanExecute = nameof(CanStart))]
-    private async Task RunSelected(TestNode? node)
+    private Task RunSelected(TestNode? node) => RunNodeAsync(node, debug: false);
+
+    /// <summary>
+    /// Debug the tests under a row, or under the selected row: the run's test host waits for the debugger, which
+    /// attaches with the breakpoints; the results come back as with Run.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanStart))]
+    private Task DebugSelected(TestNode? node) => RunNodeAsync(node, debug: true);
+
+    private async Task RunNodeAsync(TestNode? node, bool debug)
     {
         node ??= SelectedNode;
         if (node is null)
         {
-            Status = "Select a test, class or project to run.";
+            Status = debug ? "Select a test, class or project to debug." : "Select a test, class or project to run.";
+            return;
+        }
+
+        if (debug && (_run.IsDebugging || _run.IsRunning))
+        {
+            Status = "Stop the program that's running before debugging tests.";
             return;
         }
 
@@ -260,11 +275,11 @@ public sealed partial class TestExplorerViewModel : ObservableObject
         };
         var running = node.Leaves().Select(leaf => leaf.Test!.FullName).ToList();
 
-        if (!await BeginAsync($"Running {node.Name}..."))
+        if (!await BeginAsync(debug ? $"Debugging {node.Name}..." : $"Running {node.Name}..."))
             return;
         try
         {
-            await RunAsync([(node.ProjectPath, filter, running)]);
+            await RunAsync([(node.ProjectPath, filter, running)], debug);
         }
         finally
         {
@@ -279,7 +294,7 @@ public sealed partial class TestExplorerViewModel : ObservableObject
     /// Run each (project, filter) in turn. <paramref name="runs"/>' third part is the tests to show as running
     /// (null = all the project's).
     /// </summary>
-    private async Task RunAsync(IReadOnlyList<(string Path, string? Filter, IReadOnlyCollection<string>? Tests)> runs)
+    private async Task RunAsync(IReadOnlyList<(string Path, string? Filter, IReadOnlyCollection<string>? Tests)> runs, bool debug = false)
     {
         if (runs.Count == 0)
         {
@@ -296,16 +311,29 @@ public sealed partial class TestExplorerViewModel : ObservableObject
         var started = DateTime.Now;
         var run = ++_runNumber;
         var buildFailures = 0;
+        var stoppedEarly = false;   // a debugged run whose debugger was stopped before the tests finished
         try
         {
             foreach (var (path, filter, tests) in runs)
             {
                 _cancel!.Token.ThrowIfCancellationRequested();
-                Status = $"Running tests in {Path.GetFileNameWithoutExtension(path)}...";
-                var report = await _runner.RunAsync(path, _run.Configuration, filter, _cancel.Token);
+                Status = debug
+                    ? $"Debugging tests in {Path.GetFileNameWithoutExtension(path)}..."
+                    : $"Running tests in {Path.GetFileNameWithoutExtension(path)}...";
+                var projectPath = path;
+                var attached = false;
+                var report = await _runner.RunAsync(path, _run.Configuration, filter, _cancel.Token, debug
+                    ? async processId => attached = await Dispatcher.UIThread.InvokeAsync(() => _run.AttachDebuggerAsync(processId, projectPath))
+                    : null);
                 var project = ProjectFor(path);
                 project.AddResults(report.Results, tests, run);
-                project.BuildFailed = report.ExitCode != 0 && report.Results.Count == 0;
+                var noResults = report.ExitCode != 0 && report.Results.Count == 0;
+                if (noResults && attached)
+                {
+                    stoppedEarly = true;   // it built and ran: the test host ended under the debugger (Stop)
+                    noResults = false;
+                }
+                project.BuildFailed = noResults;
                 if (project.BuildFailed)
                     buildFailures++;
                 RebuildTree(expandFailures: true);
@@ -313,7 +341,9 @@ public sealed partial class TestExplorerViewModel : ObservableObject
 
             UpdateCounts();
             var summary = $"{PassedCount} passed, {FailedCount} failed, {SkippedCount} skipped ({TestNode.FormatDuration(DateTime.Now - started)})";
-            Status = buildFailures > 0 ? $"{buildFailures} test project(s) didn't build or run. See the output. {summary}" : summary;
+            Status = buildFailures > 0 ? $"{buildFailures} test project(s) didn't build or run. See the output. {summary}"
+                : stoppedEarly ? "Debugging stopped before the tests finished."
+                : summary;
             _messenger.Send(new StatusMessage($"Tests: {summary}"));
             if (buildFailures > 0)
                 ShowLog = true;

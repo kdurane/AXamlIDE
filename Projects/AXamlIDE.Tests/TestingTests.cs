@@ -145,4 +145,19 @@ public class TestingTests
         Assert.Equal((5, 16), TestSourceLocator.FindInText(source, "", "Adds"));
         Assert.Null(TestSourceLocator.FindInText(source, "Ns.Missing", "Adds"));
     }
+
+    [Theory]
+    [InlineData("Process Id: 316094, Name: dotnet", 316094)]
+    [InlineData("  Process Id: 42, Name: testhost", 42)]
+    [InlineData("Process Id: 7", 7)]
+    public void WaitingHostProcessId_ReadsTheId(string line, int expected)
+        => Assert.Equal(expected, DotNetTestRunner.WaitingHostProcessId(line));
+
+    [Theory]
+    [InlineData("Host debugging is enabled. Please attach debugger to testhost process to continue.")]
+    [InlineData("Process Id: , Name: dotnet")]
+    [InlineData("Process Id: -5, Name: dotnet")]
+    [InlineData("Passed!  - Failed: 0")]
+    public void WaitingHostProcessId_OtherLinesAreNull(string line)
+        => Assert.Null(DotNetTestRunner.WaitingHostProcessId(line));
 }

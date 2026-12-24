@@ -102,54 +102,10 @@ public sealed partial class RunViewModel
             }
 
             var (programPath, workingDirectory) = await Task.Run(() => ResolveProgram(projectPath, configuration));
-            var (adapter, note) = DebugAdapters.Choose(_settings.Features.Debugger);
-            if (note is not null)
-                ShowStatus(note);
             var programName = Path.GetFileNameWithoutExtension(programPath);
-            var session = new DebugSession(adapter) { ProgramEnvironment = _liveTree.Prepare(projectPath, programPath) };
-            _debugStopRequested = false;
-            if (adapter.RunsInTerminal)   // the program gets the Run panel's terminal: it can read input
-                session.RunInTerminal = launch => Dispatcher.UIThread.InvokeAsync(
-                    () => StartInTerminalAsync(launch, $"{programName} ({configuration}, debugging)"));
-            _debugSession = session;
-            _debugProjectPath = projectPath;
-            _hasStopped = false;
-            var inspector = new DebugInspector(session);
-            _inspector = inspector;
-            inspector.Output += AppendConsoleOutput;          // exceptions thrown, and stops it couldn't read, go to the console pane
-            inspector.Stopped += snapshot => Dispatcher.UIThread.Post(() =>
-            {
-                if (!ReferenceEquals(_debugSession, session))
-                    return;
-                _stoppedThreadId = snapshot.ThreadId;
-                IsDebugStopped = true;
-                EndRunToCursor();   // there, or stopped on the way: either way it's over
-                if (!_hasStopped)
-                {
-                    _hasStopped = true;   // the first stop of a session brings up Locals
-                    _messenger.Send(new ShowToolTabMessage(ToolTab.Locals));
-                }
-                DebugStatus = snapshot.Reason == "goto" ? "Paused (next statement set)." : $"Paused ({snapshot.Reason}).";
-                if (snapshot.HasSourceToShow)   // else BreakModeManager opens the Break Mode tab
-                    _messenger.Send(new NavigateToDebugLocationMessage(snapshot.Top!.Path!, snapshot.Top.Line)); // navigate first so the doc is open...
-                _messenger.Send(new DebugSnapshotChangedMessage(snapshot));                // ...then show the values
-            });
-            inspector.Resumed += () => Dispatcher.UIThread.Post(() => _messenger.Send(new DebugSnapshotChangedMessage(null)));
-            OnIsDebuggingChanged();
-            IsRunning = true;
-            IsDebugStopped = false;
-            DebugStatus = $"Starting {Path.GetFileName(programPath)} ({configuration}, {adapter.Name})...";
-            ConsoleOutput.Clear();   // a fresh session starts with an empty Console, as a run does
-            _messenger.Send(new ShowToolTabMessage(ToolTab.Console));
-            session.OutputReceived += AppendConsoleOutput;
-            session.EventReceived += message => OnDebugAdapterEvent(session, message);
-            session.ProcessStarted += processId => Dispatcher.UIThread.Post(() =>
-            {
-                if (ReferenceEquals(_debugSession, session))
-                    _messenger.Send(new DebuggeeStartedMessage(processId));
-            });
-            session.Failed += error => Dispatcher.UIThread.Post(() =>
-                EndDebugSession(session, $"Debugger failed: {error.Message}"));
+            var session = BeginDebugSession(programPath, configuration, projectPath, showConsole: true,
+                terminalTitle: $"{programName} ({configuration}, debugging)");
+            var adapter = session.Adapter;
 
             var breakpoints = WithRunToCursor(AllBreakpoints());   // with Run to Cursor's line, when that started it
 
@@ -170,6 +126,128 @@ public sealed partial class RunViewModel
         {
             IsBusy = false;
         }
+    }
+
+    /// <summary>
+    /// A new debug session, made current, with the IDE following it (stops, output, the end); not started yet: the caller
+    /// launches or attaches. <paramref name="projectPath"/> is what Restart rebuilds (null: an attached session, which
+    /// Restart can't redo); <paramref name="terminalTitle"/> gives the program the Run panel's terminal (null: attached,
+    /// the process has its own console).
+    /// </summary>
+    private DebugSession BeginDebugSession(string programPath, string configuration, string? projectPath, bool showConsole, string? terminalTitle)
+    {
+        var (adapter, note) = DebugAdapters.Choose(_settings.Features.Debugger);
+        if (note is not null)
+            ShowStatus(note);
+        var session = new DebugSession(adapter)
+        {
+            ProgramEnvironment = projectPath is null ? new Dictionary<string, string?>() : _liveTree.Prepare(projectPath, programPath)
+        };
+        _debugStopRequested = false;
+        if (terminalTitle is not null && adapter.RunsInTerminal)   // the program gets the Run panel's terminal: it can read input
+            session.RunInTerminal = launch => Dispatcher.UIThread.InvokeAsync(() => StartInTerminalAsync(launch, terminalTitle));
+        _debugSession = session;
+        _debugProjectPath = projectPath;
+        _hasStopped = false;
+        var inspector = new DebugInspector(session);
+        _inspector = inspector;
+        inspector.Output += AppendConsoleOutput;          // exceptions thrown, and stops it couldn't read, go to the console pane
+        inspector.Stopped += snapshot => Dispatcher.UIThread.Post(() =>
+        {
+            if (!ReferenceEquals(_debugSession, session))
+                return;
+            _stoppedThreadId = snapshot.ThreadId;
+            IsDebugStopped = true;
+            EndRunToCursor();   // there, or stopped on the way: either way it's over
+            if (!_hasStopped)
+            {
+                _hasStopped = true;   // the first stop of a session brings up Locals
+                _messenger.Send(new ShowToolTabMessage(ToolTab.Locals));
+            }
+            DebugStatus = snapshot.Reason == "goto" ? "Paused (next statement set)." : $"Paused ({snapshot.Reason}).";
+            if (snapshot.HasSourceToShow)   // else BreakModeManager opens the Break Mode tab
+                _messenger.Send(new NavigateToDebugLocationMessage(snapshot.Top!.Path!, snapshot.Top.Line)); // navigate first so the doc is open...
+            _messenger.Send(new DebugSnapshotChangedMessage(snapshot));                // ...then show the values
+        });
+        inspector.Resumed += () => Dispatcher.UIThread.Post(() => _messenger.Send(new DebugSnapshotChangedMessage(null)));
+        OnIsDebuggingChanged();
+        IsRunning = true;
+        IsDebugStopped = false;
+        DebugStatus = $"Starting {Path.GetFileName(programPath)} ({configuration}, {adapter.Name})...";
+        ConsoleOutput.Clear();   // a fresh session starts with an empty Console, as a run does
+        if (showConsole)
+            _messenger.Send(new ShowToolTabMessage(ToolTab.Console));
+        session.OutputReceived += AppendConsoleOutput;
+        session.EventReceived += message => OnDebugAdapterEvent(session, message);
+        session.ProcessStarted += processId => Dispatcher.UIThread.Post(() =>
+        {
+            if (ReferenceEquals(_debugSession, session))
+                _messenger.Send(new DebuggeeStartedMessage(processId));
+        });
+        session.Failed += error => Dispatcher.UIThread.Post(() =>
+            EndDebugSession(session, $"Debugger failed: {error.Message}"));
+
+        return session;
+    }
+
+    /// <summary>
+    /// Debug a .NET process that is already running and waiting (a test host, for Debug Tests): attach with the
+    /// breakpoints and exception settings, and end the session when the process ends. <paramref name="projectPath"/>'s
+    /// built assembly is what's debugged. False when it couldn't (something else is being run or debugged, or the attach
+    /// failed); the caller then ends the process.
+    /// </summary>
+    public async Task<bool> AttachDebuggerAsync(int processId, string projectPath)
+    {
+        if (IsBusy || IsRunning || IsDebugging)
+        {
+            ShowStatus("Stop the program that's running before debugging tests.");
+            return false;
+        }
+
+        var configuration = Configuration;
+        string programPath;
+        try
+        {
+            (programPath, _) = await Task.Run(() => ResolveProgram(projectPath, configuration));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException)
+        {
+            ShowStatus($"Couldn't debug the tests: {ex.Message}");
+            return false;
+        }
+
+        if (IsBusy || IsRunning || IsDebugging)
+            return false;   // something started meanwhile
+        var session = BeginDebugSession(programPath, configuration, projectPath: null, showConsole: false, terminalTitle: null);
+        try
+        {
+            _sentExceptionFilters = ExceptionFilterList();
+            await session.AttachAsync(processId, programPath, AllBreakpoints(), _sentExceptionFilters, _settings.Features.JustMyCode);
+            if (ReferenceEquals(_debugSession, session))
+                DebugStatus = $"Debugging {Path.GetFileNameWithoutExtension(programPath)} ({configuration}, {session.Adapter.Name}). Execution will pause at enabled breakpoints.";
+            EndWhenProcessExitsAsync(session, processId).Forget();   // SharpDbg doesn't say when an attached process ends
+            return true;
+        }
+        catch (Exception ex)
+        {
+            EndDebugSession(session, $"Couldn't attach the debugger: {ex.Message}");
+            return false;
+        }
+    }
+
+    private async Task EndWhenProcessExitsAsync(DebugSession session, int processId)
+    {
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById(processId);
+            await process.WaitForExitAsync();
+        }
+        catch (ArgumentException)
+        {
+            // Already gone.
+        }
+
+        EndDebugSession(session, "Debug session ended.");
     }
 
     private (string ProgramPath, string WorkingDirectory) ResolveProgram(string projectPath, string configuration)

@@ -425,6 +425,16 @@ public sealed partial class MainWindowViewModel : ObservableObject,
     [RelayCommand]
     private void ResetWindowLayout() => Docking.ResetLayout();
 
+    /// <summary>Window > Split Down / Split Right / Remove Split: the selected file shown twice in its tab, or once again.</summary>
+    [RelayCommand]
+    private void SplitEditorDown() => Docking.SelectedFileTab?.SplitDownCommand.Execute(null);
+
+    [RelayCommand]
+    private void SplitEditorRight() => Docking.SelectedFileTab?.SplitRightCommand.Execute(null);
+
+    [RelayCommand]
+    private void RemoveEditorSplit() => Docking.SelectedFileTab?.RemoveSplitCommand.Execute(null);
+
     [RelayCommand]
     private void ToggleSolutionExplorerSide()
         => _settings.SolutionExplorerOnRight = !_settings.SolutionExplorerOnRight;

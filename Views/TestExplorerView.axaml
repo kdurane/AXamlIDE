@@ -58,6 +58,13 @@
                     <PathIcon Data="{StaticResource Icon.PlayOutline}" Foreground="{DynamicResource DebugStartBrush}" />
                 </Button>
                 <Button
+                    AutomationProperties.Name="Debug Selected"
+                    Classes="icon"
+                    Command="{Binding DebugSelectedCommand}"
+                    ToolTip.Tip="Debug the selected test, class or project (stops at breakpoints)">
+                    <PathIcon Data="{StaticResource Icon.BugOutline}" Foreground="{DynamicResource DebugStartBrush}" />
+                </Button>
+                <Button
                     AutomationProperties.Name="Cancel"
                     Classes="icon"
                     Command="{Binding CancelCommand}"
@@ -155,6 +162,7 @@
                 <TreeView.ContextMenu>
                     <ContextMenu>
                         <MenuItem Command="{Binding RunSelectedCommand}" Header="_Run" />
+                        <MenuItem Command="{Binding DebugSelectedCommand}" Header="_Debug" />
                         <MenuItem Command="{Binding GoToTestCommand}" Header="_Go to Test" />
                     </ContextMenu>
                 </TreeView.ContextMenu>

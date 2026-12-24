@@ -32,7 +32,9 @@
         by reflection and hide when the property isn't there).
     -->
     <Style Selector="DocumentTabStripItem">
-        <Setter Property="ContextMenu">
+        <!--  Dock's own property, not ContextMenu: Dock's theme puts DocumentContextMenu on a part inside the tab, which a right-click reaches first.  -->
+        <Setter Property="DocumentContextMenu">
+            <Template>
             <ContextMenu x:DataType="core:IDockable">
                 <MenuItem
                     shell:KeyMap.CommandId="File.Close"
@@ -65,6 +67,25 @@
                                                   FallbackValue=False}" />
                 <Separator IsVisible="{ReflectionBinding IsFileTab, FallbackValue=False}" />
                 <MenuItem
+                    shell:KeyMap.CommandId="View.SplitEditorDown"
+                    Command="{ReflectionBinding SplitDownCommand}"
+                    Header="Split _Down"
+                    IsVisible="{ReflectionBinding CanSplitDown,
+                                                  FallbackValue=False}" />
+                <MenuItem
+                    shell:KeyMap.CommandId="View.SplitEditorRight"
+                    Command="{ReflectionBinding SplitRightCommand}"
+                    Header="Split _Right"
+                    IsVisible="{ReflectionBinding CanSplitRight,
+                                                  FallbackValue=False}" />
+                <MenuItem
+                    shell:KeyMap.CommandId="View.RemoveSplit"
+                    Command="{ReflectionBinding RemoveSplitCommand}"
+                    Header="Remove Spli_t"
+                    IsVisible="{ReflectionBinding IsEditorSplit,
+                                                  FallbackValue=False}" />
+                <Separator IsVisible="{ReflectionBinding IsFileTab, FallbackValue=False}" />
+                <MenuItem
                     shell:KeyMap.CommandId="File.Save"
                     Command="{ReflectionBinding SaveTabCommand}"
                     Header="_Save"
@@ -87,6 +108,34 @@
                     Header="F_loat"
                     IsVisible="{Binding CanFloat}" />
             </ContextMenu>
+            </Template>
+        </Setter>
+    </Style>
+
+    <!--
+        Panel tabs' right-click menus: ours, not Dock's (its Dock / Auto Hide / Dock as Tabbed Document / Float all
+        don't fit this layout). The side bar's tabs (Explorer, Git, Debug, Properties) can't float or close: no menu.
+        The bottom panel's tabs: Float, and Close on the ones that close (Terminal, Tests...).
+    -->
+    <Style Selector="ToolTabStripItem">
+        <Setter Property="TabContextMenu" Value="{x:Null}" />
+    </Style>
+    <Style Selector="ToolDockControl[(AutomationProperties.AutomationId)=BottomTools] ToolTabStripItem">
+        <Setter Property="TabContextMenu">
+            <Template>
+                <ContextMenu x:DataType="core:IDockable">
+                    <MenuItem
+                        Command="{Binding Owner.Factory.FloatDockable, FallbackValue={x:Null}}"
+                        CommandParameter="{Binding}"
+                        Header="F_loat"
+                        IsVisible="{Binding CanFloat}" />
+                    <MenuItem
+                        Command="{Binding Owner.Factory.CloseDockable, FallbackValue={x:Null}}"
+                        CommandParameter="{Binding}"
+                        Header="_Close"
+                        IsVisible="{Binding CanClose}" />
+                </ContextMenu>
+            </Template>
         </Setter>
     </Style>
 

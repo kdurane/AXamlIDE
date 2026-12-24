@@ -98,6 +98,40 @@ public sealed partial class DocumentDockable : Document
     /// <summary>The tab is pinned: its pin button shows, and its menu says Unpin Tab.</summary>
     public bool IsPinned => Document.IsPinned;
 
+    /// <summary>
+    /// The editor is split: the file shown twice in this tab (Views/DocumentView makes the second view, below the
+    /// first or, with <see cref="IsEditorSplitRight"/>, to its right).
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSplitDown), nameof(CanSplitRight))]
+    public partial bool IsEditorSplit { get; set; }
+
+    /// <summary>The split's second view is to the right of the first (side by side), not below it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSplitDown), nameof(CanSplitRight))]
+    public partial bool IsEditorSplitRight { get; set; }
+
+    /// <summary>The menus offer Split Down unless it's split that way already (from Right it turns the split).</summary>
+    public bool CanSplitDown => !IsEditorSplit || IsEditorSplitRight;
+
+    public bool CanSplitRight => !IsEditorSplit || !IsEditorSplitRight;
+
+    [RelayCommand]
+    private void SplitDown()
+    {
+        IsEditorSplitRight = false;
+        IsEditorSplit = true;
+    }
+
+    [RelayCommand]
+    private void SplitRight()
+    {
+        IsEditorSplitRight = true;
+        IsEditorSplit = true;
+    }
+
+    [RelayCommand] private void RemoveSplit() => IsEditorSplit = false;
+
     public string PinHeader => Document.IsPinned ? "Unpi_n Tab" : "Pi_n Tab";
 
     /// <summary>The tab's pin button's tooltip.</summary>

@@ -51,6 +51,12 @@ public sealed class EditorContext(
     /// <summary>Single place controllers report status.</summary>
     public void Status(string text) => Messenger.Send(new StatusMessage(text));
 
+    /// <summary>
+    /// The second view of a split editor: the same document as its tab's first view, but the document's saved view
+    /// state (caret, scroll, folds) belongs to the first one, so this one keeps its own.
+    /// </summary>
+    public bool IsSplitView { get; set; }
+
     /// <summary>The document currently shown in the editor (null between Detach and Attach).</summary>
     public OpenDocument? Active { get; private set; }
 
