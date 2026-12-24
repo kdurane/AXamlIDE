@@ -77,6 +77,15 @@ public interface IDialogService
     /// <summary>"Clone a repository", starting in <paramref name="defaultLocation"/>: the cloned folder, or null if cancelled.</summary>
     Task<string?> CloneRepositoryAsync(string defaultLocation);
 
+    /// <summary>Show the Android Emulators window (not modal), or bring it to the front if it's open.</summary>
+    void ShowAndroidEmulators(ViewModels.AndroidEmulatorsViewModel viewModel);
+
+    /// <summary>The New Emulator window, over the Android Emulators window; the created AVD's name, or null.</summary>
+    Task<string?> NewEmulatorAsync(ViewModels.NewEmulatorViewModel viewModel);
+
+    /// <summary>An emulator's Edit Settings window; true when it saved.</summary>
+    Task<bool> EditEmulatorSettingsAsync(ViewModels.EmulatorSettingsViewModel viewModel);
+
     /// <summary>"Create a new project", starting in <paramref name="defaultLocation"/>: the new solution, or null if cancelled.</summary>
     Task<string?> NewProjectAsync(string defaultLocation);
 

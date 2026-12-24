@@ -1,0 +1,202 @@
+<!--
+The Android Emulators window (DataContext: ViewModels/AndroidEmulatorsViewModel): the virtual devices on this
+machine, each with its state and Start / Stop, and a menu for cold boot, wipe data, edit settings, delete and its
+folder. New Emulator... makes one (downloading its system image if need be). Not modal: it stays open beside the
+IDE and keeps up with emulators started or closed elsewhere.
+-->
+<Window
+    x:Class="AXamlIDE.Views.AndroidEmulatorsWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:views="using:AXamlIDE.Views"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    Title="Android Emulators"
+    Width="640"
+    Height="420"
+    MinWidth="440"
+    MinHeight="260"
+    d:DesignHeight="420"
+    d:DesignWidth="640"
+    x:DataType="vm:AndroidEmulatorsViewModel"
+    Background="{DynamicResource ThemeBackgroundBrush}"
+    CanMinimize="False"
+    Classes="customChrome"
+    Design.DataContext="{x:Static design:DesignData.AndroidEmulators}"
+    WindowStartupLocation="CenterOwner"
+    mc:Ignorable="d">
+
+    <DockPanel>
+        <views:WindowTitleBar DockPanel.Dock="Top" />
+
+        <!--  The emulators' folder, what happened last, and Close.  -->
+        <Grid
+            Margin="16,8,16,14"
+            ColumnDefinitions="*,Auto"
+            DockPanel.Dock="Bottom"
+            RowDefinitions="Auto,Auto">
+            <TextBlock
+                Grid.ColumnSpan="2"
+                MinHeight="18"
+                Margin="0,0,0,8"
+                Classes.error="{Binding StatusIsError}"
+                Opacity="0.85"
+                Text="{Binding Status}"
+                TextWrapping="Wrap">
+                <TextBlock.Styles>
+                    <Style Selector="TextBlock.error">
+                        <Setter Property="Foreground" Value="{DynamicResource DiagnosticErrorBrush}" />
+                    </Style>
+                </TextBlock.Styles>
+            </TextBlock>
+            <Button
+                Grid.Row="1"
+                VerticalAlignment="Center"
+                Classes="link"
+                Command="{Binding OpenFolderCommand}"
+                Content="{Binding AvdFolder}"
+                ToolTip.Tip="Open the folder the emulators are kept in" />
+            <Button
+                Grid.Row="1"
+                Grid.Column="1"
+                MinWidth="80"
+                Click="OnCloseClick"
+                Content="Close"
+                IsCancel="True" />
+        </Grid>
+
+        <DockPanel Margin="16,12,16,0">
+            <Grid ColumnDefinitions="*,Auto" DockPanel.Dock="Top">
+                <TextBlock FontSize="{DynamicResource UiFontSize18}" Text="Android emulators" />
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="6">
+                    <Button
+                        VerticalAlignment="Center"
+                        Command="{Binding NewEmulatorCommand}"
+                        Content="New Emulator..."
+                        ToolTip.Tip="Make an emulator: choose the hardware, an Android version (downloaded if need be) and its settings" />
+                    <Button
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Refresh"
+                        Classes="icon"
+                        Command="{Binding RefreshCommand}"
+                        ToolTip.Tip="Refresh">
+                        <PathIcon Data="{DynamicResource Icon.Refresh}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+            <TextBlock
+                Margin="0,4,0,8"
+                DockPanel.Dock="Top"
+                Opacity="0.7"
+                Text="Pick one in the toolbar's device list and Run starts it too, then deploys."
+                TextWrapping="Wrap" />
+
+            <Panel>
+                <TextBlock
+                    Margin="0,12"
+                    IsVisible="{Binding HasMessage}"
+                    Opacity="0.85"
+                    Text="{Binding Message}"
+                    TextWrapping="Wrap" />
+                <ListBox
+                    AutomationProperties.Name="Emulators"
+                    Background="Transparent"
+                    IsVisible="{Binding !HasMessage}"
+                    ItemsSource="{Binding Emulators}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AndroidEmulatorRow">
+                            <Grid Margin="0,2" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                                <PathIcon
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    Data="{DynamicResource Icon.Cellphone}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock
+                                        FontWeight="SemiBold"
+                                        Text="{Binding Device.DisplayName}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        FontSize="{DynamicResource UiFontSize11}"
+                                        Opacity="0.7"
+                                        Text="{Binding Device.Summary}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{Binding Device.DeviceProfile}" />
+                                </StackPanel>
+                                <TextBlock
+                                    Grid.Column="2"
+                                    Margin="12,0"
+                                    VerticalAlignment="Center"
+                                    Opacity="0.85"
+                                    Text="{Binding StateText}" />
+                                <Button
+                                    Grid.Column="3"
+                                    MinWidth="64"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding Owner.StartCommand}"
+                                    CommandParameter="{Binding}"
+                                    Content="Start"
+                                    IsVisible="{Binding IsStopped}"
+                                    ToolTip.Tip="Start it (from its quick-boot snapshot when it has one)" />
+                                <Button
+                                    Grid.Column="3"
+                                    MinWidth="64"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding Owner.StopCommand}"
+                                    CommandParameter="{Binding}"
+                                    Content="Stop"
+                                    IsVisible="{Binding IsRunning}"
+                                    ToolTip.Tip="Close it (it saves its quick-boot snapshot first)" />
+                                <Button
+                                    Grid.Column="4"
+                                    Margin="4,0,0,0"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="More actions"
+                                    Classes="icon"
+                                    ToolTip.Tip="More actions">
+                                    <PathIcon Data="{DynamicResource Icon.DotsHorizontal}" />
+                                    <Button.Flyout>
+                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                            <MenuItem
+                                                Command="{Binding Owner.ColdBootCommand}"
+                                                CommandParameter="{Binding}"
+                                                Header="Cold Boot"
+                                                IsEnabled="{Binding IsStopped}" />
+                                            <MenuItem
+                                                Command="{Binding Owner.WipeDataCommand}"
+                                                CommandParameter="{Binding}"
+                                                Header="Wipe Data and Start..."
+                                                IsEnabled="{Binding IsStopped}" />
+                                            <Separator />
+                                            <MenuItem
+                                                Command="{Binding Owner.EditSettingsCommand}"
+                                                CommandParameter="{Binding}"
+                                                Header="Edit Settings..."
+                                                IsEnabled="{Binding IsStopped}" />
+                                            <MenuItem
+                                                Command="{Binding Owner.DeleteCommand}"
+                                                CommandParameter="{Binding}"
+                                                Header="Delete..."
+                                                IsEnabled="{Binding IsStopped}" />
+                                            <Separator />
+                                            <MenuItem
+                                                Command="{Binding Owner.OpenFolderCommand}"
+                                                CommandParameter="{Binding}"
+                                                Header="Open Folder" />
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Panel>
+        </DockPanel>
+    </DockPanel>
+</Window>

@@ -35,6 +35,25 @@ public sealed class Adb(string adbPath)
         => RunAsync(["-s", serial, "shell", "am", "force-stop", applicationId], CancellationToken.None);
 
     /// <summary>
+    /// The AVD an emulator is running (<c>adb emu avd name</c>, asked of the emulator's console), or null when it
+    /// doesn't answer (still starting, or not an emulator).
+    /// </summary>
+    public async Task<string?> AvdNameAsync(string serial, CancellationToken cancellation = default)
+    {
+        // The answer is the name, then "OK".
+        var output = await RunAsync(["-s", serial, "emu", "avd", "name"], cancellation);
+        var first = output?.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) is [var line, ..] ? line : null;
+        return first is null or "OK" || first.StartsWith("KO", StringComparison.Ordinal) ? null : first;
+    }
+
+    /// <summary>The device has finished starting up (<c>sys.boot_completed</c> is 1), so apps can be installed.</summary>
+    public async Task<bool> IsBootCompletedAsync(string serial, CancellationToken cancellation = default)
+        => (await RunAsync(["-s", serial, "shell", "getprop", "sys.boot_completed"], cancellation))?.Trim() == "1";
+
+    /// <summary>Close an emulator (<c>adb emu kill</c>); it saves its quick-boot snapshot first, as its own close button does.</summary>
+    public Task KillEmulatorAsync(string serial) => RunAsync(["-s", serial, "emu", "kill"], CancellationToken.None);
+
+    /// <summary>
     /// Whether adb's background server is up (something listens on its port). Asked before the first adb command, so
     /// the IDE knows whether that command started the server, and so whether it's the IDE's to stop.
     /// </summary>

@@ -251,6 +251,7 @@ public sealed class KeyMap
 
             ["Tools.SolutionWideAnalysis"] = (shell.StatusBar.ToggleSolutionAnalysisCommand, null),
             ["Tools.CheckTemplateUpdates"] = (shell.Start.TemplateUpdates.CheckForUpdatesCommand, null),
+            ["Tools.AndroidEmulators"] = (run.ShowAndroidEmulatorsCommand, null),
             ["Tools.Settings"] = (shell.OpenSettingsCommand, null),
         };
     }

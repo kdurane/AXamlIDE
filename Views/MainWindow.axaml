@@ -456,6 +456,7 @@
                             <MenuItem Command="{Binding RestartLanguageServicesCommand}" Header="_Restart Language Servers" />
                             <MenuItem Command="{Binding EditSnippetsCommand}" Header="Edit S_nippets..." />
                             <MenuItem Command="{Binding Start.TemplateUpdates.CheckForUpdatesCommand}" Header="Check for _Template Updates" />
+                            <MenuItem Command="{Binding Run.ShowAndroidEmulatorsCommand}" Header="_Android Emulators..." />
                             <Separator />
                             <MenuItem Command="{Binding OpenSettingsCommand}" Header="_Settings..." />
                         </MenuItem>
@@ -559,6 +560,20 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
+                        <!--  The Android Emulators window: start or close emulators without deploying.  -->
+                        <Button
+                            Padding="4,0"
+                            VerticalAlignment="Stretch"
+                            shell:KeyMap.ShortcutTip="Android Emulators"
+                            AutomationProperties.Name="Android Emulators"
+                            Background="Transparent"
+                            Command="{Binding Run.ShowAndroidEmulatorsCommand}"
+                            IsVisible="{Binding Run.IsAndroidStartup}">
+                            <PathIcon
+                                Width="15"
+                                Height="15"
+                                Data="{StaticResource Icon.Cellphone}" />
+                        </Button>
                         <!--
                             The startup project's launch profile (Properties/launchSettings.json): its arguments,
                             environment and working folder for Run and Debug. Only there when it has more than one.

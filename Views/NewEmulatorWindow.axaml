@@ -1,0 +1,219 @@
+<!--
+New Emulator (DataContext: ViewModels/NewEmulatorViewModel): the hardware, the system image (downloads marked),
+the common settings, and Create, which downloads first when it has to. A licence the SDK hasn't accepted covers the
+choices until it's accepted or declined; the progress bar shows the download.
+-->
+<Window
+    x:Class="AXamlIDE.Views.NewEmulatorWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:AXamlIDE.Models"
+    xmlns:views="using:AXamlIDE.Views"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    Title="New Emulator"
+    Width="700"
+    Height="760"
+    MinWidth="520"
+    MinHeight="600"
+    d:DesignHeight="700"
+    d:DesignWidth="700"
+    x:DataType="vm:NewEmulatorViewModel"
+    Background="{DynamicResource ThemeBackgroundBrush}"
+    CanMinimize="False"
+    Classes="customChrome"
+    Design.DataContext="{x:Static design:DesignData.NewEmulator}"
+    WindowStartupLocation="CenterOwner"
+    mc:Ignorable="d">
+
+    <DockPanel>
+        <views:WindowTitleBar DockPanel.Dock="Top" />
+
+        <!--  Progress, what's happening, Create / Cancel.  -->
+        <StackPanel
+            Margin="20,8,20,16"
+            DockPanel.Dock="Bottom"
+            Spacing="8">
+            <ProgressBar
+                IsIndeterminate="{Binding !IsProgressKnown}"
+                IsVisible="{Binding IsWorking}"
+                Maximum="100"
+                Value="{Binding Progress, FallbackValue=0, TargetNullValue=0}" />
+            <TextBlock
+                MinHeight="18"
+                Classes.error="{Binding StatusIsError}"
+                Opacity="0.85"
+                Text="{Binding Status}"
+                TextWrapping="Wrap">
+                <TextBlock.Styles>
+                    <Style Selector="TextBlock.error">
+                        <Setter Property="Foreground" Value="{DynamicResource DiagnosticErrorBrush}" />
+                    </Style>
+                </TextBlock.Styles>
+            </TextBlock>
+            <StackPanel
+                HorizontalAlignment="Right"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button
+                    MinWidth="90"
+                    Classes="accent"
+                    Command="{Binding CreateCommand}"
+                    Content="{Binding CreateText}"
+                    IsDefault="True" />
+                <Button
+                    MinWidth="90"
+                    Click="OnCancelClick"
+                    Content="Cancel"
+                    IsCancel="True" />
+            </StackPanel>
+        </StackPanel>
+
+        <Panel>
+            <DockPanel Margin="20,14,20,0" IsEnabled="{Binding IsIdle}">
+                <TextBlock
+                    Margin="0,0,0,12"
+                    DockPanel.Dock="Top"
+                    FontSize="{DynamicResource UiFontSize18}"
+                    Text="New emulator" />
+
+                <TextBlock
+                    Margin="0,0,0,4"
+                    DockPanel.Dock="Top"
+                    Text="Device" />
+                <ComboBox
+                    Margin="0,0,0,12"
+                    HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Device"
+                    DockPanel.Dock="Top"
+                    ItemsSource="{Binding Profiles}"
+                    SelectedItem="{Binding Profile}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:AndroidDeviceProfile">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding DisplayName}" />
+                                <TextBlock Opacity="0.6" Text="{Binding Kind}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <!--  The common settings, under the image list.  -->
+                <StackPanel DockPanel.Dock="Bottom" Spacing="4">
+                    <TextBlock
+                        Margin="0,14,0,6"
+                        FontWeight="SemiBold"
+                        Text="Settings" />
+                    <views:AvdSettingsView DataContext="{Binding Settings}" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        Foreground="{DynamicResource DiagnosticErrorBrush}"
+                        IsVisible="{Binding NameProblem, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        Text="{Binding NameProblem}" />
+                </StackPanel>
+
+                <Grid
+                    Margin="0,0,0,4"
+                    ColumnDefinitions="*,Auto"
+                    DockPanel.Dock="Top">
+                    <TextBlock VerticalAlignment="Center" Text="System image" />
+                    <CheckBox
+                        Grid.Column="1"
+                        Content="Show all"
+                        IsChecked="{Binding ShowAllImages}"
+                        ToolTip.Tip="Also list images for other processors (very slow here) and SDK extension variants" />
+                </Grid>
+                <TextBlock
+                    Margin="0,4,0,0"
+                    DockPanel.Dock="Bottom"
+                    IsVisible="{Binding NeedsDownload}"
+                    Opacity="0.8"
+                    Text="Not downloaded yet: Create downloads it first. System images are large (usually 1 to 3 GB)."
+                    TextWrapping="Wrap" />
+                <Panel>
+                    <ListBox
+                        MinHeight="90"
+                        AutomationProperties.Name="System image"
+                        ItemsSource="{Binding Images}"
+                        SelectedItem="{Binding Image}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:AndroidSystemImage">
+                                <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding Package}">
+                                    <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Margin="12,0,0,0"
+                                        Opacity="0.6"
+                                        Text="Installed"
+                                        IsVisible="{Binding IsInstalled}" />
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        Margin="12,0,0,0"
+                                        IsVisible="{Binding !IsInstalled}"
+                                        Opacity="0.6"
+                                        Orientation="Horizontal"
+                                        Spacing="4">
+                                        <PathIcon
+                                            Width="12"
+                                            Height="12"
+                                            Data="{DynamicResource Icon.Download}" />
+                                        <TextBlock Text="Download" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsVisible="{Binding IsLoading}"
+                        Opacity="0.7"
+                        Text="Loading..." />
+                </Panel>
+            </DockPanel>
+
+            <!--  A licence to accept before the download goes on.  -->
+            <Border
+                Margin="20,14,20,0"
+                Padding="14"
+                Background="{DynamicResource ThemeBackgroundBrush}"
+                BorderBrush="{DynamicResource PaneBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+                IsVisible="{Binding IsAskingLicence}">
+                <DockPanel>
+                    <TextBlock
+                        Margin="0,0,0,8"
+                        DockPanel.Dock="Top"
+                        FontWeight="SemiBold"
+                        Text="The download needs you to accept this licence"
+                        TextWrapping="Wrap" />
+                    <StackPanel
+                        Margin="0,10,0,0"
+                        HorizontalAlignment="Right"
+                        DockPanel.Dock="Bottom"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Button
+                            MinWidth="90"
+                            Classes="accent"
+                            Command="{Binding AcceptLicenceCommand}"
+                            Content="Accept" />
+                        <Button
+                            MinWidth="90"
+                            Command="{Binding DeclineLicenceCommand}"
+                            Content="Decline" />
+                    </StackPanel>
+                    <ScrollViewer>
+                        <SelectableTextBlock
+                            FontSize="{DynamicResource UiFontSize11}"
+                            Text="{Binding Licence}"
+                            TextWrapping="Wrap" />
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Panel>
+    </DockPanel>
+</Window>

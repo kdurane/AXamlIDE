@@ -11,6 +11,7 @@ using AXamlIDE.Services.Debugging;
 using AXamlIDE.Services.Running;
 using AXamlIDE.Shell;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 
 namespace AXamlIDE.ViewModels;
@@ -35,6 +36,9 @@ public sealed partial class RunViewModel
     private int _androidCheckGeneration;
     private bool _isWindowActive = true;
     private int _androidSessions;
+
+    /// <summary>Waiting for an emulator to start before deploying; Stop cancels it.</summary>
+    private CancellationTokenSource? _emulatorBoot;
 
     /// <summary>adb whose background server the IDE started (so stops when done); null if none, or not ours.</summary>
     private Adb? _ownedAdbServer;
@@ -157,6 +161,7 @@ public sealed partial class RunViewModel
 
         AndroidDevicesPlaceholder = "No devices";
         var adb = new Adb(sdk.AdbPath);
+        var deviceList = new AndroidDeviceList(adb, sdk.EmulatorPath is not null);
         await NoteAdbServerOwnerAsync(adb);
         if (cancellation.IsCancellationRequested)
             return;
@@ -165,7 +170,7 @@ public sealed partial class RunViewModel
         {
             do
             {
-                var devices = await adb.ListDevicesAsync(cancellation);
+                var devices = await deviceList.ListAsync(cancellation);
                 if (!cancellation.IsCancellationRequested)
                     ShowDevices(devices);
             }
@@ -176,21 +181,46 @@ public sealed partial class RunViewModel
         }
     }
 
-    /// <summary>Show this device list, keeping the chosen device if it's still there (else the first ready one).</summary>
+    /// <summary>
+    /// Show this device list, keeping the chosen device if it's still there (an emulator stays chosen while it starts),
+    /// else the first ready one.
+    /// </summary>
     private void ShowDevices(System.Collections.Generic.IReadOnlyList<AndroidDevice> devices)
     {
         if (!devices.SequenceEqual(AndroidDevices))
         {
-            var chosen = AndroidDevice?.Serial;
+            var chosen = AndroidDevice?.Key;
             AndroidDevices.Clear();
             foreach (var device in devices)
                 AndroidDevices.Add(device);
-            AndroidDevice = AndroidDevices.FirstOrDefault(device => device.Serial == chosen)
+            AndroidDevice = AndroidDevices.FirstOrDefault(device => device.Key == chosen)
                             ?? AndroidDevices.FirstOrDefault(device => device.IsReady)
                             ?? AndroidDevices.FirstOrDefault();
         }
         else if (AndroidDevice is null && AndroidDevices.Count > 0)
             AndroidDevice = AndroidDevices.FirstOrDefault(device => device.IsReady) ?? AndroidDevices[0];
+    }
+
+    // ---------------------------------------------------------------- the Android Emulators window
+
+    private AndroidEmulatorsViewModel? _androidEmulators;
+
+    /// <summary>
+    /// Tools > Android Emulators... (and the phone button by the device picker): the emulators on this machine, to
+    /// start or close without deploying. adb's server stays up while the window is open.
+    /// </summary>
+    [RelayCommand]
+    private void ShowAndroidEmulators()
+    {
+        _androidEmulators ??= new AndroidEmulatorsViewModel(_dialogs, NoteAdbServerOwnerAsync, inUse =>
+        {
+            _androidSessions += inUse ? 1 : -1;
+            if (inUse)
+                CancelAdbShutdown();
+            else if (_devicePolling is null)
+                ScheduleAdbShutdown();
+        });
+        _dialogs.ShowAndroidEmulators(_androidEmulators);
     }
 
     // ---------------------------------------------------------------- deploy
@@ -232,14 +262,15 @@ public sealed partial class RunViewModel
         var adb = new Adb(sdk.AdbPath);
         await NoteAdbServerOwnerAsync(adb);
         if (AndroidDevice is not { IsReady: true })
-            ShowDevices(await adb.ListDevicesAsync());   // maybe plugged in since the last look
+            ShowDevices(await new AndroidDeviceList(adb, sdk.EmulatorPath is not null).ListAsync());   // maybe plugged in since the last look
         if (AndroidDevice is not { } device)
         {
             ShowBuildMessage($"Can't deploy {name}: no Android device is connected. Plug in a phone with USB debugging "
-                             + "turned on (Settings > Developer options), or start an emulator.");
+                             + "turned on (Settings > Developer options), or create an emulator in Android Studio.");
             return;
         }
-        if (!device.IsReady)
+        var bootEmulator = device.VirtualDevice is not null && (device.IsStopped || device.State is AndroidDevice.Starting or "offline");
+        if (!device.IsReady && !bootEmulator)
         {
             ShowBuildMessage($"Can't deploy {name} to {device.DisplayName}: adb reports it as \"{device.State}\".");
             return;
@@ -251,12 +282,21 @@ public sealed partial class RunViewModel
         var configuration = Configuration;
         _messenger.Send(new RunSessionChangedMessage(IsRunning: true));
         var keepOutput = true;
-        BeginBuildOutput($"Deploying {name} ({configuration}) to {device.DisplayName}");
+        var target = device.VirtualDevice?.DisplayName is { } emulatorName ? $"Emulator: {emulatorName}" : device.DisplayName;
+        BeginBuildOutput($"Deploying {name} ({configuration}) to {target}");
         if (fromDebug)
             AppendBuildOutput("Android apps can't be debugged here yet: deploying without the debugger.");
         IsBusy = true;
         try
         {
+            // An emulator that isn't running is started first; one that is still starting is waited for.
+            if (device.VirtualDevice is { } avd && (bootEmulator || device.IsEmulator))
+            {
+                if (await BootEmulatorAsync(sdk, adb, device, avd) is not { } serial)
+                    return;
+                device = device with { Serial = serial, State = "device" };
+            }
+
             var arguments = AndroidDeploy.CommandLine(projectPath, configuration, framework, device.Serial, sdk);
             var environment = AndroidDeploy.EnvironmentVariables(sdk);
             var exitCode = await BuildWithNoticeAsync(() => _projectRunner.DeployAsync(projectPath, arguments, environment), "Deploy");
@@ -330,6 +370,58 @@ public sealed partial class RunViewModel
         ShowStatus(ending);
         AppendBuildOutput(ending);
         return false;
+    }
+
+    /// <summary>
+    /// Start the emulator (unless it's already starting) and wait until Android is up on it, showing progress in the
+    /// Output panel; the play button is a stop button meanwhile, which gives up waiting (the emulator keeps running).
+    /// Returns its serial, or null when it failed or Stop was pressed.
+    /// </summary>
+    private async Task<string?> BootEmulatorAsync(AndroidSdk sdk, Adb adb, AndroidDevice device, AndroidVirtualDevice avd)
+    {
+        using var waiting = new CancellationTokenSource();
+        _emulatorBoot = waiting;
+        IsRunning = true;
+        try
+        {
+            StartedEmulator? started = null;
+            if (device.IsStopped)
+            {
+                if (AndroidEmulator.For(sdk) is not { } emulator)
+                {
+                    AppendBuildOutput("Can't start the emulator: the Android SDK's emulator package isn't installed.");
+                    return null;
+                }
+                AppendBuildOutput($"Starting the emulator {avd.DisplayName} ({avd.Summary})...");
+                ShowStatus($"Starting {avd.DisplayName}...");
+                started = emulator.Start(avd, EmulatorBoot.Quick);
+            }
+            else if (!device.IsReady)
+                AppendBuildOutput($"Waiting for {avd.DisplayName} to finish starting...");
+
+            var serial = await AndroidEmulator.WaitUntilBootedAsync(adb, avd, started,
+                device.Serial.Length > 0 ? device.Serial : null, AppendBuildOutput, waiting.Token);
+            if (started is not null || !device.IsReady)
+                AppendBuildOutput($"{avd.DisplayName} is ready.");
+            return serial;
+        }
+        catch (OperationCanceledException)
+        {
+            AppendBuildOutput("Stopped waiting for the emulator (it keeps running).");
+            ShowStatus("Deploy cancelled.");
+            return null;
+        }
+        catch (EmulatorException ex)
+        {
+            AppendBuildOutput(ex.Message);
+            ShowStatus($"{avd.DisplayName} didn't start.");
+            return null;
+        }
+        finally
+        {
+            _emulatorBoot = null;
+            IsRunning = false;
+        }
     }
 
     /// <summary>Ends the log (the Run panel's adb logcat) once the app's process is gone; true if that happened.</summary>

@@ -186,6 +186,77 @@ public static partial class DesignData
 
     public static CloneRepositoryViewModel CloneRepository => new(SampleRoot, Get<IDialogService>());
 
+    public static AvdSettingsEditor AvdSettings => new(AvdSettingsEditor.NewDefaults("Medium Phone API 36"));
+
+    /// <summary>Phones first, an installed image chosen, downloadable ones below it.</summary>
+    public static NewEmulatorViewModel NewEmulator
+    {
+        get
+        {
+            var emulator = new NewEmulatorViewModel(null, []);
+            emulator.SetChoices(
+            [
+                new AndroidDeviceProfile("medium_phone", "Medium Phone", "Generic", null),
+                new AndroidDeviceProfile("pixel_7", "Pixel 7", "Google", null),
+                new AndroidDeviceProfile("tv_1080p", "Television (1080p)", "Google", "android-tv")
+            ],
+            [
+                new AndroidSystemImage("system-images;android-36;google_apis;x86_64", "android-36", "google_apis", "x86_64", "Google APIs Intel x86_64 Atom System Image", true),
+                new AndroidSystemImage("system-images;android-36;google_apis_playstore;x86_64", "android-36", "google_apis_playstore", "x86_64", "Google Play Intel x86_64 Atom System Image", false),
+                new AndroidSystemImage("system-images;android-35;google_apis;x86_64", "android-35", "google_apis", "x86_64", "Google APIs Intel x86_64 Atom System Image", false),
+                new AndroidSystemImage("system-images;android-34;default;x86_64", "android-34", "default", "x86_64", "Intel x86_64 Atom System Image", false)
+            ]);
+            return emulator;
+        }
+    }
+
+    /// <summary>A tablet's settings, from a config.ini written to a temporary folder.</summary>
+    public static EmulatorSettingsViewModel EmulatorSettings
+    {
+        get
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "axamlide-design-avd", "Kiosk_Tablet.avd");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "config.ini"), """
+                avd.ini.displayname=Kiosk Tablet
+                hw.ramSize=2048M
+                disk.dataPartition.size=6G
+                hw.cpu.ncore=4
+                hw.gpu.enabled=yes
+                hw.gpu.mode=auto
+                hw.keyboard=yes
+                hw.lcd.width=1280
+                hw.lcd.height=800
+                hw.lcd.density=160
+                hw.camera.back=emulated
+                showDeviceFrame=yes
+                """);
+            return new EmulatorSettingsViewModel(new AndroidVirtualDevice("Kiosk_Tablet", "Kiosk Tablet", "36", "Google APIs",
+                "x86_64", "10.1in WXGA (Tablet)", "1280 × 800", folder));
+        }
+    }
+
+    /// <summary>Three emulators: one running, one starting, one stopped.</summary>
+    public static AndroidEmulatorsViewModel AndroidEmulators
+    {
+        get
+        {
+            var emulators = new AndroidEmulatorsViewModel(Get<IDialogService>(), _ => System.Threading.Tasks.Task.CompletedTask, _ => { });
+            var avdFolder = "/home/user/.android/avd/";
+            AndroidEmulatorRow Row(string name, string api, string kind, string abi, string profile, string screen, EmulatorState state, string? serial)
+                => new(new AndroidVirtualDevice(name.Replace(' ', '_'), name, api, kind, abi, profile, screen, avdFolder + name.Replace(' ', '_') + ".avd"), emulators)
+                {
+                    State = state,
+                    Serial = serial
+                };
+            emulators.Emulators.Add(Row("Medium Phone API 36", "36", "Google Play", "x86_64", "Medium Phone", "1080 × 2400", EmulatorState.Running, "emulator-5554"));
+            emulators.Emulators.Add(Row("Pixel Tablet", "35", "Google APIs", "x86_64", "Pixel Tablet", "2560 × 1600", EmulatorState.Starting, "emulator-5556"));
+            emulators.Emulators.Add(Row("Small Phone API 30", "30", "Google APIs", "x86", "Small Phone", "720 × 1280", EmulatorState.Stopped, null));
+            emulators.Status = "Starting Pixel Tablet...";
+            return emulators;
+        }
+    }
+
     public static PublishWizardViewModel PublishWizard => new(SamplePath("Contoso.App/Contoso.App.csproj"), "net10.0");
 
     public static PublishSettingsViewModel PublishSettings => new(SamplePath("Contoso.App/Contoso.App.csproj"),

@@ -345,6 +345,12 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
         if (!IsRunning)
             return;
 
+        if (_emulatorBoot is { } boot)
+        {
+            boot.Cancel();   // still waiting for an emulator to start: nothing is running yet
+            return;
+        }
+
         _runStopRequested = true;
         _runTerminal.Stop();
     }

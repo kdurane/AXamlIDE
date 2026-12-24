@@ -609,6 +609,26 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
         }
     }
 
+    private AndroidEmulatorsWindow? _androidEmulators;
+
+    public void ShowAndroidEmulators(AndroidEmulatorsViewModel viewModel)
+    {
+        if (_androidEmulators is { } open)
+        {
+            open.Activate();
+            return;
+        }
+        _androidEmulators = new AndroidEmulatorsWindow { DataContext = viewModel };
+        _androidEmulators.Closed += (_, _) => _androidEmulators = null;
+        _androidEmulators.Show(Owner);
+    }
+
+    public Task<string?> NewEmulatorAsync(NewEmulatorViewModel viewModel)
+        => new NewEmulatorWindow { DataContext = viewModel }.ShowDialog<string?>((Window?)_androidEmulators ?? Owner);
+
+    public async Task<bool> EditEmulatorSettingsAsync(EmulatorSettingsViewModel viewModel)
+        => await new EmulatorSettingsWindow { DataContext = viewModel }.ShowDialog<bool?>((Window?)_androidEmulators ?? Owner) == true;
+
     public async Task<string?> CloneRepositoryAsync(string defaultLocation)
     {
         var viewModel = new CloneRepositoryViewModel(defaultLocation, this);

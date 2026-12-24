@@ -15,6 +15,16 @@ public sealed record AndroidSdk(string SdkDirectory, string? JavaDirectory)
 {
     public string AdbPath => Path.Combine(SdkDirectory, "platform-tools", OperatingSystem.IsWindows() ? "adb.exe" : "adb");
 
+    /// <summary>The SDK's emulator (its "Android Emulator" package), or null when that package isn't installed.</summary>
+    public string? EmulatorPath
+    {
+        get
+        {
+            var path = Path.Combine(SdkDirectory, "emulator", OperatingSystem.IsWindows() ? "emulator.exe" : "emulator");
+            return File.Exists(path) ? path : null;
+        }
+    }
+
     /// <summary>The SDK and JDK on this machine, or null when there's no Android SDK.</summary>
     public static AndroidSdk? Find()
     {
