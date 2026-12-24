@@ -6,6 +6,7 @@
     xmlns:design="using:AXamlIDE.SampleData"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:AXamlIDE.Models"
+    xmlns:running="using:AXamlIDE.Services.Running"
     xmlns:msg="using:AXamlIDE.Messages"
     xmlns:shell="using:AXamlIDE.Shell"
     xmlns:views="using:AXamlIDE.Views"
@@ -555,6 +556,30 @@
                                         Text="{Binding DisplayName}"
                                         TextTrimming="CharacterEllipsis"
                                         ToolTip.Tip="{Binding Details}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <!--
+                            The startup project's launch profile (Properties/launchSettings.json): its arguments,
+                            environment and working folder for Run and Debug. Only there when it has more than one.
+                        -->
+                        <ComboBox
+                            MinHeight="0"
+                            MaxWidth="220"
+                            Margin="4,3,0,3"
+                            Padding="8,2"
+                            VerticalAlignment="Stretch"
+                            VerticalContentAlignment="Center"
+                            AutomationProperties.Name="Launch profile"
+                            FontSize="{DynamicResource UiFontSize11}"
+                            IsEnabled="{Binding !Run.IsRunning}"
+                            IsVisible="{Binding Run.HasLaunchProfileChoice}"
+                            ItemsSource="{Binding Run.LaunchProfiles}"
+                            SelectedItem="{Binding Run.LaunchProfile}"
+                            ToolTip.Tip="Launch profile (launchSettings.json): arguments, environment variables and working folder">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="running:LaunchProfile">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>

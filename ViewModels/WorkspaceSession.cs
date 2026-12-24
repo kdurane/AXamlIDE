@@ -118,6 +118,7 @@ public sealed class WorkspaceSession
             Layout = _docking.CaptureLayout(),
             StartupProject = _run.StartupProjectPath,
             Configuration = _run.Configuration,
+            LaunchProfile = _run.LaunchProfile?.Name,
             ExpandedNodes = _tree.ExpandedPaths(),
             ClosedFileFolds = _closedFolds
                 .Where(pair => !files.Any(file => string.Equals(file.Path, pair.Key, StringComparison.Ordinal))
@@ -171,7 +172,7 @@ public sealed class WorkspaceSession
             : []);
         _docking.ApplyLayout(state.Layout);
         _tree.RestoreExpandedAsync(state.ExpandedNodes).Forget();
-        _run.RestoreStartup(state.StartupProject, state.Configuration);
+        _run.RestoreStartup(state.StartupProject, state.Configuration, state.LaunchProfile);
 
         OpenDocument? active = null;
         foreach (var file in state.OpenFiles)

@@ -24,6 +24,9 @@ public sealed record WorkspaceState
     /// <summary>The project Run and Debug start (the toolbar's startup project), or null if none was chosen.</summary>
     public string? StartupProject { get; init; }
 
+    /// <summary>The startup project's launch profile (launchSettings.json) chosen in the toolbar, by name; null for its first.</summary>
+    public string? LaunchProfile { get; init; }
+
     /// <summary>The build configuration chosen in the toolbar ("Debug", "Release"), or null for the default.</summary>
     public string? Configuration { get; init; }
 

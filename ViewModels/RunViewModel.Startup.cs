@@ -44,7 +44,9 @@ public sealed partial class RunViewModel
              ? $"Deploy {androidProject.Name} ({Configuration}) to {device.DisplayName} (F5)"
              : $"Deploy {androidProject.Name} ({Configuration}): connect an Android device first (F5)"
      : StartupProject is { } project
-         ? $"Start Debugging {project.Name} ({Configuration}) (F5)"
+         ? HasLaunchProfileChoice && LaunchProfile is { } profile
+             ? $"Start Debugging {project.Name} ({Configuration}, {profile.Name}) (F5)"
+             : $"Start Debugging {project.Name} ({Configuration}) (F5)"
          : $"Start Debugging ({Configuration}) (F5)";
 
     partial void OnIsRunningChanged(bool value) => OnPropertyChanged(nameof(StartOrStopToolTip));
@@ -54,6 +56,7 @@ public sealed partial class RunViewModel
         OnPropertyChanged(nameof(StartupProjectPath));
         OnPropertyChanged(nameof(StartOrStopToolTip));
         CheckAndroidStartup(value);
+        LoadLaunchProfiles(value);
     }
 
     /// <summary>
@@ -93,9 +96,10 @@ public sealed partial class RunViewModel
     }
 
     /// <summary>A workspace was opened: remember its startup project and configuration (WorkspaceSession).</summary>
-    public void RestoreStartup(string? startupProject, string? configuration)
+    public void RestoreStartup(string? startupProject, string? configuration, string? launchProfile = null)
     {
         _rememberedStartupProject = startupProject;
+        _rememberedLaunchProfile = launchProfile;
         StartupProject = StartupProjects.FirstOrDefault(item => SamePath(item.Path, startupProject));
         Configuration = configuration is not null && Configurations.Contains(configuration) ? configuration : "Debug";
     }

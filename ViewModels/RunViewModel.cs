@@ -237,13 +237,16 @@ public sealed partial class RunViewModel : ObservableObject, IDisposable
             var name = Path.GetFileNameWithoutExtension(programPath);
             IsRunning = true;
             ShowStatus($"Running {name} ({configuration}).");
-            var environment = _liveTree.Prepare(projectPath, programPath, codeChanges: _codeReload.WantsFor(configuration));
+            var hooks = _liveTree.Prepare(projectPath, programPath, codeChanges: _codeReload.WantsFor(configuration));
             // C# hot reload: its session starts from the code now, which is what was just built.
-            if (environment.ContainsKey(Services.Running.CSharpHotReloadProtocol.ModifiableAssembliesVariable))
+            if (hooks.ContainsKey(Services.Running.CSharpHotReloadProtocol.ModifiableAssembliesVariable))
                 _codeReload.Start();
+            var profile = LaunchProfileFor(projectPath);
             var run = await RunInTerminalAsync(
-                new TerminalLaunch(workingDirectory, [DotNetRuntimes.DotNetPath() ?? "dotnet", programPath],
-                    environment, name),
+                new TerminalLaunch(
+                    profile?.WorkingDirectoryOr(Path.GetDirectoryName(projectPath)!, workingDirectory) ?? workingDirectory,
+                    [DotNetRuntimes.DotNetPath() ?? "dotnet", programPath, .. profile?.Arguments ?? []],
+                    WithProfileEnvironment(profile, hooks), name),
                 $"{name} ({configuration})");
             var exitCode = run.Started.Result is null ? null : run.Exited.Result;
             var ending = _runStopRequested ? $"{name} stopped."

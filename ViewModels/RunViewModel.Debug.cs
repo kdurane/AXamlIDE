@@ -106,6 +106,10 @@ public sealed partial class RunViewModel
             var session = BeginDebugSession(programPath, configuration, projectPath, showConsole: true,
                 terminalTitle: $"{programName} ({configuration}, debugging)");
             var adapter = session.Adapter;
+            var profile = LaunchProfileFor(projectPath);
+            session.ProgramEnvironment = WithProfileEnvironment(profile, session.ProgramEnvironment);
+            session.ProgramArguments = profile?.Arguments ?? [];
+            workingDirectory = profile?.WorkingDirectoryOr(Path.GetDirectoryName(projectPath)!, workingDirectory) ?? workingDirectory;
 
             var breakpoints = WithRunToCursor(AllBreakpoints());   // with Run to Cursor's line, when that started it
 

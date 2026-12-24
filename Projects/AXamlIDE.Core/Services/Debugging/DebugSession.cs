@@ -54,6 +54,9 @@ public sealed partial class DebugSession : IDisposable
     /// <summary>Environment variables for the program (the Live Visual Tree's hook); set before <see cref="StartAsync"/>.</summary>
     public IReadOnlyDictionary<string, string?> ProgramEnvironment { get; set; } = new Dictionary<string, string?>();
 
+    /// <summary>The program's command-line arguments (its launch profile's); set before <see cref="StartAsync"/>.</summary>
+    public IReadOnlyList<string> ProgramArguments { get; set; } = [];
+
     public DebugSession(DebugAdapter adapter)
     {
         Adapter = adapter;
@@ -104,7 +107,7 @@ public sealed partial class DebugSession : IDisposable
             request = "launch",
             program = programPath,
             cwd = workingDirectory,
-            args = Array.Empty<string>(),
+            args = ProgramArguments,
             env = ProgramEnvironment,
             stopAtEntry = false,
             // In the IDE's terminal when the adapter can (a real console: input, colours), else through the adapter.
