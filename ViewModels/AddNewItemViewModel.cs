@@ -59,6 +59,9 @@ public sealed partial class AddNewItemViewModel : ObservableObject
     [ObservableProperty] public partial ItemTemplateChoice? SelectedTemplate { get; set; }
     [ObservableProperty] public partial string ItemName { get; set; } = "";
 
+    /// <summary>The template writes a set file name (.editorconfig, global.json): the name box is read-only.</summary>
+    [ObservableProperty] public partial bool IsNameFixed { get; set; }
+
     /// <summary>Why the name can't be used yet ("" when it can).</summary>
     [ObservableProperty] public partial string Error { get; set; } = "";
 
@@ -72,8 +75,11 @@ public sealed partial class AddNewItemViewModel : ObservableObject
 
     partial void OnSelectedTemplateChanged(ItemTemplateChoice? value)
     {
-        // Picking a template renames the item to that template's default until you type a name yourself.
-        if (value is not null && (ItemName.Length == 0 || _all.Any(choice => ItemName == DefaultFileName(choice))))
+        // Picking a template renames the item to that template's default until you type a name yourself
+        // (always, for a template with a set file name, and leaving one drops its name too).
+        var wasFixed = IsNameFixed;
+        IsNameFixed = value?.Template.FixedName == true;
+        if (value is not null && (IsNameFixed || wasFixed || ItemName.Length == 0 || _all.Any(choice => ItemName == DefaultFileName(choice))))
             ItemName = DefaultFileName(value);
         Validate();
     }

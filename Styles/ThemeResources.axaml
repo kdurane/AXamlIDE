@@ -443,6 +443,16 @@ file in Styles/Themes/), then use it in the view as {DynamicResource ...}.-->
     <SolidColorBrush x:Key="Icon.NewItem.AccentBrush" Color="{DynamicResource charts.green}" />
     <SolidColorBrush x:Key="Icon.NewFolder.Brush" Color="{DynamicResource app.icon.folder}" />
     <SolidColorBrush x:Key="Icon.NewFolder.AccentBrush" Color="{DynamicResource charts.green}" />
+    <!--  New Project's template pictures (Icon.Template.*)  -->
+    <SolidColorBrush x:Key="Icon.Template.Avalonia.AccentBrush" Color="{DynamicResource terminal.ansiBlue}" />
+    <SolidColorBrush x:Key="Icon.Template.Desktop.AccentBrush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.Template.CrossPlatform.AccentBrush" Color="{DynamicResource charts.purple}" />
+    <SolidColorBrush x:Key="Icon.Template.Console.AccentBrush" Color="{DynamicResource charts.green}" />
+    <SolidColorBrush x:Key="Icon.Template.Library.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.Template.Library.AccentBrush" Color="{DynamicResource charts.orange}" />
+    <SolidColorBrush x:Key="Icon.Template.Test.AccentBrush" Color="{DynamicResource charts.green}" />
+    <SolidColorBrush x:Key="Icon.Template.Web.Brush" Color="{DynamicResource charts.blue}" />
+    <SolidColorBrush x:Key="Icon.Template.Service.AccentBrush" Color="{DynamicResource charts.orange}" />
     <!--  The side toolbar (panels): Explorer, Find in Files, Test Explorer, Terminal, Claude  -->
     <SolidColorBrush x:Key="Icon.FolderMultipleOutline.Brush" Color="{DynamicResource app.icon.folder}" />
     <SolidColorBrush x:Key="Icon.Search.Brush" Color="{DynamicResource charts.blue}" />

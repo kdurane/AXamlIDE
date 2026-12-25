@@ -77,4 +77,16 @@
     <Style Selector="Border.CountBadge > TextBlock">
         <Setter Property="FontSize" Value="{DynamicResource UiFontSize11}" />
     </Style>
+
+    <!--  A tag under a name (New Project's templates: "C#", "Linux", "Desktop").  -->
+    <Style Selector="Border.TagChip">
+        <Setter Property="Background" Value="{DynamicResource InlayHintBackgroundBrush}" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="Margin" Value="0,4,6,0" />
+    </Style>
+    <Style Selector="Border.TagChip > TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource UiFontSize11}" />
+        <Setter Property="Opacity" Value="0.85" />
+    </Style>
 </Styles>

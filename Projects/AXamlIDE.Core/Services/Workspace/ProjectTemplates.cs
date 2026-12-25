@@ -9,14 +9,96 @@ using AXamlIDE.Services.Processes;
 
 namespace AXamlIDE.Services.Workspace;
 
-/// <summary>A project template installed for <c>dotnet new</c> ("Avalonia .NET MVVM App", avalonia.mvvm).</summary>
+/// <summary>
+/// A project template installed for <c>dotnet new</c> ("Avalonia .NET MVVM App", avalonia.mvvm). From the template
+/// cache (<see cref="TemplateCache"/>) it's one language of it, with a description and its versions
+/// (<see cref="Variants"/>: the frameworks and options); from the plain list only the name, languages and tags.
+/// </summary>
 public sealed record ProjectTemplate(string Name, string ShortName, IReadOnlyList<string> Languages, IReadOnlyList<string> Tags)
 {
+    /// <summary>Platforms among the tags (the rest are project types: Desktop, Console, Test...).</summary>
+    public static readonly IReadOnlySet<string> PlatformTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        { "Windows", "Linux", "macOS", "Android", "iOS", "tvOS", "Mac Catalyst", "Browser", "WebAssembly", "Azure", "Cloud" };
+
+    /// <summary>Tags that say nothing about a template, left out of its chips and the type filter.</summary>
+    private static readonly IReadOnlySet<string> NoiseTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Common", "Xaml" };
+
+    public string Description { get; init; } = "";
+    public string Author { get; init; } = "";
+
+    /// <summary>This entry's language ("C#"), passed as --language; null when the template has none or came from the list.</summary>
+    public string? Language { get; init; }
+
+    /// <summary>The template engine's group: the same template across .NET versions (the recent list remembers it).</summary>
+    public string GroupIdentity { get; init; } = "";
+
+    /// <summary>Its versions, newest (highest precedence) first; empty when it came from the plain list.</summary>
+    public IReadOnlyList<TemplateVariant> Variants { get; init; } = [];
+
+    /// <summary>Remembered by the recent list: the group and the language.</summary>
+    public string Key => $"{(GroupIdentity.Length > 0 ? GroupIdentity : ShortName)}|{Language}";
+
     public bool IsAvalonia => ShortName.StartsWith("avalonia", StringComparison.OrdinalIgnoreCase)
                               || Tags.Contains("Avalonia", StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Windows-only UI frameworks among the tags.</summary>
+    private static readonly IReadOnlySet<string> WindowsOnlyTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        { "WPF", "WinForms", "Windows Forms", "WinUI", "UWP" };
+
+    /// <summary>
+    /// Makes an app that only builds and runs on Windows (WPF, Windows Forms, WinUI, or Windows its only platform):
+    /// New Project leaves these out on Linux and macOS.
+    /// </summary>
+    public bool IsWindowsOnly => Tags.Any(WindowsOnlyTags.Contains)
+                                 || Platforms.ToList() is [var only] && only.Equals("Windows", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Every framework any version targets, newest first (dotnet new picks the version from the one given).</summary>
+    public IReadOnlyList<string> Frameworks => [.. FrameworkNames.Ordered(Variants.SelectMany(variant => variant.Frameworks))];
+
+    /// <summary>The framework the newest version uses when none is given.</summary>
+    public string? DefaultFramework => Variants.FirstOrDefault(variant => variant.DefaultFramework is { Length: > 0 })?.DefaultFramework
+                                       ?? Frameworks.FirstOrDefault();
+
+    /// <summary>The version that makes <paramref name="framework"/> (the newest that targets it), else the newest.</summary>
+    public TemplateVariant? VariantFor(string? framework)
+        => Variants.FirstOrDefault(variant => framework is not null && variant.Frameworks.Contains(framework, StringComparer.OrdinalIgnoreCase))
+           ?? Variants.FirstOrDefault();
+
+    public IEnumerable<string> Platforms => Tags.Where(PlatformTags.Contains);
+
+    public IEnumerable<string> ProjectTypes => Tags.Where(tag => !PlatformTags.Contains(tag) && !NoiseTags.Contains(tag));
+
+    /// <summary>The chips under its name: language, then platforms, then project types.</summary>
+    public IReadOnlyList<string> Chips => [.. Languages.Concat(Platforms).Concat(ProjectTypes).Distinct(StringComparer.OrdinalIgnoreCase)];
+
     /// <summary>"C#, F#  ·  Desktop, Xaml, Avalonia": its languages and tags, for a list.</summary>
     public string Summary => string.Join("  ·  ", new[] { string.Join(", ", Languages), string.Join(", ", Tags) }.Where(part => part.Length > 0));
+
+    /// <summary>The picture in the list (Styles/IconResources.axaml, Icon.Template.*), by what kind of project it makes.</summary>
+    public string IconKey
+    {
+        get
+        {
+            bool Has(params string[] tags) => tags.Any(tag => Tags.Contains(tag, StringComparer.OrdinalIgnoreCase));
+            if (Has("Test") || ShortName.Contains("test", StringComparison.OrdinalIgnoreCase))
+                return "Icon.Template.Test";
+            if (IsAvalonia)
+                return Has("Mobile", "Android", "iOS", "Browser") ? "Icon.Template.CrossPlatform" : "Icon.Template.Avalonia";
+            if (Has("Mobile", "Android", "iOS", "MAUI"))
+                return "Icon.Template.CrossPlatform";
+            if (Has("Web", "Blazor", "WebAssembly", "Razor Pages", "MVC", "API", "Web API"))
+                return "Icon.Template.Web";
+            if (Has("Worker", "Service", "gRPC", "Cloud", "Aspire"))
+                return "Icon.Template.Service";
+            if (Has("Console"))
+                return "Icon.Template.Console";
+            if (Has("Library"))
+                return "Icon.Template.Library";
+            if (Has("Desktop", "WPF", "WinForms"))
+                return "Icon.Template.Desktop";
+            return "Icon.CSharpProject";
+        }
+    }
 }
 
 /// <summary>A template package with a newer version on NuGet (Avalonia.Templates 12.1.4, 12.2.1 out).</summary>
@@ -35,6 +117,30 @@ public sealed record NewProjectRequest(
     bool SolutionInProjectFolder,
     string? ExistingSolution = null)
 {
+    /// <summary>The target framework ("net10.0"), or null for the template's default.</summary>
+    public string? Framework { get; init; }
+
+    /// <summary>Options that differ from their defaults, by parameter name ("UseProgramMain" → "true").</summary>
+    public IReadOnlyDictionary<string, string> Options { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>
+    /// What follows <c>dotnet new</c>: the template, name and folder, then its language, framework and the changed
+    /// options, as the version of the template that makes the framework names them.
+    /// </summary>
+    public IReadOnlyList<string> TemplateArguments()
+    {
+        List<string> arguments = ["new", Template.ShortName, "--name", ProjectName, "--output", ProjectFolder];
+        if (Template.Language is { Length: > 0 } language)
+            arguments.AddRange(["--language", language]);
+        var variant = Template.VariantFor(Framework);
+        if (Framework is { Length: > 0 } framework && variant?.Frameworks.Contains(framework, StringComparer.OrdinalIgnoreCase) == true)
+            arguments.AddRange([variant.FrameworkCliName, framework]);
+        foreach (var option in variant?.Options ?? [])
+            if (Options.TryGetValue(option.Name, out var value) && !string.Equals(value, option.Default, StringComparison.OrdinalIgnoreCase))
+                arguments.AddRange([option.CliName, value]);
+        return arguments;
+    }
+
     /// <summary>
     /// Where things go. Together: Location/Name holds the solution and the project. Apart (the usual default):
     /// Location/SolutionName holds the solution, with the project in a folder of its own inside it. Added to
@@ -62,8 +168,31 @@ public static class ProjectTemplates
         ["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"
     };
 
-    /// <summary>The installed project templates (<c>dotnet new list --type project</c>); null when dotnet couldn't list them.</summary>
+    /// <summary>
+    /// The installed project templates; null when dotnet couldn't list them. <c>dotnet new list</c> brings the
+    /// template engine's cache up to date, which is then read for the descriptions, frameworks and options
+    /// (<see cref="TemplateCache"/>); without it, the list's own table.
+    /// </summary>
     public static async Task<IReadOnlyList<ProjectTemplate>?> ListAsync(CancellationToken ct)
+    {
+        var listed = await ListTableAsync(ct);
+        if (listed is null)
+            return null;
+        var version = new List<string>();
+        try
+        {
+            if (await LineProcess.RunAsync("dotnet", System.Environment.CurrentDirectory, ["--version"], line => { lock (version) version.Add(line); }, ct, Environment) == 0
+                && version.FirstOrDefault(line => line.Trim().Length > 0) is { } sdk
+                && TemplateCache.Read(TemplateCache.PathFor(sdk)) is { Count: > 0 } cached)
+                return cached;
+        }
+        catch (Win32Exception)
+        {
+        }
+        return listed;
+    }
+
+    private static async Task<IReadOnlyList<ProjectTemplate>?> ListTableAsync(CancellationToken ct)
     {
         var lines = new List<string>();
         try
@@ -217,7 +346,7 @@ public static class ProjectTemplates
         if (request.ExistingSolution is { } existingSolution)
         {
             Directory.CreateDirectory(request.ProjectFolder);
-            await RunAsync(request.ProjectFolder, ["new", request.Template.ShortName, "--name", request.ProjectName, "--output", request.ProjectFolder], onLine, ct);
+            await RunAsync(request.ProjectFolder, request.TemplateArguments(), onLine, ct);
             var made = ProjectsIn(request.ProjectFolder);
             if (made.Count > 0)
                 await RunAsync(request.SolutionFolder, ["sln", existingSolution, "add", .. made], onLine, ct);
@@ -225,7 +354,7 @@ public static class ProjectTemplates
         }
 
         Directory.CreateDirectory(request.SolutionFolder);
-        await RunAsync(request.SolutionFolder, ["new", request.Template.ShortName, "--name", request.ProjectName, "--output", request.ProjectFolder], onLine, ct);
+        await RunAsync(request.SolutionFolder, request.TemplateArguments(), onLine, ct);
 
         var solutionName = request.SolutionInProjectFolder ? request.ProjectName : request.SolutionName;
         var existing = SolutionsIn(request.SolutionFolder);

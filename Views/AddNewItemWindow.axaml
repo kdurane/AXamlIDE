@@ -116,6 +116,7 @@ templates in the middle with a search box above, the chosen template's descripti
                     VerticalAlignment="Center" />
                 <TextBox
                     Grid.Column="1"
+                    IsReadOnly="{Binding IsNameFixed}"
                     KeyDown="OnNameKeyDown"
                     Name="NameBox"
                     Text="{Binding ItemName}" />

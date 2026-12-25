@@ -54,7 +54,7 @@ public sealed partial class ExplorerViewModel
 
         try
         {
-            ItemTemplates.Write(files);
+            await ItemTemplates.WriteAsync(files);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

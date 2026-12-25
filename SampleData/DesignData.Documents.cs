@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using Avalonia;
 using Avalonia.Media.Imaging;
@@ -147,18 +148,72 @@ public static partial class DesignData
     {
         get
         {
-            var newProject = new NewProjectViewModel(SampleRoot, Get<IDialogService>());
-            foreach (var template in new ProjectTemplate[]
-                     {
-                         new("Avalonia .NET App", "avalonia.app", ["C#", "F#"], ["Desktop", "Xaml", "Avalonia"]),
-                         new("Avalonia .NET MVVM App", "avalonia.mvvm", ["C#", "F#"], ["Desktop", "Xaml", "Avalonia"]),
-                         new("Avalonia Cross Platform Application", "avalonia.xplat", ["C#", "F#"], ["Desktop", "Mobile", "Web", "Avalonia"]),
-                         new("Class Library", "classlib", ["C#", "F#", "VB"], ["Common", "Library"]),
-                         new("Console App", "console", ["C#", "F#", "VB"], ["Common", "Console"]),
-                         new("xUnit Test Project", "xunit", ["C#", "F#", "VB"], ["Test", "xUnit"])
-                     })
-                newProject.Templates.Add(template);
-            newProject.SelectedTemplate = newProject.Templates[1];
+            var newProject = new NewProjectViewModel(SampleRoot, Get<IDialogService>(), history: new NewProjectHistory(SamplePath("new-project.json")));
+            TemplateVariant Variant(string[] frameworks, params TemplateOption[] options) => new(0, frameworks, frameworks[0], "--framework", options);
+            var useProgramMain = new TemplateOption("UseProgramMain", "--use-program-main", "Do not use top-level statements",
+                "Whether to generate an explicit Program class and Main method instead of top-level statements.", TemplateOptionKind.Bool, "false", []);
+            var mvvm = new TemplateOption("MVVMToolkit", "--mvvm", "MVVM toolkit", "MVVM toolkit to use in the template.", TemplateOptionKind.Choice,
+                "CommunityToolkit", [new("CommunityToolkit", "CommunityToolkit", ""), new("ReactiveUI", "ReactiveUI", "")]);
+            ProjectTemplate[] templates =
+            [
+                new("Avalonia .NET MVVM App", "avalonia.mvvm", ["C#"], ["Desktop", "Xaml", "Avalonia", "Windows", "Linux", "macOS"])
+                {
+                    Language = "C#", GroupIdentity = "Avalonia.App.Mvvm",
+                    Description = "A cross-platform Avalonia UI Application using the MVVM pattern targeting Desktop",
+                    Variants = [Variant(["net11.0", "net10.0"], mvvm)]
+                },
+                new("Avalonia Cross Platform Application", "avalonia.xplat", ["C#"], ["Desktop", "Xaml", "Avalonia", "Browser", "Mobile", "Android", "iOS"])
+                {
+                    Language = "C#", GroupIdentity = "Avalonia.App.XPlat",
+                    Description = "A cross-platform Avalonia UI Application targeting Desktop, Mobile and Browser with WebAssembly",
+                    Variants = [Variant(["net11.0", "net10.0"], mvvm)]
+                },
+                new("Class Library", "classlib", ["C#"], ["Common", "Library"])
+                {
+                    Language = "C#", GroupIdentity = "Microsoft.Common.Library",
+                    Description = "A project for creating a class library that targets .NET or .NET Standard",
+                    Variants = [Variant(["net11.0", "net10.0", "net8.0", "netstandard2.1", "netstandard2.0"])]
+                },
+                new("Console App", "console", ["C#"], ["Common", "Console"])
+                {
+                    Language = "C#", GroupIdentity = "Microsoft.Common.Console",
+                    Description = "A project for creating a command-line application that can run on .NET on Windows, Linux and macOS",
+                    Variants = [Variant(["net11.0", "net10.0", "net8.0"], useProgramMain)]
+                },
+                new("ASP.NET Core Web API", "webapi", ["C#"], ["Web", "Web API", "API", "Service"])
+                {
+                    Language = "C#", GroupIdentity = "Microsoft.Web.WebApi",
+                    Description = "A project template for creating a RESTful Web API using ASP.NET Core controllers or minimal APIs",
+                    Variants = [Variant(["net11.0"])]
+                },
+                new("Worker Service", "worker", ["C#"], ["Common", "Worker", "Web"])
+                {
+                    Language = "C#", GroupIdentity = "Microsoft.Worker.Empty",
+                    Description = "An empty project template for creating a worker service.",
+                    Variants = [Variant(["net11.0"])]
+                },
+                new("xUnit Test Project", "xunit", ["C#"], ["Test", "xUnit", "Desktop", "Web"])
+                {
+                    Language = "C#", GroupIdentity = "Microsoft.Test.xUnit",
+                    Description = "A project that contains xUnit.net tests that can run on .NET on Windows, Linux and macOS",
+                    Variants = [Variant(["net11.0", "net10.0"])]
+                }
+            ];
+            newProject.Show(templates, new NewProjectMemory(["Avalonia.App.Mvvm|C#", "Microsoft.Common.Console|C#"], "net10.0"));
+            newProject.SelectedTemplate = newProject.Templates[0];
+            return newProject;
+        }
+    }
+
+    /// <summary>New Project on its last step: the framework and the Console App's options.</summary>
+    public static NewProjectViewModel NewProjectOptions
+    {
+        get
+        {
+            var newProject = NewProject;
+            newProject.SelectedTemplate = newProject.Templates.First(template => template.ShortName == "console");
+            newProject.NextCommand.Execute(null);
+            newProject.NextCommand.Execute(null);
             return newProject;
         }
     }

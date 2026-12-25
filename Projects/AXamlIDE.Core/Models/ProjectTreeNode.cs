@@ -97,7 +97,9 @@ public class ProjectTreeNode : ITreeNode
         _ when path.EndsWith(".json", StringComparison.OrdinalIgnoreCase) => "Icon.CodeJson",
         _ when FileKinds.IsCSharp(path) => "Icon.CSharp",
         _ when path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) => "Icon.FileDocumentOutline",
-        _ when path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) => "Icon.CodeXml",
+        _ when path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".props", StringComparison.OrdinalIgnoreCase)
+               || path.EndsWith(".targets", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".config", StringComparison.OrdinalIgnoreCase)
+               || path.EndsWith(".resx", StringComparison.OrdinalIgnoreCase) => "Icon.CodeXml",
         _ => "Icon.FileOutline"
     };
 

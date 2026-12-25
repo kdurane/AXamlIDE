@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.Tests;
@@ -61,13 +62,57 @@ public sealed class ItemTemplatesTests : IDisposable
     }
 
     [Fact]
-    public void Write_creates_the_files_and_never_overwrites()
+    public async Task Write_creates_the_files_and_never_overwrites()
     {
         var (files, _) = ItemTemplates.Plan(Template("Text File"), _root, "notes");
-        ItemTemplates.Write(files);
+        await ItemTemplates.WriteAsync(files);
 
         Assert.True(File.Exists(Path.Combine(_root, "notes.txt")));
-        Assert.Throws<IOException>(() => ItemTemplates.Write(files));
+        await Assert.ThrowsAsync<IOException>(() => ItemTemplates.WriteAsync(files));
+    }
+
+    [Fact]
+    public void Fixed_name_templates_ignore_the_typed_name()
+    {
+        var (files, error) = ItemTemplates.Plan(Template("EditorConfig (empty)"), _root, "whatever");
+
+        Assert.Null(error);
+        Assert.Equal(".editorconfig", Path.GetFileName(Assert.Single(files).Path));
+        Assert.StartsWith("root = true", files[0].Text);
+    }
+
+    [Fact]
+    public void Fixed_name_templates_refuse_an_existing_file()
+    {
+        File.WriteAllText(Path.Combine(_root, "global.json"), "{}");
+
+        var (_, error) = ItemTemplates.Plan(Template("global.json"), _root, "");
+
+        Assert.Contains("already exists", error);
+    }
+
+    [Fact]
+    public async Task Dotnet_editorconfig_comes_from_the_sdk()
+    {
+        var (files, _) = ItemTemplates.Plan(Template("EditorConfig (.NET)"), _root, "");
+        await ItemTemplates.WriteAsync(files);
+
+        var text = File.ReadAllText(Path.Combine(_root, ".editorconfig"));
+        Assert.Contains("dotnet_", text);
+    }
+
+    [Fact]
+    public void Pages_and_test_classes_get_the_namespace()
+    {
+        File.WriteAllText(Path.Combine(_root, "App.csproj"), "<Project />");
+
+        var (page, _) = ItemTemplates.Plan(Template("Tabbed Page"), _root, "Shell");
+        Assert.Contains("<TabbedPage xmlns=", page[0].Text);
+        Assert.Contains("x:Class=\"App.Shell\">", page[0].Text);
+        Assert.Contains("public partial class Shell : TabbedPage", page[1].Text);
+
+        var (test, _) = ItemTemplates.Plan(Template("NUnit Test Class"), _root, "ShellTests");
+        Assert.Contains("[TestFixture]" + Environment.NewLine + "public class ShellTests", test[0].Text);
     }
 
     [Fact]
