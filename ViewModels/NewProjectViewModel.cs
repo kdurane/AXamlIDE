@@ -14,16 +14,16 @@ using CommunityToolkit.Mvvm.Input;
 namespace AXamlIDE.ViewModels;
 
 /// <summary>
-/// "Create a new project" (Views/NewProjectWindow), in three steps:
-///   1. choose a template: the recently used ones on the left; on the right the installed <c>dotnet new</c> project
-///      templates (Avalonia's first; Windows-only ones such as WPF left out on Linux and macOS) with a search box and language / platform / project type filters (and a button to
-///      install Avalonia's templates when they're missing);
-///   2. configure it: project name, location, solution name, and "Place solution and project in the same directory";
-///   3. additional information: the framework and the template's own options (skipped when the template's
+/// New Project (Views/NewProjectWindow), in three steps shown as a strip along the top:
+///   1. template: a sidebar with the search box, language / platform / project type filters (and a button to install
+///      Avalonia's templates when they're missing) and the recently used ones; beside it the installed <c>dotnet new</c>
+///      project templates (Avalonia's first; Windows-only ones such as WPF left out on Linux and macOS);
+///   2. name and location: project name, location, solution name, and keeping the solution in the project's folder;
+///   3. options: the framework and the template's own options (skipped when the template's
 ///      details couldn't be read, as from the plain list).
 /// Create runs <c>dotnet new</c> and makes the solution; <see cref="Done"/> is raised with the solution's path.
 /// Given an existing solution (the explorer's Add > New Project...), the project is added to it instead: no solution
-/// name or folder choice, as "Add a new project" does.
+/// name or folder choice.
 /// </summary>
 public sealed partial class NewProjectViewModel(
     string defaultLocation, IDialogService dialogs, string? existingSolution = null, NewProjectHistory? history = null) : ObservableObject
@@ -48,16 +48,8 @@ public sealed partial class NewProjectViewModel(
     public bool IsNewSolution => ExistingSolution is null;
 
     public string WindowTitle => ExistingSolution is { } solution
-        ? $"Add a New Project to {Path.GetFileName(solution)}"
-        : "Create a New Project";
-
-    /// <summary>The big heading of the step.</summary>
-    public string StepTitle => Step switch
-    {
-        1 => ExistingSolution is null ? "Create a new project" : "Add a new project",
-        2 => "Configure your new project",
-        _ => "Additional information"
-    };
+        ? $"Add Project to {Path.GetFileName(solution)}"
+        : "New Project";
 
     // ------------------------------------------------------------- step 1: the template
 
@@ -87,7 +79,7 @@ public sealed partial class NewProjectViewModel(
     [ObservableProperty] public partial string Search { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsChoosingTemplate), nameof(IsConfiguring), nameof(IsAddingInformation), nameof(StepTitle),
+    [NotifyPropertyChangedFor(nameof(IsChoosingTemplate), nameof(IsConfiguring), nameof(IsAddingInformation),
         nameof(IsLastStep), nameof(IsNotLastStep), nameof(CanGoBack))]
     [NotifyCanExecuteChangedFor(nameof(NextCommand), nameof(CreateCommand))]
     public partial int Step { get; set; } = 1;

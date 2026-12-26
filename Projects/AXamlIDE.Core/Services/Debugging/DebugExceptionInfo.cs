@@ -26,8 +26,8 @@ public sealed record DebugExceptionInfo(string BreakMode, DebugExceptionDetails 
     /// <summary>The helper's title.</summary>
     public string Title => BreakMode switch
     {
-        "unhandled" => "Exception Unhandled",
-        "userUnhandled" => "Exception User-Unhandled",
+        "unhandled" => "Unhandled Exception",
+        "userUnhandled" => "Unhandled in User Code",
         _ => "Exception Thrown"
     };
 

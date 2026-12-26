@@ -32,7 +32,7 @@ public sealed class DebugExceptionInfoTests
             }
             """);
 
-        Assert.Equal("Exception User-Unhandled", info.Title);
+        Assert.Equal("Unhandled in User Code", info.Title);
         Assert.True(info.IsUnhandled);
         Assert.Equal("System.InvalidOperationException", info.Exception.TypeName);
         Assert.Equal("$exception", info.EvaluateName);
@@ -60,5 +60,5 @@ public sealed class DebugExceptionInfoTests
 
     [Fact]
     public void Unhandled_is_worded_as_Visual_Studio_does()
-        => Assert.Equal("Exception Unhandled", Parse("""{ "exceptionId": "X", "breakMode": "unhandled" }""").Title);
+        => Assert.Equal("Unhandled Exception", Parse("""{ "exceptionId": "X", "breakMode": "unhandled" }""").Title);
 }

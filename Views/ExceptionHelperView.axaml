@@ -25,7 +25,7 @@
             <!--  The accent down the left: the error colour when unhandled, the warning colour when thrown.  -->
             <Border Classes="accent" DockPanel.Dock="Left" Width="4" CornerRadius="3,0,0,3" />
             <StackPanel Margin="10,8,8,10" Spacing="6">
-                <Grid ColumnDefinitions="Auto,*,Auto">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                     <PathIcon
                         Classes="kind"
                         Height="16"
@@ -38,9 +38,21 @@
                         VerticalAlignment="Center" />
                     <Button
                         Classes="icon"
-                        Command="{Binding CloseCommand}"
+                        Command="{Binding OpenExceptionSettingsCommand}"
                         Focusable="False"
                         Grid.Column="2"
+                        ToolTip.Tip="Exception settings: when the debugger breaks (Settings > Debugging)">
+                        <PathIcon
+                            Data="{StaticResource Icon.Cog}"
+                            Foreground="{DynamicResource HoverForegroundBrush}"
+                            Height="12"
+                            Width="12" />
+                    </Button>
+                    <Button
+                        Classes="icon"
+                        Command="{Binding CloseCommand}"
+                        Focusable="False"
+                        Grid.Column="3"
                         ToolTip.Tip="Close">
                         <PathIcon
                             Data="{StaticResource Icon.Close}"
@@ -55,13 +67,6 @@
                     <Run FontWeight="SemiBold" Text="{Binding TypeName, Mode=OneWay}" /><Run Text="{Binding MessageAfterType, Mode=OneWay}" />
                 </SelectableTextBlock>
 
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button Classes="link" Command="{Binding ShowCallStackCommand}" Content="Show Call Stack" Focusable="False" />
-                    <TextBlock Opacity="0.5" Text="|" />
-                    <Button Classes="link" Command="{Binding ViewDetailsCommand}" Content="View Details" Focusable="False" ToolTip.Tip="Add the exception to the Watch window" />
-                    <TextBlock Opacity="0.5" Text="|" />
-                    <Button Classes="link" Command="{Binding CopyDetailsCommand}" Content="Copy Details" Focusable="False" ToolTip.Tip="Copy the type, message, stack trace and inner exceptions" />
-                </StackPanel>
 
                 <StackPanel IsVisible="{Binding HasInnerExceptions}" Spacing="4">
                     <ToggleButton
@@ -86,12 +91,12 @@
                     </ItemsControl>
                 </StackPanel>
 
-                <Button
-                    Classes="link"
-                    Command="{Binding OpenExceptionSettingsCommand}"
-                    Content="Exception Settings..."
-                    Focusable="False"
-                    ToolTip.Tip="When the debugger breaks on exceptions (Settings > Debugging)" />
+                <!--  The actions along the bottom, under the details they act on.  -->
+                <StackPanel Margin="0,2,0,0" Orientation="Horizontal" Spacing="14">
+                    <Button Classes="link" Command="{Binding ShowCallStackCommand}" Content="Call Stack" Focusable="False" ToolTip.Tip="Show the call stack in the Debug tab" />
+                    <Button Classes="link" Command="{Binding ViewDetailsCommand}" Content="View Details" Focusable="False" ToolTip.Tip="Add the exception to the Watch window" />
+                    <Button Classes="link" Command="{Binding CopyDetailsCommand}" Content="Copy" Focusable="False" ToolTip.Tip="Copy the type, message, stack trace and inner exceptions" />
+                </StackPanel>
             </StackPanel>
         </DockPanel>
     </Border>

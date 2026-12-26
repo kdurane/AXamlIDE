@@ -5,14 +5,15 @@ namespace AXamlIDE.Tests;
 public sealed class SettingsDisplayNamesTests
 {
     [Theory]
-    [InlineData("VisualStudioDark", "Visual Studio Dark")]
+    [InlineData("VisualStudioDark", "Classic Dark")]
+    [InlineData("VisualStudioLight", "Classic Light")]
     [InlineData("HighContrastLight", "High Contrast Light")]
     [InlineData("Monokai", "Monokai")]
     [InlineData("DarkPlus", "Dark+")]
     [InlineData("LightPlus", "Light+")]
     [InlineData("Abbys", "Abyss")]
     [InlineData("AtomOneDark", "Atom One Dark")]
-    public void Themes_are_named_as_VS_Code_names_them(string id, string expected)
+    public void Themes_get_display_names(string id, string expected)
         => Assert.Equal(expected, SettingsDisplayNames.Theme(id));
 
     [Theory]

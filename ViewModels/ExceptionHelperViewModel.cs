@@ -16,11 +16,10 @@ namespace AXamlIDE.ViewModels;
 /// The Exception Helper (Views/ExceptionHelperView), shown at the line the debugger stopped on for an
 /// exception:
 ///
-///   (x) Exception User-Unhandled                         [x]
+///   (x) Unhandled in User Code                       [cog] [x]
 ///   System.InvalidOperationException: 'Loading failed'
-///   Show Call Stack | View Details | Copy Details
 ///   > Inner Exception (1)
-///   Exception Settings...
+///   Call Stack   View Details   Copy
 /// </summary>
 public sealed partial class ExceptionHelperViewModel(
     DebugExceptionInfo info, IMessenger messenger, IClipboardService clipboard, IDialogService dialogs, Action close) : ObservableObject
@@ -48,7 +47,7 @@ public sealed partial class ExceptionHelperViewModel(
     private static IEnumerable<ExceptionHelperInner> Flatten(IReadOnlyList<DebugExceptionDetails> inner)
         => inner.SelectMany(details => Flatten(details.Inner).Prepend(new ExceptionHelperInner(details.TypeName, details.Message)));
 
-    /// <summary>Show Call Stack: the Debug tab's Call Stack section.</summary>
+    /// <summary>Call Stack: the Debug tab's Call Stack section.</summary>
     [RelayCommand]
     private void ShowCallStack() => messenger.Send(new ShowToolTabMessage(ToolTab.CallStack));
 
@@ -67,7 +66,7 @@ public sealed partial class ExceptionHelperViewModel(
         messenger.Send(new StatusMessage("Copied the exception's details."));
     }
 
-    /// <summary>Exception Settings: when the debugger breaks on exceptions (Settings > Debugging).</summary>
+    /// <summary>The cog (exception settings): when the debugger breaks on exceptions (Settings > Debugging).</summary>
     [RelayCommand]
     private void OpenExceptionSettings() => dialogs.ShowSettingsAsync("Debugging", "Break when any exception is thrown").Forget();
 

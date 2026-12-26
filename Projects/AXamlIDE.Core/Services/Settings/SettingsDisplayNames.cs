@@ -7,14 +7,17 @@ namespace AXamlIDE.Services.Settings;
 public static class SettingsDisplayNames
 {
     /// <summary>
-    /// A built-in theme's name from its TextMate id: words split ("VisualStudioDark" → "Visual Studio Dark"), with
-    /// VS Code's names for the default themes ("DarkPlus" → "Dark+") and TextMate's misspelt "Abbys" put right.
+    /// A built-in theme's name from its TextMate id: words split ("AtomOneDark" → "Atom One Dark"), with
+    /// short names for the default themes ("DarkPlus" → "Dark+"), no product names ("VisualStudioDark" → "Classic
+    /// Dark") and TextMate's misspelt "Abbys" put right.
     /// </summary>
     public static string Theme(string id) => id switch
     {
         "DarkPlus" => "Dark+",
         "LightPlus" => "Light+",
         "Abbys" => "Abyss",
+        "VisualStudioDark" => "Classic Dark",
+        "VisualStudioLight" => "Classic Light",
         _ => SplitWords(id)
     };
 

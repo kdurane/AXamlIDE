@@ -1,9 +1,10 @@
 <!--
-Create a new project (DataContext: ViewModels/NewProjectViewModel), in three steps:
-  1. choose a template: recent templates on the left; search, language / platform / type filters and the
-     templates (picture, name, description, tags) on the right;
-  2. configure it: names, location, where the solution goes;
-  3. additional information: the framework and the template's own options.
+New Project (DataContext: ViewModels/NewProjectViewModel), in three steps named in a strip along the top
+(Template > Name and location > Options; Options only when the template has any):
+  1. template: a sidebar with search, the language / platform / type filters and recent templates; the
+     templates (picture, name, description, tags) fill the rest;
+  2. name and location: names, location, where the solution goes;
+  3. options: the framework and the template's own options.
 -->
 <Window
     Background="{DynamicResource ThemeBackgroundBrush}"
@@ -34,9 +35,30 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), in three ste
         <Style Selector="TextBlock.error">
             <Setter Property="Foreground" Value="{DynamicResource DiagnosticErrorBrush}" />
         </Style>
-        <Style Selector="TextBlock.stepTitle">
-            <Setter Property="FontSize" Value="{DynamicResource UiFontSize22}" />
-            <Setter Property="Margin" Value="0,0,0,16" />
+        <!--  The step strip: every step faint, the current one full strength and underlined.  -->
+        <Style Selector="Border.step">
+            <Setter Property="BorderThickness" Value="0,0,0,2" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="2,4" />
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+        <Style Selector="Border.step.current">
+            <Setter Property="BorderBrush" Value="{DynamicResource PaneFocusBorderBrush}" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Border.step TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource UiFontSize15}" />
+        </Style>
+        <Style Selector="Border.step.current TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.stepArrow">
+            <Setter Property="Opacity" Value="0.4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.sidebarLabel">
+            <Setter Property="Margin" Value="0,12,0,4" />
+            <Setter Property="Opacity" Value="0.8" />
         </Style>
         <Style Selector="TextBlock.fieldLabel">
             <Setter Property="Margin" Value="0,12,0,4" />
@@ -80,6 +102,25 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), in three ste
 
     <DockPanel>
         <views:WindowTitleBar DockPanel.Dock="Top" />
+
+        <!--  Where you are: Template > Name and location > Options.  -->
+        <StackPanel
+            DockPanel.Dock="Top"
+            Margin="24,10,24,4"
+            Orientation="Horizontal"
+            Spacing="10">
+            <Border Classes="step" Classes.current="{Binding IsChoosingTemplate}">
+                <TextBlock Text="1  Template" />
+            </Border>
+            <TextBlock Classes="stepArrow" Text="›" />
+            <Border Classes="step" Classes.current="{Binding IsConfiguring}">
+                <TextBlock Text="2  Name and location" />
+            </Border>
+            <TextBlock Classes="stepArrow" IsVisible="{Binding HasAdditionalInformation}" Text="›" />
+            <Border Classes="step" Classes.current="{Binding IsAddingInformation}" IsVisible="{Binding HasAdditionalInformation}">
+                <TextBlock Text="3  Options" />
+            </Border>
+        </StackPanel>
 
         <!--  Back / Next / Create / Cancel, and what's happening, along the bottom.  -->
         <Grid
@@ -127,25 +168,53 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), in three ste
         <Panel Margin="24,12,24,0">
 
             <!--  Step 1: the template  -->
-            <Grid
-                ColumnDefinitions="300,24,*"
-                IsVisible="{Binding IsChoosingTemplate}"
-                RowDefinitions="Auto,*">
-                <TextBlock Classes="stepTitle" Text="{Binding StepTitle}" />
+            <Grid ColumnDefinitions="260,20,*" IsVisible="{Binding IsChoosingTemplate}">
 
-                <!--  Recent project templates  -->
-                <DockPanel Grid.Row="1">
-                    <TextBlock
-                        DockPanel.Dock="Top"
-                        FontSize="{DynamicResource UiFontSize15}"
-                        Margin="0,0,0,8"
-                        Text="Recent project templates" />
-                    <TextBlock
-                        DockPanel.Dock="Top"
-                        IsVisible="{Binding !HasRecentTemplates}"
-                        Opacity="0.7"
-                        Text="Your list of recent templates will appear here."
-                        TextWrapping="Wrap" />
+                <!--  The sidebar: search, filters, then recent templates  -->
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBox
+                            AutomationProperties.Name="Search for templates"
+                            Classes="SearchBox"
+                            Name="SearchBox"
+                            PlaceholderText="Search templates"
+                            Text="{Binding Search}" />
+                        <Button
+                            Command="{Binding InstallAvaloniaTemplatesCommand}"
+                            Content="Install Avalonia templates..."
+                            HorizontalAlignment="Stretch"
+                            IsVisible="{Binding AvaloniaTemplatesMissing}"
+                            Margin="0,8,0,0" />
+
+                        <TextBlock Classes="sidebarLabel" Text="Language" />
+                        <ComboBox
+                            AutomationProperties.Name="Language"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding Languages}"
+                            SelectedItem="{Binding LanguageFilter}" />
+                        <TextBlock Classes="sidebarLabel" Text="Platform" />
+                        <ComboBox
+                            AutomationProperties.Name="Platform"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding Platforms}"
+                            SelectedItem="{Binding PlatformFilter}" />
+                        <TextBlock Classes="sidebarLabel" Text="Project type" />
+                        <ComboBox
+                            AutomationProperties.Name="Project type"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding ProjectTypes}"
+                            SelectedItem="{Binding ProjectTypeFilter}" />
+
+                        <TextBlock
+                            Classes="sidebarLabel"
+                            Margin="0,20,0,4"
+                            Text="Recently used" />
+                        <TextBlock
+                            IsVisible="{Binding !HasRecentTemplates}"
+                            Opacity="0.6"
+                            Text="Templates you create from show up here."
+                            TextWrapping="Wrap" />
+                    </StackPanel>
                     <ListBox
                         Background="Transparent"
                         DoubleTapped="OnTemplateDoubleTapped"
@@ -155,10 +224,10 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), in three ste
                             <DataTemplate x:DataType="workspace:ProjectTemplate">
                                 <Grid ColumnDefinitions="Auto,*,Auto">
                                     <views:TwoToneIcon
-                                        Height="18"
+                                        Height="16"
                                         IconKey="{Binding IconKey}"
-                                        Margin="0,0,10,0"
-                                        Width="18" />
+                                        Margin="0,0,8,0"
+                                        Width="16" />
                                     <TextBlock
                                         Grid.Column="1"
                                         Text="{Binding Name}"
@@ -176,51 +245,9 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), in three ste
                     </ListBox>
                 </DockPanel>
 
-                <!--  Search, filters and the templates  -->
-                <Grid
-                    Grid.Column="2"
-                    Grid.Row="0"
-                    Grid.RowSpan="2"
-                    RowDefinitions="Auto,Auto,*">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBox
-                            AutomationProperties.Name="Search for templates"
-                            Classes="SearchBox"
-                            Name="SearchBox"
-                            PlaceholderText="Search for templates"
-                            Text="{Binding Search}" />
-                        <Button
-                            Command="{Binding InstallAvaloniaTemplatesCommand}"
-                            Content="Install Avalonia templates..."
-                            Grid.Column="1"
-                            IsVisible="{Binding AvaloniaTemplatesMissing}"
-                            Margin="8,0,0,0" />
-                    </Grid>
-                    <UniformGrid
-                        Columns="3"
-                        Grid.Row="1"
-                        Margin="0,8,0,10">
-                        <ComboBox
-                            AutomationProperties.Name="Language"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{Binding Languages}"
-                            Margin="0,0,6,0"
-                            SelectedItem="{Binding LanguageFilter}" />
-                        <ComboBox
-                            AutomationProperties.Name="Platform"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{Binding Platforms}"
-                            Margin="3,0"
-                            SelectedItem="{Binding PlatformFilter}" />
-                        <ComboBox
-                            AutomationProperties.Name="Project type"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{Binding ProjectTypes}"
-                            Margin="6,0,0,0"
-                            SelectedItem="{Binding ProjectTypeFilter}" />
-                    </UniformGrid>
+                <!--  The templates, full height  -->
+                <Panel Grid.Column="2">
                     <TextBlock
-                        Grid.Row="2"
                         HorizontalAlignment="Center"
                         IsVisible="{Binding NoTemplatesText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                         Margin="0,32,0,0"
@@ -232,7 +259,6 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), in three ste
                     <ListBox
                         Classes="templates"
                         DoubleTapped="OnTemplateDoubleTapped"
-                        Grid.Row="2"
                         ItemsSource="{Binding Templates}"
                         SelectedItem="{Binding SelectedTemplate}">
                         <ListBox.ItemTemplate>
@@ -265,13 +291,12 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), in three ste
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                </Grid>
+                </Panel>
             </Grid>
 
-            <!--  Step 2: configure it  -->
+            <!--  Step 2: name and location  -->
             <ScrollViewer IsVisible="{Binding IsConfiguring}">
                 <StackPanel HorizontalAlignment="Left" MaxWidth="620" Width="620">
-                    <TextBlock Classes="stepTitle" Text="{Binding StepTitle}" />
                     <ContentControl Content="{Binding SelectedTemplate}" ContentTemplate="{StaticResource ChosenTemplate}" />
 
                     <TextBlock Classes="fieldLabel" Text="Project name" />
@@ -311,10 +336,9 @@ Create a new project (DataContext: ViewModels/NewProjectViewModel), in three ste
                 </StackPanel>
             </ScrollViewer>
 
-            <!--  Step 3: framework and the template's options  -->
+            <!--  Step 3: options (framework and the template's own)  -->
             <ScrollViewer IsVisible="{Binding IsAddingInformation}">
                 <StackPanel HorizontalAlignment="Left" MaxWidth="620" Width="620">
-                    <TextBlock Classes="stepTitle" Text="{Binding StepTitle}" />
                     <ContentControl Content="{Binding SelectedTemplate}" ContentTemplate="{StaticResource ChosenTemplate}" />
 
                     <StackPanel IsVisible="{Binding HasFrameworks}">
