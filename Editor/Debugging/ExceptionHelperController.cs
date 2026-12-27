@@ -17,7 +17,7 @@ namespace AXamlIDE.Editor.Debugging;
 /// with it. It's drawn in the editor's overlay rather than a popup: a popup is a window of its own, which would
 /// stay on top of the program you're debugging when you switch to it. Closed with its button, or by going on.
 /// </summary>
-public sealed class ExceptionHelperController
+public sealed class ExceptionHelperController : IDisposable
 {
     private readonly EditorContext _ctx;
     private readonly DebugSnapshotTracker _snapshots;
@@ -45,6 +45,13 @@ public sealed class ExceptionHelperController
         ctx.Attached += _ => Apply();
         ctx.Editor.TextArea.TextView.VisualLinesChanged += (_, _) => Place();
         overlay.SizeChanged += (_, _) => Place();
+    }
+
+    /// <summary>The editor is closing: let go of the debugger's stops (they live as long as the app).</summary>
+    public void Dispose()
+    {
+        _snapshots.Changed -= Apply;
+        Hide();
     }
 
     private void Apply()

@@ -144,6 +144,7 @@ public partial class EditorPaneView : UserControl,
     // Initialize / SetDocument / Shutdown and messages (EditorActionMessage, navigation...).
     private TextMate.Installation _textMate = null!;
     private DebugValuesController _debugValues = null!;
+    private ExceptionHelperController _exceptionHelper = null!;
     private NavigationCommands _navigation = null!;
     private CodeActionController _codeActions = null!;
     private AutoUsingController _autoUsings = null!;
@@ -249,7 +250,8 @@ public partial class EditorPaneView : UserControl,
         Editor.TextArea.TextView.BackgroundRenderers.Add(_conflicts);
         _hover = new HoverController(_ctx, _codeActions, HoverPopup, new DataTips(services.DebugSnapshots, services.Messenger, services.Clipboard));
         _codeLens = new CodeLensController(_ctx, services.Navigation, services.Git, services.GitStatus, ReferencesPopup, ReferencesTree, ReferencesTitle);
-        // Not kept in fields: these wire themselves to the editor's events and live as long as it does.
+        // Not kept in fields: these wire themselves only to this editor and its document, never to anything app-wide,
+        // so they go with it. Anything that hooks a service or setting needs a field and a Dispose in Shutdown.
         _ = new ColorSwatchController(_ctx, ColorPopup, ColorPicker);
         _signatureHelp = new SignatureHelpController(_ctx);
         var ghostText = new GhostTextController(_ctx);   // before snippets: its Tab goes first
@@ -259,7 +261,7 @@ public partial class EditorPaneView : UserControl,
         _snippets.IsCompletionOpen = () => _completion.IsOpen;
         _ = new TypingController(_ctx, _hover, _completion, _signatureHelp, ghostText);
         _debugValues = new DebugValuesController(_ctx, services.DebugSnapshots, _breakpointMargin);
-        _ = new ExceptionHelperController(_ctx, services.DebugSnapshots, EditorOverlay, services.Messenger, services.Clipboard, services.Dialogs);
+        _exceptionHelper = new ExceptionHelperController(_ctx, services.DebugSnapshots, EditorOverlay, services.Messenger, services.Clipboard, services.Dialogs);
         _navigation = new NavigationCommands(_ctx, services.Dialogs, services.WorkspaceEdits, services.Navigation, services.Workspace);
         // The hover card's link: Go to Definition works from the caret, so the caret goes to the hovered word first.
         _hover.GoToDefinition = offset =>
@@ -300,7 +302,14 @@ public partial class EditorPaneView : UserControl,
             ForgetFocus(document);
         }
         _debugValues.Dispose();
+        _exceptionHelper.Dispose();
         _breakpointMargin?.SetDocument(null);
+        // Let go of the document: a split's other view (or a diff) can keep it open, and its Changed event
+        // would keep this whole editor alive through the controllers and the search panel hooked to it.
+        _ctx.Detach();
+        Editor.Document = new TextDocument();
+        _ctx.Attach(null);
+        _stickyScroll.Dispose();
         _folding.Dispose();
         _textMate.Dispose();
         _codeLens.Dispose();

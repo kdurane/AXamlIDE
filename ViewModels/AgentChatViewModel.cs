@@ -190,7 +190,8 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
     {
         if (_lastDocument is null || _documents.Documents.Contains(_lastDocument))
             return;
-        _lastDocument = _documents.Active;
+        // Not Active as it is: while a tab closes it's still the closing one, which would be kept after it's gone.
+        _lastDocument = _documents.Active is { } active && _documents.Documents.Contains(active) ? active : null;
         OnPropertyChanged(nameof(ActiveFileName));
     }
 

@@ -24,7 +24,7 @@ namespace AXamlIDE.Editor.StickyScroll;
 /// editor's text (scrolled sideways with it). Clicking one scrolls its line to the top and puts the caret there.
 /// Settings > Navigation: on or off, and how many lines at most.
 /// </summary>
-public sealed class StickyScrollController
+public sealed class StickyScrollController : IDisposable
 {
     private readonly EditorContext _ctx;
     private readonly FoldingController _folding;
@@ -50,13 +50,23 @@ public sealed class StickyScrollController
         };
         ctx.TextChanged += _ => _ranges = null;   // the folds' lines move with the text
         ctx.Attached += _ => Rebuild();
+        // Both live as long as the app: unhooked in Dispose, or they'd keep the closed tab's whole editor.
         ctx.Highlighter.ThemeChanged += Rebuild;
-        ctx.Settings.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName is nameof(IEditorSettings.Features) or nameof(IEditorSettings.EditorFontFamily)
-                or nameof(IEditorSettings.EditorFontSize) or nameof(IEditorSettings.ShowLineNumbers))
-                Rebuild();
-        };
+        ctx.Settings.PropertyChanged += OnSettingsChanged;
+    }
+
+    /// <summary>The editor is closing: let go of the app-wide events.</summary>
+    public void Dispose()
+    {
+        _ctx.Highlighter.ThemeChanged -= Rebuild;
+        _ctx.Settings.PropertyChanged -= OnSettingsChanged;
+    }
+
+    private void OnSettingsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(IEditorSettings.Features) or nameof(IEditorSettings.EditorFontFamily)
+            or nameof(IEditorSettings.EditorFontSize) or nameof(IEditorSettings.ShowLineNumbers))
+            Rebuild();
     }
 
     /// <summary>Lay the rows out again from scratch (theme, font or file changed).</summary>
