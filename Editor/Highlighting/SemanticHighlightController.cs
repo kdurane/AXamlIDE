@@ -27,6 +27,17 @@ public sealed class SemanticHighlightController : IDisposable
     private readonly VisibleLinesFetcher _fetcher;
     private SemanticTokenColors? _colors;
     private LspClient? _refreshSource;
+    private (int First, int Last) _asked = (-1, -1);   // the lines (0-based) the last request covered, besides...
+    private HashSet<int> _askedExtra = [];             // ...these lines it asked about on their own
+
+    /// <summary>
+    /// Lines (1-based) to colour too wherever they are, though off screen: the pinned sticky-scroll headers, which
+    /// can be far above (the class's line).
+    /// </summary>
+    public Func<IReadOnlyList<int>>? ExtraLines { get; set; }
+
+    /// <summary>New colours went into the editor (after its redraw was asked for).</summary>
+    public event Action? ColorsShown;
 
     /// <summary>Construct after TextMate is installed: its colours have to be drawn first, so these go on top.</summary>
     public SemanticHighlightController(EditorContext ctx, EditorGrammars grammars)
@@ -62,7 +73,39 @@ public sealed class SemanticHighlightController : IDisposable
     {
         WatchRefresh(client);
         var tokens = await client.SemanticTokensAsync(document.Uri, range, ct);
-        return changes => Show(document, MoveThrough(tokens, changes));
+        var extra = new HashSet<int>();
+        foreach (var line in ExtraLines?.Invoke() ?? [])
+        {
+            var index = line - 1;
+            if ((index >= range.StartLine && index <= range.EndLine) || index >= document.Document.LineCount || !extra.Add(index))
+                continue;
+            var lineRange = new LspRange(index, 0, index, document.Document.GetLineByNumber(line).Length);
+            tokens = [.. tokens, .. await client.SemanticTokensAsync(document.Uri, lineRange, ct)];
+        }
+        return changes =>
+        {
+            _asked = (range.StartLine, range.EndLine);
+            _askedExtra = extra;
+            Show(document, MoveThrough(tokens, changes));
+        };
+    }
+
+    /// <summary>
+    /// The <see cref="ExtraLines"/> changed: ask again if one of them isn't coloured yet (outside what was asked about).
+    /// </summary>
+    public void ExtraLinesChanged()
+    {
+        if (!_ctx.Settings.Features.SemanticHighlighting)
+            return;
+        foreach (var line in ExtraLines?.Invoke() ?? [])
+        {
+            var index = line - 1;
+            if ((index < _asked.First || index > _asked.Last) && !_askedExtra.Contains(index))
+            {
+                _fetcher.Refresh();
+                return;
+            }
+        }
     }
 
     /// <summary>Tokens worked out before <paramref name="changes"/>, moved through them; ones an edit touched go.</summary>
@@ -103,6 +146,7 @@ public sealed class SemanticHighlightController : IDisposable
             return;
         _colorizer.Set(text, segments);
         _ctx.Editor.TextArea.TextView.Redraw();
+        ColorsShown?.Invoke();
     }
 
     private void WatchRefresh(LspClient client)

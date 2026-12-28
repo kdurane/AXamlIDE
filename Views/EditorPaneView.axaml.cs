@@ -282,6 +282,10 @@ public partial class EditorPaneView : UserControl,
         _textMate = Editor.InstallTextMate(_grammars);
         _textMateController = new TextMateController(_ctx, _textMate, _grammars, _breakpointMargin);
         _semanticHighlighting = new SemanticHighlightController(_ctx, _grammars);   // after TextMate: drawn over its colours
+        // Pinned sticky lines far above the screen get the server's colours too, and show them when they come.
+        _semanticHighlighting.ExtraLines = () => _stickyScroll.PinnedLines;
+        _stickyScroll.PinnedLinesChanged += _semanticHighlighting.ExtraLinesChanged;
+        _semanticHighlighting.ColorsShown += _stickyScroll.Recolor;
         Editor.TextArea.TextView.LineTransformers.Add(_unnecessaryCode);   // last: fades the colours both of those chose
         _inlayHints = new InlayHintController(_ctx);
 
