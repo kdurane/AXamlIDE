@@ -430,10 +430,10 @@ public sealed partial class AgentSettingItem : ObservableObject
     public string Name { get; }
 
     /// <summary>
-    /// Shown before the drop-down ("Effort:"), so "Default" says what it's the default of.
-    /// Mode and Model need none: their choices say what they are.
+    /// Shown before the drop-down ("Effort:", "Model:"), so "Default" says what it's the default of.
+    /// Mode needs none: its choices say what they are.
     /// </summary>
-    public string Label => Id is "mode" or "model" ? "" : Name + ":";
+    public string Label => Id is "mode" ? "" : Name + ":";
 
     public ObservableCollection<AcpChoice> Choices { get; } = [];
 
