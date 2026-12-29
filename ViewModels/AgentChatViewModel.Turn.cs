@@ -93,13 +93,17 @@ public sealed partial class AgentChatViewModel
             return;
 
         IsTurnRunning = true;
+        AcpSession? session = null;
+        // Replaced by another chat, the turn is stopped and ends after that one is shown: its notice isn't for that one.
+        bool IsShown() => ReferenceEquals(client, _client) && (session is null || _session?.Id == session.Id);
         try
         {
-            if (await EnsureSessionAsync() is not { } session)
+            session = await EnsureSessionAsync();
+            if (session is null)
                 return;
 
             var stopReason = await client.PromptAsync(session.Id, PromptFor(message));
-            if (StopReasonNotice(stopReason) is { } notice)
+            if (IsShown() && StopReasonNotice(stopReason) is { } notice)
                 Items.Add(new NoticeItem(notice, isError: stopReason != "cancelled"));
         }
         catch (AcpException ex) when (ex.IsAuthRequired && ReferenceEquals(client, _client))
@@ -111,7 +115,7 @@ public sealed partial class AgentChatViewModel
         }
         catch (AcpException ex)
         {
-            if (ReferenceEquals(client, _client))   // not the agent being stopped on purpose
+            if (IsShown())   // not the agent being stopped on purpose
                 Items.Add(new NoticeItem(ex.Message, isError: true));
         }
         finally

@@ -319,12 +319,12 @@ public sealed partial class MainWindowViewModel : ObservableObject,
     }
 
     /// <summary>
-    /// The main window is closing (File > Exit or its X): offer to stop debugging, ask about unsaved changes. False if
+    /// The main window is closing (File > Exit or its X): offer to stop Claude and debugging, ask about unsaved changes. False if
     /// the user cancelled or a save failed, and the window stays open.
     /// </summary>
     public Task<bool> ConfirmExitAsync() => ConfirmLeaveAsync();
 
-    /// <summary>Ask about debugging and unsaved changes, then close every document and the workspace. False if the user cancelled or a save failed.</summary>
+    /// <summary>Ask about Claude, debugging and unsaved changes, then close every document and the workspace. False if the user cancelled or a save failed.</summary>
     private async Task<bool> CloseWorkspaceAsync()
     {
         if (!await ConfirmLeaveAsync())
@@ -341,13 +341,17 @@ public sealed partial class MainWindowViewModel : ObservableObject,
     }
 
     /// <summary>
-    /// Before the workspace or the app closes: "Do you want to stop debugging?" while a debug
-    /// session is going, then one save prompt listing the documents with unsaved changes. Nothing is stopped or saved
+    /// Before the workspace or the app closes: "Claude is still working" during a turn (closing stops it), "Do you want
+    /// to stop debugging?" while a debug session is going, then one save prompt listing the documents with unsaved changes. Nothing is stopped or saved
     /// until every question has been answered, so a Cancel leaves everything as it was. The debug session is ended cleanly
     /// (the debugger is told to disconnect and end the program) before returning true.
     /// </summary>
     private async Task<bool> ConfirmLeaveAsync()
     {
+        if (Claude.IsTurnRunning
+            && !await _dialogs.ConfirmAsync("Stop Claude", "Claude is still working. Do you want to stop it?", "Stop Claude"))
+            return false;
+
         if (Run.IsDebugging
             && !await _dialogs.ConfirmAsync("Stop Debugging", "Do you want to stop debugging?", "Stop Debugging"))
             return false;

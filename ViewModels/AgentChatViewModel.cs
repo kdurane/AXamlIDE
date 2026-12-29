@@ -208,17 +208,19 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
     private void OnWorkspaceChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         OnPropertyChanged(nameof(HasWorkspace));
-        // Checked once the change is over: a reload empties the tree and fills it again straight after.
+        // Checked once the change is over: a reload empties the tree and fills it again straight after. Checked at once,
+        // the empty tree looks like the workspace closing, and reloading the solution (Claude adding a project to it, say)
+        // would stop Claude mid-turn and clear the conversation.
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             if (WorkspaceFolder != _shownFolder)
                 ForgetOtherWorkspaceFiles();
+            // Claude's tools work in the session's folder: another workspace needs a new conversation.
+            if (_sessionFolder is not null && _sessionFolder != WorkspaceFolder)
+                NewChat();
+            else if (_session is null && State == AgentChatState.Ready)
+                EnsureSessionAsync().Forget();   // a folder opened after the panel: its drop-downs
         });
-        // Claude's tools work in the session's folder: another workspace needs a new conversation.
-        if (_sessionFolder is not null && _sessionFolder != WorkspaceFolder)
-            NewChat();
-        else if (_session is null && State == AgentChatState.Ready)
-            EnsureSessionAsync().Forget();   // a folder opened after the panel: its drop-downs
     }
 
     /// <summary>
