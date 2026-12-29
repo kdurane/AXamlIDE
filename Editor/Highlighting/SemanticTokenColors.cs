@@ -91,6 +91,9 @@ public sealed class SemanticTokenColors
     /// <summary>The colour for a token type (the server's name for it), or null to leave it as TextMate coloured it.</summary>
     public IBrush? For(string tokenType) => _brushes.GetValueOrDefault(tokenType);
 
+    /// <summary>Whether a token type is a kind of name (class, parameter, local...), not a keyword, string or comment.</summary>
+    public static bool IsName(string tokenType) => Scopes.ContainsKey(tokenType);
+
     /// <summary>The colour for a keyword, string or number in a signature shown outside the editor.</summary>
     public IBrush? ForSignature(string kind) => _signatureBrushes.GetValueOrDefault(kind);
 

@@ -26,7 +26,8 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace AXamlIDE.Views;
 
 /// <summary>
-/// A diff tab (DataContext: <see cref="DiffDockable"/>): the two versions side by side, with syntax colours, each
+/// A diff tab (DataContext: <see cref="DiffDockable"/>): the two versions side by side, with the editor's syntax
+/// colours (TextMate's, and the language server's: Editor/Diff/DiffSemanticColors), each
 /// side's own line numbers, coloured added/removed lines, and scrolling kept together. Each side's text is that
 /// version as it is: the lines one side doesn't have are space on the other (Editor/Diff/DiffSpacing), not blank
 /// lines, so copying gives the real text, and the right side of the unstaged changes is the file itself, editable
@@ -43,6 +44,7 @@ public partial class DiffView : UserControl, IRecipient<EditorActionMessage>
     private readonly EditorGrammars _grammars = null!;
     private readonly Side _left = null!;
     private readonly Side _right = null!;
+    private readonly DiffSemanticColors _semanticColors = null!;
     private readonly IMessenger _messenger = null!;
     private readonly TextDocument _leftDocument = new();
     private readonly TextDocument _binaryDocument = new("Binary file: not shown.");
@@ -69,6 +71,9 @@ public partial class DiffView : UserControl, IRecipient<EditorActionMessage>
         _left = new Side(LeftEditor, isLeft: true, _grammars, diff.FilePath);
         _right = new Side(RightEditor, isLeft: false, _grammars, diff.FilePath);
         LeftEditor.Document = _leftDocument;
+        // After both sides' TextMate: the server's colours go on top, as in the editor.
+        _semanticColors = new DiffSemanticColors(diff.FilePath, services.Documents, services.Languages, _settings, _grammars,
+            LeftEditor, RightEditor);
         ApplySettings();
         OverviewRuler.Attach(RightEditor);
 
@@ -86,6 +91,7 @@ public partial class DiffView : UserControl, IRecipient<EditorActionMessage>
         _diff.PropertyChanged -= OnDiffPropertyChanged;
         _settings.PropertyChanged -= OnSettingsChanged;
         RightEditor.Document = new TextDocument();   // let go of the file's document (its own tab may stay open)
+        _semanticColors.Dispose();
         _left.Dispose();
         _right.Dispose();
     }
@@ -111,6 +117,7 @@ public partial class DiffView : UserControl, IRecipient<EditorActionMessage>
             side.Editor.FontSize = _settings.EditorFontSize;
             side.TextMate.SetTheme(theme);
         }
+        _semanticColors.ThemeChanged();
     }
 
     /// <summary>
@@ -129,6 +136,7 @@ public partial class DiffView : UserControl, IRecipient<EditorActionMessage>
             RightEditor.Document = rightDocument;
         LeftEditor.IsReadOnly = true;
         RightEditor.IsReadOnly = binary || !_diff.CanEditRight;
+        _semanticColors.Refresh();
 
         if (_diff.Diff is not { IsBinary: false } diff)
         {
