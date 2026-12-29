@@ -101,7 +101,7 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNotInstalled), nameof(IsInstalling), nameof(IsStarting), nameof(IsFailed), nameof(IsReady), nameof(IsSignIn), nameof(SendToolTip))]
-    [NotifyCanExecuteChangedFor(nameof(SendCommand), nameof(InstallCommand), nameof(RestartCommand), nameof(SignInCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendCommand), nameof(InstallCommand), nameof(RestartCommand), nameof(SignInCommand), nameof(UpdateCommand))]
     public partial AgentChatState State { get; set; } = AgentChatState.Idle;
 
     public bool IsNotInstalled => State == AgentChatState.NotInstalled;
@@ -139,7 +139,7 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
 
     /// <summary>A turn is running: the send button becomes a stop button (with send beside it once something's typed).</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SendCommand), nameof(StopCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendCommand), nameof(StopCommand), nameof(UpdateCommand))]
     [NotifyPropertyChangedFor(nameof(SendToolTip), nameof(ShowSend))]
     public partial bool IsTurnRunning { get; set; }
 
@@ -273,6 +273,7 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
             if (client.AuthState is { } auth)
                 OnAuthStateChanged(auth);
             EnsureSessionAsync().Forget();   // so the Mode and Model drop-downs show straight away
+            CheckForUpdateAsync().Forget();
         }
         catch (Exception ex) when (ex is AcpException or InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
         {
@@ -335,10 +336,18 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
 
     /// <summary>The "Download Claude" button: fetch claude-agent-acp into the IDE's own folder, then start it.</summary>
     [RelayCommand(CanExecute = nameof(CanInstall))]
-    private async Task Install()
+    private Task Install() => DownloadAndStartAsync(update: false);
+
+    /// <summary>
+    /// Download the release (<see cref="_release"/>, looked up if not known yet) and start it. A first install that
+    /// fails goes back to the download button; a failed update starts the copy already there again (it's only
+    /// replaced once the new one is fully unpacked).
+    /// </summary>
+    private async Task DownloadAndStartAsync(bool update)
     {
         State = AgentChatState.Installing;
         _installCancel = new System.Threading.CancellationTokenSource();
+        string? failure = null;
         try
         {
             _release ??= await ClaudeAgentInstall.FindLatestReleaseAsync(_installCancel.Token);
@@ -348,23 +357,36 @@ public sealed partial class AgentChatViewModel : ObservableObject, IDisposable
             await ClaudeAgentInstall.InstallAsync(release, progress, _installCancel.Token);
             InstallProgress = "";
             _messenger.Send(new StatusMessage($"Claude {release.Version} downloaded to {ClaudeAgentInstall.InstallFolder}."));
-            await StartAsync();
         }
         catch (OperationCanceledException)
         {
-            InstallProgress = "Download cancelled.";
-            State = AgentChatState.NotInstalled;
+            failure = "Download cancelled.";
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException or UnauthorizedAccessException
                                        or InvalidOperationException or PlatformNotSupportedException or InvalidDataException)
         {
-            InstallProgress = "The download failed: " + ex.Message;
-            State = AgentChatState.NotInstalled;
+            failure = "The download failed: " + ex.Message;
         }
         finally
         {
             _installCancel.Dispose();
             _installCancel = null;
+        }
+
+        if (failure is null)
+        {
+            await StartAsync();
+        }
+        else if (update)
+        {
+            _messenger.Send(new StatusMessage("Claude wasn't updated. " + failure));
+            InstallProgress = "";
+            await StartAsync();
+        }
+        else
+        {
+            InstallProgress = failure;
+            State = AgentChatState.NotInstalled;
         }
     }
 

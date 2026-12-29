@@ -74,6 +74,38 @@ public static class ClaudeAgentInstall
         return null;
     }
 
+    /// <summary>
+    /// The version of the IDE's own copy (written beside it when it was downloaded), or null when the adapter in use
+    /// isn't that copy: none, AXAMLIDE_CLAUDE_ACP's or one on the PATH, which whoever installed them keeps up to date.
+    /// </summary>
+    public static string? InstalledVersion()
+    {
+        var own = Path.Combine(InstallFolder, ExeName("claude-agent-acp"));
+        if (!string.Equals(FindAgent(), own, StringComparison.Ordinal))
+            return null;
+        try
+        {
+            var text = File.ReadAllText(Path.Combine(InstallFolder, "version.txt")).Trim();
+            return text.Length > 0 ? text : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Whether <paramref name="latest"/> is a newer version than <paramref name="installed"/> ("0.120.1" vs "0.107.2").</summary>
+    public static bool IsNewer(string latest, string installed)
+        => Version.TryParse(Numbers(latest), out var newer) && Version.TryParse(Numbers(installed), out var older) && newer > older;
+
+    /// <summary>The version without a "v" in front or a "-beta" after.</summary>
+    private static string Numbers(string version)
+    {
+        var trimmed = version.Trim().TrimStart('v');
+        var dash = trimmed.IndexOf('-');
+        return dash >= 0 ? trimmed[..dash] : trimmed;
+    }
+
     // ------------------------------------------------------------- downloading
 
     /// <summary>

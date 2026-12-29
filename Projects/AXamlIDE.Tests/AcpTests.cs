@@ -624,6 +624,16 @@ public sealed class ClaudeAgentInstallTests
 
         Assert.Equal("0.107.2", ClaudeAgentInstall.NewestWith(document.RootElement, "a.tar.gz")?.Version);
     }
+
+    [Theory]
+    [InlineData("0.120.1", "0.107.2", true)]
+    [InlineData("v0.107.10", "0.107.9", true)]   // by number, not as text
+    [InlineData("0.107.2", "0.107.2", false)]
+    [InlineData("0.107.1", "0.107.2", false)]
+    [InlineData("0.108.0-beta", "0.107.2", true)]
+    [InlineData("nonsense", "0.107.2", false)]
+    public void Compares_release_versions(string latest, string installed, bool newer)
+        => Assert.Equal(newer, ClaudeAgentInstall.IsNewer(latest, installed));
 }
 
 public sealed class CommitMessageWriterTests

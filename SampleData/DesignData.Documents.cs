@@ -113,6 +113,7 @@ public static partial class DesignData
         chat.State = AgentChatState.Ready;   // not Idle: nothing is started
         chat.Title = "Orders without a customer";
         chat.UsageText = "34k / 200k tokens";
+        chat.UpdateText = "Claude 0.120.1 is available (you have 0.107.2).";
         chat.Items.Add(new UserMessageItem("Why does the orders list crash when an order has no customer?", []));
         chat.Items.Add(new AgentTextItem(isThought: true, null) { Text = "The list binds Customer.Name; a null Customer would throw in the converter." });
         chat.Items.Add(new ToolCallItem(chat, new AcpToolCall("1", true, "Read OrdersViewModel.cs", "read", "completed", null,

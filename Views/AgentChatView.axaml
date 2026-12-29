@@ -3,6 +3,7 @@
     prompt box with the "current file" chip, the session's drop-downs (Mode, Model) and the send / stop button.
     Enter sends, Shift+Enter starts a new line, Escape stops a running turn (AgentChatView.axaml.cs).
     Before the agent runs, the middle shows why instead: not installed (with the download button), starting, failed.
+    A bar under the title offers a newer Claude when there is one (AgentChatViewModel.Update.cs).
 -->
 <UserControl
     x:Class="AXamlIDE.Views.AgentChatView"
@@ -546,7 +547,7 @@
         </DataTemplate>
     </UserControl.DataTemplates>
 
-    <Grid Background="{DynamicResource ThemeBackgroundBrush}" RowDefinitions="Auto,*,Auto">
+    <Grid Background="{DynamicResource ThemeBackgroundBrush}" RowDefinitions="Auto,Auto,*,Auto">
 
         <!--  The conversation's title, how full its context is, the chat history, and New Chat  -->
         <DockPanel Margin="8,2,2,2">
@@ -588,7 +589,40 @@
                 ToolTip.Tip="{Binding Title}" />
         </DockPanel>
 
-        <Panel Grid.Row="1">
+        <!--  A newer Claude is out: update only when asked (it restarts Claude)  -->
+        <Border
+            Grid.Row="1"
+            Margin="8,0,8,4"
+            Padding="8,4,2,4"
+            Background="{DynamicResource ChatInputBackgroundBrush}"
+            BorderBrush="{DynamicResource ChatInputBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="6"
+            IsVisible="{Binding HasUpdate}">
+            <DockPanel>
+                <Button
+                    AutomationProperties.Name="Not now"
+                    Classes="icon"
+                    Command="{Binding DismissUpdateCommand}"
+                    DockPanel.Dock="Right"
+                    ToolTip.Tip="Not now">
+                    <PathIcon Data="{StaticResource Icon.Close}" />
+                </Button>
+                <Button
+                    Margin="6,0,2,0"
+                    Command="{Binding UpdateCommand}"
+                    Content="Update"
+                    DockPanel.Dock="Right"
+                    ToolTip.Tip="Restarts Claude with the new version. This chat stays in Chat History." />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="{DynamicResource UiFontSize12}"
+                    Text="{Binding UpdateText}"
+                    TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <Panel Grid.Row="2">
             <!--  Not installed: say what it is, and download it only when asked  -->
             <StackPanel
                 Margin="16"
@@ -818,7 +852,7 @@
             picture or copied files as chips; files dropped anywhere on the panel are added too (AgentChatView.axaml.cs).
         -->
         <Border
-            Grid.Row="2"
+            Grid.Row="3"
             Margin="8,0,8,8"
             Classes="prompt"
             IsVisible="{Binding IsReady}">
