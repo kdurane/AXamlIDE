@@ -299,15 +299,20 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         var old = SolutionItemsOf(solution);
         if ((old?.Children.Select(node => node.FullPath) ?? []).SequenceEqual(items?.Children.Select(node => node.FullPath) ?? []))
             return;
-        var selected = old is not null && SelectedNode is { } node && (ReferenceEquals(node, old) || old.Children.Contains(node))
+        var selected = old is not null && SelectedNode is { } node && Descendants(old).Contains(node)
             ? node
             : null;
+        var expanded = new HashSet<string>(GitStatus.PathComparer);
         if (old is not null)
+        {
+            CollectExpanded(old, expanded);
             solution.Children.Remove(old);
+        }
         if (items is not null)
         {
             items.IsExpanded = old?.IsExpanded == true;
             solution.Children.Insert(0, items);
+            await ReExpandAsync(items, expanded);
         }
         if (selected is not null && (SelectedNode is null || ReferenceEquals(SelectedNode, selected)))
             SelectedNode = items is null ? null : FindByPath(items, selected.FullPath);

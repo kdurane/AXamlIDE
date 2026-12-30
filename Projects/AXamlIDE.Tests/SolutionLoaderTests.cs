@@ -79,6 +79,29 @@ public sealed class SolutionLoaderTests : IDisposable
     }
 
     [Fact]
+    public void LoadSolution_ShowsTheGitHubFolderInSolutionItems()
+    {
+        _workspace.Write(".github/workflows/build.yml", "");
+        _workspace.Write(".github/workflows/release.yml", "");
+        _workspace.Write(".vscode/settings.json", "");
+        _workspace.Write("README.md", "");
+        var solution = _workspace.Write("One.slnx",
+            """<Solution><Folder Name="/Build/"><File Path=".github/workflows/build.yml" /></Folder></Solution>""");
+
+        var root = SolutionLoader.LoadSolution(solution, _host);
+        root.Populate();
+
+        var items = Assert.Single(root.Children);
+        Assert.Equal([".github", "README.md"], items.Children.Select(node => node.Name));   // the listed build.yml isn't repeated
+        var gitHub = items.Children[0];
+        Assert.False(gitHub.IsExpanded);
+        gitHub.Populate();
+        var workflows = Assert.Single(gitHub.Children);
+        workflows.Populate();
+        Assert.Equal(["build.yml", "release.yml"], workflows.Children.Select(node => node.Name));
+    }
+
+    [Fact]
     public void LoadSolution_LeavesFilesAProjectBesideItShowsToTheProject()
     {
         _workspace.Write("App.csproj", """

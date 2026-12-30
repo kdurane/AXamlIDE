@@ -233,10 +233,12 @@ public class ProjectTreeNode : ITreeNode
                     : CreateProject(p.Name, p.Path, host))));
 
     /// <summary>The solution's files that belong to no project. <paramref name="folder"/> is the solution's folder,
-    /// where new items and pasted files go.</summary>
-    public static ProjectTreeNode CreateSolutionItems(string folder, IEnumerable<string> files)
+    /// where new items and pasted files go. <paramref name="folders"/> come first and show what's in them on disk.</summary>
+    public static ProjectTreeNode CreateSolutionItems(string folder, IEnumerable<string> files, IEnumerable<string>? folders = null)
     {
-        var children = files.Select(file => new ProjectTreeNode(Path.GetFileName(file), file, NodeKind.File, null)).ToList();
+        var children = (folders ?? []).Select(CreateDirectory)
+            .Concat(files.Select(file => new ProjectTreeNode(Path.GetFileName(file), file, NodeKind.File, null)))
+            .ToList();
         var node = new ProjectTreeNode("Solution Items", folder, NodeKind.SolutionItems, () => children);
         node.Populate();
         return node;

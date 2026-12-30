@@ -11,7 +11,8 @@ namespace AXamlIDE.Services.Workspace;
 
 /// <summary>
 /// What the solution tree's Solution Items folder holds: the files the solution lists itself, and the files beside it
-/// that no project shows (.editorconfig, .gitignore, README.md, Directory.Build.props, global.json...).
+/// that no project shows (.editorconfig, .gitignore, README.md, Directory.Build.props, global.json...), and the
+/// .github folder beside it (build workflows, issue templates).
 /// </summary>
 public static class SolutionItems
 {
@@ -19,8 +20,14 @@ public static class SolutionItems
     /// <param name="projects">The solution's loaded projects.</param>
     public static ProjectTreeNode? CreateNode(string solutionPath, IEnumerable<string> projects, MsBuildHostClient host)
     {
-        var files = Find(solutionPath, projects, host);
-        return files.Count == 0 ? null : ProjectTreeNode.CreateSolutionItems(FolderOf(solutionPath), files);
+        var folder = FolderOf(solutionPath);
+        var gitHub = Path.Combine(folder, ".github");
+        string[] folders = Directory.Exists(gitHub) ? [gitHub] : [];
+        // A workflow the solution lists as well shows once, in its folder.
+        var files = Find(solutionPath, projects, host)
+            .Where(file => folders.Length == 0 || !file.StartsWith(gitHub + Path.DirectorySeparatorChar, GitStatus.PathComparison))
+            .ToList();
+        return files.Count + folders.Length == 0 ? null : ProjectTreeNode.CreateSolutionItems(folder, files, folders);
     }
 
     private static string FolderOf(string solutionPath) => Path.GetDirectoryName(Path.GetFullPath(solutionPath))!;
