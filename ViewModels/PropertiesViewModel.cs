@@ -118,7 +118,7 @@ public sealed partial class PropertiesViewModel : ObservableObject
             NodeKind.File => ($"{node.Name}  File Properties", DescribeFile(node.FullPath)),
             NodeKind.Directory => ($"{node.Name}  Folder Properties",
                                 [Misc(ReadOnly("Folder Name", node.Name, "The folder's name."), FullPath(node.FullPath))]),
-            NodeKind.Folder => ($"{node.Name}  Folder Properties",
+            NodeKind.Folder or NodeKind.SolutionItems => ($"{node.Name}  Folder Properties",
                                 [Misc(ReadOnly("Folder Name", node.Name, "The folder's name."), FullPath(node.FullPath))]),
             NodeKind.Project => ($"{node.Name}  Project Properties", DescribeProject(node.FullPath)),
             NodeKind.Solution => ($"{node.Name}  Solution Properties",

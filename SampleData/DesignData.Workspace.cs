@@ -43,7 +43,9 @@ public static partial class DesignData
             () => [File("Contoso.Core/OrderService.cs")]);
         var tests = new ProjectTreeNode("Contoso.Tests", SamplePath("Contoso.Tests/Contoso.Tests.csproj"), NodeKind.Project,
             () => [File("Contoso.Tests/OrderServiceTests.cs")]);
-        var solution = Open(new ProjectTreeNode("Contoso", SamplePath("Contoso.sln"), NodeKind.Solution, () => [app, core, tests]));
+        var items = Open(ProjectTreeNode.CreateSolutionItems(Path.GetDirectoryName(SamplePath("Contoso.sln"))!,
+            [SamplePath(".editorconfig"), SamplePath(".gitignore"), SamplePath("README.md")]));
+        var solution = Open(new ProjectTreeNode("Contoso", SamplePath("Contoso.sln"), NodeKind.Solution, () => [items, app, core, tests]));
 
         var workspace = Get<WorkspaceModel>();
         workspace.SolutionProjects = [app.FullPath, core.FullPath, tests.FullPath];
@@ -67,7 +69,7 @@ public static partial class DesignData
     private static readonly Lazy<ExplorerViewModel> LazyExplorer = new(() =>
     {
         var explorer = Get<ExplorerViewModel>();
-        var app = Solution.Children[0];
+        var app = Solution.Children.First(node => node.Kind == NodeKind.Project);
         explorer.Workspace.SelectedNode = app.Children[1].Children[1];   // OrdersViewModel.cs
         return explorer;
     });

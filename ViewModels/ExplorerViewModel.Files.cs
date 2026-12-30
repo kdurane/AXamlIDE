@@ -605,7 +605,7 @@ public sealed partial class ExplorerViewModel
     /// <summary>The folder a paste goes into: the node itself if it's a folder (or a project's folder), else its folder.</summary>
     private static string? FolderFor(ProjectTreeNode node) => node.Kind switch
     {
-        NodeKind.Directory or NodeKind.Folder => node.FullPath.Length > 0 ? node.FullPath : null,
+        NodeKind.Directory or NodeKind.Folder or NodeKind.SolutionItems => node.FullPath.Length > 0 ? node.FullPath : null,
         NodeKind.Project or NodeKind.Solution or NodeKind.File => Path.GetDirectoryName(node.FullPath),
         _ => null
     };

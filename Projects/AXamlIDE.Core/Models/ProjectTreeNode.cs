@@ -9,7 +9,7 @@ using AXamlIDE.Services.Workspace;
 
 namespace AXamlIDE.Models;
 
-public enum NodeKind { Directory, File, Solution, Project, Folder, Placeholder, Dependency }
+public enum NodeKind { Directory, File, Solution, Project, Folder, Placeholder, Dependency, SolutionItems }
 
 /// <summary>
 /// One node in either the plain filesystem tree (Open Folder) or the solution tree
@@ -83,7 +83,7 @@ public class ProjectTreeNode : ITreeNode
         NodeKind.Directory => "Icon.Folder",
         NodeKind.Solution => "Icon.SolutionTiles",
         NodeKind.Project => "Icon.CSharpProject",
-        NodeKind.Folder => "Icon.Folder",
+        NodeKind.Folder or NodeKind.SolutionItems => "Icon.Folder",
         NodeKind.Placeholder => "Icon.DotsHorizontal",
         NodeKind.File => FileIcon(FullPath),
         NodeKind.Dependency => _dependencyIcon ?? "",
@@ -177,8 +177,8 @@ public class ProjectTreeNode : ITreeNode
         List<ProjectTreeNode> nodes;
         try
         {
-            var dirs = Directory.EnumerateDirectories(path).OrderBy(d => d).Select(CreateDirectory);
-            var files = Directory.EnumerateFiles(path).OrderBy(f => f)
+            var dirs = Directory.EnumerateDirectories(path).Where(d => !IsGitData(d)).OrderBy(d => d).Select(CreateDirectory);
+            var files = Directory.EnumerateFiles(path).Where(f => !IsGitData(f)).OrderBy(f => f)
                 .Select(f => new ProjectTreeNode(Path.GetFileName(f), f, NodeKind.File, null));
             nodes = [.. dirs, .. GroupCodeBehindFiles(files)];
         }
@@ -189,6 +189,9 @@ public class ProjectTreeNode : ITreeNode
         }
         return nodes;
     }
+
+    /// <summary>Git's own data: the .git folder (a file in a worktree or submodule). Other dot files and folders show.</summary>
+    private static bool IsGitData(string path) => Path.GetFileName(path) == ".git";
 
     public static IEnumerable<ProjectTreeNode> GroupCodeBehindFiles(IEnumerable<ProjectTreeNode> nodes)
     {
@@ -220,12 +223,24 @@ public class ProjectTreeNode : ITreeNode
     // ---- Solution tree (Open Solution) ----
 
     /// <param name="unloaded">Projects shown as unloaded: no children, never evaluated.</param>
+    /// <param name="solutionItems">The Solution Items node (see SolutionItems), or null when there's nothing to put in it.</param>
     public static ProjectTreeNode CreateSolution(string solutionPath, IReadOnlyList<(string Name, string Path)> projects, MsBuildHostClient host,
-        IReadOnlySet<string>? unloaded = null)
+        IReadOnlySet<string>? unloaded = null, ProjectTreeNode? solutionItems = null)
         => new(Path.GetFileNameWithoutExtension(solutionPath), solutionPath, NodeKind.Solution,
-            () => projects.Select(p => unloaded?.Contains(p.Path) == true
-                ? new ProjectTreeNode(p.Name, p.Path, NodeKind.Project, null) { IsUnloaded = true }
-                : CreateProject(p.Name, p.Path, host)));
+            () => (solutionItems is null ? Enumerable.Empty<ProjectTreeNode>() : [solutionItems])
+                .Concat(projects.Select(p => unloaded?.Contains(p.Path) == true
+                    ? new ProjectTreeNode(p.Name, p.Path, NodeKind.Project, null) { IsUnloaded = true }
+                    : CreateProject(p.Name, p.Path, host))));
+
+    /// <summary>The solution's files that belong to no project. <paramref name="folder"/> is the solution's folder,
+    /// where new items and pasted files go.</summary>
+    public static ProjectTreeNode CreateSolutionItems(string folder, IEnumerable<string> files)
+    {
+        var children = files.Select(file => new ProjectTreeNode(Path.GetFileName(file), file, NodeKind.File, null)).ToList();
+        var node = new ProjectTreeNode("Solution Items", folder, NodeKind.SolutionItems, () => children);
+        node.Populate();
+        return node;
+    }
 
     private static ProjectTreeNode CreateProject(string name, string csprojPath, MsBuildHostClient host)
         => new(name, csprojPath, NodeKind.Project, () => SolutionLoader.LoadProjectItems(host, csprojPath));

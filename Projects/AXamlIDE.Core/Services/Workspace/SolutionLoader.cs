@@ -93,7 +93,8 @@ public static class SolutionLoader
         }
 
         projects.Sort((a, b) => StringComparer.InvariantCultureIgnoreCase.Compare(a.Name, b.Name));
-        return ProjectTreeNode.CreateSolution(solutionPath, projects, host, unloaded);
+        var loaded = projects.Select(project => project.Path).Where(path => unloaded?.Contains(path) != true);
+        return ProjectTreeNode.CreateSolution(solutionPath, projects, host, unloaded, SolutionItems.CreateNode(solutionPath, loaded, host));
     }
 
     /// <summary>A project's children: Dependencies, then its folders and files.</summary>

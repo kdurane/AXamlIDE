@@ -20,8 +20,8 @@ public sealed class ExplorerNodeMenu
         CanChange = explorer.CanChange(node);
         HasPath = !string.IsNullOrEmpty(node.FullPath);
         IsUnloaded = node.IsUnloaded;
-        CanAdd = HasPath && !IsUnloaded && node.Kind is NodeKind.Directory or NodeKind.Folder or NodeKind.Project or NodeKind.Solution or NodeKind.File;
-        CanRefresh = !IsUnloaded && node.Kind is NodeKind.Directory or NodeKind.Solution or NodeKind.Project or NodeKind.Folder;
+        CanAdd = HasPath && !IsUnloaded && node.Kind is NodeKind.Directory or NodeKind.Folder or NodeKind.Project or NodeKind.Solution or NodeKind.SolutionItems or NodeKind.File;
+        CanRefresh = !IsUnloaded && node.Kind is NodeKind.Directory or NodeKind.Solution or NodeKind.SolutionItems or NodeKind.Project or NodeKind.Folder;
         // A project node in a solution; in an opened folder, projects are plain .csproj files.
         IsProject = !IsUnloaded && NuGetManager.IsProject(node);
         CanBuild = IsProject
@@ -50,7 +50,7 @@ public sealed class ExplorerNodeMenu
         CanRemove = explorer.Workspace.IsSolutionProject(node);
         CanUnload = !IsUnloaded && CanRemove;
         // Open Containing Folder / Open in Terminal: anything on disk (a virtual solution folder has no path).
-        CanOpenFolder = HasPath && node.Kind is NodeKind.File or NodeKind.Directory or NodeKind.Project or NodeKind.Solution or NodeKind.Folder
+        CanOpenFolder = HasPath && node.Kind is NodeKind.File or NodeKind.Directory or NodeKind.Project or NodeKind.Solution or NodeKind.SolutionItems or NodeKind.Folder
                         && (File.Exists(node.FullPath) || Directory.Exists(node.FullPath));
     }
 

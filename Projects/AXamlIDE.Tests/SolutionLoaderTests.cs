@@ -39,6 +39,79 @@ public sealed class SolutionLoaderTests : IDisposable
         Assert.Equal([app, lib], projects.Order().ToList());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LoadSolution_ShowsListedAndLooseFilesAsSolutionItems(bool slnx)
+    {
+        _workspace.Write("App/App.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+              <ItemGroup><None Include="../README.md" /></ItemGroup>
+            </Project>
+            """);
+        foreach (var file in new[] { ".editorconfig", ".gitignore", "README.md", "docs/guide.md", "docs/unlisted.md", ".idea/x.xml", "Multi.sln.DotSettings.user" })
+            _workspace.Write(file, "");
+        var solution = slnx
+            ? _workspace.Write("Multi.slnx", """
+                <Solution>
+                  <Folder Name="/Docs/"><File Path="docs/guide.md" /><File Path=".editorconfig" /><File Path="gone.md" /></Folder>
+                  <Project Path="App/App.csproj" />
+                </Solution>
+                """)
+            : _workspace.Write("Multi.sln", """
+                Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{603B47C3-D7E3-455A-836B-FF07F68449C4}"
+                	ProjectSection(SolutionItems) = preProject
+                		docs\guide.md = docs\guide.md
+                		.editorconfig = .editorconfig
+                		gone.md = gone.md
+                	EndProjectSection
+                EndProject
+                Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App", "App\App.csproj", "{603B47C3-D7E3-455A-836B-FF07F68449C3}"
+                EndProject
+                """);
+
+        var root = SolutionLoader.LoadSolution(solution, _host);
+        root.Populate();
+
+        Assert.Equal([NodeKind.SolutionItems, NodeKind.Project], root.Children.Select(node => node.Kind));
+        Assert.Equal([".editorconfig", ".gitignore", "guide.md", "README.md"], root.Children[0].Children.Select(node => node.Name));
+    }
+
+    [Fact]
+    public void LoadSolution_LeavesFilesAProjectBesideItShowsToTheProject()
+    {
+        _workspace.Write("App.csproj", """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+              <ItemGroup><None Remove="left-out.txt" /></ItemGroup>
+            </Project>
+            """);
+        _workspace.Write(".editorconfig", "");
+        _workspace.Write("left-out.txt", "");
+        var solution = _workspace.Write("One.slnx", """<Solution><Project Path="App.csproj" /></Solution>""");
+
+        var root = SolutionLoader.LoadSolution(solution, _host);
+        root.Populate();
+        root.Children[1].Populate();
+
+        Assert.Equal("left-out.txt", Assert.Single(root.Children[0].Children).Name);
+        Assert.Contains(root.Children[1].Children, node => node.Name == ".editorconfig");
+    }
+
+    [Fact]
+    public void CreateDirectory_ShowsDotFilesButNotGitsFolder()
+    {
+        var file = _workspace.Write(".gitignore", "");
+        _workspace.Write(".git/config", "");
+        _workspace.Write(".github/ci.yml", "");
+
+        var root = ProjectTreeNode.CreateDirectory(Path.GetDirectoryName(file)!);
+        root.Populate();
+
+        Assert.Equal([".github", ".gitignore"], root.Children.Select(node => node.Name));
+    }
+
     [Fact]
     public void LoadSolution_ShowsUnloadedProjectsEmptyAndDoesNotFollowTheirReferences()
     {

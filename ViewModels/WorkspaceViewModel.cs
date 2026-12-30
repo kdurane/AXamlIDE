@@ -256,6 +256,11 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
         var target = node;
         while (target is not { Kind: NodeKind.Directory or NodeKind.Project } && ParentOf(target) is { } parent)
             target = parent;
+        if (target.Kind == NodeKind.Solution)   // the solution itself, Solution Items or a file in it
+        {
+            await ReloadSolutionItemsAsync(target);
+            return target;
+        }
         if (target.Kind is not (NodeKind.Directory or NodeKind.Project))
             return null;
 
@@ -277,6 +282,39 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
             SelectedNode = FindByPath(target, selected.FullPath);
         return target;
     }
+
+    /// <summary>
+    /// Read the solution's Solution Items again (adding or removing the node as needed), leaving its projects alone.
+    /// </summary>
+    private async Task ReloadSolutionItemsAsync(ProjectTreeNode solution)
+    {
+        var projects = solution.Children
+            .Where(node => node.Kind == NodeKind.Project && !node.IsUnloaded)
+            .Select(node => node.FullPath)
+            .ToList();
+        var items = await Task.Run(() => SolutionItems.CreateNode(solution.FullPath, projects, _workspace.Host));
+        if (!Roots.Contains(solution))
+            return;   // closed or reopened meanwhile
+
+        var old = SolutionItemsOf(solution);
+        if ((old?.Children.Select(node => node.FullPath) ?? []).SequenceEqual(items?.Children.Select(node => node.FullPath) ?? []))
+            return;
+        var selected = old is not null && SelectedNode is { } node && (ReferenceEquals(node, old) || old.Children.Contains(node))
+            ? node
+            : null;
+        if (old is not null)
+            solution.Children.Remove(old);
+        if (items is not null)
+        {
+            items.IsExpanded = old?.IsExpanded == true;
+            solution.Children.Insert(0, items);
+        }
+        if (selected is not null && (SelectedNode is null || ReferenceEquals(SelectedNode, selected)))
+            SelectedNode = items is null ? null : FindByPath(items, selected.FullPath);
+    }
+
+    private static ProjectTreeNode? SolutionItemsOf(ProjectTreeNode solution)
+        => solution.Children.FirstOrDefault(node => node.Kind == NodeKind.SolutionItems);
 
     /// <summary>
     /// The node for a file or folder, loading and expanding the folders down to it (Sync with Active
@@ -662,6 +700,10 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
                 continue;   // the tree already shows it as it is (one the IDE added itself, say)
             if (FindContainer(path) is { NeedsPopulating: false } container && !containers.Contains(container))
                 containers.Add(container);
+            // Also when a project is in the solution's folder: it may leave the file out.
+            if (Roots.FirstOrDefault() is { Kind: NodeKind.Solution } solution && !containers.Contains(solution)
+                && (IsBeside(solution, path) || SolutionItemsOf(solution) is { } items && FindByPath(items, path) is not null))
+                containers.Add(solution);
         }
         foreach (var container in containers)
             await ReloadAroundAsync(container);
@@ -678,9 +720,15 @@ public sealed partial class WorkspaceViewModel : ObservableObject, IRecipient<Fi
                 if (node.Kind == NodeKind.Project && GitStatus.PathComparer.Equals(Path.GetDirectoryName(node.FullPath), dir))
                     return node;
             }
+            if (Roots.FirstOrDefault() is { Kind: NodeKind.Solution } solution && IsBeside(solution, path))
+                return solution;
         }
         return null;
     }
+
+    /// <summary>Whether the path is directly in the solution's folder, where Solution Items finds its files.</summary>
+    private static bool IsBeside(ProjectTreeNode solution, string path)
+        => GitStatus.PathComparer.Equals(Path.GetDirectoryName(path), Path.GetDirectoryName(solution.FullPath));
 
     /// <summary>The node and every loaded node under it.</summary>
     private static IEnumerable<ProjectTreeNode> Descendants(ProjectTreeNode node)

@@ -67,7 +67,7 @@ public sealed class GitTreeDecorator
             NodeKind.Project => GitStatus.Stronger(
                 status.StateOfFile(node.FullPath),
                 status.StateOfFolder(Path.GetDirectoryName(node.FullPath)!)),
-            NodeKind.Folder => childStates.Aggregate(GitFileState.None, GitStatus.Stronger),
+            NodeKind.Folder or NodeKind.SolutionItems => childStates.Aggregate(GitFileState.None, GitStatus.Stronger),
             _ => GitFileState.None
         };
     }
