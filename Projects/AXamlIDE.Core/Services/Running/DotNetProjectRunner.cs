@@ -25,8 +25,9 @@ public sealed class DotNetProjectRunner : IDisposable
         => ExecuteAsync(projectPath, ["clean", projectPath, "--configuration", configuration], isRun: false);
 
     /// <summary><c>dotnet publish</c> with these arguments (PublishCommandLine's); output goes with the build's.</summary>
-    public Task<int> PublishAsync(string projectPath, IReadOnlyList<string> arguments)
-        => ExecuteAsync(projectPath, arguments, isRun: false);
+    public Task<int> PublishAsync(string projectPath, IReadOnlyList<string> arguments,
+        IReadOnlyDictionary<string, string>? environment = null)
+        => ExecuteAsync(projectPath, arguments, isRun: false, environment);
 
     /// <summary>Android: build, install on the device and start (AndroidDeploy's command line and environment).</summary>
     public Task<int> DeployAsync(string projectPath, IReadOnlyList<string> arguments,

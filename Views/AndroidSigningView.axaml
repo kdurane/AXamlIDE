@@ -1,0 +1,46 @@
+<!--
+An Android profile's package and signing key (DataContext: ViewModels/AndroidSigningViewModel), used by the Publish
+wizard and Profile settings.
+-->
+<UserControl
+    x:Class="AXamlIDE.Views.AndroidSigningView"
+    x:DataType="vm:AndroidSigningViewModel"
+    Design.DataContext="{x:Static design:DesignData.AndroidSigning}"
+    d:DesignWidth="560"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:views="using:AXamlIDE.Views"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    mc:Ignorable="d">
+    <StackPanel Spacing="6">
+        <TextBlock Text="Package" />
+        <ComboBox
+            AutomationProperties.Name="Package"
+            HorizontalAlignment="Stretch"
+            ItemsSource="{Binding Packages}"
+            SelectedItem="{Binding Package}" />
+        <TextBlock Margin="0,8,0,0" Text="Keystore" />
+        <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBox AutomationProperties.Name="Keystore" Text="{Binding KeyStore}" />
+            <Button
+                Click="OnBrowseClick"
+                Content="Browse..."
+                Grid.Column="1"
+                Margin="8,0,0,0" />
+            <Button
+                Click="OnNewKeyClick"
+                Content="New key..."
+                Grid.Column="2"
+                Margin="8,0,0,0" />
+        </Grid>
+        <TextBlock Margin="0,8,0,0" Text="Key alias" />
+        <TextBox AutomationProperties.Name="Key alias" Text="{Binding KeyAlias}" />
+        <TextBlock
+            Opacity="0.7"
+            Text="Passwords are asked for when you publish, and never saved."
+            TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

@@ -16,6 +16,7 @@ namespace AXamlIDE.ViewModels;
 ///
 /// The rules: self-contained needs a runtime (choosing it picks this machine's), Portable is always
 /// framework-dependent; single file and ReadyToRun need a runtime, trimming a self-contained app.
+/// An Android profile has its package and key (AndroidSigningViewModel) instead of the deployment and file options.
 /// <see cref="Accept"/> gives the edited profile.
 /// </summary>
 public sealed partial class PublishSettingsViewModel : ObservableObject
@@ -24,8 +25,20 @@ public sealed partial class PublishSettingsViewModel : ObservableObject
     private readonly string _projectPath;
     private readonly bool _ready;   // set once the constructor has filled everything in
 
-    public PublishSettingsViewModel(string projectPath, PublishProfile profile, IReadOnlyList<string> targetFrameworks)
+    public PublishSettingsViewModel(string projectPath, PublishProfile profile, IReadOnlyList<string> targetFrameworks,
+        AndroidPasswordMemory passwords)
     {
+        if (profile.Android is { } android)
+        {
+            Signing = new AndroidSigningViewModel(projectPath, android, passwords);
+            Signing.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName != nameof(AndroidSigningViewModel.Error))
+                    return;
+                OnPropertyChanged(nameof(Error));
+                OnPropertyChanged(nameof(CanSave));
+            };
+        }
         _profile = profile;
         _projectPath = projectPath;
         TargetFrameworks = profile.TargetFramework is { } own && !targetFrameworks.Contains(own)
@@ -46,6 +59,11 @@ public sealed partial class PublishSettingsViewModel : ObservableObject
 
     public string ProfileName => _profile.Name;
     public string TargetName => PublishTargets.DisplayName(_profile.TargetId);
+
+    /// <summary>An Android profile's package and key; null for the others.</summary>
+    public AndroidSigningViewModel? Signing { get; }
+
+    public bool IsAndroid => Signing is not null;
 
     public IReadOnlyList<string> Configurations => PublishTargets.Configurations;
     public IReadOnlyList<string> TargetFrameworks { get; }
@@ -70,7 +88,7 @@ public sealed partial class PublishSettingsViewModel : ObservableObject
 
     public bool IsSelfContained => DeploymentMode == PublishTargets.SelfContainedMode;
 
-    public string Error => Location.Trim().Length == 0 ? "Enter the folder to publish to." : "";
+    public string Error => Location.Trim().Length == 0 ? "Enter the folder to publish to." : Signing?.Error ?? "";
     public bool CanSave => Error.Length == 0;
 
     // The default location (bin/Release/net10.0/linux-x64/publish/) follows these three; a chosen folder doesn't.
@@ -131,6 +149,7 @@ public sealed partial class PublishSettingsViewModel : ObservableObject
         DeleteExistingFiles = DeleteExistingFiles,
         PublishSingleFile = IsRuntimeSpecific && PublishSingleFile,
         PublishReadyToRun = IsRuntimeSpecific && PublishReadyToRun,
-        PublishTrimmed = IsSelfContained && PublishTrimmed
+        PublishTrimmed = IsSelfContained && PublishTrimmed,
+        Android = Signing?.Packaging
     };
 }

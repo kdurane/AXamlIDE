@@ -25,6 +25,7 @@ namespace AXamlIDE.ViewModels;
 ///   Ready to publish. / Publish succeeded on ... [Open folder]
 ///   Settings                                         Show all settings
 ///     Target, Configuration, Target framework, Deployment mode, Target runtime, Target location
+///     (Android: Package and Signing key instead of the deployment ones)
 ///
 /// The profiles are the project's .pubxml files (PublishProfileStore). With none, the page offers "Add a publish
 /// profile" and opens the wizard straight away. Publishing runs through RunViewModel, so its output is
@@ -96,6 +97,13 @@ public sealed partial class PublishDockable : PageDockable
     public string TargetRuntime => SelectedProfile?.RuntimeIdentifier ?? PublishTargets.Portable;
     public string TargetLocation => SelectedProfile is { } profile ? PublishCommandLine.PublishFolder(ProjectPath, profile) : "";
 
+    public bool IsAndroid => SelectedProfile?.Android is not null;
+    public bool IsNotAndroid => !IsAndroid;
+    public string AndroidPackage => SelectedProfile?.Android is { } android ? AndroidPublish.DisplayName(android.Kind) : "";
+    public string SigningKey => SelectedProfile?.Android is not { } android ? ""
+        : android.KeyStore.Length == 0 ? "No key chosen yet"
+        : $"{android.KeyAlias} in {android.KeyStore}";
+
     /// <summary>The file options that are on ("Single file, ReadyToRun"); "" when none.</summary>
     public string FileOptions => SelectedProfile is not { } profile ? "" : string.Join(", ", new[]
     {
@@ -118,7 +126,8 @@ public sealed partial class PublishDockable : PageDockable
     {
         foreach (var name in (string[])[nameof(TargetName), nameof(Configuration), nameof(TargetFramework), nameof(DeploymentMode),
                      nameof(TargetRuntime), nameof(TargetLocation), nameof(FileOptions), nameof(HasFileOptions),
-                     nameof(UnsupportedText), nameof(IsUnsupported)])
+                     nameof(UnsupportedText), nameof(IsUnsupported),
+                     nameof(IsAndroid), nameof(IsNotAndroid), nameof(AndroidPackage), nameof(SigningKey)])
             OnPropertyChanged(name);
         if (!IsPublishing)
         {
@@ -173,15 +182,28 @@ public sealed partial class PublishDockable : PageDockable
         if (SelectedProfile is not { } profile)
             return;
 
-        IsPublishing = true;
+        IsPublishing = true;   // from here, so the dialog's profile stays the selected one
         LastFailed = false;
         StatusText = "Publishing...";
         try
         {
-            var succeeded = await _run.PublishAsync(ProjectPath, profile);
+            AndroidPublishInput? android = null;
+            if (profile.Android is not null)
+            {
+                StatusText = "";
+                android = await _dialogs.AskAndroidPublishAsync(ProjectPath, profile);
+                if (android is null)
+                {
+                    StatusText = "Ready to publish.";
+                    return;
+                }
+                StatusText = "Publishing...";
+            }
+
+            var succeeded = await _run.PublishAsync(ProjectPath, profile, android);
             LastFailed = !succeeded;
             StatusText = succeeded
-                ? $"Publish succeeded on {DateTime.Now:g}."
+                ? $"Publish succeeded on {DateTime.Now:g}.{SignedPackageNames(profile)}"
                 : "Publish didn't finish: see the Output panel.";
         }
         finally
@@ -191,13 +213,22 @@ public sealed partial class PublishDockable : PageDockable
         }
     }
 
+    /// <summary>" Signed: com.example.app-Signed.apk" after an Android publish: which of the files to hand out.</summary>
+    private string SignedPackageNames(PublishProfile profile)
+    {
+        if (profile.Android is not { } android)
+            return "";
+        var packages = AndroidPublish.SignedPackages(PublishCommandLine.PublishFolder(ProjectPath, profile), android.Kind);
+        return packages.Count == 0 ? "" : " Signed: " + string.Join(", ", packages.Select(Path.GetFileName));
+    }
+
     private bool CanPublish() => SelectedProfile is { } profile && PublishTargets.CanPublish(profile) && !IsPublishing;
 
     /// <summary>"+ New profile" (and "Add a publish profile"): the Publish wizard.</summary>
     [RelayCommand]
     private async Task NewProfileAsync()
     {
-        var result = await _dialogs.ShowPublishWizardAsync(ProjectPath, _targetFrameworks.FirstOrDefault());
+        var result = await _dialogs.ShowPublishWizardAsync(ProjectPath, _targetFrameworks);
         if (result is null)
             return;
 
@@ -208,8 +239,8 @@ public sealed partial class PublishDockable : PageDockable
                 profile = PublishProfileStore.Import(ProjectPath, importPath, result.Name);
             else
             {
-                profile = PublishProfileStore.NewProfile(ProjectPath, result.Target!, result.Location!, _targetFrameworks.FirstOrDefault(),
-                    result.Name);
+                profile = PublishProfileStore.NewProfile(ProjectPath, result.Target!, result.Location!, result.TargetFramework,
+                    result.Name) with { Android = result.Android };
                 PublishProfileStore.Save(profile);
             }
             Reload(profile.Name);

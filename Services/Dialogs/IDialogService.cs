@@ -102,7 +102,10 @@ public interface IDialogService
     Task<IReadOnlyList<NewItemFile>?> AddNewItemAsync(string folder, string? workspaceRoot, string? templateName = null);
 
     /// <summary>The Publish wizard for a new profile: its target and location, or a file to import; null if cancelled.</summary>
-    Task<PublishWizardResult?> ShowPublishWizardAsync(string projectPath, string? targetFramework);
+    Task<PublishWizardResult?> ShowPublishWizardAsync(string projectPath, IReadOnlyList<string> targetFrameworks);
+
+    /// <summary>Before an Android publish: the version and the key's passwords (checked); null if cancelled.</summary>
+    Task<AndroidPublishInput?> AskAndroidPublishAsync(string projectPath, PublishProfile profile);
 
     /// <summary>Breakpoint Settings, edited in <paramref name="settings"/>: true for OK.</summary>
     Task<bool> EditBreakpointSettingsAsync(ViewModels.BreakpointSettingsViewModel settings);

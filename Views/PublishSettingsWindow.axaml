@@ -76,17 +76,19 @@ the Profile settings page with its File publish options underneath.
                     ItemsSource="{Binding TargetFrameworks}"
                     SelectedItem="{Binding TargetFramework}" />
 
-                <TextBlock Grid.Row="2" Text="Deployment mode" />
+                <TextBlock Grid.Row="2" IsVisible="{Binding !IsAndroid}" Text="Deployment mode" />
                 <ComboBox
                     Grid.Column="1"
                     Grid.Row="2"
+                    IsVisible="{Binding !IsAndroid}"
                     ItemsSource="{Binding DeploymentModes}"
                     SelectedItem="{Binding DeploymentMode}" />
 
-                <TextBlock Grid.Row="3" Text="Target runtime" />
+                <TextBlock Grid.Row="3" IsVisible="{Binding !IsAndroid}" Text="Target runtime" />
                 <ComboBox
                     Grid.Column="1"
                     Grid.Row="3"
+                    IsVisible="{Binding !IsAndroid}"
                     ItemsSource="{Binding Runtimes}"
                     SelectedItem="{Binding Runtime}" />
 
@@ -105,6 +107,8 @@ the Profile settings page with its File publish options underneath.
                 </Grid>
             </Grid>
 
+            <views:AndroidSigningView DataContext="{Binding Signing}" IsVisible="{Binding $parent[Window].((vm:PublishSettingsViewModel)DataContext).IsAndroid}" />
+
             <!--  File publish options  -->
             <Expander
                 Header="File publish options"
@@ -115,16 +119,19 @@ the Profile settings page with its File publish options underneath.
                     <CheckBox
                         Content="Produce single file"
                         IsChecked="{Binding PublishSingleFile}"
+                        IsVisible="{Binding !IsAndroid}"
                         IsEnabled="{Binding IsRuntimeSpecific}"
                         ToolTip.Tip="Needs a target runtime (not Portable)" />
                     <CheckBox
                         Content="Enable ReadyToRun compilation"
                         IsChecked="{Binding PublishReadyToRun}"
+                        IsVisible="{Binding !IsAndroid}"
                         IsEnabled="{Binding IsRuntimeSpecific}"
                         ToolTip.Tip="Needs a target runtime (not Portable)" />
                     <CheckBox
                         Content="Trim unused code"
                         IsChecked="{Binding PublishTrimmed}"
+                        IsVisible="{Binding !IsAndroid}"
                         IsEnabled="{Binding IsSelfContained}"
                         ToolTip.Tip="Needs a self-contained deployment" />
                 </StackPanel>

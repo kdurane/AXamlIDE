@@ -55,10 +55,11 @@ public static class PublishProfileStore
         string? Get(string name) => properties.TryGetValue(name, out var value) && value.Length > 0 ? value : null;
         bool Flag(string name) => string.Equals(Get(name), "true", StringComparison.OrdinalIgnoreCase);
 
+        var targetId = TargetIdOf(Get);
         return new PublishProfile(
             Path.GetFileNameWithoutExtension(path),
             path,
-            TargetIdOf(Get),
+            targetId,
             Get("PublishDir") ?? Get("PublishUrl") ?? "",
             Get("Configuration") ?? "Release",
             Get("TargetFramework"),
@@ -67,7 +68,13 @@ public static class PublishProfileStore
             Flag("DeleteExistingFiles"),
             Flag("PublishSingleFile"),
             Flag("PublishReadyToRun"),
-            Flag("PublishTrimmed"));
+            Flag("PublishTrimmed"),
+            string.Equals(targetId, PublishTargets.AndroidId, StringComparison.OrdinalIgnoreCase)
+                ? new AndroidPackaging(
+                    AndroidPublish.KindOf(Get("AndroidPackageFormats") ?? Get("AndroidPackageFormat")),
+                    Get("AndroidSigningKeyStore") ?? "",
+                    Get("AndroidSigningKeyAlias") ?? "")
+                : null);
     }
 
     /// <summary>
@@ -92,11 +99,21 @@ public static class PublishProfileStore
         Set(document, "_TargetId", profile.TargetId);
         Set(document, "TargetFramework", profile.TargetFramework);
         Set(document, "RuntimeIdentifier", profile.RuntimeIdentifier);
-        Set(document, "SelfContained", Bool(specific && profile.SelfContained));
+        // An Android app is always self-contained and the SDK sets that itself: saying false would break its build.
+        Set(document, "SelfContained", PublishTargets.IsAndroid(profile) ? null : Bool(specific && profile.SelfContained));
         Set(document, "PublishSingleFile", specific ? Bool(profile.PublishSingleFile) : null);
         Set(document, "PublishReadyToRun", specific ? Bool(profile.PublishReadyToRun) : null);
         Set(document, "PublishTrimmed", specific && profile.SelfContained ? Bool(profile.PublishTrimmed) : null);
         Set(document, "DeleteExistingFiles", Bool(profile.DeleteExistingFiles));
+        if (profile.Android is { } android)
+        {
+            // Both properties: a project can pin the first (Avalonia's template says apk), which would hide the second.
+            Set(document, "AndroidPackageFormat", AndroidPublish.MainFormat(android.Kind));
+            Set(document, "AndroidPackageFormats", AndroidPublish.Formats(android.Kind));
+            Set(document, "AndroidKeyStore", "true");
+            Set(document, "AndroidSigningKeyStore", android.KeyStore);
+            Set(document, "AndroidSigningKeyAlias", android.KeyAlias);
+        }
 
         Directory.CreateDirectory(Path.GetDirectoryName(profile.FilePath)!);
         document.Save(profile.FilePath);

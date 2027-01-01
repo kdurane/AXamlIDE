@@ -20,6 +20,12 @@ public static class FileEncodings
     // Windows-125x, ISO-8859-x...: first, as field initializers run in order and before a static constructor.
     private static readonly bool CodePagesRegistered = RegisterCodePages();
 
+    // Without a static constructor .NET may put the field initializers off until a field is read, and opening a
+    // Windows-1252 file before that failed: its code page wasn't registered yet. With one, they run before any method.
+    static FileEncodings()
+    {
+    }
+
     private static bool RegisterCodePages()
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);

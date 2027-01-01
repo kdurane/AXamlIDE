@@ -1,0 +1,81 @@
+<!--
+New signing key (DataContext: ViewModels/NewAndroidKeyViewModel): the keystore file to make, the key's alias, whose it
+is, and its password.
+-->
+<Window
+    x:Class="AXamlIDE.Views.NewAndroidKeyWindow"
+    x:DataType="vm:NewAndroidKeyViewModel"
+    Background="{DynamicResource ThemeBackgroundBrush}"
+    CanMinimize="False"
+    CanResize="False"
+    Classes="customChrome"
+    Design.DataContext="{x:Static design:DesignData.NewAndroidKey}"
+    SizeToContent="Height"
+    Title="New signing key"
+    Width="540"
+    WindowStartupLocation="CenterOwner"
+    d:DesignWidth="540"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:design="using:AXamlIDE.SampleData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:views="using:AXamlIDE.Views"
+    xmlns:vm="using:AXamlIDE.ViewModels"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    mc:Ignorable="d">
+    <DockPanel>
+        <views:WindowTitleBar DockPanel.Dock="Top" />
+        <StackPanel Margin="16" Spacing="6">
+            <TextBlock Text="Keystore file" />
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBox AutomationProperties.Name="Keystore file" Text="{Binding KeyStore}" />
+                <Button
+                    Click="OnBrowseClick"
+                    Content="Browse..."
+                    Grid.Column="1"
+                    Margin="8,0,0,0" />
+            </Grid>
+            <TextBlock Margin="0,8,0,0" Text="Key alias" />
+            <TextBox AutomationProperties.Name="Key alias" Text="{Binding Alias}" />
+            <TextBlock Margin="0,8,0,0" Text="Your name or company" />
+            <TextBox AutomationProperties.Name="Your name or company" Text="{Binding Owner}" />
+            <TextBlock Margin="0,8,0,0" Text="Password" />
+            <TextBox
+                AutomationProperties.Name="Password"
+                Name="PasswordBox"
+                PasswordChar="●"
+                Text="{Binding Password}" />
+            <TextBlock Margin="0,8,0,0" Text="Confirm password" />
+            <TextBox
+                AutomationProperties.Name="Confirm password"
+                PasswordChar="●"
+                Text="{Binding ConfirmPassword}" />
+            <TextBlock
+                Margin="0,8,0,0"
+                Opacity="0.85"
+                Text="Back up this file and its password. Installed copies of your app can only be updated by a version signed with the same key."
+                TextWrapping="Wrap" />
+            <TextBlock
+                Foreground="{DynamicResource DiagnosticWarningBrush}"
+                MinHeight="18"
+                Text="{Binding Problem}"
+                TextWrapping="Wrap" />
+            <StackPanel
+                HorizontalAlignment="Right"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button
+                    Classes="accent"
+                    Command="{Binding CreateCommand}"
+                    Content="Create"
+                    IsDefault="True"
+                    MinWidth="80" />
+                <Button
+                    Click="OnCancelClick"
+                    Content="Cancel"
+                    IsCancel="True"
+                    MinWidth="80" />
+            </StackPanel>
+        </StackPanel>
+    </DockPanel>
+</Window>

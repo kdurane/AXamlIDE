@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading.Tasks;
 using AXamlIDE.Models;
 using AXamlIDE.Services.Publishing;
+using AXamlIDE.Services.Running;
 
 namespace AXamlIDE.ViewModels;
 
@@ -13,7 +14,8 @@ namespace AXamlIDE.ViewModels;
 public sealed partial class RunViewModel
 {
     /// <summary>Publish <paramref name="projectPath"/> with <paramref name="profile"/>; true if it succeeded.</summary>
-    public async Task<bool> PublishAsync(string projectPath, PublishProfile profile)
+    /// <param name="android">For an Android profile: the passwords, and the new version if it's to change.</param>
+    public async Task<bool> PublishAsync(string projectPath, PublishProfile profile, AndroidPublishInput? android = null)
     {
         if (IsBusy || !await _saver.SaveAllAsync())   // like a build: save everything first
             return false;
@@ -34,7 +36,9 @@ public sealed partial class RunViewModel
                 await Task.Run(() => PublishCommandLine.ClearFolder(folder));
             }
 
-            var exitCode = await _projectRunner.PublishAsync(projectPath, PublishCommandLine.Arguments(projectPath, profile));
+            var exitCode = android is null
+                ? await _projectRunner.PublishAsync(projectPath, PublishCommandLine.Arguments(projectPath, profile))
+                : await PublishAndroidAsync(projectPath, profile, android);
             AppendBuildOutput(exitCode == 0
                 ? $"Publish succeeded: {folder}"
                 : $"Publish failed with exit code {exitCode}.");
@@ -49,5 +53,27 @@ public sealed partial class RunViewModel
         {
             IsBusy = false;
         }
+    }
+
+    private async Task<int> PublishAndroidAsync(string projectPath, PublishProfile profile, AndroidPublishInput input)
+    {
+        if (await Task.Run(AndroidSdk.Find) is not { } sdk)
+            throw new InvalidOperationException("no Android SDK was found. Install Android Studio (its SDK goes in ~/Android/Sdk), "
+                                                + "or set ANDROID_HOME to the SDK's folder.");
+        if (input.NewVersion is { } version)
+        {
+            AndroidVersionFile.Write(projectPath, version);   // after the save above, so it changes the newest text
+            AppendBuildOutput($"Version set to {version.Name} ({version.Code}) in {Path.GetFileName(projectPath)}.");
+        }
+
+        var arguments = AndroidPublish.Arguments(projectPath, profile, sdk);
+        var environment = AndroidPublish.Environment(sdk, input.Passwords);
+        var exitCode = await _projectRunner.PublishAsync(projectPath, arguments, environment);
+        if (exitCode != 0 && BuildNeededAndroidWorkload() && await InstallAndroidWorkloadAsync(projectPath))
+        {
+            BeginBuildOutput($"Publishing {Path.GetFileNameWithoutExtension(projectPath)} with {profile.Name}");
+            exitCode = await _projectRunner.PublishAsync(projectPath, arguments, environment);
+        }
+        return exitCode;
     }
 }

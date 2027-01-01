@@ -650,16 +650,26 @@ public sealed class DialogService(SettingsViewModel settings) : IDialogService
         return await new NewProjectWindow { DataContext = viewModel }.ShowDialog<string?>(Owner);
     }
 
-    public async Task<PublishWizardResult?> ShowPublishWizardAsync(string projectPath, string? targetFramework)
+    public async Task<PublishWizardResult?> ShowPublishWizardAsync(string projectPath, IReadOnlyList<string> targetFrameworks)
     {
-        var viewModel = new PublishWizardViewModel(projectPath, targetFramework);
+        var viewModel = new PublishWizardViewModel(projectPath, targetFrameworks, _androidPasswords);
         var finished = await new PublishWizardWindow { DataContext = viewModel }.ShowDialog<bool>(Owner);
         return finished ? viewModel.Result : null;
     }
 
+    /// <summary>The Android key passwords typed this session, so they're asked for once.</summary>
+    private readonly AndroidPasswordMemory _androidPasswords = new();
+
+    public async Task<AndroidPublishInput?> AskAndroidPublishAsync(string projectPath, PublishProfile profile)
+    {
+        var viewModel = new AndroidPublishViewModel(projectPath, profile, _androidPasswords);
+        var accepted = await new AndroidPublishWindow { DataContext = viewModel }.ShowDialog<bool>(Owner);
+        return accepted ? viewModel.Result : null;
+    }
+
     public async Task<PublishProfile?> EditPublishProfileAsync(string projectPath, PublishProfile profile, IReadOnlyList<string> targetFrameworks)
     {
-        var viewModel = new PublishSettingsViewModel(projectPath, profile, targetFrameworks);
+        var viewModel = new PublishSettingsViewModel(projectPath, profile, targetFrameworks, _androidPasswords);
         var saved = await new PublishSettingsWindow { DataContext = viewModel }.ShowDialog<bool>(Owner);
         return saved ? viewModel.Accept() : null;
     }

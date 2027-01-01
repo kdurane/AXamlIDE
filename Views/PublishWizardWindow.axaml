@@ -6,7 +6,7 @@ left (the current one marked), the step's question on the right, Back / Next / F
     Background="{DynamicResource ThemeBackgroundBrush}"
     Classes="customChrome"
     CanMinimize="False"
-    Height="460"
+    Height="620"
     MinHeight="380"
     MinWidth="620"
     Title="Publish"
@@ -16,7 +16,7 @@ left (the current one marked), the step's question on the right, Back / Next / F
     x:DataType="vm:PublishWizardViewModel"
     Design.DataContext="{x:Static design:DesignData.PublishWizard}"
     d:DesignWidth="700"
-    d:DesignHeight="520"
+    d:DesignHeight="620"
     mc:Ignorable="d"
     xmlns="https://github.com/avaloniaui"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -124,47 +124,50 @@ left (the current one marked), the step's question on the right, Back / Next / F
                 </ListBox>
 
                 <!--  Step 2: the profile's name, then the folder or the file to import  -->
-                <StackPanel
-                    Grid.Row="1"
-                    IsVisible="{Binding IsSecondStep}"
-                    Spacing="16">
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="Profile name" />
-                        <TextBox AutomationProperties.Name="Profile name" Text="{Binding ProfileName}" />
-                    </StackPanel>
+                <ScrollViewer Grid.Row="1" IsVisible="{Binding IsSecondStep}">
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Profile name" />
+                            <TextBox AutomationProperties.Name="Profile name" Text="{Binding ProfileName}" />
+                        </StackPanel>
 
-                    <StackPanel IsVisible="{Binding ShowsLocation}" Spacing="6">
-                        <TextBlock Text="{Binding LocationPrompt}" />
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBox Name="LocationBox" Text="{Binding Location}" />
-                            <Button
-                                Click="OnBrowseFolderClick"
-                                Content="Browse..."
-                                Grid.Column="1"
-                                Margin="8,0,0,0" />
-                        </Grid>
-                        <TextBlock
-                            Opacity="0.7"
-                            Text="A relative path is under the project folder."
-                            TextWrapping="Wrap" />
-                    </StackPanel>
+                        <StackPanel IsVisible="{Binding ShowsLocation}" Spacing="6">
+                            <views:AndroidSigningView
+                                DataContext="{Binding Signing}"
+                                IsVisible="{Binding $parent[Window].((vm:PublishWizardViewModel)DataContext).IsAndroid}"
+                                Margin="0,0,0,10" />
+                            <TextBlock Text="{Binding LocationPrompt}" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Name="LocationBox" Text="{Binding Location}" />
+                                <Button
+                                    Click="OnBrowseFolderClick"
+                                    Content="Browse..."
+                                    Grid.Column="1"
+                                    Margin="8,0,0,0" />
+                            </Grid>
+                            <TextBlock
+                                Opacity="0.7"
+                                Text="A relative path is under the project folder."
+                                TextWrapping="Wrap" />
+                        </StackPanel>
 
-                    <StackPanel IsVisible="{Binding ShowsImport}" Spacing="6">
-                        <TextBlock Text="Publish profile (.pubxml)" />
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBox Text="{Binding ImportPath}" />
-                            <Button
-                                Click="OnBrowseProfileClick"
-                                Content="Browse..."
-                                Grid.Column="1"
-                                Margin="8,0,0,0" />
-                        </Grid>
-                        <TextBlock
-                            Opacity="0.7"
-                            Text="The file is copied into the project's Properties/PublishProfiles folder."
-                            TextWrapping="Wrap" />
+                        <StackPanel IsVisible="{Binding ShowsImport}" Spacing="6">
+                            <TextBlock Text="Publish profile (.pubxml)" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Text="{Binding ImportPath}" />
+                                <Button
+                                    Click="OnBrowseProfileClick"
+                                    Content="Browse..."
+                                    Grid.Column="1"
+                                    Margin="8,0,0,0" />
+                            </Grid>
+                            <TextBlock
+                                Opacity="0.7"
+                                Text="The file is copied into the project's Properties/PublishProfiles folder."
+                                TextWrapping="Wrap" />
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
+                </ScrollViewer>
             </Grid>
 
             <Grid

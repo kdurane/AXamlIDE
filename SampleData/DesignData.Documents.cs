@@ -313,12 +313,31 @@ public static partial class DesignData
         }
     }
 
-    public static PublishWizardViewModel PublishWizard => new(SamplePath("Contoso.App/Contoso.App.csproj"), "net10.0");
+    public static PublishWizardViewModel PublishWizard => new(SamplePath("Contoso.App/Contoso.App.csproj"), ["net10.0"], new AndroidPasswordMemory());
 
     public static PublishSettingsViewModel PublishSettings => new(SamplePath("Contoso.App/Contoso.App.csproj"),
         new PublishProfile("FolderProfile", SamplePath("Contoso.App/Properties/PublishProfiles/FolderProfile.pubxml"), "Folder",
             "bin/Release/net10.0/publish/", RuntimeIdentifier: "linux-x64", SelfContained: true, PublishSingleFile: true),
-        ["net10.0"]);
+        ["net10.0"], new AndroidPasswordMemory());
+
+    private static PublishProfile AndroidProfile => new("AndroidProfile",
+        SamplePath("Contoso.App/Properties/PublishProfiles/AndroidProfile.pubxml"), "Android",
+        "bin/Release/net10.0-android/publish/", TargetFramework: "net10.0-android",
+        Android: new AndroidPackaging(AndroidPackageKind.Apk, SamplePath("Keys/contoso.keystore"), "contoso"));
+
+    /// <summary>The Publish wizard and Profile settings as an Android app gets them.</summary>
+    public static PublishWizardViewModel PublishWizardAndroid => new(SamplePath("Contoso.App/Contoso.App.csproj"), ["net10.0-android"], new AndroidPasswordMemory());
+
+    public static PublishSettingsViewModel PublishSettingsAndroid => new(SamplePath("Contoso.App/Contoso.App.csproj"), AndroidProfile,
+        ["net10.0-android"], new AndroidPasswordMemory());
+
+    public static AndroidSigningViewModel AndroidSigning => new(SamplePath("Contoso.App/Contoso.App.csproj"),
+        AndroidProfile.Android, new AndroidPasswordMemory());
+
+    public static NewAndroidKeyViewModel NewAndroidKey => new("Contoso.App");
+
+    public static AndroidPublishViewModel AndroidPublish => new(SamplePath("Contoso.App/Contoso.App.csproj"), AndroidProfile,
+        new AndroidPasswordMemory()) { VersionName = "1.2", VersionCode = "7", CanEditVersion = true, IsLoading = false };
 
     public static StartViewModel Start => Get<StartViewModel>();
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using AXamlIDE.Services.Publishing;
+using AXamlIDE.Services.Running;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -19,6 +20,7 @@ public sealed record PublishTargetChoice(PublishTarget? Target, string Name, str
 ///
 ///   Target      Where are you publishing today?   [Folder] [Import Profile] (and any later PublishTargets)
 ///   Location    Profile name: [FolderProfile]   Folder location: [bin/Release/net10.0/publish/] [Browse...]
+///               Android (offered for an Android app): the package and signing key too (AndroidSigningViewModel)
 ///
 /// The name box comes first, so a new profile needn't start as FolderProfile, FolderProfile1... and be renamed after.
 /// It starts as that default (an import's own file name) and follows the target / file until the user types a name.
@@ -29,22 +31,33 @@ public sealed record PublishTargetChoice(PublishTarget? Target, string Name, str
 public sealed partial class PublishWizardViewModel : ObservableObject
 {
     private readonly string _projectPath;
+    private readonly IReadOnlyList<string> _targetFrameworks;
 
-    public PublishWizardViewModel(string projectPath, string? targetFramework)
+    public PublishWizardViewModel(string projectPath, IReadOnlyList<string> targetFrameworks, AndroidPasswordMemory passwords)
     {
+        _targetFrameworks = targetFrameworks;
+        Signing = new AndroidSigningViewModel(projectPath, null, passwords);
+        Signing.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AndroidSigningViewModel.Error))
+                Validate();
+        };
         _projectPath = projectPath;
         ProjectName = Path.GetFileNameWithoutExtension(projectPath);
         Targets =
         [
-            .. PublishTargets.All.Select(target => new PublishTargetChoice(target, target.Name, target.Description, target.Icon)),
+            .. PublishTargets.For(targetFrameworks).Select(target => new PublishTargetChoice(target, target.Name, target.Description, target.Icon)),
             new PublishTargetChoice(null, "Import Profile", "Import your publish settings from a .pubxml file.", "Icon.OpenInApp")
         ];
         SelectedTarget = Targets[0];   // fills in the default ProfileName too
-        Location = PublishProfileStore.DefaultLocation("Release", targetFramework, null);
+        Location = _defaultLocation = DefaultLocation();
     }
 
     public string ProjectName { get; }
     public IReadOnlyList<PublishTargetChoice> Targets { get; }
+
+    /// <summary>An Android profile's package and key.</summary>
+    public AndroidSigningViewModel Signing { get; }
 
     [ObservableProperty] public partial PublishTargetChoice? SelectedTarget { get; set; }
 
@@ -52,7 +65,7 @@ public sealed partial class PublishWizardViewModel : ObservableObject
     [ObservableProperty] public partial bool IsSecondStep { get; set; }
 
     /// <summary>The folder to publish to: relative to the project, or a full path.</summary>
-    [ObservableProperty] public partial string Location { get; set; }
+    [ObservableProperty] public partial string Location { get; set; } = "";
 
     /// <summary>Import Profile: the .pubxml to copy in.</summary>
     [ObservableProperty] public partial string ImportPath { get; set; } = "";
@@ -72,6 +85,7 @@ public sealed partial class PublishWizardViewModel : ObservableObject
     public bool IsFirstStep => !IsSecondStep;
     public bool ShowsLocation => IsSecondStep && !IsImport;
     public bool ShowsImport => IsSecondStep && IsImport;
+    public bool IsAndroid => SelectedTarget?.Target?.Id == PublishTargets.AndroidId;
 
     /// <summary>The second step's name in the list on the left.</summary>
     public string SecondStepName => IsImport ? "Profile" : "Location";
@@ -87,6 +101,7 @@ public sealed partial class PublishWizardViewModel : ObservableObject
     partial void OnSelectedTargetChanged(PublishTargetChoice? value)
     {
         OnPropertyChanged(nameof(IsImport));
+        OnPropertyChanged(nameof(IsAndroid));
         OnPropertyChanged(nameof(SecondStepName));
         OnPropertyChanged(nameof(LocationPrompt));
         OnPropertyChanged(nameof(ShowsLocation));
@@ -94,7 +109,18 @@ public sealed partial class PublishWizardViewModel : ObservableObject
         OnPropertyChanged(nameof(Heading));
         NextCommand.NotifyCanExecuteChanged();
         UpdateDefaultName();
+        var location = DefaultLocation();   // a project for several platforms: the folder names the chosen one
+        if (Location == _defaultLocation)
+            Location = location;
+        _defaultLocation = location;
     }
+
+    private string _defaultLocation = "";
+
+    private string DefaultLocation() => PublishProfileStore.DefaultLocation("Release", TargetFramework, null);
+
+    /// <summary>The framework the new profile builds: an Android one for Android, else the project's first.</summary>
+    private string? TargetFramework => IsAndroid ? AndroidDeploy.AndroidTargetFramework(_targetFrameworks) : _targetFrameworks.FirstOrDefault();
 
     partial void OnIsSecondStepChanged(bool value)
     {
@@ -149,7 +175,8 @@ public sealed partial class PublishWizardViewModel : ObservableObject
             return false;
         Result = IsImport
             ? new PublishWizardResult(null, null, ImportPath.Trim(), ProfileName.Trim())
-            : new PublishWizardResult(SelectedTarget!.Target, Location.Trim(), null, ProfileName.Trim());
+            : new PublishWizardResult(SelectedTarget!.Target, Location.Trim(), null, ProfileName.Trim(),
+                IsAndroid ? Signing.Packaging : null, TargetFramework);
         return true;
     }
 
@@ -173,6 +200,8 @@ public sealed partial class PublishWizardViewModel : ObservableObject
                 _ => ""
             };
 
+        if (Error.Length == 0 && IsSecondStep && IsAndroid)
+            Error = Signing.Error;
         if (Error.Length == 0 && IsSecondStep)
             Error = PublishProfileStore.ValidateName(_projectPath, ProfileName.Trim()) ?? "";
     }

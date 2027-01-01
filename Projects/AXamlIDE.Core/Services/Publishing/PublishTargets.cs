@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using AXamlIDE.Models;
+using AXamlIDE.Services.Running;
 
 namespace AXamlIDE.Services.Publishing;
 
@@ -24,9 +25,11 @@ public sealed record PublishTarget(
 
 /// <summary>
 /// What the Publish wizard ended with: a new profile's target and location, or a .pubxml to import; either way the
-/// name the profile gets.
+/// name the profile gets. <paramref name="Android"/> is set for an Android profile; <paramref name="TargetFramework"/>
+/// is the framework a new profile builds.
 /// </summary>
-public sealed record PublishWizardResult(PublishTarget? Target, string? Location, string? ImportPath, string Name);
+public sealed record PublishWizardResult(PublishTarget? Target, string? Location, string? ImportPath, string Name,
+    AndroidPackaging? Android = null, string? TargetFramework = null);
 
 /// <summary>
 /// The publish targets AXamlIDE can publish to, and the runtimes and deployment modes a profile can choose.
@@ -39,6 +42,7 @@ public sealed record PublishWizardResult(PublishTarget? Target, string? Location
 public static class PublishTargets
 {
     public const string FolderId = "Folder";
+    public const string AndroidId = "Android";
     public const string FileSystemProtocol = "FileSystem";
 
     public static readonly PublishTarget Folder = new(
@@ -49,8 +53,23 @@ public static class PublishTargets
         "Icon.FolderOutline",
         "Folder location");
 
-    /// <summary>The targets the wizard offers, in its order.</summary>
-    public static IReadOnlyList<PublishTarget> All { get; } = [Folder];
+    public static readonly PublishTarget Android = new(
+        AndroidId,
+        "Android",
+        "Make an APK or app bundle signed with your own key.",
+        FileSystemProtocol,
+        "Icon.Cellphone",
+        "Folder location");
+
+    /// <summary>Every target AXamlIDE can publish to.</summary>
+    public static IReadOnlyList<PublishTarget> All { get; } = [Android, Folder];
+
+    /// <summary>The targets the wizard offers a project, in its order: Android only for an Android app.</summary>
+    public static IReadOnlyList<PublishTarget> For(IReadOnlyList<string> targetFrameworks)
+        => AndroidDeploy.AndroidTargetFramework(targetFrameworks) is null ? [Folder] : All;
+
+    public static bool IsAndroid(PublishProfile profile)
+        => string.Equals(profile.TargetId, AndroidId, StringComparison.OrdinalIgnoreCase);
 
     public static PublishTarget? Find(string targetId)
         => All.FirstOrDefault(target => string.Equals(target.Id, targetId, StringComparison.OrdinalIgnoreCase));
